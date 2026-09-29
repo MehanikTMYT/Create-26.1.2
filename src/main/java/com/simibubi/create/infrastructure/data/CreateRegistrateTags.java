@@ -175,6 +175,10 @@ public class CreateRegistrateTags {
 	private static void genItemTags(RegistrateTagsProvider<Item> provIn) {
 		CreateTagsProvider<Item> prov = new CreateTagsProvider<>(provIn, Item::builtInRegistryHolder);
 
+		// PORT(26.1): armor repair ingredients are tags now (ArmorMaterial#repairIngredient).
+		prov.tag(AllItemTags.REPAIRS_CARDBOARD_ARMOR.tag)
+			.add(AllItems.CARDBOARD.get());
+
 		prov.tag(AllItemTags.CHAIN_RIDEABLE.tag)
 			.addTag(Tags.Items.TOOLS_WRENCH);
 
