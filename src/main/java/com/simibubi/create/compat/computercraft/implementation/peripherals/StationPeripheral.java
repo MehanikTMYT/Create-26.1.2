@@ -230,18 +230,18 @@ public class StationPeripheral extends SyncedPeripheral<StationBlockEntity> {
 		byte type = tag.getId();
 
 		if (type == Tag.TAG_BYTE && key != null && key.equals("Count"))
-			return ((NumericTag) tag).getAsByte();
+			return ((NumericTag) tag).byteValue();
 		else if (type == Tag.TAG_BYTE)
-			return ((NumericTag) tag).getAsByte() != 0;
+			return ((NumericTag) tag).byteValue() != 0;
 		else if (type == Tag.TAG_SHORT || type == Tag.TAG_INT || type == Tag.TAG_LONG)
-			return ((NumericTag) tag).getAsLong();
+			return ((NumericTag) tag).longValue();
 		else if (type == Tag.TAG_FLOAT || type == Tag.TAG_DOUBLE)
-			return ((NumericTag) tag).getAsDouble();
+			return ((NumericTag) tag).doubleValue();
 		else if (type == Tag.TAG_STRING)
-			return tag.getAsString();
+			return tag.asString().orElse("");
 		else if (type == Tag.TAG_LIST || type == Tag.TAG_BYTE_ARRAY || type == Tag.TAG_INT_ARRAY || type == Tag.TAG_LONG_ARRAY) {
 			CreateLuaTable list = new CreateLuaTable();
-			CollectionTag<?> listTag = (CollectionTag<?>) tag;
+			CollectionTag listTag = (CollectionTag) tag;
 
 			for (int i = 0; i < listTag.size(); i++) {
 				list.put(i + 1, fromNBTTag(null, listTag.get(i)));
