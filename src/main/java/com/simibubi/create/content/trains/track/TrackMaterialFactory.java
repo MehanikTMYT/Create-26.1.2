@@ -1,5 +1,7 @@
 package com.simibubi.create.content.trains.track;
 
+import net.neoforged.neoforge.common.crafting.CompoundIngredient;
+import com.simibubi.create.foundation.data.CreateIngredients;
 import java.util.function.Supplier;
 import java.util.stream.Stream;
 
@@ -22,8 +24,10 @@ public class TrackMaterialFactory {
 	private final Identifier id;
 	private String langName;
 	private NonNullSupplier<NonNullSupplier<? extends TrackBlock>> trackBlock;
-	private Ingredient sleeperIngredient = Ingredient.EMPTY;
-	private Ingredient railsIngredient = Ingredient.fromValues(Stream.of(new Ingredient.TagValue(Items.NUGGETS_IRON), new Ingredient.TagValue(CommonMetal.ZINC.nuggets)));
+	// PORT(26.1): ingredients can no longer be empty; null means "no recipe ingredient" (noRecipeGen, unset sleeper).
+	private @Nullable Ingredient sleeperIngredient = null;
+	private @Nullable Ingredient railsIngredient = CompoundIngredient.of(CreateIngredients.of(Items.NUGGETS_IRON),
+		CreateIngredients.of(CommonMetal.ZINC.nuggets));
 	private Identifier particle;
 	private TrackMaterial.TrackType trackType = TrackMaterial.TrackType.STANDARD;
 
@@ -83,8 +87,8 @@ public class TrackMaterialFactory {
 	}
 
 	public TrackMaterialFactory noRecipeGen() {
-		this.railsIngredient = Ingredient.EMPTY;
-		this.sleeperIngredient = Ingredient.EMPTY;
+		this.railsIngredient = null;
+		this.sleeperIngredient = null;
 		return this;
 	}
 
@@ -128,8 +132,6 @@ public class TrackMaterialFactory {
 		assert langName != null;
 		assert particle != null;
 		assert trackType != null;
-		assert sleeperIngredient != null;
-		assert railsIngredient != null;
 		assert id != null;
 		CatnipServices.PLATFORM.executeOnClientOnly(() -> () -> {
 			assert modelHolder != null;

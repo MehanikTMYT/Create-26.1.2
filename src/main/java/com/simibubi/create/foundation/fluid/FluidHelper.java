@@ -1,5 +1,8 @@
 package com.simibubi.create.foundation.fluid;
 
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.neoforged.neoforge.fluids.crafting.FluidIngredient;
+import net.neoforged.neoforge.fluids.crafting.SizedFluidIngredient;
 import org.jetbrains.annotations.Nullable;
 
 import com.simibubi.create.content.fluids.tank.CreativeFluidTankBlockEntity;
@@ -267,4 +270,21 @@ public class FluidHelper {
 		return null;
 	}
 
+
+	/**
+	 * PORT(26.1): {@code SizedFluidIngredient#getFluids()} is gone; the ingredient now lists fluid holders. This is
+	 * the old view: one stack per matching fluid, at the ingredient's amount.
+	 */
+	public static FluidStack[] stacks(SizedFluidIngredient ingredient) {
+		return ingredient.ingredient()
+			.fluids()
+			.stream()
+			.map(fluid -> new FluidStack(fluid, ingredient.amount()))
+			.toArray(FluidStack[]::new);
+	}
+
+	/** PORT(26.1): {@code SizedFluidIngredient.of(TagKey, int)} is gone; a tag ingredient is a named holder set. */
+	public static SizedFluidIngredient sized(TagKey<Fluid> tag, int amount) {
+		return new SizedFluidIngredient(FluidIngredient.of(BuiltInRegistries.FLUID.getOrThrow(tag)), amount);
+	}
 }

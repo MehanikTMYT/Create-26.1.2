@@ -1,5 +1,9 @@
 package com.simibubi.create.compat.jei;
 
+import net.minecraft.world.item.crafting.Recipe;
+import net.minecraft.world.item.ItemStackTemplate;
+import com.simibubi.create.foundation.data.CreateIngredients;
+import java.util.List;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import com.simibubi.create.AllBlocks;
@@ -32,19 +36,15 @@ public final class ToolboxColoringRecipeMaker {
 		return Arrays.stream(DyeColor.values())
 			.filter(dc -> dc != DyeColor.BROWN)
 			.map(color -> {
-				DyeItem dye = DyeItem.byColor(color);
-				ItemStack dyeStack = new ItemStack(dye);
-				TagKey<Item> colorTag = color.getTag();
-				Ingredient.Value dyeList = new Ingredient.ItemValue(dyeStack);
-				Ingredient.Value colorList = new Ingredient.TagValue(colorTag);
-				Stream<Ingredient.Value> colorIngredientStream = Stream.of(dyeList, colorList);
-				Ingredient colorIngredient = Ingredient.fromValues(colorIngredientStream);
-				NonNullList<Ingredient> inputs =
-					NonNullList.of(Ingredient.EMPTY, baseShulkerIngredient, colorIngredient);
+				// PORT(26.1): DyeItem.byColor and Ingredient values are gone. The color's dye tag already contains the
+				// vanilla dye item the old ingredient listed alongside it.
+				Ingredient colorIngredient = CreateIngredients.of(color.getTag());
+				List<Ingredient> inputs = List.of(baseShulkerIngredient, colorIngredient);
 				Block coloredShulkerBox = AllBlocks.TOOLBOXES.get(color)
 					.get();
-				ItemStack output = new ItemStack(coloredShulkerBox);
-				ShapelessRecipe recipe = new ShapelessRecipe(group, CraftingBookCategory.MISC, output, inputs);
+				ShapelessRecipe recipe = new ShapelessRecipe(new Recipe.CommonInfo(true),
+					new CraftingRecipe.CraftingBookInfo(CraftingBookCategory.MISC, group),
+					new ItemStackTemplate(coloredShulkerBox.asItem()), inputs);
 				return new RecipeHolder<>(ResourceKey.create(Registries.RECIPE, Create.asResource(group + "/" + color)), recipe);
 			});
 	}

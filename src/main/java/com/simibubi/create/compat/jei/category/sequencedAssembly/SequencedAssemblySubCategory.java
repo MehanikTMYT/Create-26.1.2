@@ -1,5 +1,6 @@
 package com.simibubi.create.compat.jei.category.sequencedAssembly;
 
+import com.simibubi.create.foundation.fluid.FluidHelper;
 import java.util.Arrays;
 
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -85,10 +86,9 @@ public abstract class SequencedAssemblySubCategory {
 			ms.pushMatrix();
 			ms.translate(-7, 50);
 			ms.scale(.75f, .75f);
-			spout.withFluids(Arrays.asList(recipe.getRecipe()
+			spout.withFluids(Arrays.asList(FluidHelper.stacks(recipe.getRecipe()
 					.getFluidIngredients()
-					.get(0)
-					.getFluids()))
+					.get(0))))
 				.draw(graphics, getWidth() / 2, 0);
 			ms.popMatrix();
 		}
