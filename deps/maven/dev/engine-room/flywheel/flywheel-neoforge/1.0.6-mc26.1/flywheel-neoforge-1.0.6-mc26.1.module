@@ -1,0 +1,135 @@
+{
+  "formatVersion": "1.1",
+  "component": {
+    "group": "dev.engine-room.flywheel",
+    "module": "flywheel-neoforge",
+    "version": "1.0.6-mc26.1",
+    "attributes": {
+      "org.gradle.status": "release"
+    }
+  },
+  "createdBy": {
+    "gradle": {
+      "version": "9.6.1"
+    }
+  },
+  "variants": [
+    {
+      "name": "apiElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.version": 25,
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-api"
+      },
+      "files": [
+        {
+          "name": "flywheel-neoforge-1.0.6-mc26.1.jar",
+          "url": "flywheel-neoforge-1.0.6-mc26.1.jar",
+          "size": 858100,
+          "sha512": "35639eba0914fcc233c599c8d9654310fe15d22720a6e2713c863382443c9385ee747583c22952091e8b82562c967b9d885ccc9de26db11e5a667c72a9216899",
+          "sha256": "779c8d95b2afa139cac217205b7fdbfecdc9e5436d88464e132d99bf54ab457d",
+          "sha1": "8bd5f7d4dd38e5d475805814d51a2d876dda4ed1",
+          "md5": "161c27f23c044093fcddec9478c37258"
+        }
+      ]
+    },
+    {
+      "name": "runtimeElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.version": 25,
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-runtime"
+      },
+      "files": [
+        {
+          "name": "flywheel-neoforge-1.0.6-mc26.1.jar",
+          "url": "flywheel-neoforge-1.0.6-mc26.1.jar",
+          "size": 858100,
+          "sha512": "35639eba0914fcc233c599c8d9654310fe15d22720a6e2713c863382443c9385ee747583c22952091e8b82562c967b9d885ccc9de26db11e5a667c72a9216899",
+          "sha256": "779c8d95b2afa139cac217205b7fdbfecdc9e5436d88464e132d99bf54ab457d",
+          "sha1": "8bd5f7d4dd38e5d475805814d51a2d876dda4ed1",
+          "md5": "161c27f23c044093fcddec9478c37258"
+        }
+      ]
+    },
+    {
+      "name": "sourcesElements",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.usage": "java-runtime"
+      },
+      "files": [
+        {
+          "name": "flywheel-neoforge-1.0.6-mc26.1-sources.jar",
+          "url": "flywheel-neoforge-1.0.6-mc26.1-sources.jar",
+          "size": 442288,
+          "sha512": "01ccdc9f1fa5abb09d9f7c6757d3d6bc74334e90d416ad3b6974f3c685fdc9e28b083c061413cf40928b5c2f51fc3d372cb07b5c2173ffc90ecd88ce7c0cdc73",
+          "sha256": "3d314b9eaf9fe078a9ea8b53bca24e8786894e872a48ed92d70b312beb46e08b",
+          "sha1": "2ca3063d20948544cf92bbe049cf698327ee4e6a",
+          "md5": "4abab0f5eb2ff3605d8865179dcaf44a"
+        }
+      ]
+    },
+    {
+      "name": "apiApiElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.version": 25,
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-api"
+      },
+      "files": [
+        {
+          "name": "flywheel-neoforge-1.0.6-mc26.1-api.jar",
+          "url": "flywheel-neoforge-1.0.6-mc26.1-api.jar",
+          "size": 272098,
+          "sha512": "da1b62d417ef747d85493555a08452efc5864ba7d7fd1e5b5725e1bced1386fbb91076b376575b643c3d38e16a242fc84c0c9d0ac5a05c3b8467058e7264b54c",
+          "sha256": "6bedb3daca8dbcc35219389407f76402fec5c486958a3df907aad51f9cd867cc",
+          "sha1": "2206c5d202da5949b99bf7c0cc850d107681bd81",
+          "md5": "039ff45ef16e7c497aed04162fdb9564"
+        }
+      ],
+      "capabilities": [
+        {
+          "group": "dev.engine-room.flywheel",
+          "name": "flywheel-neoforge-api",
+          "version": "1.0.6-mc26.1"
+        }
+      ]
+    },
+    {
+      "name": "apiSourcesElements",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.usage": "java-runtime"
+      },
+      "files": [
+        {
+          "name": "flywheel-neoforge-1.0.6-mc26.1-api-sources.jar",
+          "url": "flywheel-neoforge-1.0.6-mc26.1-api-sources.jar",
+          "size": 151366,
+          "sha512": "c7f83513411a33ea5786e683d3ca0c6b734a90819b6d4f05264147c7c46c6957684b784ba0085ed84e269a9a4c7fa64a542ce1e60f6b0b979c65c090d0fa7cf8",
+          "sha256": "268f86c00e541b6a96a01497b5e5fd2df4bb8e691850ca46b108647c40aba61c",
+          "sha1": "ffbe07bb6608472339464752311f3dcfc04a7177",
+          "md5": "a6b8b8322f847dc78c22ca21f6003526"
+        }
+      ],
+      "capabilities": [
+        {
+          "group": "dev.engine-room.flywheel",
+          "name": "flywheel-neoforge-api",
+          "version": "1.0.6-mc26.1"
+        }
+      ]
+    }
+  ]
+}

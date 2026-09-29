@@ -80,6 +80,12 @@ neoForge {
 }
 
 repositories {
+    // Custom 26.1 port dependencies required for reproducible CI/cloud builds.
+    maven {
+        name = "CreatePortDependencies"
+        url = uri("$rootDir/deps/maven")
+    }
+
     mavenLocal() // Round 33: Registrate / Flywheel / Ponder / Catnip built from their own 26.1.x sources
     maven { url = "https://maven.gegy.dev/releases" } // upstream a5a3ad8..8073b96: released Registrate 26.1
     maven { url = "https://maven.createmod.net" }

@@ -1,0 +1,135 @@
+{
+  "formatVersion": "1.1",
+  "component": {
+    "group": "dev.engine-room.flywheel",
+    "module": "flywheel-common",
+    "version": "1.0.6-mc26.1",
+    "attributes": {
+      "org.gradle.status": "release"
+    }
+  },
+  "createdBy": {
+    "gradle": {
+      "version": "9.6.1"
+    }
+  },
+  "variants": [
+    {
+      "name": "apiElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.version": 25,
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-api"
+      },
+      "files": [
+        {
+          "name": "flywheel-common-1.0.6-mc26.1.jar",
+          "url": "flywheel-common-1.0.6-mc26.1.jar",
+          "size": 142992,
+          "sha512": "dce67951f9354ac3ec1f00f3c8e3feeb60a3ae5b5d438e2140b0631f0b74ef90b75c01e9f6184b84278600d0c795a1678e57e61531dea6ebf129c78c09925647",
+          "sha256": "c8132cab59f8b902d8c1ef29fadb40b5da9d72655a120fdeb61769754cb7f9f8",
+          "sha1": "4a11c601e0817fb746eff7a5c0259d69bff57aee",
+          "md5": "cb22164aa9532d211db586cbc8dca491"
+        }
+      ]
+    },
+    {
+      "name": "runtimeElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.version": 25,
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-runtime"
+      },
+      "files": [
+        {
+          "name": "flywheel-common-1.0.6-mc26.1.jar",
+          "url": "flywheel-common-1.0.6-mc26.1.jar",
+          "size": 142992,
+          "sha512": "dce67951f9354ac3ec1f00f3c8e3feeb60a3ae5b5d438e2140b0631f0b74ef90b75c01e9f6184b84278600d0c795a1678e57e61531dea6ebf129c78c09925647",
+          "sha256": "c8132cab59f8b902d8c1ef29fadb40b5da9d72655a120fdeb61769754cb7f9f8",
+          "sha1": "4a11c601e0817fb746eff7a5c0259d69bff57aee",
+          "md5": "cb22164aa9532d211db586cbc8dca491"
+        }
+      ]
+    },
+    {
+      "name": "sourcesElements",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.usage": "java-runtime"
+      },
+      "files": [
+        {
+          "name": "flywheel-common-1.0.6-mc26.1-sources.jar",
+          "url": "flywheel-common-1.0.6-mc26.1-sources.jar",
+          "size": 75333,
+          "sha512": "99fab76672159fda3d86cf6fd3cf3b1d0cc99aece5105245f16a6217a91ed418725d6579277ea17d3d62713b2ded6a5c878f8ec87ea6bec31ccb1ec41061876a",
+          "sha256": "1a6ceba97147d5bd6d40e3fb858590c08226e8bdcee09e1bdfcf37c2e632ceaf",
+          "sha1": "0f4ab36b4819461a5784574b7454f82f9e8b8cb6",
+          "md5": "2a14cc90012c8f92b82eacf1378012c6"
+        }
+      ]
+    },
+    {
+      "name": "apiApiElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.version": 25,
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-api"
+      },
+      "files": [
+        {
+          "name": "flywheel-common-1.0.6-mc26.1-api.jar",
+          "url": "flywheel-common-1.0.6-mc26.1-api.jar",
+          "size": 265625,
+          "sha512": "e0e1aaab3a21337487a7ba61de25b0d10f6f67d4c8aa5bce3a2b8f54885eb0d9a4f314ed5d125cc9e1dafec43772e2617820b8e2f37f09115739d058338fb576",
+          "sha256": "bb20517ecdd3b18aaeab4b51b4954ef548a19701dd96fa367eef4f3a6f113d9c",
+          "sha1": "56055028c761398e05cc33d5a5156ebb17bec7ac",
+          "md5": "d733d4b134a5876b2df04602136adc88"
+        }
+      ],
+      "capabilities": [
+        {
+          "group": "dev.engine-room.flywheel",
+          "name": "flywheel-common-api",
+          "version": "1.0.6-mc26.1"
+        }
+      ]
+    },
+    {
+      "name": "apiSourcesElements",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.usage": "java-runtime"
+      },
+      "files": [
+        {
+          "name": "flywheel-common-1.0.6-mc26.1-api-sources.jar",
+          "url": "flywheel-common-1.0.6-mc26.1-api-sources.jar",
+          "size": 152433,
+          "sha512": "91db81478d23a2d56eb79825bcf714739f79f294d81738706b7c9caf0e72f4a5ea2726626c53ff41351484a7b3ab7246b6e43c0b7ddd3bf7faa1e0dbe93ae43e",
+          "sha256": "ff5ec66efd0a4039ec2a4d9e419be32ab186b78945b085344d395f42b2a61909",
+          "sha1": "ba40883ee581dfc3133bbdd21e7779a419793ec7",
+          "md5": "53386b589e17acf553f857b5ebe89611"
+        }
+      ],
+      "capabilities": [
+        {
+          "group": "dev.engine-room.flywheel",
+          "name": "flywheel-common-api",
+          "version": "1.0.6-mc26.1"
+        }
+      ]
+    }
+  ]
+}
