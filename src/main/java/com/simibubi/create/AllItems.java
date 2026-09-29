@@ -1,5 +1,7 @@
 package com.simibubi.create;
 
+import net.minecraft.world.item.consume_effects.ApplyStatusEffectsConsumeEffect;
+import net.minecraft.world.item.component.Consumables;
 import com.simibubi.create.foundation.data.CreateItemModelProvider;
 import static com.simibubi.create.AllTags.AllItemTags.CREATE_INGOTS;
 import static com.simibubi.create.AllTags.AllItemTags.CRUSHED_RAW_MATERIALS;
@@ -84,7 +86,6 @@ import net.minecraft.world.item.equipment.ArmorType;
 import net.minecraft.world.item.equipment.ArmorMaterials;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Rarity;
-import net.minecraft.world.item.SwordItem;
 
 import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.common.Tags.Items;
@@ -168,11 +169,14 @@ public class AllItems {
 		.tag(AllItemTags.UPRIGHT_ON_BELT.tag, Items.FOODS, Items.DRINKS, AllItemTags.DRINKS_TEA.tag)
 		.properties(p -> p
 			.stacksTo(16)
+			// PORT(26.1): food effects moved to the Consumable component; tea is a drink.
 			.food(new FoodProperties.Builder()
 				.nutrition(1)
 				.saturationModifier(.6F)
 				.alwaysEdible()
-				.effect(() -> new MobEffectInstance(MobEffects.DIG_SPEED, 3 * 60 * 20, 0, false, false, false), 1F)
+				.build(), Consumables.defaultDrink()
+				.onConsume(new ApplyStatusEffectsConsumeEffect(
+					new MobEffectInstance(MobEffects.HASTE, 3 * 60 * 20, 0, false, false, false), 1F))
 				.build()
 			)
 		)
@@ -183,7 +187,7 @@ public class AllItems {
 		REGISTRATE.item("cardboard_sword", CardboardSwordItem::new)
 			.burnTime(1000)
 			.properties(p -> p.stacksTo(1))
-			.properties(p -> p.attributes(SwordItem.createAttributes(AllToolMaterials.CARDBOARD, 3, 1)))
+			.properties(p -> p.sword(AllToolMaterials.CARDBOARD, 3, 1))
 			.model(CreateItemModelProvider.of(AssetLookup.itemModelWithPartials()))
 			.register();
 
