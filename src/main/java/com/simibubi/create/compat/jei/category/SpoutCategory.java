@@ -1,5 +1,7 @@
 package com.simibubi.create.compat.jei.category;
 
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
 import com.simibubi.create.foundation.capability.CreateCapabilities;
 import java.util.Arrays;
 import java.util.Collection;
@@ -60,7 +62,7 @@ public class SpoutCategory extends CreateRecipeCategory<FillingRecipe> {
 					.withFluidIngredients(fluidIngredient)
 						.withSingleItemOutput(stack)
 						.build();
-				consumer.accept(new RecipeHolder<>(id, recipe));
+				consumer.accept(new RecipeHolder<>(ResourceKey.create(Registries.RECIPE, id), recipe));
 				continue;
 			}
 
@@ -103,7 +105,7 @@ public class SpoutCategory extends CreateRecipeCategory<FillingRecipe> {
 						.withFluidIngredients(fluidIngredient)
 							.withSingleItemOutput(container)
 							.build();
-					consumer.accept(new RecipeHolder<>(id, recipe));
+					consumer.accept(new RecipeHolder<>(ResourceKey.create(Registries.RECIPE, id), recipe));
 				}
 			}
 		}

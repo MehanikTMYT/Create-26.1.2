@@ -119,6 +119,14 @@ public class SequencedAssemblyRecipe implements Recipe<RecipeWrapper> {
 
 	public int getLoops() { return loops; }
 
+	/** Share of the result pool's weight held by the primary result (1 when there is no junk output). */
+	public float getOutputChance() {
+		float totalWeight = 0;
+		for (ProcessingOutput entry : resultPool)
+			totalWeight += entry.getChance();
+		return resultPool.getFirst().getChance() / totalWeight;
+	}
+
 	private ItemStack rollResult(RandomSource random) {
 		float totalWeight = 0;
 		for (ProcessingOutput entry : resultPool)
