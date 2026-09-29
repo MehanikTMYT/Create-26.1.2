@@ -1,5 +1,7 @@
 package com.simibubi.create.content.contraptions.render;
 
+import com.simibubi.create.foundation.utility.ValueIo;
+
 import java.util.ArrayList;
 import java.util.BitSet;
 import java.util.Collections;
@@ -147,7 +149,7 @@ public class ClientContraption {
 		BlockEntity be = entityBlock.newBlockEntity(pos, state);
 		postprocessReadBlockEntity(level, be, state);
 		if (be != null && nbt != null) {
-			be.handleUpdateTag(nbt, level.registryAccess());
+			be.handleUpdateTag(ValueIo.input(level.registryAccess(), nbt));
 		}
 
 		return be;
