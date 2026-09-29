@@ -1,5 +1,8 @@
 package com.simibubi.create.content.logistics.filter;
 
+import java.util.function.Consumer;
+import net.minecraft.world.item.component.TooltipDisplay;
+import com.simibubi.create.foundation.item.TooltipLines;
 import java.util.List;
 import java.util.Objects;
 
@@ -58,7 +61,8 @@ public abstract class FilterItem extends Item implements MenuProvider, SupportsI
 
 	@Override
 	@OnlyIn(Dist.CLIENT)
-	public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flagIn) {
+	public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> tooltipAdder, TooltipFlag flagIn) {
+		List<Component> tooltip = TooltipLines.forwarding(tooltipAdder);
 		if (AllKeys.shiftDown())
 			return;
 		List<Component> makeSummary = makeSummary(stack);

@@ -1,5 +1,9 @@
 package com.simibubi.create.content.equipment.blueprint;
 
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+import com.simibubi.create.foundation.utility.ValueIo;
+import com.simibubi.create.foundation.utility.ServerEntityOps;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Map.Entry;
@@ -102,15 +106,18 @@ public class BlueprintEntity extends HangingEntity
 	protected void defineSynchedData(SynchedEntityData.Builder builder) {}
 
 	@Override
-	public void addAdditionalSaveData(CompoundTag p_213281_1_) {
+	public void addAdditionalSaveData(ValueOutput output) {
+		CompoundTag p_213281_1_ = new CompoundTag();
 		p_213281_1_.putByte("Facing", (byte) this.direction.get3DDataValue());
 		p_213281_1_.putByte("Orientation", (byte) this.verticalOrientation.get3DDataValue());
 		p_213281_1_.putInt("Size", size);
-		super.addAdditionalSaveData(valueOutput);
+		super.addAdditionalSaveData(output);
+		ValueIo.store(output, p_213281_1_);
 	}
 
 	@Override
-	public void readAdditionalSaveData(CompoundTag p_70037_1_) {
+	public void readAdditionalSaveData(ValueInput input) {
+		CompoundTag p_70037_1_ = ValueIo.toTag(input);
 		if (p_70037_1_.contains("Facing", Tag.TAG_ANY_NUMERIC)) {
 			this.direction = Direction.from3DDataValue(p_70037_1_.getByteOr("Facing", (byte) 0));
 			this.verticalOrientation = Direction.from3DDataValue(p_70037_1_.getByteOr("Orientation", (byte) 0));
@@ -120,7 +127,7 @@ public class BlueprintEntity extends HangingEntity
 			this.verticalOrientation = Direction.DOWN;
 			this.size = 1;
 		}
-		super.readAdditionalSaveData(valueInput);
+		super.readAdditionalSaveData(input);
 		this.updateFacingWithBoundingBox(this.direction, this.verticalOrientation);
 	}
 
@@ -295,7 +302,7 @@ public class BlueprintEntity extends HangingEntity
 				return;
 		}
 
-		spawnAtLocation(AllItems.CRAFTING_BLUEPRINT.asStack());
+		ServerEntityOps.spawnAtLocation(this, AllItems.CRAFTING_BLUEPRINT.asStack());
 	}
 
 	@Override
@@ -517,7 +524,7 @@ public class BlueprintEntity extends HangingEntity
 		public ItemStackHandler getItems() {
 			ItemStackHandler newInv = new ItemStackHandler(11);
 			CompoundTag list = getOrCreateRecipeCompound();
-			CompoundTag invNBT = list.getCompound(index + "");
+			CompoundTag invNBT = list.getCompoundOrEmpty(index + "");
 			inferredIcon = list.getBooleanOr("InferredIcon", false);
 			if (!invNBT.isEmpty())
 				newInv.deserializeNBT(registryAccess(), invNBT);

@@ -1,5 +1,8 @@
 package com.simibubi.create.content.kinetics.fan.processing;
 
+import net.minecraft.world.entity.EntitySpawnReason;
+import com.simibubi.create.foundation.utility.ServerEntityOps;
+import com.simibubi.create.foundation.utility.ValueIo;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
@@ -292,13 +295,15 @@ public class AllFanProcessingTypes {
 				level.playSound(null, entity.blockPosition(), SoundEvents.GENERIC_EXTINGUISH_FIRE,
 					SoundSource.NEUTRAL, 1.25f, 0.65f);
 
-				SkeletonHorse skeletonHorse = EntityType.SKELETON_HORSE.create(level);
-				CompoundTag serializeNBT = horse.saveWithoutId(new CompoundTag());
+				SkeletonHorse skeletonHorse = EntityType.SKELETON_HORSE.create(level, EntitySpawnReason.CONVERSION);
+				if (skeletonHorse == null)
+					return;
+				CompoundTag serializeNBT = ValueIo.saveWithoutId(horse);
 				serializeNBT.remove("UUID");
 				if (!horse.getBodyArmorItem().isEmpty())
-					horse.spawnAtLocation(horse.getBodyArmorItem());
+					ServerEntityOps.spawnAtLocation(horse, horse.getBodyArmorItem());
 
-				skeletonHorse.deserializeNBT(entity.registryAccess(), serializeNBT);
+				ValueIo.load(skeletonHorse, serializeNBT);
 				skeletonHorse.setPos(horse.getPosition(0));
 				level.addFreshEntity(skeletonHorse);
 				horse.discard();

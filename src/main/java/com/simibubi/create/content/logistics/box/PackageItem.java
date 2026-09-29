@@ -1,5 +1,8 @@
 package com.simibubi.create.content.logistics.box;
 
+import java.util.function.Consumer;
+import net.minecraft.world.item.component.TooltipDisplay;
+import com.simibubi.create.foundation.item.TooltipLines;
 import java.lang.ref.WeakReference;
 import java.util.List;
 import java.util.Optional;
@@ -221,9 +224,9 @@ public class PackageItem extends Item {
 	}
 
 	@Override
-	public void appendHoverText(ItemStack stack, TooltipContext tooltipContext, List<Component> tooltipComponents,
-								TooltipFlag tooltipFlag) {
-		super.appendHoverText(stack, tooltipContext, tooltipComponents, tooltipFlag);
+	public void appendHoverText(ItemStack stack, TooltipContext tooltipContext, TooltipDisplay display, Consumer<Component> tooltipComponentsAdder, TooltipFlag tooltipFlag) {
+		List<Component> tooltipComponents = TooltipLines.forwarding(tooltipComponentsAdder);
+		super.appendHoverText(stack, tooltipContext, display, tooltipComponentsAdder, tooltipFlag);
 
 		if (stack.has(AllDataComponents.PACKAGE_ADDRESS))
 			tooltipComponents.add(Component.literal("\u2192 " + stack.get(AllDataComponents.PACKAGE_ADDRESS))

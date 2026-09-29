@@ -1,5 +1,6 @@
 package com.simibubi.create.content.logistics.vault;
 
+import com.simibubi.create.foundation.item.BlockEntityItemData;
 import com.simibubi.create.AllBlockEntityTypes;
 import com.simibubi.create.api.connectivity.ConnectivityHandler;
 import com.simibubi.create.content.equipment.symmetryWand.SymmetryWandItem;
@@ -46,15 +47,13 @@ public class ItemVaultItem extends BlockItem {
 		MinecraftServer minecraftserver = level.getServer();
 		if (minecraftserver == null)
 			return false;
-		CustomData blockEntityData = itemStack.get(DataComponents.BLOCK_ENTITY_DATA);
-		if (blockEntityData != null) {
-			CompoundTag nbt = blockEntityData.copyTag();
+		if (itemStack.has(DataComponents.BLOCK_ENTITY_DATA)) {
+			CompoundTag nbt = BlockEntityItemData.copy(itemStack);
 			nbt.remove("Length");
 			nbt.remove("Size");
 			nbt.remove("Controller");
 			nbt.remove("LastKnownPos");
-			BlockEntity.addEntityType(nbt, ((IBE<?>) this.getBlock()).getBlockEntityType());
-			itemStack.set(DataComponents.BLOCK_ENTITY_DATA, CustomData.of(nbt));
+			BlockEntityItemData.set(itemStack, ((IBE<?>) this.getBlock()).getBlockEntityType(), nbt);
 		}
 		return super.updateCustomBlockEntityTag(blockPos, level, player, itemStack, blockState);
 	}

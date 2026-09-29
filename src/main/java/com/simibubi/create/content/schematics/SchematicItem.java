@@ -1,5 +1,8 @@
 package com.simibubi.create.content.schematics;
 
+import java.util.function.Consumer;
+import net.minecraft.world.item.component.TooltipDisplay;
+import com.simibubi.create.foundation.item.TooltipLines;
 import java.io.BufferedInputStream;
 import java.io.DataInputStream;
 import java.io.IOException;
@@ -69,13 +72,14 @@ public class SchematicItem extends Item {
 
 	@Override
 	@OnlyIn(value = Dist.CLIENT)
-	public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flagIn) {
+	public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> tooltipAdder, TooltipFlag flagIn) {
+		List<Component> tooltip = TooltipLines.forwarding(tooltipAdder);
 		if (stack.has(AllDataComponents.SCHEMATIC_FILE)) {
 			tooltip.add(Component.literal(ChatFormatting.GOLD + stack.get(AllDataComponents.SCHEMATIC_FILE)));
 		} else {
 			tooltip.add(CreateLang.translateDirect("schematic.invalid").withStyle(ChatFormatting.RED));
 		}
-		super.appendHoverText(stack, context, tooltip, flagIn);
+		super.appendHoverText(stack, context, display, tooltipAdder, flagIn);
 	}
 
 	public static void writeSize(Level level, ItemStack blueprint) {

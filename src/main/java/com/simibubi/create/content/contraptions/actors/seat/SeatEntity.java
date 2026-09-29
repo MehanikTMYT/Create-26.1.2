@@ -1,5 +1,7 @@
 package com.simibubi.create.content.contraptions.actors.seat;
 
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.server.level.ServerLevel;
 import com.simibubi.create.AllEntityTypes;
 import com.simibubi.create.content.logistics.box.PackageEntity;
 
@@ -122,6 +124,12 @@ public class SeatEntity extends Entity implements IEntityWithComplexSpawn {
 
 	@Override
 	protected void defineSynchedData(SynchedEntityData.Builder builder) {}
+
+	/** PORT(26.1): hurt became abstract hurtServer; seats were never damageable (1.21.1 default returned false). */
+	@Override
+	public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
+		return false;
+	}
 
 	@Override
 	protected void readAdditionalSaveData(net.minecraft.world.level.storage.ValueInput valueInput) {

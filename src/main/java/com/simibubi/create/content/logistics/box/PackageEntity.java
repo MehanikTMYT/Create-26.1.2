@@ -1,5 +1,9 @@
 package com.simibubi.create.content.logistics.box;
 
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.entity.EntitySpawnReason;
+import com.simibubi.create.foundation.utility.ValueIo;
 import java.lang.ref.WeakReference;
 import java.util.Collections;
 import java.util.List;
@@ -84,7 +88,7 @@ public class PackageEntity extends LivingEntity implements IEntityWithComplexSpa
 
 	public static PackageEntity fromDroppedItem(Level world, Entity originalEntity, ItemStack itemstack) {
 		PackageEntity packageEntity = AllEntityTypes.PACKAGE.get()
-			.create(world);
+			.create(world, EntitySpawnReason.TRIGGERED);
 
 		Vec3 position = originalEntity.position();
 		packageEntity.setPos(position);
@@ -102,7 +106,7 @@ public class PackageEntity extends LivingEntity implements IEntityWithComplexSpa
 
 	public static PackageEntity fromItemStack(Level world, Vec3 position, ItemStack itemstack) {
 		PackageEntity packageEntity = AllEntityTypes.PACKAGE.get()
-			.create(world);
+			.create(world, EntitySpawnReason.TRIGGERED);
 		packageEntity.setPos(position);
 		packageEntity.setBox(itemstack);
 		return packageEntity;
@@ -189,9 +193,8 @@ public class PackageEntity extends LivingEntity implements IEntityWithComplexSpa
 	protected void verifyInitialEntity() {
 		if (!(originalEntity instanceof ItemEntity itemEntity))
 			return;
-		CompoundTag nbt = new CompoundTag();
-		itemEntity.addAdditionalSaveData(nbt);
-		if (nbt.getInt("PickupDelay") != 32767) // See: ItemEntity#makeFakeItem
+		CompoundTag nbt = ValueIo.saveWithoutId(itemEntity);
+		if (nbt.getIntOr("PickupDelay", 0) != 32767) // See: ItemEntity#makeFakeItem
 			return;
 		discard();
 	}
@@ -299,7 +302,7 @@ public class PackageEntity extends LivingEntity implements IEntityWithComplexSpa
 	}
 
 	@Override
-	public boolean hurt(DamageSource source, float amount) {
+	public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
 		if (source.getEntity() instanceof Player player && !CommonHooks.onPlayerAttackTarget(player, this))
 			return false;
 
@@ -390,16 +393,19 @@ public class PackageEntity extends LivingEntity implements IEntityWithComplexSpa
 	}
 
 	@Override
-	public void readAdditionalSaveData(CompoundTag compound) {
-		super.readAdditionalSaveData(valueInput);
+	public void readAdditionalSaveData(ValueInput input) {
+		CompoundTag compound = ValueIo.toTag(input);
+		super.readAdditionalSaveData(input);
 		box = com.simibubi.create.foundation.utility.NbtStacks.readOptional(level().registryAccess(), compound.getCompound("Box"));
 		refreshDimensions();
 	}
 
 	@Override
-	public void addAdditionalSaveData(CompoundTag compound) {
-		super.addAdditionalSaveData(valueOutput);
+	public void addAdditionalSaveData(ValueOutput output) {
+		CompoundTag compound = new CompoundTag();
+		super.addAdditionalSaveData(output);
 		compound.put("Box", com.simibubi.create.foundation.utility.NbtStacks.writeOptional(level().registryAccess(), box));
+		ValueIo.store(output, compound);
 	}
 
 	@Override

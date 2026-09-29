@@ -1,5 +1,9 @@
 package com.simibubi.create.content.equipment.potatoCannon;
 
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+import com.simibubi.create.foundation.utility.ValueIo;
+import com.simibubi.create.foundation.utility.ServerEntityOps;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -90,21 +94,24 @@ public class PotatoProjectileEntity extends AbstractHurtingProjectile implements
 	}
 
 	@Override
-	public void readAdditionalSaveData(CompoundTag nbt) {
+	public void readAdditionalSaveData(ValueInput input) {
+		CompoundTag nbt = ValueIo.toTag(input);
 		setItem(com.simibubi.create.foundation.utility.NbtStacks.readOptional(this.registryAccess(), nbt.getCompound("Item")));
 		additionalDamageMult = nbt.getFloatOr("AdditionalDamage", 0.0F);
 		additionalKnockback = nbt.getFloatOr("AdditionalKnockback", 0.0F);
 		recoveryChance = nbt.getFloatOr("Recovery", 0.0F);
-		super.readAdditionalSaveData(valueInput);
+		super.readAdditionalSaveData(input);
 	}
 
 	@Override
-	public void addAdditionalSaveData(CompoundTag nbt) {
+	public void addAdditionalSaveData(ValueOutput output) {
+		CompoundTag nbt = new CompoundTag();
 		nbt.put("Item", com.simibubi.create.foundation.utility.NbtStacks.writeOptional(this.registryAccess(), stack));
 		nbt.putFloat("AdditionalDamage", additionalDamageMult);
 		nbt.putFloat("AdditionalKnockback", additionalKnockback);
 		nbt.putFloat("Recovery", recoveryChance);
-		super.addAdditionalSaveData(valueOutput);
+		super.addAdditionalSaveData(output);
+		ValueIo.store(output, nbt);
 	}
 
 	@Nullable
@@ -137,7 +144,7 @@ public class PotatoProjectileEntity extends AbstractHurtingProjectile implements
 		if (stuckEntity != null) {
 			if (getY() < stuckEntity.getY() - 0.1) {
 				pop(position());
-				kill();
+				ServerEntityOps.kill(this);
 			} else {
 				stuckFallSpeed += 0.007 * type.gravityMultiplier();
 				stuckOffset = stuckOffset.add(0, -stuckFallSpeed, 0);
@@ -213,7 +220,7 @@ public class PotatoProjectileEntity extends AbstractHurtingProjectile implements
 		DamageSource damageSource = causePotatoDamage();
 		if (onServer && !target.hurt(damageSource, damage)) {
 			target.setRemainingFireTicks(k);
-			kill();
+			ServerEntityOps.kill(this);
 			return;
 		}
 
@@ -224,13 +231,13 @@ public class PotatoProjectileEntity extends AbstractHurtingProjectile implements
 			if (random.nextDouble() <= recoveryChance) {
 				recoverItem();
 			} else {
-				spawnAtLocation(type.dropStack());
+				ServerEntityOps.spawnAtLocation(this, type.dropStack());
 			}
 		}
 
 		if (!(target instanceof LivingEntity livingentity)) {
 			playHitSound(level(), position());
-			kill();
+			ServerEntityOps.kill(this);
 			return;
 		}
 
@@ -264,14 +271,14 @@ public class PotatoProjectileEntity extends AbstractHurtingProjectile implements
 		if (type.sticky() && target.isAlive()) {
 			setStuckEntity(target);
 		} else {
-			kill();
+			ServerEntityOps.kill(this);
 		}
 
 	}
 
 	private void recoverItem() {
 		if (!stack.isEmpty())
-			spawnAtLocation(stack.copyWithCount(1));
+			ServerEntityOps.spawnAtLocation(this, stack.copyWithCount(1));
 	}
 
 	public static void playHitSound(Level world, Vec3 location) {
@@ -290,12 +297,12 @@ public class PotatoProjectileEntity extends AbstractHurtingProjectile implements
 			if (random.nextDouble() <= recoveryChance) {
 				recoverItem();
 			} else {
-				spawnAtLocation(getProjectileType().dropStack());
+				ServerEntityOps.spawnAtLocation(this, getProjectileType().dropStack());
 			}
 		}
 
 		super.onHitBlock(ray);
-		kill();
+		ServerEntityOps.kill(this);
 	}
 
 	@Override
@@ -305,7 +312,7 @@ public class PotatoProjectileEntity extends AbstractHurtingProjectile implements
 		if (this.isInvulnerableTo(source))
 			return false;
 		pop(position());
-		kill();
+		ServerEntityOps.kill(this);
 		return true;
 	}
 

@@ -1,5 +1,6 @@
 package com.simibubi.create.content.trains.entity;
 
+import com.simibubi.create.foundation.utility.ValueIo;
 import java.lang.ref.WeakReference;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -483,8 +484,8 @@ public class Carriage {
 			Map<UUID, Integer> mapping = contraption.getSeatMapping();
 			for (Entity passenger : entity.getPassengers())
 				if (mapping.containsKey(passenger.getUUID())) {
-					CompoundTag data = new CompoundTag();
-					if (passenger.saveAsPassenger(data))
+					CompoundTag data = ValueIo.saveAsPassenger(passenger);
+					if (!data.isEmpty())
 						passengerMap.put(mapping.get(passenger.getUUID()), data);
 				}
 		}
@@ -507,10 +508,9 @@ public class Carriage {
 	}
 
 	private void serialize(Entity entity) {
-		serialisedEntity = new CompoundTag();
-		entity.saveAsPassenger(serialisedEntity);
+		serialisedEntity = ValueIo.saveAsPassenger(entity);
 		serialisedEntity.remove("Passengers");
-		serialisedEntity.getCompound("Contraption")
+		serialisedEntity.getCompoundOrEmpty("Contraption")
 			.remove("Passengers");
 	}
 
@@ -765,8 +765,7 @@ public class Carriage {
 					continue;
 				}
 
-				CompoundTag passengerData = new CompoundTag();
-				passenger.saveAsPassenger(passengerData);
+				CompoundTag passengerData = ValueIo.saveAsPassenger(passenger);
 				serialisedPassengers.put(seat, passengerData);
 				passenger.discard();
 			}
@@ -866,8 +865,7 @@ public class Carriage {
 						continue;
 					}
 
-					CompoundTag passengerData = new CompoundTag();
-					passenger.saveAsPassenger(passengerData);
+					CompoundTag passengerData = ValueIo.saveAsPassenger(passenger);
 					serialisedPassengers.put(seat, passengerData);
 				}
 			}

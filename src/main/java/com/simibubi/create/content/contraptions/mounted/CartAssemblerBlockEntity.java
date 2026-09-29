@@ -1,5 +1,6 @@
 package com.simibubi.create.content.contraptions.mounted;
 
+import com.simibubi.create.foundation.utility.ValueIo;
 import java.util.List;
 import java.util.UUID;
 
@@ -164,11 +165,11 @@ public class CartAssemblerBlockEntity extends SmartBlockEntity implements IDispl
 		entity.startRiding(cart);
 
 		if (cart instanceof MinecartFurnace) {
-			CompoundTag nbt = new CompoundTag();
-			if (cart.save(nbt)) {
+			CompoundTag nbt = ValueIo.save(cart);
+			if (!nbt.isEmpty()) {
 				nbt.putDouble("PushZ", 0);
 				nbt.putDouble("PushX", 0);
-				cart.load(nbt);
+				ValueIo.load(cart, nbt);
 			}
 		}
 
@@ -221,11 +222,10 @@ public class CartAssemblerBlockEntity extends SmartBlockEntity implements IDispl
 	protected void disassembleCart(AbstractMinecart cart) {
 		cart.ejectPassengers();
 		if (cart instanceof MinecartFurnace) {
-			CompoundTag nbt = new CompoundTag();
-			cart.saveAsPassenger(nbt);
+			CompoundTag nbt = ValueIo.saveAsPassenger(cart);
 			nbt.putDouble("PushZ", cart.getDeltaMovement().x);
 			nbt.putDouble("PushX", cart.getDeltaMovement().z);
-			cart.load(nbt);
+			ValueIo.load(cart, nbt);
 		}
 	}
 

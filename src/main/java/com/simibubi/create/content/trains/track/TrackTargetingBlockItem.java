@@ -1,5 +1,6 @@
 package com.simibubi.create.content.trains.track;
 
+import com.simibubi.create.foundation.item.BlockEntityItemData;
 import java.util.List;
 import java.util.function.BiConsumer;
 
@@ -144,9 +145,7 @@ public class TrackTargetingBlockItem extends BlockItem {
 
 		blockEntityData.store("TargetTrack", net.minecraft.core.BlockPos.CODEC, selectedPos.subtract(placedPos));
 		blockEntityData.putString("id", BuiltInRegistries.ITEM.getKey(stack.getItem()).toString());
-		BlockEntity.addEntityType(blockEntityData, ((IBE<?>) this.getBlock()).getBlockEntityType());
-
-		stack.set(DataComponents.BLOCK_ENTITY_DATA, CustomData.of(blockEntityData));
+		BlockEntityItemData.set(stack, ((IBE<?>) this.getBlock()).getBlockEntityType(), blockEntityData);
 		stack.remove(AllDataComponents.TRACK_TARGETING_ITEM_SELECTED_POS);
 		stack.remove(AllDataComponents.TRACK_TARGETING_ITEM_SELECTED_DIRECTION);
 		stack.remove(AllDataComponents.TRACK_TARGETING_ITEM_BEZIER);

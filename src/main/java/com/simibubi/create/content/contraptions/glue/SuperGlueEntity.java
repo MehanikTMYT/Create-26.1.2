@@ -1,5 +1,8 @@
 package com.simibubi.create.content.contraptions.glue;
 
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+import com.simibubi.create.foundation.utility.ValueIo;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
@@ -156,7 +159,7 @@ public class SuperGlueEntity extends Entity implements IEntityWithComplexSpawn, 
 	}
 
 	@Override
-	public boolean hurt(DamageSource source, float amount) {
+	public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
 		return false;
 	}
 
@@ -214,13 +217,16 @@ public class SuperGlueEntity extends Entity implements IEntityWithComplexSpawn, 
 	}
 
 	@Override
-	public void addAdditionalSaveData(CompoundTag compound) {
+	public void addAdditionalSaveData(ValueOutput output) {
+		CompoundTag compound = new CompoundTag();
 		Vec3 position = position();
 		writeBoundingBox(compound, getBoundingBox().move(position.scale(-1)));
+		ValueIo.store(output, compound);
 	}
 
 	@Override
-	public void readAdditionalSaveData(CompoundTag compound) {
+	public void readAdditionalSaveData(ValueInput input) {
+		CompoundTag compound = ValueIo.toTag(input);
 		Vec3 position = position();
 		setBoundingBox(readBoundingBox(compound).move(position));
 	}

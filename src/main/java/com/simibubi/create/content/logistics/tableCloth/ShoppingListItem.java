@@ -1,5 +1,8 @@
 package com.simibubi.create.content.logistics.tableCloth;
 
+import java.util.function.Consumer;
+import net.minecraft.world.item.component.TooltipDisplay;
+import com.simibubi.create.foundation.item.TooltipLines;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -127,8 +130,8 @@ public class ShoppingListItem extends Item {
 	}
 
 	@Override
-	public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltipComponents,
-								TooltipFlag tooltipFlag) {
+	public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> tooltipComponentsAdder, TooltipFlag tooltipFlag) {
+		List<Component> tooltipComponents = TooltipLines.forwarding(tooltipComponentsAdder);
 		ShoppingList list = getList(stack);
 
 		if (list != null) {
