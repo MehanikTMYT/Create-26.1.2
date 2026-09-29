@@ -112,8 +112,8 @@ public abstract class SequencedAssemblySubCategory {
 					.addIngredients(recipe.getRecipe().getIngredients().get(1));
 
 			if (recipe.getAsAssemblyRecipe() instanceof DeployerApplicationRecipe deployerRecipe && deployerRecipe.shouldKeepHeldItem()) {
-				slot.addTooltipCallback(
-						(recipeSlotView, tooltip) -> tooltip.add(1, CreateLang.translateDirect("recipe.deploying.not_consumed").withStyle(ChatFormatting.GOLD))
+				slot.addRichTooltipCallback(
+						(recipeSlotView, tooltip) -> CreateRecipeCategory.insertTooltipAfterName(tooltip, CreateLang.translateDirect("recipe.deploying.not_consumed").withStyle(ChatFormatting.GOLD))
 				);
 			}
 		}

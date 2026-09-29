@@ -34,6 +34,8 @@ import com.simibubi.create.foundation.utility.CreateLang;
 
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
 import mezz.jei.api.gui.builder.IRecipeSlotBuilder;
+import mezz.jei.api.gui.builder.ITooltipBuilder;
+import com.mojang.datafixers.util.Either;
 import mezz.jei.api.gui.drawable.IDrawable;
 import mezz.jei.api.gui.ingredient.IRecipeSlotRichTooltipCallback;
 import mezz.jei.api.gui.ingredient.IRecipeSlotView;
@@ -95,6 +97,16 @@ public abstract class CreateRecipeCategory<T extends Recipe<?>> implements IReci
 	}
 
 	@Override
+	public int getWidth() {
+		return background.getWidth();
+	}
+
+	@Override
+	public int getHeight() {
+		return background.getHeight();
+	}
+
+	// Internal layout helper; JEI now takes dimensions and drawing separately.
 	public IDrawable getBackground() {
 		return background;
 	}
@@ -111,12 +123,13 @@ public abstract class CreateRecipeCategory<T extends Recipe<?>> implements IReci
 
 	@Override
 	public void draw(RecipeHolder<T> holder, IRecipeSlotsView recipeSlotsView, GuiGraphicsExtractor gui, double mouseX, double mouseY) {
+		background.draw(gui, 0, 0);
 		draw(holder.value(), recipeSlotsView, gui, mouseX, mouseY);
 	}
 
 	@Override
-	public List<Component> getTooltipStrings(RecipeHolder<T> holder, IRecipeSlotsView recipeSlotsView, double mouseX, double mouseY) {
-		return getTooltipStrings(holder.value(), recipeSlotsView, mouseX, mouseY);
+	public void getTooltip(ITooltipBuilder tooltip, RecipeHolder<T> holder, IRecipeSlotsView recipeSlotsView, double mouseX, double mouseY) {
+		tooltip.addAll(getTooltipStrings(holder.value(), recipeSlotsView, mouseX, mouseY));
 	}
 
 	protected abstract void setRecipe(IRecipeLayoutBuilder builder, T recipe, IFocusGroup focuses);
@@ -163,29 +176,26 @@ public abstract class CreateRecipeCategory<T extends Recipe<?>> implements IReci
 		};
 	}
 
-	@SuppressWarnings("removal") // see below
 	public static IRecipeSlotBuilder addFluidSlot(IRecipeLayoutBuilder builder, int x, int y, SizedFluidIngredient ingredient) {
 		int amount = ingredient.amount();
 		return builder.addSlot(RecipeIngredientRole.INPUT, x, y)
 			.setBackground(getRenderedSlot(), -1, -1)
 			.addIngredients(NeoForgeTypes.FLUID_STACK, Arrays.asList(FluidHelper.stacks(ingredient)))
 			.setFluidRenderer(amount, false, 16, 16) // make fluid take up the full slot
-			.addTooltipCallback(CreateRecipeCategory::addPotionTooltip);
+			.addRichTooltipCallback(CreateRecipeCategory::addPotionTooltip);
 	}
 
-	@SuppressWarnings("removal") // see below
 	public static IRecipeSlotBuilder addFluidSlot(IRecipeLayoutBuilder builder, int x, int y, FluidStack stack) {
 		return builder.addSlot(RecipeIngredientRole.OUTPUT, x, y)
 			.setBackground(getRenderedSlot(), -1, -1)
 			.addIngredient(NeoForgeTypes.FLUID_STACK, stack)
 			.setFluidRenderer(stack.getAmount(), false, 16, 16) // make fluid take up the full slot
-			.addTooltipCallback(CreateRecipeCategory::addPotionTooltip);
+			.addRichTooltipCallback(CreateRecipeCategory::addPotionTooltip);
 	}
 
-	// IRecipeSlotTooltipCallback is deprecated, but the replacement requires that all tooltip lines
-	// get added to the bottom. This looks terrible for potion fluids, and doesn't match how potion items look.
-	// https://github.com/mezz/JustEnoughItems/issues/3931
-	private static void addPotionTooltip(IRecipeSlotView view, List<Component> tooltip) {
+	// JEI 29 exposes mutable rich-tooltip lines, so effects can still follow the name,
+	// before the mod name and other details, without discarding ingredient or image metadata.
+	private static void addPotionTooltip(IRecipeSlotView view, ITooltipBuilder tooltip) {
 		Optional<FluidStack> displayed = view.getDisplayedIngredient(NeoForgeTypes.FLUID_STACK);
 		if (displayed.isEmpty())
 			return;
@@ -196,8 +206,18 @@ public abstract class CreateRecipeCategory<T extends Recipe<?>> implements IReci
 			List<Component> potionTooltip = new ArrayList<>();
 			PotionFluidHandler.addPotionTooltip(fluidStack, potionTooltip::add, 1);
 			// append after item name
-			tooltip.addAll(1, potionTooltip.stream().toList());
+			insertTooltipAfterName(tooltip, potionTooltip);
 		}
+	}
+
+	public static void insertTooltipAfterName(ITooltipBuilder tooltip, Component line) {
+		insertTooltipAfterName(tooltip, List.of(line));
+	}
+
+	private static void insertTooltipAfterName(ITooltipBuilder tooltip, List<Component> lines) {
+		int index = Math.min(1, tooltip.getLines().size());
+		for (Component line : lines)
+			tooltip.getLines().add(index++, Either.left(line));
 	}
 
 	protected static IDrawable asDrawable(AllGuiTextures texture) {
