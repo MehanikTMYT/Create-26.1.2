@@ -13,7 +13,6 @@ import net.createmod.catnip.api.data.codec.stream.CatnipStreamCodecBuilders;
 import net.createmod.catnip.api.lang.Lang;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.resources.Identifier;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.item.alchemy.Potion;
@@ -80,8 +79,8 @@ public class PotionFluid extends VirtualFluid {
 
 	public static class PotionFluidType extends TintedFluidType {
 
-		public PotionFluidType(net.neoforged.neoforge.fluids.FluidType.Properties properties, Identifier stillTexture, Identifier flowingTexture) {
-			super(properties, stillTexture, flowingTexture);
+		public PotionFluidType(net.neoforged.neoforge.fluids.FluidType.Properties properties) {
+			super(properties);
 		}
 
 		@Override

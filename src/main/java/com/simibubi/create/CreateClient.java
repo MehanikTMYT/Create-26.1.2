@@ -1,5 +1,8 @@
 package com.simibubi.create;
 
+import org.joml.Vector3f;
+import org.joml.Vector4f;
+
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.simibubi.create.compat.Mods;
 import com.simibubi.create.compat.ftb.FTBIntegration;
@@ -33,6 +36,10 @@ import net.createmod.catnip.api.client.render.SuperByteBufferCache;
 import net.createmod.ponder.api.client.PonderIndex;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.Camera;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.renderer.fog.FogData;
+import net.minecraft.client.renderer.fog.environment.FogEnvironment;
 import net.minecraft.client.renderer.block.FluidModel;
 import net.minecraft.client.resources.model.sprite.Material;
 import net.minecraft.core.Direction;
@@ -48,6 +55,8 @@ import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.RegisterFluidModelsEvent;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
+import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
 
 @Mod(value = Create.ID, dist = Dist.CLIENT)
 public class CreateClient {
@@ -77,6 +86,7 @@ public class CreateClient {
 
 		modEventBus.addListener(CreateClient::clientInit);
 		modEventBus.addListener(CreateClient::registerFluidModels);
+		modEventBus.addListener(CreateClient::registerFluidExtensions);
 		modEventBus.addListener(AllParticleTypes::registerFactories);
 
 		AllInstanceTypes.init();
@@ -89,6 +99,33 @@ public class CreateClient {
 		Mods.FTBLIBRARY.executeIfInstalled(() -> () -> FTBIntegration.init(modEventBus, neoEventBus));
 		Mods.SODIUM.executeIfInstalled(() -> () -> SodiumCompat.init(neoEventBus));
 		PojavChecker.init();
+	}
+
+	// FluidType.initializeClient was removed. Register fog hooks on the client mod bus so they are
+	// actually invoked; source and flowing fluids share a FluidType and need only one registration.
+	private static void registerFluidExtensions(RegisterClientExtensionsEvent event) {
+		for (var entry : java.util.List.of(AllFluids.POTION, AllFluids.HONEY, AllFluids.CHOCOLATE)) {
+			AllFluids.TintedFluidType type = (AllFluids.TintedFluidType) entry.get().getFluidType();
+			event.registerFluidType(new IClientFluidTypeExtensions() {
+				@Override
+				public void modifyFogColor(Camera camera, float partialTick, ClientLevel level, int renderDistance,
+					float darkenWorldAmount, Vector4f fluidFogColor) {
+					Vector3f color = type.getCustomFogColor();
+					if (color != null)
+						fluidFogColor.set(color.x(), color.y(), color.z(), 1f);
+				}
+
+				@Override
+				public void modifyFogRender(Camera camera, FogEnvironment environment, float renderDistance,
+					float partialTick, FogData fogData) {
+					float modifier = type.getFogDistanceModifier();
+					if (modifier != 1f) {
+						fogData.environmentalStart = -8f;
+						fogData.environmentalEnd = 96f * modifier;
+					}
+				}
+			}, type);
+		}
 	}
 
 	private static void registerFluidModels(RegisterFluidModelsEvent event) {
