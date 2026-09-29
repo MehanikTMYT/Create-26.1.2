@@ -52,7 +52,7 @@ public abstract class CargoThresholdCondition extends LazyTickedScheduleConditio
 
 	@Override
 	public boolean lazyTickCompletion(Level level, Train train, CompoundTag context) {
-		int lastChecked = context.contains("LastChecked") ? context.getInt("LastChecked") : -1;
+		int lastChecked = context.getIntOr("LastChecked", -1);
 		int status = 0;
 		for (Carriage carriage : train.carriages)
 			status += carriage.storage.getVersion();

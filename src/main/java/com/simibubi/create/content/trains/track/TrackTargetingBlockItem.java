@@ -138,8 +138,8 @@ public class TrackTargetingBlockItem extends BlockItem {
 				stack.get(AllDataComponents.TRACK_TARGETING_ITEM_BEZIER);
 			CompoundTag bezierNbt = new CompoundTag();
 			bezierNbt.putInt("Segment", bezierTrackPointLocation.segment());
-			bezierNbt.put("Key", net.minecraft.core.BlockPos.CODEC.encodeStart(net.minecraft.nbt.NbtOps.INSTANCE, bezierTrackPointLocation.curveTarget().getOrThrow()
-				.subtract(placedPos)));
+			bezierNbt.store("Key", net.minecraft.core.BlockPos.CODEC, bezierTrackPointLocation.curveTarget()
+				.subtract(placedPos));
 			blockEntityData.put("Bezier", bezierNbt);
 		}
 

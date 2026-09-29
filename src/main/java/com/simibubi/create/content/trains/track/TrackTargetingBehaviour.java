@@ -92,8 +92,8 @@ public class TrackTargetingBehaviour<T extends TrackEdgePoint> extends BlockEnti
 		if (targetBezier != null) {
 			CompoundTag bezierNbt = new CompoundTag();
 			bezierNbt.putInt("Segment", targetBezier.segment());
-			bezierNbt.put("Key", net.minecraft.core.BlockPos.CODEC.encodeStart(net.minecraft.nbt.NbtOps.INSTANCE, targetBezier.curveTarget().getOrThrow()
-				.subtract(getPos())));
+			bezierNbt.store("Key", net.minecraft.core.BlockPos.CODEC, targetBezier.curveTarget()
+				.subtract(getPos()));
 			nbt.put("Bezier", bezierNbt);
 		}
 		super.write(nbt, registries, clientPacket);

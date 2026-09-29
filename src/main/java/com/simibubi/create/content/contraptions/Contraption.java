@@ -1002,13 +1002,13 @@ public abstract class Contraption {
 															 HashMapPalette<BlockState> palette) {
 		return new StructureBlockInfo(BlockPos.of(blockListEntry.getLongOr("Pos", 0L)),
 			Objects.requireNonNull(palette.valueFor(blockListEntry.getIntOr("State", 0))),
-			blockListEntry.contains("Data") ? blockListEntry.getCompound("Data") : null);
+			blockListEntry.getCompound("Data").orElse(null));
 	}
 
 	private static StructureBlockInfo legacyReadStructureBlockInfo(CompoundTag blockListEntry, HolderGetter<Block> holderGetter) {
 		return new StructureBlockInfo(NBTHelper.readBlockPos(blockListEntry, "Pos"),
 			NbtUtils.readBlockState(holderGetter, blockListEntry.getCompoundOrEmpty("Block")),
-			blockListEntry.contains("Data") ? blockListEntry.getCompound("Data") : null);
+			blockListEntry.getCompound("Data").orElse(null));
 	}
 
 	public void removeBlocksFromWorld(Level world, BlockPos offset) {
@@ -1230,7 +1230,7 @@ public abstract class Contraption {
 	protected void translateMultiblockControllers(StructureTransform transform) {
 		if (transform.rotationAxis != null && transform.rotationAxis != Axis.Y && transform.rotation != Rotation.NONE) {
 			capturedMultiblocks.values().forEach(info -> {
-				info.nbt().put("LastKnownPos", net.minecraft.core.BlockPos.CODEC.encodeStart(net.minecraft.nbt.NbtOps.INSTANCE, BlockPos.ZERO.below(Integer.MAX_VALUE - 1).getOrThrow()));
+				info.nbt().store("LastKnownPos", BlockPos.CODEC, BlockPos.ZERO.below(Integer.MAX_VALUE - 1));
 			});
 			return;
 		}

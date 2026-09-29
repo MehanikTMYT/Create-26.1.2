@@ -30,7 +30,7 @@ public class ConversionRecipe extends StandardProcessingRecipe<RecipeWrapper> {
 		Identifier recipeId = Create.asResource("conversion_" + counter++);
 		ResourceKey<Recipe<?>> recipeKey = ResourceKey.create(Registries.RECIPE, recipeId);
 		ConversionRecipe recipe = new Builder<>(ConversionRecipe::new, recipeId)
-			.withItemIngredients(Ingredient.of(from))
+			.withItemIngredients(Ingredient.of(from.getItem()))
 			.withSingleItemOutput(to)
 			.build();
 		return new RecipeHolder<>(recipeKey, recipe);

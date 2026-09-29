@@ -64,7 +64,7 @@ public class LogStrippingFakeRecipes {
 		Identifier id = Identifier.fromNamespaceAndPath(rn.getNamespace(), rn.getPath() + "_via_vanilla_stripping");
 		ManualApplicationRecipe recipe = new ItemApplicationRecipe.Builder<>(ManualApplicationRecipe::new, id)
 				.require(fromItem)
-				.require(Ingredient.of(axe))
+				.require(Ingredient.of(axe.getItem()))
 				.output(toItem)
 				.build();
 
