@@ -80,7 +80,7 @@ public class PotatoProjectileEntity extends AbstractHurtingProjectile implements
 	public void setEnchantmentEffectsFromCannon(ItemStack cannon) {
 		Registry<Enchantment> enchantmentRegistry = registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
 
-		int recovery = cannon.getEnchantmentLevel(enchantmentRegistry.getHolderOrThrow(AllEnchantments.POTATO_RECOVERY));
+		int recovery = cannon.getEnchantmentLevel(enchantmentRegistry.getOrThrow(AllEnchantments.POTATO_RECOVERY));
 
 		if (recovery > 0)
 			recoveryChance = .125f + recovery * .125f;

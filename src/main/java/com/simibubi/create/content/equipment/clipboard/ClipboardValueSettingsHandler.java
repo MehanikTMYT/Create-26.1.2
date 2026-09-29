@@ -75,7 +75,7 @@ public class ClipboardValueSettingsHandler {
 			return;
 
 		VertexConsumer vb = event.getMultiBufferSource()
-			.getBuffer(RenderType.lines());
+			.getBuffer(net.minecraft.client.renderer.rendertype.RenderTypes.lines());
 		Vec3 camPos = event.getCamera()
 			.getPosition();
 

@@ -699,7 +699,7 @@ public class AllBlocks {
 				.noOcclusion()
 				.noLootTable()
 				.air()
-				.noCollission()
+				.noCollision()
 				.pushReaction(PushReaction.BLOCK))
 			.blockstate(CreateBlockstateProvider.of((c, p) -> p.getVariantBuilder(c.get())
 				.forAllStatesExcept(BlockStateGen.mapToAir(p), CrushingWheelControllerBlock.FACING)))
@@ -1605,7 +1605,7 @@ public class AllBlocks {
 
 	public static final BlockEntry<FakeTrackBlock> FAKE_TRACK = REGISTRATE.block("fake_track", FakeTrackBlock::new)
 		.properties(p -> p.mapColor(MapColor.METAL)
-			.noCollission()
+			.noCollision()
 			.noOcclusion()
 			.replaceable())
 		.blockstate(CreateBlockstateProvider.of((c, p) -> p.simpleBlock(c.get(), p.models()
