@@ -372,6 +372,9 @@ tasks.register("serializationTest", Test) {
     group = "verification"
     testClassesDirs = sourceSets.serializationTest.output.classesDirs
     classpath = sourceSets.serializationTest.runtimeClasspath
+    // Source ledgers read production files directly, including files outside this source set.
+    inputs.files(fileTree("src/main/java") { include "**/*.java" })
+        .withPropertyName("ledgerSources").withPathSensitivity(PathSensitivity.RELATIVE)
     useJUnitPlatform()
     testLogging { events "passed", "failed", "skipped" }
 }
