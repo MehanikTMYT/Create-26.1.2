@@ -1,5 +1,6 @@
 package com.simibubi.create.content.kinetics.gauge;
 
+import com.simibubi.create.foundation.utility.CreateLangBuilder;
 import java.util.List;
 
 import com.simibubi.create.AllBlockEntityTypes;
@@ -124,7 +125,7 @@ public class StressGaugeBlockEntity extends GaugeBlockEntity {
 			double remainingCapacity = capacity - getNetworkStress();
 
 			LangBuilder su = CreateLang.translate("generic.unit.stress");
-			LangBuilder stressTip = CreateLang.number(remainingCapacity)
+			CreateLangBuilder stressTip = CreateLang.number(remainingCapacity)
 				.add(su)
 				.style(StressImpact.of(stressFraction)
 					.getRelativeColor());

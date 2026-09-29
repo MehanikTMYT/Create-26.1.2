@@ -1,5 +1,9 @@
 package com.simibubi.create.content.contraptions;
 
+import com.simibubi.create.foundation.utility.ValueIo;
+import net.minecraft.core.UUIDUtil;
+import net.minecraft.world.entity.ai.village.poi.PoiRecord;
+import com.simibubi.create.foundation.utility.CreateNBTHelper;
 import static com.simibubi.create.content.contraptions.piston.MechanicalPistonBlock.isExtensionPole;
 import static com.simibubi.create.content.contraptions.piston.MechanicalPistonBlock.isPistonHead;
 
@@ -96,7 +100,6 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.nbt.Tag;
-import net.minecraft.network.protocol.game.DebugPackets;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
@@ -765,7 +768,7 @@ public abstract class Contraption {
 				getActors().add(MutablePair.of(info, context));
 			});
 
-		disabledActors = NBTHelper.readItemList(nbt.getListOrEmpty("DisabledActors"), world.registryAccess());
+		disabledActors = CreateNBTHelper.readItemList(nbt.getListOrEmpty("DisabledActors"), world.registryAccess());
 		for (ItemStack stack : disabledActors)
 			setActorsActive(stack, false);
 
@@ -780,11 +783,11 @@ public abstract class Contraption {
 
 		seatMapping.clear();
 		NBTHelper.iterateCompoundList(nbt.getListOrEmpty("Passengers"),
-			c -> seatMapping.put(NbtUtils.loadUUID(NBTHelper.getINBT(c, "Id")), c.getInt("Seat")));
+			c -> seatMapping.put(c.read("Id", UUIDUtil.CODEC).orElseThrow(), c.getIntOr("Seat", 0)));
 
 		stabilizedSubContraptions.clear();
 		NBTHelper.iterateCompoundList(nbt.getListOrEmpty("SubContraptions"),
-			c -> stabilizedSubContraptions.put(c.read("Id", net.minecraft.core.UUIDUtil.CODEC).orElseThrow(() -> new IllegalStateException("missing uuid: " + "Id")), BlockFace.fromNBT(c.getCompoundOrEmpty("Location"))));
+			c -> stabilizedSubContraptions.put(c.read("Id", net.minecraft.core.UUIDUtil.CODEC).orElseThrow(() -> new IllegalStateException("missing uuid: " + "Id")), CreateNBTHelper.readBlockFace(c.getCompoundOrEmpty("Location"))));
 
 		interactors.clear();
 		NBTHelper.iterateCompoundList(nbt.getListOrEmpty("Interactors"), c -> {
@@ -798,7 +801,7 @@ public abstract class Contraption {
 		});
 
 		if (nbt.contains("BoundsFront"))
-			bounds = NBTHelper.readAABB(nbt.getListOrEmpty("BoundsFront"));
+			bounds = CreateNBTHelper.readAABB(nbt.getListOrEmpty("BoundsFront"));
 
 		stalled = nbt.getBooleanOr("Stalled", false);
 		hasUniversalCreativeCrate = nbt.getBooleanOr("BottomlessSupply", false);
@@ -841,7 +844,7 @@ public abstract class Contraption {
 			actorsNBT.add(compound);
 		}
 
-		ListTag disabledActorsNBT = NBTHelper.writeItemList(disabledActors, registries);
+		ListTag disabledActorsNBT = CreateNBTHelper.writeItemList(disabledActors, registries);
 
 		ListTag superglueNBT = new ListTag();
 		if (!spawnPacket) {
@@ -868,7 +871,7 @@ public abstract class Contraption {
 		}));
 		nbt.put("Passengers", NBTHelper.writeCompoundList(getSeatMapping().entrySet(), e -> {
 			CompoundTag tag = new CompoundTag();
-			tag.put("Id", NbtUtils.createUUID(e.getKey()));
+			tag.store("Id", UUIDUtil.CODEC, e.getKey());
 			tag.putInt("Seat", e.getValue());
 			return tag;
 		}));
@@ -876,8 +879,7 @@ public abstract class Contraption {
 		nbt.put("SubContraptions", NBTHelper.writeCompoundList(stabilizedSubContraptions.entrySet(), e -> {
 			CompoundTag tag = new CompoundTag();
 			tag.store("Id", net.minecraft.core.UUIDUtil.CODEC, e.getKey());
-			tag.put("Location", e.getValue()
-				.serializeNBT());
+			tag.put("Location", CreateNBTHelper.writeBlockFace(e.getValue()));
 			return tag;
 		}));
 
@@ -892,7 +894,7 @@ public abstract class Contraption {
 		nbt.putBoolean("BottomlessSupply", hasUniversalCreativeCrate);
 
 		if (bounds != null) {
-			ListTag bb = NBTHelper.writeAABB(bounds);
+			ListTag bb = CreateNBTHelper.writeAABB(bounds);
 			nbt.put("BoundsFront", bb);
 		}
 
@@ -1000,13 +1002,13 @@ public abstract class Contraption {
 															 HashMapPalette<BlockState> palette) {
 		return new StructureBlockInfo(BlockPos.of(blockListEntry.getLongOr("Pos", 0L)),
 			Objects.requireNonNull(palette.valueFor(blockListEntry.getIntOr("State", 0))),
-			blockListEntry.contains("Data") ? blockListEntry.getCompound("Data") : null);
+			blockListEntry.getCompound("Data").orElse(null));
 	}
 
 	private static StructureBlockInfo legacyReadStructureBlockInfo(CompoundTag blockListEntry, HolderGetter<Block> holderGetter) {
 		return new StructureBlockInfo(NBTHelper.readBlockPos(blockListEntry, "Pos"),
 			NbtUtils.readBlockState(holderGetter, blockListEntry.getCompoundOrEmpty("Block")),
-			blockListEntry.contains("Data") ? blockListEntry.getCompound("Data") : null);
+			blockListEntry.getCompound("Data").orElse(null));
 	}
 
 	public void removeBlocksFromWorld(Level world, BlockPos offset) {
@@ -1089,9 +1091,13 @@ public abstract class Contraption {
 				.ifPresent(poiType -> {
 					world.getServer()
 						.execute(() -> {
-							serverWorld.getPoiManager()
+							// PORT(26.1): mirrors ServerLevel#updatePOIOnBlockStateChange; the debug hook is now
+							// the level's debug synchronizer instead of DebugPackets.
+							PoiRecord record = serverWorld.getPoiManager()
 								.add(add, poiType);
-							DebugPackets.sendPoiAddedPacket(serverWorld, add);
+							if (record != null)
+								serverWorld.debugSynchronizers()
+									.registerPoi(record);
 						});
 				});
 
@@ -1131,7 +1137,7 @@ public abstract class Contraption {
 					.isEmpty()
 					&& !blockState.getCollisionShape(world, targetPos)
 					.isEmpty())) {
-					if (targetPos.getY() == world.getMinBuildHeight())
+					if (targetPos.getY() == world.getMinY())
 						targetPos = targetPos.above();
 					world.levelEvent(LevelEvent.PARTICLES_DESTROY_BLOCK, targetPos, Block.getId(state));
 					if (shouldDropBlocks) {
@@ -1194,7 +1200,7 @@ public abstract class Contraption {
 						}
 					}
 
-					blockEntity.loadWithComponents(tag, world.registryAccess());
+					blockEntity.loadWithComponents(ValueIo.input(world.registryAccess(), tag));
 				}
 
 				storage.unmount(world, block, targetPos, blockEntity);
@@ -1224,7 +1230,7 @@ public abstract class Contraption {
 	protected void translateMultiblockControllers(StructureTransform transform) {
 		if (transform.rotationAxis != null && transform.rotationAxis != Axis.Y && transform.rotation != Rotation.NONE) {
 			capturedMultiblocks.values().forEach(info -> {
-				info.nbt().put("LastKnownPos", net.minecraft.core.BlockPos.CODEC.encodeStart(net.minecraft.nbt.NbtOps.INSTANCE, BlockPos.ZERO.below(Integer.MAX_VALUE - 1).getOrThrow()));
+				info.nbt().store("LastKnownPos", BlockPos.CODEC, BlockPos.ZERO.below(Integer.MAX_VALUE - 1));
 			});
 			return;
 		}

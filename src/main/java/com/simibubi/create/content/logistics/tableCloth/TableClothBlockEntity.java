@@ -1,5 +1,6 @@
 package com.simibubi.create.content.logistics.tableCloth;
 
+import com.simibubi.create.foundation.utility.CreateNBTHelper;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -116,7 +117,7 @@ public class TableClothBlockEntity extends SmartBlockEntity implements Transform
 
 	public void notifyShopUpdate() {
 		if (level instanceof ServerLevel serverLevel)
-			CatnipServices.NETWORK.sendToClientsTrackingChunk(serverLevel, new ChunkPos(worldPosition), new ShopUpdatePacket(worldPosition));
+			CatnipServices.NETWORK.sendToClientsTrackingChunk(serverLevel, ChunkPos.containing(worldPosition), new ShopUpdatePacket(worldPosition));
 	}
 
 	@Override
@@ -159,7 +160,7 @@ public class TableClothBlockEntity extends SmartBlockEntity implements Transform
 				level.setBlock(worldPosition, getBlockState().setValue(TableClothBlock.HAS_BE, false), Block.UPDATE_ALL);
 				level.removeBlockEntity(worldPosition);
 				if (level instanceof ServerLevel serverLevel)
-					CatnipServices.NETWORK.sendToClientsTrackingChunk(serverLevel, new ChunkPos(worldPosition), new RemoveBlockEntityPacket(worldPosition));
+					CatnipServices.NETWORK.sendToClientsTrackingChunk(serverLevel, ChunkPos.containing(worldPosition), new RemoveBlockEntityPacket(worldPosition));
 			} else
 				notifyUpdate();
 
@@ -335,7 +336,7 @@ public class TableClothBlockEntity extends SmartBlockEntity implements Transform
 	@Override
 	protected void write(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
 		super.write(tag, registries, clientPacket);
-		tag.put("Items", NBTHelper.writeItemList(manuallyAddedItems, registries));
+		tag.put("Items", CreateNBTHelper.writeItemList(manuallyAddedItems, registries));
 		tag.putInt("Facing", facing.get2DDataValue());
 		tag.put("RequestData", CatnipCodecUtils.encode(AutoRequestData.CODEC, registries, requestData).orElseThrow());
 		if (owner != null)
@@ -345,11 +346,11 @@ public class TableClothBlockEntity extends SmartBlockEntity implements Transform
 	@Override
 	protected void read(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
 		super.read(tag, registries, clientPacket);
-		manuallyAddedItems = NBTHelper.readItemList(tag.getListOrEmpty("Items"), registries);
+		manuallyAddedItems = CreateNBTHelper.readItemList(tag.getListOrEmpty("Items"), registries);
 		requestData = CatnipCodecUtils.decode(AutoRequestData.CODEC, registries, tag.get("RequestData"))
 			.orElse(new AutoRequestData());
 		owner = tag.contains("OwnerUUID") ? tag.read("OwnerUUID", net.minecraft.core.UUIDUtil.CODEC).orElseThrow(() -> new IllegalStateException("missing uuid: " + "OwnerUUID")) : null;
-		facing = Direction.from2DDataValue(Mth.positiveModulo(tag.getInt("Facing"), 4));
+		facing = Direction.from2DDataValue(Mth.positiveModulo(tag.getIntOr("Facing", 0), 4));
 	}
 
 	@Override

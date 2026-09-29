@@ -1,5 +1,6 @@
 package com.simibubi.create.content.schematics.cannon;
 
+import com.simibubi.create.foundation.utility.ValueIo;
 import com.simibubi.create.AllMenuTypes;
 import com.simibubi.create.foundation.gui.menu.MenuBase;
 
@@ -34,7 +35,7 @@ public class SchematicannonMenu extends MenuBase<SchematicannonBlockEntity> {
 		ClientLevel world = Minecraft.getInstance().level;
 		BlockEntity blockEntity = world.getBlockEntity(extraData.readBlockPos());
 		if (blockEntity instanceof SchematicannonBlockEntity schematicannon) {
-			schematicannon.readClient(extraData.readNbt(), extraData.registryAccess());
+			schematicannon.readClient(ValueIo.input(extraData.registryAccess(), extraData.readNbt()));
 			return schematicannon;
 		}
 		return null;

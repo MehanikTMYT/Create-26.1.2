@@ -52,7 +52,7 @@ public class PoweredShaftBlock extends AbstractShaftBlock {
 		if (player.isShiftKeyDown() || !player.mayBuild())
 			return InteractionResult.TRY_WITH_EMPTY_HAND;
 
-		IPlacementHelper helper = PlacementHelpers.get(ShaftBlock.placementHelperId);
+		IPlacementHelper helper = ShaftBlock.PLACEMENT_HELPER;
 		if (helper.matchesItem(stack))
 			return helper.getOffset(player, level, state, pos, hitResult)
 				.placeInWorld(level, (BlockItem) stack.getItem(), player, hand, hitResult);
@@ -62,7 +62,7 @@ public class PoweredShaftBlock extends AbstractShaftBlock {
 
 	@Override
 	public RenderShape getRenderShape(BlockState pState) {
-		return RenderShape.ENTITYBLOCK_ANIMATED;
+		return RenderShape.INVISIBLE;
 	}
 
 	@Override
@@ -74,7 +74,7 @@ public class PoweredShaftBlock extends AbstractShaftBlock {
 	}
 
 	@Override
-	public ItemStack getCloneItemStack(BlockState state, HitResult target, LevelReader level, BlockPos pos, Player player) {
+	public ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state, boolean includeData, Player player) {
 		return AllBlocks.SHAFT.asStack();
 	}
 

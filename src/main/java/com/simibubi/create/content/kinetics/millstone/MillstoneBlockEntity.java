@@ -1,5 +1,7 @@
 package com.simibubi.create.content.kinetics.millstone;
 
+import com.simibubi.create.foundation.utility.ValueIo;
+import com.simibubi.create.foundation.capability.CreateCapabilities;
 import java.util.List;
 import java.util.Optional;
 
@@ -55,9 +57,9 @@ public class MillstoneBlockEntity extends KineticBlockEntity implements Clearabl
 
 	public static void registerCapabilities(RegisterCapabilitiesEvent event) {
 		event.registerBlockEntity(
-				Capabilities.ItemHandler.BLOCK,
+				Capabilities.Item.BLOCK,
 				AllBlockEntityTypes.MILLSTONE.get(),
-				(be, context) -> be.capability
+				(be, context) -> CreateCapabilities.items(be.capability)
 		);
 	}
 
@@ -158,7 +160,7 @@ public class MillstoneBlockEntity extends KineticBlockEntity implements Clearabl
 		}
 
 		ItemStack stackInSlot = inputInv.getStackInSlot(0);
-		ItemStack craftingRemainingItem = stackInSlot.getCraftingRemainingItem();
+		ItemStack craftingRemainingItem = ItemHelper.craftingRemainder(stackInSlot);
 		stackInSlot.shrink(1);
 		inputInv.setStackInSlot(0, stackInSlot);
 		lastRecipe.rollResults(level.getRandom())
@@ -177,7 +179,7 @@ public class MillstoneBlockEntity extends KineticBlockEntity implements Clearabl
 		if (stackInSlot.isEmpty())
 			return;
 
-		ItemParticleOption data = new ItemParticleOption(ParticleTypes.ITEM, stackInSlot);
+		ItemParticleOption data = ItemHelper.itemParticle(stackInSlot);
 		float angle = level.getRandom().nextFloat() * 360;
 		Vec3 offset = new Vec3(0, 0, 0.5f);
 		offset = VecHelper.rotate(offset, angle, Axis.Y);
@@ -191,16 +193,16 @@ public class MillstoneBlockEntity extends KineticBlockEntity implements Clearabl
 	@Override
 	public void write(CompoundTag compound, HolderLookup.Provider registries, boolean clientPacket) {
 		compound.putInt("Timer", timer);
-		compound.put("InputInventory", inputInv.serializeNBT(registries));
-		compound.put("OutputInventory", outputInv.serializeNBT(registries));
+		compound.put("InputInventory", ValueIo.write(inputInv, registries));
+		compound.put("OutputInventory", ValueIo.write(outputInv, registries));
 		super.write(compound, registries, clientPacket);
 	}
 
 	@Override
 	protected void read(CompoundTag compound, HolderLookup.Provider registries, boolean clientPacket) {
 		timer = compound.getIntOr("Timer", 0);
-		inputInv.deserializeNBT(registries, compound.getCompound("InputInventory"));
-		outputInv.deserializeNBT(registries, compound.getCompound("OutputInventory"));
+		ValueIo.read(inputInv, registries, compound.getCompoundOrEmpty("InputInventory"));
+		ValueIo.read(outputInv, registries, compound.getCompoundOrEmpty("OutputInventory"));
 		super.read(compound, registries, clientPacket);
 	}
 

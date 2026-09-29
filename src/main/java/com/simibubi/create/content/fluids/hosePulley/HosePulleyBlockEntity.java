@@ -1,5 +1,7 @@
 package com.simibubi.create.content.fluids.hosePulley;
 
+import com.simibubi.create.foundation.utility.ValueIo;
+import com.simibubi.create.foundation.capability.CreateCapabilities;
 import java.util.List;
 
 import com.simibubi.create.AllBlockEntityTypes;
@@ -47,11 +49,11 @@ public class HosePulleyBlockEntity extends KineticBlockEntity {
 
 	public static void registerCapabilities(RegisterCapabilitiesEvent event) {
 		event.registerBlockEntity(
-				Capabilities.FluidHandler.BLOCK,
+				Capabilities.Fluid.BLOCK,
 				AllBlockEntityTypes.HOSE_PULLEY.get(),
 				(be, context) -> {
 					if (context == null || HosePulleyBlock.hasPipeTowards(be.level, be.worldPosition, be.getBlockState(), context))
-						return be.handler;
+						return CreateCapabilities.fluids(be.handler);
 					return null;
 				}
 		);
@@ -158,8 +160,8 @@ public class HosePulleyBlockEntity extends KineticBlockEntity {
 	protected void write(CompoundTag compound, HolderLookup.Provider registries, boolean clientPacket) {
 		if (clientPacket)
 			offset.forceNextSync();
-		compound.put("Offset", offset.writeNBT());
-		compound.put("Tank", internalTank.writeToNBT(registries, new CompoundTag()));
+		compound.put("Offset", ValueIo.write(offset));
+		compound.put("Tank", ValueIo.write(internalTank, registries));
 		super.write(compound, registries, clientPacket);
 		if (clientPacket)
 			compound.putBoolean("Infinite", infinite);
@@ -167,9 +169,9 @@ public class HosePulleyBlockEntity extends KineticBlockEntity {
 
 	@Override
 	protected void read(CompoundTag compound, HolderLookup.Provider registries, boolean clientPacket) {
-		offset.readNBT(compound.getCompound("Offset"), clientPacket);
+		ValueIo.read(offset, compound.getCompoundOrEmpty("Offset"), clientPacket);
 
-		internalTank.readFromNBT(registries, compound.getCompound("Tank"));
+		ValueIo.read(internalTank, registries, compound.getCompoundOrEmpty("Tank"));
 		super.read(compound, registries, clientPacket);
 		if (clientPacket)
 			infinite = compound.getBooleanOr("Infinite", false);

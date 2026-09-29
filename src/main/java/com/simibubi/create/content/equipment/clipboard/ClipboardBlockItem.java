@@ -39,7 +39,7 @@ public class ClipboardBlockItem extends BlockItem implements SupportsItemCopying
 			return InteractionResult.PASS;
 		if (player.isShiftKeyDown())
 			return super.useOn(context);
-		return use(context.getLevel(), player, context.getHand()).getResult();
+		return use(context.getLevel(), player, context.getHand());
 	}
 
 	@Override
@@ -60,7 +60,7 @@ public class ClipboardBlockItem extends BlockItem implements SupportsItemCopying
 			return InteractionResult.PASS;
 
 		player.getCooldowns()
-			.addCooldown(heldItem.getItem(), 10);
+			.addCooldown(heldItem, 10);
 		if (world.isClientSide())
 			CatnipServices.PLATFORM.executeOnClientOnly(() -> () -> openScreen(player, heldItem.getComponents()));
 		ClipboardContent content = heldItem.getOrDefault(AllDataComponents.CLIPBOARD_CONTENT, ClipboardContent.EMPTY);
@@ -72,7 +72,7 @@ public class ClipboardBlockItem extends BlockItem implements SupportsItemCopying
 	@OnlyIn(Dist.CLIENT)
 	private void openScreen(Player player, DataComponentMap components) {
 		if (Minecraft.getInstance().player == player)
-			ScreenOpener.open(new ClipboardScreen(player.getInventory().selected, components, null));
+			ScreenOpener.open(new ClipboardScreen(player.getInventory().getSelectedSlot(), components, null));
 	}
 
 	public void registerModelOverrides() {

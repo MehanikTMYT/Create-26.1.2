@@ -1,5 +1,9 @@
 package com.simibubi.create.content.equipment.potatoCannon;
 
+import net.minecraft.world.entity.EntitySpawnReason;
+import java.util.function.Consumer;
+import net.minecraft.world.item.component.TooltipDisplay;
+import com.simibubi.create.foundation.item.TooltipLines;
 import java.util.List;
 import java.util.function.Predicate;
 
@@ -39,7 +43,7 @@ import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ProjectileWeaponItem;
 import net.minecraft.world.item.TooltipFlag;
-import net.minecraft.world.item.UseAnim;
+import net.minecraft.world.item.ItemUseAnimation;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.Enchantments;
@@ -80,7 +84,7 @@ public class PotatoCannonItem extends ProjectileWeaponItem implements CustomArmP
 
 	@Override
 	public InteractionResult useOn(UseOnContext context) {
-		return use(context.getLevel(), context.getPlayer(), context.getHand()).getResult();
+		return use(context.getLevel(), context.getPlayer(), context.getHand());
 	}
 
 	@Override
@@ -124,7 +128,7 @@ public class PotatoCannonItem extends ProjectileWeaponItem implements CustomArmP
 		ItemStack ammoStackCopy = ammoStack.copy();
 
 		for (int i = 0; i < projectileType.split(); i++) {
-			PotatoProjectileEntity projectile = AllEntityTypes.POTATO_PROJECTILE.create(level);
+			PotatoProjectileEntity projectile = AllEntityTypes.POTATO_PROJECTILE.create(level, EntitySpawnReason.TRIGGERED);
 			projectile.setItem(ammoStackCopy);
 			projectile.setEnchantmentEffectsFromCannon(heldStack);
 
@@ -151,7 +155,7 @@ public class PotatoCannonItem extends ProjectileWeaponItem implements CustomArmP
 		}
 
 		if (!BacktankUtil.canAbsorbDamage(player, maxUses()))
-			heldStack.hurtAndBreak(1, player, LivingEntity.getSlotForHand(hand));
+			heldStack.hurtAndBreak(1, player, hand.asEquipmentSlot());
 
 		ShootableGadgetItemMethods.applyCooldown(player, heldStack, hand, s -> s.getItem() instanceof PotatoCannonItem, projectileType.reloadTicks());
 		ShootableGadgetItemMethods.sendPackets(player,
@@ -161,16 +165,17 @@ public class PotatoCannonItem extends ProjectileWeaponItem implements CustomArmP
 
 	@Override
 	@OnlyIn(Dist.CLIENT)
-	public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
+	public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> tooltipAdder, TooltipFlag flag) {
+		List<Component> tooltip = TooltipLines.forwarding(tooltipAdder);
 		LocalPlayer player = Minecraft.getInstance().player;
 		if (player == null) {
-			super.appendHoverText(stack, context, tooltip, flag);
+			super.appendHoverText(stack, context, display, tooltipAdder, flag);
 			return;
 		}
 
 		Ammo ammo = getAmmo(player, stack);
 		if (ammo == null) {
-			super.appendHoverText(stack, context, tooltip, flag);
+			super.appendHoverText(stack, context, display, tooltipAdder, flag);
 			return;
 		}
 		ItemStack ammoStack = ammo.stack();
@@ -191,7 +196,7 @@ public class PotatoCannonItem extends ProjectileWeaponItem implements CustomArmP
 		String _knockback = "potato_cannon.ammo.knockback";
 
 		tooltip.add(CommonComponents.EMPTY);
-		tooltip.add(Component.translatable(ammoStack.getDescriptionId()).append(Component.literal(":"))
+		tooltip.add(Component.translatable(ammoStack.getItem().getDescriptionId()).append(Component.literal(":"))
 			.withStyle(ChatFormatting.GRAY));
 		MutableComponent spacing = CommonComponents.space();
 		ChatFormatting green = ChatFormatting.GREEN;
@@ -219,7 +224,7 @@ public class PotatoCannonItem extends ProjectileWeaponItem implements CustomArmP
 	}
 
 	@Override
-	public boolean canAttackBlock(BlockState state, Level world, BlockPos pos, Player player) {
+	public boolean canDestroyBlock(ItemStack stack, BlockState state, Level world, BlockPos pos, LivingEntity player) {
 		return false;
 	}
 
@@ -272,8 +277,8 @@ public class PotatoCannonItem extends ProjectileWeaponItem implements CustomArmP
 	}
 
 	@Override
-	public UseAnim getUseAnimation(ItemStack stack) {
-		return UseAnim.NONE;
+	public ItemUseAnimation getUseAnimation(ItemStack stack) {
+		return ItemUseAnimation.NONE;
 	}
 
 	@Override

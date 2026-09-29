@@ -1,5 +1,7 @@
 package com.simibubi.create.content.logistics.chute;
 
+import org.jetbrains.annotations.Nullable;
+import net.minecraft.world.level.redstone.Orientation;
 import com.simibubi.create.AllBlockEntityTypes;
 
 import net.minecraft.core.BlockPos;
@@ -26,9 +28,9 @@ public class SmartChuteBlock extends AbstractChuteBlock {
 	public static final BooleanProperty POWERED = BlockStateProperties.POWERED;
 
 	@Override
-	public void neighborChanged(BlockState state, Level level, BlockPos pos, Block block, BlockPos fromPos,
-		boolean isMoving) {
-		super.neighborChanged(state, level, pos, block, fromPos, isMoving);
+	public void neighborChanged(BlockState state, Level level, BlockPos pos, Block block,
+		@Nullable Orientation orientation, boolean isMoving) {
+		super.neighborChanged(state, level, pos, block, orientation, isMoving);
 		if (level.isClientSide())
 			return;
 		if (!level.getBlockTicks()

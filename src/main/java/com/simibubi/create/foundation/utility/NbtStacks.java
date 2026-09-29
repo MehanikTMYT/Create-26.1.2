@@ -7,6 +7,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
 import net.minecraft.world.item.ItemStack;
+import net.neoforged.neoforge.fluids.FluidStack;
 
 /**
  * Reading and writing an item stack that is allowed to be empty.
@@ -56,5 +57,28 @@ public final class NbtStacks {
 	/** As {@link #readOptional}, for callers that already hold the optional the new NBT API hands back. */
 	public static ItemStack readOptional(HolderLookup.Provider registries, Optional<CompoundTag> tag) {
 		return tag.map(present -> readOptional(registries, present)).orElse(ItemStack.EMPTY);
+	}
+
+	// ---- fluids ----------------------------------------------------------------------------------------------
+	//
+	// FluidStack lost saveOptional/parseOptional the same way; tanks, pipes, basins and mounted storage store
+	// "maybe no fluid" exactly like the item slots above, through FluidStack.OPTIONAL_CODEC.
+
+	/** Encodes a fluid stack, empty included, as a tag suitable for {@link CompoundTag#put}. */
+	public static Tag writeOptional(HolderLookup.Provider registries, FluidStack stack) {
+		return FluidStack.OPTIONAL_CODEC
+			.encodeStart(registries.createSerializationContext(NbtOps.INSTANCE), stack)
+			.getOrThrow(message -> new IllegalStateException("could not write fluid stack: " + message));
+	}
+
+	/** Decodes a fluid stack written by {@link #writeOptional(HolderLookup.Provider, FluidStack)}; see {@link #readOptional}. */
+	public static FluidStack readOptionalFluid(HolderLookup.Provider registries, CompoundTag tag) {
+		if (tag == null || tag.isEmpty()) {
+			return FluidStack.EMPTY;
+		}
+		return FluidStack.OPTIONAL_CODEC
+			.parse(registries.createSerializationContext(NbtOps.INSTANCE), tag)
+			.result()
+			.orElse(FluidStack.EMPTY);
 	}
 }

@@ -1,5 +1,7 @@
 package com.simibubi.create.content.logistics.vault;
 
+import com.simibubi.create.foundation.utility.ValueIo;
+import com.simibubi.create.foundation.capability.CreateCapabilities;
 import java.util.List;
 
 import com.simibubi.create.AllBlockEntityTypes;
@@ -69,13 +71,13 @@ public class ItemVaultBlockEntity extends SmartBlockEntity implements IMultiBloc
 
 	public static void registerCapabilities(RegisterCapabilitiesEvent event) {
 		event.registerBlockEntity(
-				Capabilities.ItemHandler.BLOCK,
+				Capabilities.Item.BLOCK,
 				AllBlockEntityTypes.ITEM_VAULT.get(),
 				(be, context) -> {
 					be.initCapability();
 					if (be.itemCapability == null)
 						return null;
-					return be.itemCapability.getCapability();
+					return CreateCapabilities.items(be.itemCapability.getCapability());
 				}
 		);
 	}
@@ -284,7 +286,7 @@ public class ItemVaultBlockEntity extends SmartBlockEntity implements IMultiBloc
 		}
 
 		if (!clientPacket) {
-			inventory.deserializeNBT(registries, compound.getCompound("Inventory"));
+			ValueIo.read(inventory, registries, compound.getCompoundOrEmpty("Inventory"));
 			return;
 		}
 
@@ -312,7 +314,7 @@ public class ItemVaultBlockEntity extends SmartBlockEntity implements IMultiBloc
 
 		if (!clientPacket) {
 			compound.putString("StorageType", "CombinedInv");
-			compound.put("Inventory", inventory.serializeNBT(registries));
+			compound.put("Inventory", ValueIo.write(inventory, registries));
 		}
 	}
 

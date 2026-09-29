@@ -49,7 +49,7 @@ public class TrackBlockOutline {
 
 	public static void pickCurves() {
 		Minecraft mc = Minecraft.getInstance();
-		if (!(mc.cameraEntity instanceof LocalPlayer player))
+		if (!(mc.getCameraEntity() instanceof LocalPlayer player))
 			return;
 		if (mc.level == null)
 			return;
@@ -149,7 +149,7 @@ public class TrackBlockOutline {
 		if (result == null)
 			return;
 
-		VertexConsumer vb = buffer.getBuffer(RenderType.lines());
+		VertexConsumer vb = buffer.getBuffer(net.minecraft.client.renderer.rendertype.RenderTypes.lines());
 		Vec3 vec = result.vec()
 			.subtract(camera);
 		Vec3 angles = result.angles();
@@ -179,7 +179,7 @@ public class TrackBlockOutline {
 			return;
 
 		VertexConsumer vb = event.getMultiBufferSource()
-			.getBuffer(RenderType.lines());
+			.getBuffer(net.minecraft.client.renderer.rendertype.RenderTypes.lines());
 		Vec3 camPos = event.getCamera()
 			.getPosition();
 

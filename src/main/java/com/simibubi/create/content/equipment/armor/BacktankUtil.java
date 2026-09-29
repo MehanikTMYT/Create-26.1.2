@@ -1,5 +1,6 @@
 package com.simibubi.create.content.equipment.armor;
 
+import net.minecraft.world.entity.EquipmentSlot;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Function;
@@ -39,9 +40,14 @@ public class BacktankUtil {
 	static {
 		addBacktankSupplier(entity -> {
 			List<ItemStack> stacks = new ArrayList<>();
-			for (ItemStack itemStack : entity.getArmorSlots())
+			// PORT(26.1): LivingEntity#getArmorSlots was removed; walk the armor equipment slots instead.
+			for (EquipmentSlot slot : EquipmentSlot.values()) {
+				if (!slot.isArmor())
+					continue;
+				ItemStack itemStack = entity.getItemBySlot(slot);
 				if (AllTags.AllItemTags.PRESSURIZED_AIR_SOURCES.matches(itemStack))
 					stacks.add(itemStack);
+			}
 
 			return stacks;
 		});

@@ -1,5 +1,8 @@
 package com.simibubi.create.content.logistics.factoryBoard;
 
+import java.util.Optional;
+import com.simibubi.create.foundation.recipe.RecipeData;
+import com.simibubi.create.foundation.recipe.CreateRecipes;
 import net.minecraft.client.input.MouseButtonEvent;
 import static com.simibubi.create.foundation.gui.AllGuiTextures.FACTORY_GAUGE_BOTTOM;
 import static com.simibubi.create.foundation.gui.AllGuiTextures.FACTORY_GAUGE_RECIPE;
@@ -105,7 +108,7 @@ public class FactoryPanelScreen extends AbstractSimiWindowScreen {
 	public static List<BigItemStack> convertRecipeToPackageOrderContext(CraftingRecipe availableCraftingRecipe, List<BigItemStack> inputs, boolean respectAmounts) {
 		List<BigItemStack> craftingIngredients = new ArrayList<>();
 		BigItemStack emptyIngredient = new BigItemStack(ItemStack.EMPTY, 1);
-		NonNullList<Ingredient> ingredients = availableCraftingRecipe.getIngredients();
+		List<Optional<Ingredient>> ingredients = RecipeData.grid(availableCraftingRecipe);
 		List<BigItemStack> mutableInputs = BigItemStack.duplicateWrappers(inputs);
 
 		int width = Math.min(3, ingredients.size());
@@ -123,12 +126,13 @@ public class FactoryPanelScreen extends AbstractSimiWindowScreen {
 			craftingIngredients.add(emptyIngredient);
 
 		for (int i = 0; i < ingredients.size(); i++) {
-			Ingredient ingredient = ingredients.get(i);
+			Optional<Ingredient> ingredient = ingredients.get(i);
 			BigItemStack craftingIngredient = emptyIngredient;
 
-			if (!ingredient.isEmpty())
+			if (ingredient.isPresent())
 				for (BigItemStack bigItemStack : mutableInputs)
-					if (bigItemStack.count > 0 && ingredient.test(bigItemStack.stack)) {
+					if (bigItemStack.count > 0 && ingredient.get()
+						.test(bigItemStack.stack)) {
 						craftingIngredient = new BigItemStack(bigItemStack.stack, 1);
 						if (respectAmounts)
 							bigItemStack.count -= 1;
@@ -221,7 +225,7 @@ public class FactoryPanelScreen extends AbstractSimiWindowScreen {
 				craftingActive = !craftingActive;
 				init();
 				if (craftingActive) {
-					outputConfig.count = availableCraftingRecipe.getResultItem(minecraft.level.registryAccess())
+					outputConfig.count = RecipeData.result(availableCraftingRecipe)
 						.getCount();
 				}
 			});
@@ -679,19 +683,16 @@ public class FactoryPanelScreen extends AbstractSimiWindowScreen {
 
 		ClientLevel level = Minecraft.getInstance().level;
 
-		availableCraftingRecipe = level.getRecipeManager()
-			.getAllRecipesFor(RecipeType.CRAFTING)
+		availableCraftingRecipe = CreateRecipes.byType(level, RecipeType.CRAFTING)
 			.parallelStream()
-			.filter(r -> output.getItem() == r.value().getResultItem(level.registryAccess())
+			.filter(r -> output.getItem() == RecipeData.result(r.value())
 				.getItem())
 			.filter(r -> {
 				if (AllRecipeTypes.shouldIgnoreInAutomation(r))
 					return false;
 
 				Set<Item> itemsUsed = new HashSet<>();
-				for (Ingredient ingredient : r.value().getIngredients()) {
-					if (ingredient.isEmpty())
-						continue;
+				for (Ingredient ingredient : RecipeData.ingredients(r.value())) {
 					boolean available = false;
 					for (BigItemStack bis : inputConfig) {
 						if (!bis.stack.isEmpty() && ingredient.test(bis.stack)) {

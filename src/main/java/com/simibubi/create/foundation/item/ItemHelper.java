@@ -1,5 +1,6 @@
 package com.simibubi.create.foundation.item;
 
+import com.simibubi.create.foundation.capability.CreateCapabilities;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Function;
@@ -26,12 +27,56 @@ import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 
-import net.neoforged.neoforge.capabilities.Capabilities.ItemHandler;
 import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.items.IItemHandlerModifiable;
 import net.neoforged.neoforge.items.ItemStackHandler;
 
 public class ItemHelper {
+
+	/**
+	 * PORT(26.1): {@code ItemStack#getCraftingRemainingItem} became {@code Item#getCraftingRemainder(ItemInstance)},
+	 * returning a nullable {@link net.minecraft.world.item.ItemStackTemplate}. Empty when there is none.
+	 */
+	public static ItemStack craftingRemainder(ItemStack stack) {
+		net.minecraft.world.item.ItemStackTemplate remainder = stack.getItem().getCraftingRemainder(stack);
+		return remainder == null ? ItemStack.EMPTY : remainder.create();
+	}
+
+	/**
+	 * PORT(26.1): {@code Ingredient#getItems()} became {@code items()}, a stream of item holders. The stacks are
+	 * the plain items (count 1, default components), which is what every Create caller used them for; component
+	 * requirements of custom ingredients are not represented in this view.
+	 */
+	public static ItemStack[] stacks(Ingredient ingredient) {
+		return ingredient.items()
+			.map(ItemStack::new)
+			.toArray(ItemStack[]::new);
+	}
+
+	/**
+	 * PORT(26.1): {@code ItemParticleOption} takes an {@link net.minecraft.world.item.ItemStackTemplate} (or a bare
+	 * item). Keeps the stack's components for non-empty stacks; an empty stack yields the air particle as before.
+	 */
+	public static net.minecraft.core.particles.ItemParticleOption itemParticle(ItemStack stack) {
+		return stack.isEmpty()
+			? new net.minecraft.core.particles.ItemParticleOption(net.minecraft.core.particles.ParticleTypes.ITEM, stack.getItem())
+			: new net.minecraft.core.particles.ItemParticleOption(net.minecraft.core.particles.ParticleTypes.ITEM,
+				net.minecraft.world.item.ItemStackTemplate.fromNonEmptyStack(stack));
+	}
+
+	public static boolean hasCraftingRemainder(ItemStack stack) {
+		return stack.getItem().getCraftingRemainder(stack) != null;
+	}
+
+	/** PORT(26.1): {@code DataComponents.FIRE_RESISTANT} became {@code DAMAGE_RESISTANT} with the fire tag. */
+	public static boolean isFireResistant(ItemStack stack) {
+		net.minecraft.world.item.component.DamageResistant resistant =
+			stack.get(net.minecraft.core.component.DataComponents.DAMAGE_RESISTANT);
+		return resistant != null && resistant.types()
+			.unwrapKey()
+			.filter(net.minecraft.tags.DamageTypeTags.IS_FIRE::equals)
+			.isPresent();
+	}
 
 	public static boolean sameItem(ItemStack stack, ItemStack otherStack) {
 		return !otherStack.isEmpty() && stack.is(otherStack.getItem());
@@ -85,7 +130,7 @@ public class ItemHelper {
 
 	public static <T extends IBE<? extends BlockEntity>> int calcRedstoneFromBlockEntity(T ibe, Level level, BlockPos pos) {
 		return ibe.getBlockEntityOptional(level, pos)
-			.map(be -> level.getCapability(ItemHandler.BLOCK, pos, null))
+			.map(be -> CreateCapabilities.itemHandler(level, pos, null))
 			.map(ItemHelper::calcRedstoneFromInventory)
 			.orElse(0);
 	}
@@ -122,9 +167,8 @@ public class ItemHelper {
 		Ingredients:
 		for (Ingredient igd : recipeIngredients) {
 			for (Pair<Ingredient, MutableInt> pair : actualIngredients) {
-				ItemStack[] stacks1 = pair.getFirst()
-					.getItems();
-				ItemStack[] stacks2 = igd.getItems();
+				ItemStack[] stacks1 = stacks(pair.getFirst());
+				ItemStack[] stacks2 = stacks(igd);
 				if (stacks1.length != stacks2.length)
 					continue;
 				for (int i = 0; i <= stacks1.length; i++) {
@@ -145,8 +189,8 @@ public class ItemHelper {
 	public static boolean matchIngredients(Ingredient i1, Ingredient i2) {
 		if (i1 == i2)
 			return true;
-		ItemStack[] stacks1 = i1.getItems();
-		ItemStack[] stacks2 = i2.getItems();
+		ItemStack[] stacks1 = stacks(i1);
+		ItemStack[] stacks2 = stacks(i2);
 		if (stacks1 == stacks2)
 			return true;
 		if (stacks1.length == stacks2.length) {
@@ -158,7 +202,7 @@ public class ItemHelper {
 		return false;
 	}
 
-	public static boolean matchAllIngredients(NonNullList<Ingredient> ingredients) {
+	public static boolean matchAllIngredients(List<Ingredient> ingredients) {
 		if (ingredients.size() <= 1)
 			return true;
 		Ingredient firstIngredient = ingredients.get(0);

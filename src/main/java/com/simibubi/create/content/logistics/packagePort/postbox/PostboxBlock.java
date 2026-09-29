@@ -74,7 +74,7 @@ public class PostboxBlock extends HorizontalDirectionalBlock
 	public BlockState updateShape(BlockState pState, LevelReader pLevel,
 		ScheduledTickAccess createScheduledTicks, BlockPos pPos, Direction pDirection,
 		BlockPos pNeighborPos, BlockState pNeighborState, RandomSource createRandom){
-		updateWater(pLevel, pState, pPos);
+		updateWater(pLevel, createScheduledTicks, pState, pPos);
 		return pState;
 	}
 
@@ -90,7 +90,7 @@ public class PostboxBlock extends HorizontalDirectionalBlock
 
 	@Override
 	protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hitResult) {
-		return onBlockEntityUse(level, pos, be -> be.use(player).result());
+		return onBlockEntityUse(level, pos, be -> be.use(player));
 	}
 
 	@Override

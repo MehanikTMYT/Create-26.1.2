@@ -1,5 +1,6 @@
 package com.simibubi.create.content.kinetics.press;
 
+import com.simibubi.create.foundation.recipe.RecipeData;
 import java.util.List;
 import java.util.Optional;
 
@@ -189,8 +190,15 @@ public class MechanicalPressBlockEntity extends BasinOperatingBlockEntity implem
 	public static boolean canCompress(Recipe<?> recipe) {
 		if (!(recipe instanceof CraftingRecipe) || !AllConfigs.server().recipes.allowShapedSquareInPress.get())
 			return false;
-		NonNullList<Ingredient> ingredients = recipe.getIngredients();
-		return (ingredients.size() == 4 || ingredients.size() == 9) && ItemHelper.matchAllIngredients(ingredients);
+		List<Optional<Ingredient>> grid = RecipeData.grid(recipe);
+		if (grid.size() != 4 && grid.size() != 9)
+			return false;
+		if (grid.stream()
+			.anyMatch(Optional::isEmpty))
+			return false;
+		return ItemHelper.matchAllIngredients(grid.stream()
+			.map(Optional::get)
+			.toList());
 	}
 
 	@Override

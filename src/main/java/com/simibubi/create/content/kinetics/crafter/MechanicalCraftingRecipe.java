@@ -1,5 +1,8 @@
 package com.simibubi.create.content.kinetics.crafter;
 
+import java.util.List;
+import java.util.Optional;
+
 import org.jetbrains.annotations.NotNull;
 
 import com.mojang.serialization.Codec;
@@ -33,7 +36,7 @@ public class MechanicalCraftingRecipe extends ShapedRecipe {
 	}
 
 	private static MechanicalCraftingRecipe fromShaped(ShapedRecipe recipe, boolean acceptMirrored) {
-		ItemStackTemplate result = recipe.getResultItem();
+		ItemStackTemplate result = ((ShapedRecipeAccessor) recipe).create$getResult();
 		return new MechanicalCraftingRecipe(
 				new Recipe.CommonInfo(recipe.showNotification()),
 				new CraftingRecipe.CraftingBookInfo(recipe.category(), recipe.group()),
@@ -55,27 +58,27 @@ public class MechanicalCraftingRecipe extends ShapedRecipe {
 	}
 
 	private boolean matchesSpecific(CraftingInput input, int offsetX, int offsetY) {
-		NonNullList<Ingredient> ingredients = NonNullList.create();
-		for (var ingredient : getIngredients())
-			ingredients.add(ingredient.orElse(Ingredient.EMPTY));
+		List<Optional<Ingredient>> ingredients = getIngredients();
 		int width = getWidth();
 		int height = getHeight();
 		for (int i = 0; i < input.width(); ++i) {
 			for (int j = 0; j < input.height(); ++j) {
 				int k = i - offsetX;
 				int l = j - offsetY;
-				Ingredient ingredient = Ingredient.EMPTY;
+				Optional<Ingredient> ingredient = Optional.empty();
 				if (k >= 0 && l >= 0 && k < width && l < height)
 					ingredient = ingredients.get(k + l * width);
-				if (!ingredient.test(input.getItem(i + j * input.width())))
+				if (!Ingredient.testOptionalIngredient(ingredient, input.getItem(i + j * input.width())))
 					return false;
 			}
 		}
 		return true;
 	}
 
+	// PORT(26.1): CraftingRecipe#getType() is typed RecipeType<CraftingRecipe>; the mechanical crafting type is
+	// still a distinct registry entry, so RecipeMap buckets these recipes under it as before.
 	@Override
-	public RecipeType<?> getType() {
+	public RecipeType<CraftingRecipe> getType() {
 		return AllRecipeTypes.MECHANICAL_CRAFTING.getType();
 	}
 
@@ -84,9 +87,12 @@ public class MechanicalCraftingRecipe extends ShapedRecipe {
 		return true;
 	}
 
+	// PORT(26.1): ShapedRecipe#getSerializer() is typed RecipeSerializer<ShapedRecipe>. The recipe dispatch codec
+	// only pairs this serializer with MechanicalCraftingRecipe instances, so the widening cast is safe.
+	@SuppressWarnings("unchecked")
 	@Override
-	public @NotNull RecipeSerializer<?> getSerializer() {
-		return SERIALIZER;
+	public @NotNull RecipeSerializer<ShapedRecipe> getSerializer() {
+		return (RecipeSerializer<ShapedRecipe>) (RecipeSerializer<?>) SERIALIZER;
 	}
 
 	public boolean acceptsMirrored() {

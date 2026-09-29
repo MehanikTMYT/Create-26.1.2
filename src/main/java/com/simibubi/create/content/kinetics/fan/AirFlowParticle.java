@@ -6,10 +6,10 @@ import org.jetbrains.annotations.Nullable;
 import com.simibubi.create.content.kinetics.fan.processing.FanProcessingType;
 
 import net.createmod.catnip.api.math.VecHelper;
+import net.minecraft.util.RandomSource;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.Particle;
 import net.minecraft.client.particle.ParticleProvider;
-import net.minecraft.client.particle.ParticleRenderType;
 import net.minecraft.client.particle.SimpleAnimatedParticle;
 import net.minecraft.client.particle.SpriteSet;
 import net.minecraft.client.renderer.LevelRenderer;
@@ -41,10 +41,6 @@ public class AirFlowParticle extends SimpleAnimatedParticle {
 		setAlpha(.25f);
 	}
 
-	@NotNull
-	public ParticleRenderType getRenderType() {
-		return ParticleRenderType.PARTICLE_SHEET_TRANSLUCENT;
-	}
 
 	@Override
 	public void tick() {
@@ -107,7 +103,8 @@ public class AirFlowParticle extends SimpleAnimatedParticle {
 		return source.getAirCurrent().getTypeAt((float) distance);
 	}
 
-	public int getLightColor(float partialTick) {
+	@Override
+	public int getLightCoords(float partialTick) {
 		BlockPos blockpos = BlockPos.containing(this.x, this.y, this.z);
 		return this.level.isLoaded(blockpos) ? LevelRenderer.getLightCoords(level, blockpos) : 0;
 	}
@@ -125,7 +122,7 @@ public class AirFlowParticle extends SimpleAnimatedParticle {
 
 		@Override
 		public Particle createParticle(AirFlowParticleData data, ClientLevel worldIn, double x, double y, double z,
-									   double xSpeed, double ySpeed, double zSpeed) {
+									   double xSpeed, double ySpeed, double zSpeed, RandomSource random) {
 			BlockEntity be = worldIn.getBlockEntity(new BlockPos(data.posX, data.posY, data.posZ));
 			if (!(be instanceof IAirCurrentSource))
 				be = null;

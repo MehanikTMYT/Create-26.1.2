@@ -54,7 +54,7 @@ public class DepotBlock extends Block implements IBE<DepotBlockEntity>, IWrencha
 	public BlockState updateShape(BlockState pState, LevelReader pLevel,
 		ScheduledTickAccess createScheduledTicks, BlockPos pCurrentPos, Direction pDirection,
 		BlockPos pNeighborPos, BlockState pNeighborState, RandomSource createRandom){
-		updateWater(pLevel, pState, pCurrentPos);
+		updateWater(pLevel, createScheduledTicks, pState, pCurrentPos);
 		return pState;
 	}
 

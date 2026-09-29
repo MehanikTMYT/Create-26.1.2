@@ -27,7 +27,7 @@ public record GlueEffectPacket(BlockPos pos, Direction direction, boolean fullBl
 		LocalPlayer localPlayer = (LocalPlayer) player;
 		if (!player.blockPosition().closerThan(pos, 100))
 			return;
-		SuperGlueItem.spawnParticles(localPlayer.clientLevel, pos, direction, fullBlock);
+		SuperGlueItem.spawnParticles(localPlayer.level(), pos, direction, fullBlock);
 	}
 
 	@Override

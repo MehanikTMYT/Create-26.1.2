@@ -1,5 +1,8 @@
 package com.simibubi.create.content.fluids.pipes;
 
+import org.jetbrains.annotations.Nullable;
+import net.minecraft.world.level.redstone.Orientation;
+import com.simibubi.create.foundation.block.NeighborUpdate;
 import org.jetbrains.annotations.NotNull;
 
 import com.mojang.serialization.MapCodec;
@@ -16,7 +19,6 @@ import net.createmod.catnip.api.math.VoxelShaper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Direction.Axis;
-import net.minecraft.network.protocol.game.DebugPackets;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.LivingEntity;
@@ -116,13 +118,9 @@ public class SmartFluidPipeBlock extends FaceAttachedHorizontalDirectionalBlock
 	}
 
 	@Override
-	public void neighborChanged(BlockState state, Level world, BlockPos pos, Block otherBlock, BlockPos neighborPos,
-		boolean isMoving) {
-		DebugPackets.sendNeighborsUpdatePacket(world, pos);
-		Direction d = FluidPropagator.validateNeighbourChange(state, world, pos, otherBlock, neighborPos, isMoving);
-		if (d == null)
-			return;
-		if (!isOpenAt(state, d))
+	public void neighborChanged(BlockState state, Level world, BlockPos pos, Block otherBlock, @Nullable Orientation orientation, boolean isMoving) {
+		// PORT(26.1): DebugPackets.sendNeighborsUpdatePacket removed with the old debug renderers (was dev-only).
+		if (!FluidPropagator.neighbourChangeMayAffect(state, world, pos, orientation, d -> isOpenAt(state, d)))
 			return;
 		world.scheduleTick(pos, this, 1, TickPriority.HIGH);
 	}
@@ -171,7 +169,7 @@ public class SmartFluidPipeBlock extends FaceAttachedHorizontalDirectionalBlock
 	public BlockState updateShape(BlockState pState, LevelReader pLevel,
 		ScheduledTickAccess createScheduledTicks, BlockPos pCurrentPos, Direction pFacing,
 		BlockPos pFacingPos, BlockState pFacingState, RandomSource createRandom){
-		updateWater(pLevel, pState, pCurrentPos);
+		updateWater(pLevel, createScheduledTicks, pState, pCurrentPos);
 		return pState;
 	}
 

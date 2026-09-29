@@ -1,5 +1,8 @@
 package com.simibubi.create.content.kinetics.crank;
 
+import org.jetbrains.annotations.Nullable;
+import net.minecraft.world.level.redstone.Orientation;
+import com.simibubi.create.foundation.block.NeighborUpdate;
 import com.simibubi.create.AllBlockEntityTypes;
 import com.simibubi.create.AllItems;
 import com.simibubi.create.AllShapes;
@@ -58,7 +61,7 @@ public class HandCrankBlock extends DirectionalKineticBlock
 
 	@Override
 	public RenderShape getRenderShape(BlockState state) {
-		return RenderShape.ENTITYBLOCK_ANIMATED;
+		return RenderShape.INVISIBLE;
 	}
 
 	@Override
@@ -98,13 +101,12 @@ public class HandCrankBlock extends DirectionalKineticBlock
 	}
 
 	@Override
-	public void neighborChanged(BlockState state, Level worldIn, BlockPos pos, Block blockIn, BlockPos fromPos,
-		boolean isMoving) {
+	public void neighborChanged(BlockState state, Level worldIn, BlockPos pos, Block blockIn, @Nullable Orientation orientation, boolean isMoving) {
 		if (worldIn.isClientSide())
 			return;
 
 		Direction blockFacing = state.getValue(FACING);
-		if (fromPos.equals(pos.relative(blockFacing.getOpposite()))) {
+		if (NeighborUpdate.mayBeFrom(pos, orientation, pos.relative(blockFacing.getOpposite()))) {
 			if (!canSurvive(state, worldIn, pos)) {
 				worldIn.destroyBlock(pos, true);
 			}
@@ -115,7 +117,7 @@ public class HandCrankBlock extends DirectionalKineticBlock
 	public BlockState updateShape(BlockState pState, LevelReader pLevel,
 		ScheduledTickAccess createScheduledTicks, BlockPos pCurrentPos, Direction pDirection,
 		BlockPos pNeighborPos, BlockState pNeighborState, RandomSource createRandom){
-		updateWater(pLevel, pState, pCurrentPos);
+		updateWater(pLevel, createScheduledTicks, pState, pCurrentPos);
 		return pState;
 	}
 

@@ -11,6 +11,7 @@ import com.simibubi.create.AllShapes;
 import net.createmod.catnip.api.placement.IPlacementHelper;
 import net.createmod.catnip.api.placement.PlacementHelpers;
 import net.createmod.catnip.api.placement.PlacementOffset;
+import net.minecraft.world.level.BlockAndLightGetter;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Direction.Axis;
@@ -41,7 +42,7 @@ public class CopycatPanelBlock extends WaterloggedCopycatBlock {
 
 	public static final EnumProperty<Direction> FACING = BlockStateProperties.FACING;
 
-	private static final int placementHelperId = PlacementHelpers.register(new PlacementHelper());
+	private static final IPlacementHelper PLACEMENT_HELPER = PlacementHelpers.register(new PlacementHelper());
 
 	public CopycatPanelBlock(Properties pProperties) {
 		super(pProperties);
@@ -75,7 +76,7 @@ public class CopycatPanelBlock extends WaterloggedCopycatBlock {
 	@Override
 	protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult) {
 		if (!player.isShiftKeyDown() && player.mayBuild()) {
-			IPlacementHelper placementHelper = PlacementHelpers.get(placementHelperId);
+			IPlacementHelper placementHelper = PLACEMENT_HELPER;
 			if (placementHelper.matchesItem(stack)) {
 				placementHelper.getOffset(player, level, state, pos, hitResult)
 					.placeInWorld(level, (BlockItem) stack.getItem(), player, hand, hitResult);
@@ -87,7 +88,7 @@ public class CopycatPanelBlock extends WaterloggedCopycatBlock {
 	}
 
 	@Override
-	public boolean isIgnoredConnectivitySide(BlockAndTintGetter reader, BlockState state, Direction face,
+	public boolean isIgnoredConnectivitySide(BlockAndLightGetter reader, BlockState state, Direction face,
 											 @Nullable BlockPos fromPos, @Nullable BlockPos toPos) {
 		if (fromPos == null || toPos == null)
 			return true;

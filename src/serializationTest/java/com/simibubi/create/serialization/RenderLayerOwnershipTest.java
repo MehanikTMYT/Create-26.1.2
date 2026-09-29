@@ -192,14 +192,19 @@ class RenderLayerOwnershipTest {
 	void translucentDeclarationsAreStillOpenAndCounted() {
 		// Deliberately NOT migrated: an opaque texture rendered translucent cannot be derived from pixels,
 		// it needs force_translucent in the model. Removing the call would silently change how it renders.
+		// Since the Registrate 26.1 migration the five declarations are recorded, not called: addLayer no
+		// longer exists, so each became DeclaredRenderLayers.translucent(), which keeps the block on record
+		// until the model work that consumes it (force_translucent) lands.
 		int translucent = 0;
 		for (Path path : javaSources()) {
 			String source = read(path);
 			int index = 0;
-			while ((index = source.indexOf(".addLayer(() -> RenderType::translucent)", index)) >= 0) {
+			while ((index = source.indexOf(".transform(DeclaredRenderLayers.translucent())", index)) >= 0) {
 				translucent++;
 				index++;
 			}
+			if (source.contains(".addLayer(() -> RenderType::translucent)"))
+				translucent += 1000; // the old call must not come back: it no longer compiles or registers
 		}
 		assertEquals(5, translucent,
 			"the translucent declarations are the open half of this migration; update this count with the work");

@@ -106,7 +106,7 @@ public class BezierConnection implements Iterable<BezierConnection.Segment> {
 				.map(v -> v.add(Vec3.atLowerCornerOf(localTo))),
 			Couple.deserializeEach(compound.getListOrEmpty("Axes"), VecHelper::readNBTCompound),
 			Couple.deserializeEach(compound.getListOrEmpty("Normals"), VecHelper::readNBTCompound),
-			compound.getBoolean("Primary"), compound.getBoolean("Girder"),
+			compound.getBooleanOr("Primary", false), compound.getBooleanOr("Girder", false),
 			TrackMaterial.deserialize(compound.getStringOr("Material", "")));
 
 		if (compound.contains("Smoothing"))
@@ -280,8 +280,8 @@ public class BezierConnection implements Iterable<BezierConnection.Segment> {
 	}
 
 	public void spawnItems(Level level) {
-		if (!level.getGameRules()
-			.getBoolean(GameRules.RULE_DOBLOCKDROPS))
+		if (!(level instanceof ServerLevel serverLevel) || !serverLevel.getGameRules()
+			.get(GameRules.BLOCK_DROPS))
 			return;
 		Vec3 origin = Vec3.atLowerCornerOf(bePositions.getFirst());
 		for (Segment segment : this) {

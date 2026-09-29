@@ -92,7 +92,7 @@ public class StickerBlock extends WrenchableDirectionalBlock implements IBE<Stic
 	}
 
 	@Override
-	public void fallOn(Level p_152426_, BlockState p_152427_, BlockPos p_152428_, Entity p_152429_, float p_152430_) {
+	public void fallOn(Level p_152426_, BlockState p_152427_, BlockPos p_152428_, Entity p_152429_, double p_152430_) {
 		if (!isUprightSticker(p_152426_, p_152428_) || p_152429_.isSuppressingBounce())
 			super.fallOn(p_152426_, p_152427_, p_152428_, p_152429_, p_152430_);
 		p_152429_.causeFallDamage(p_152430_, 1.0F, p_152426_.damageSources().fall());
@@ -144,7 +144,7 @@ public class StickerBlock extends WrenchableDirectionalBlock implements IBE<Stic
 		if (state.getValue(FACING) == Direction.UP) {
 			Vec3 Vector3d = entity.getDeltaMovement();
 			world.addParticle(
-				new BlockParticleOption(ParticleTypes.BLOCK, Blocks.SLIME_BLOCK.defaultBlockState()).setPos(pos),
+				new BlockParticleOption(ParticleTypes.BLOCK, Blocks.SLIME_BLOCK.defaultBlockState(), pos),
 				entity.getX() + ((double) world.getRandom().nextFloat() - 0.5D) * (double) entity.getBbWidth(),
 				entity.getY() + 0.1D,
 				entity.getZ() + ((double) world.getRandom().nextFloat() - 0.5D) * (double) entity.getBbWidth(),

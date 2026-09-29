@@ -13,6 +13,7 @@ import net.createmod.catnip.api.math.VoxelShaper;
 import net.createmod.catnip.api.placement.IPlacementHelper;
 import net.createmod.catnip.api.placement.PlacementHelpers;
 import net.createmod.catnip.api.placement.PlacementOffset;
+import net.minecraft.world.level.BlockAndLightGetter;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Direction.Axis;
@@ -43,7 +44,7 @@ public class CopycatStepBlock extends WaterloggedCopycatBlock {
 	public static final EnumProperty<Half> HALF = BlockStateProperties.HALF;
 	public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
 
-	private static final int placementHelperId = PlacementHelpers.register(new PlacementHelper());
+	private static final IPlacementHelper PLACEMENT_HELPER = PlacementHelpers.register(new PlacementHelper());
 
 	public CopycatStepBlock(Properties pProperties) {
 		super(pProperties);
@@ -54,7 +55,7 @@ public class CopycatStepBlock extends WaterloggedCopycatBlock {
 	@Override
 	protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult) {
 		if (!player.isShiftKeyDown() && player.mayBuild()) {
-			IPlacementHelper helper = PlacementHelpers.get(placementHelperId);
+			IPlacementHelper helper = PLACEMENT_HELPER;
 			if (helper.matchesItem(stack))
 				return helper.getOffset(player, level, state, pos, hitResult)
 					.placeInWorld(level, (BlockItem) stack.getItem(), player, hand, hitResult);
@@ -64,7 +65,7 @@ public class CopycatStepBlock extends WaterloggedCopycatBlock {
 	}
 
 	@Override
-	public boolean isIgnoredConnectivitySide(BlockAndTintGetter reader, BlockState state, Direction face,
+	public boolean isIgnoredConnectivitySide(BlockAndLightGetter reader, BlockState state, Direction face,
 											 @Nullable BlockPos fromPos, @Nullable BlockPos toPos) {
 		if (fromPos == null || toPos == null)
 			return true;

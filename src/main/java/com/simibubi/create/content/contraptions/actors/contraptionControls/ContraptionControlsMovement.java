@@ -55,7 +55,7 @@ public class ContraptionControlsMovement implements MovementBehaviour {
 	}
 
 	public static boolean isDisabledInitially(MovementContext ctx) {
-		return ctx.blockEntityData != null && ctx.blockEntityData.getBoolean("Disabled");
+		return ctx.blockEntityData != null && ctx.blockEntityData.getBooleanOr("Disabled", false);
 	}
 
 	@Override

@@ -1,5 +1,6 @@
 package com.simibubi.create.content.kinetics.belt;
 
+import net.minecraft.world.entity.InsideBlockEffectApplier;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.LinkedList;
@@ -135,8 +136,7 @@ public class BeltBlock extends HorizontalKineticBlock
 	}
 
 	@Override
-	public ItemStack getCloneItemStack(BlockState state, HitResult target, LevelReader level, BlockPos pos,
-									   Player player) {
+	public ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state, boolean includeData, Player player) {
 		return AllItems.BELT_CONNECTOR.asStack();
 	}
 
@@ -179,11 +179,11 @@ public class BeltBlock extends HorizontalKineticBlock
 		if (!(worldIn instanceof Level))
 			return;
 
-		entityInside(worldIn.getBlockState(beltPos), (Level) worldIn, beltPos, entityIn);
+		entityInside(worldIn.getBlockState(beltPos), (Level) worldIn, beltPos, entityIn, InsideBlockEffectApplier.NOOP, false);
 	}
 
 	@Override
-	public void entityInside(BlockState state, Level worldIn, BlockPos pos, Entity entityIn) {
+	public void entityInside(BlockState state, Level worldIn, BlockPos pos, Entity entityIn, InsideBlockEffectApplier effectApplier, boolean isPrecise) {
 		if (!canTransportObjects(state))
 			return;
 		if (entityIn instanceof Player player) {
@@ -409,7 +409,7 @@ public class BeltBlock extends HorizontalKineticBlock
 
 	@Override
 	public RenderShape getRenderShape(BlockState state) {
-		return state.getValue(CASING) ? RenderShape.MODEL : RenderShape.ENTITYBLOCK_ANIMATED;
+		return state.getValue(CASING) ? RenderShape.MODEL : RenderShape.INVISIBLE;
 	}
 
 	public static void initBelt(Level world, BlockPos pos) {
@@ -511,12 +511,13 @@ public class BeltBlock extends HorizontalKineticBlock
 	public BlockState updateShape(BlockState state, LevelReader world,
 		ScheduledTickAccess createScheduledTicks, BlockPos pos, Direction side,
 		BlockPos p_196271_6_, BlockState p_196271_3_, RandomSource createRandom){
-		updateWater(world, state, pos);
+		updateWater(world, createScheduledTicks, state, pos);
+		// PORT(26.1): updateShape now gets a LevelReader; side effects run only on a real level, as before.
 		if (side.getAxis()
-			.isHorizontal())
-			updateTunnelConnections(world, pos.above());
-		if (side == Direction.UP)
-			updateCoverProperty(world, pos, state);
+			.isHorizontal() && world instanceof LevelAccessor accessor)
+			updateTunnelConnections(accessor, pos.above());
+		if (side == Direction.UP && world instanceof LevelAccessor accessor)
+			updateCoverProperty(accessor, pos, state);
 		return state;
 	}
 

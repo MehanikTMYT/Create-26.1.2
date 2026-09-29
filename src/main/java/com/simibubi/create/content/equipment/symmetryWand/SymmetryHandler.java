@@ -35,9 +35,8 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
-import net.neoforged.neoforge.client.event.RenderLevelStageEvent.Stage;
 import net.neoforged.neoforge.model.data.ModelData;
-import net.neoforged.neoforge.event.level.BlockEvent.BreakEvent;
+import net.neoforged.neoforge.event.level.block.BreakBlockEvent;
 import net.neoforged.neoforge.event.level.BlockEvent.EntityPlaceEvent;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 
@@ -61,7 +60,7 @@ public class SymmetryHandler {
 	}
 
 	@SubscribeEvent(priority = EventPriority.LOWEST)
-	public static void onBlockDestroyed(BreakEvent event) {
+	public static void onBlockDestroyed(BreakBlockEvent event) {
 		if (event.getLevel()
 			.isClientSide())
 			return;
@@ -75,9 +74,7 @@ public class SymmetryHandler {
 
 	@OnlyIn(Dist.CLIENT)
 	@SubscribeEvent
-	public static void onRenderWorld(RenderLevelStageEvent event) {
-		if (event.getStage() != Stage.AFTER_PARTICLES)
-			return;
+	public static void onRenderWorld(RenderLevelStageEvent.AfterTranslucentParticles event) {
 
 		Minecraft mc = Minecraft.getInstance();
 		LocalPlayer player = mc.player;
@@ -103,7 +100,7 @@ public class SymmetryHandler {
 			MultiBufferSource.BufferSource buffer = mc.renderBuffers()
 				.bufferSource();
 			Camera info = mc.gameRenderer.getMainCamera();
-			Vec3 view = info.getPosition();
+			Vec3 view = info.position();
 
 			PoseStack ms = event.getPoseStack();
 			ms.pushPose();
@@ -182,7 +179,7 @@ public class SymmetryHandler {
 			Vec3 pos = start.add(step.scale(i));
 			Vec3 speed = new Vec3(0, random.nextDouble() * -40f, 0);
 
-			level.addParticle(new DustParticleOptions(new Vector3f(1, 1, 1), 1), pos.x, pos.y,
+			level.addParticle(new DustParticleOptions(0xFFFFFF, 1), pos.x, pos.y,
 				pos.z, speed.x, speed.y, speed.z);
 		}
 

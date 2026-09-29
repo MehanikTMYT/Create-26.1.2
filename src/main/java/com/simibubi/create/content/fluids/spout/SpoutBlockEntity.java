@@ -63,11 +63,11 @@ public class SpoutBlockEntity extends SmartBlockEntity implements IHaveGoggleInf
 
 	public static void registerCapabilities(RegisterCapabilitiesEvent event) {
 		event.registerBlockEntity(
-				Capabilities.FluidHandler.BLOCK,
+				Capabilities.Fluid.BLOCK,
 				AllBlockEntityTypes.SPOUT.get(),
 				(be, context) -> {
 					if (context != Direction.DOWN)
-						return be.tank.getCapability();
+						return CreateCapabilities.fluids(be.tank.getCapability());
 					return null;
 				}
 		);

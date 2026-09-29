@@ -1,5 +1,6 @@
 package com.simibubi.create.content.schematics;
 
+import com.simibubi.create.foundation.utility.ValueIo;
 import java.util.Iterator;
 
 import com.simibubi.create.AllEntityTypes;
@@ -48,16 +49,15 @@ public class SchematicAndQuillItem extends Item {
 			Tag tag = iterator.next();
 			if (!(tag instanceof CompoundTag compoundtag))
 				continue;
-			if (compoundtag.contains("nbt") && Identifier.parse(compoundtag.getCompound("nbt")
-				.getString("id")).equals(AllEntityTypes.SUPER_GLUE.getId())) {
+			if (compoundtag.contains("nbt") && Identifier.parse(compoundtag.getCompoundOrEmpty("nbt")
+				.getStringOr("id", "")).equals(AllEntityTypes.SUPER_GLUE.getId())) {
 				iterator.remove();
 			}
 		}
 
 		for (SuperGlueEntity entity : SuperGlueEntity.collectCropped(level, aabb)) {
 			Vec3 vec3 = new Vec3(entity.getX() - aabb.minX, entity.getY() - aabb.minY, entity.getZ() - aabb.minZ);
-			CompoundTag compoundtag = new CompoundTag();
-			entity.save(compoundtag);
+			CompoundTag compoundtag = ValueIo.save(entity);
 			BlockPos blockpos = BlockPos.containing(vec3);
 
 			CompoundTag entityTag = new CompoundTag();

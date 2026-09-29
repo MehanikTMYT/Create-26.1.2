@@ -85,8 +85,8 @@ public class LecternControllerBlock extends LecternBlock
 	}
 
 	@Override
-	public ItemStack getCloneItemStack(BlockState state, HitResult target, LevelReader level, BlockPos pos, Player player) {
-		return Blocks.LECTERN.getCloneItemStack(state, target, level, pos, player);
+	public ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state, boolean includeData, Player player) {
+		return Blocks.LECTERN.getCloneItemStack(level, pos, state, includeData, player);
 	}
 
 	@Override

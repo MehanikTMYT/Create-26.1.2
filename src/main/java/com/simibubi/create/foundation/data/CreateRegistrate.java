@@ -100,9 +100,9 @@ public class CreateRegistrate extends AbstractRegistrate<CreateRegistrate> {
 
 	public <T extends Block> BlockBuilder<T, CreateRegistrate> paletteStoneBlock(String name, NonNullFunction<Properties, T> factory, NonNullSupplier<Block> propertiesFrom, boolean worldGenStone, boolean hasNaturalVariants) {
 		BlockBuilder<T, CreateRegistrate> builder = super.block(name, factory).initialProperties(propertiesFrom).transform(pickaxeOnly())
-			.blockstate(hasNaturalVariants ? BlockStateGen.naturalStoneTypeBlock(name) : (c, p) -> p.models().cubeAll(c.getName(), p.modLoc("block/palettes/stone_types/" + c.getName())))
+			.blockstate(CreateBlockstateProvider.of(hasNaturalVariants ? BlockStateGen.naturalStoneTypeBlock(name) : (c, p) -> p.simpleBlock(c.get(), p.models().cubeAll(c.getName(), p.modLoc("block/palettes/stone_types/" + c.getName())))))
 			.tag(BlockTags.DRIPSTONE_REPLACEABLE).tag(BlockTags.AZALEA_ROOT_REPLACEABLE).tag(BlockTags.MOSS_REPLACEABLE).tag(BlockTags.LUSH_GROUND_REPLACEABLE)
-			.item().model((c, p) -> p.cubeAll(c.getName(), p.modLoc(hasNaturalVariants ? "block/palettes/stone_types/natural/" + name + "_1" : "block/palettes/stone_types/" + c.getName()))).build();
+			.item().model(CreateItemModelProvider.of((c, p) -> p.cubeAll(c.getName(), p.modLoc(hasNaturalVariants ? "block/palettes/stone_types/natural/" + name + "_1" : "block/palettes/stone_types/" + c.getName())))).build();
 		return builder;
 	}
 	public BlockBuilder<Block, CreateRegistrate> paletteStoneBlock(String name, NonNullSupplier<Block> propertiesFrom, boolean worldGenStone, boolean hasNaturalVariants) { return paletteStoneBlock(name, Block::new, propertiesFrom, worldGenStone, hasNaturalVariants); }

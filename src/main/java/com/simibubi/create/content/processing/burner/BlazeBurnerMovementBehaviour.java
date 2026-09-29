@@ -85,7 +85,7 @@ public class BlazeBurnerMovementBehaviour implements MovementBehaviour {
 				.getAxis() == Axis.X ? angle + 180 : angle;
 		}
 
-		Entity player = Minecraft.getInstance().cameraEntity;
+		Entity player = Minecraft.getInstance().getCameraEntity();
 		if (player != null && !player.isInvisible() && context.position != null) {
 			Vec3 applyRotation = context.contraption.entity.reverseRotation(player.position()
 				.subtract(context.position), 1);
@@ -100,7 +100,7 @@ public class BlazeBurnerMovementBehaviour implements MovementBehaviour {
 		CompoundTag data = context.data;
 		if (!data.contains("Conductor"))
 			data.putBoolean("Conductor", determineIfConducting(context));
-		return data.getBoolean("Conductor") && (context.contraption.entity instanceof CarriageContraptionEntity cce)
+		return data.getBooleanOr("Conductor", false) && (context.contraption.entity instanceof CarriageContraptionEntity cce)
 			&& cce.hasSchedule();
 	}
 

@@ -66,8 +66,16 @@ class NeighborContextMigrationTest {
 	);
 
 	/**
-	 * Bodies that genuinely consumed the neighbouring position. These are NOT migrated: the platform no
-	 * longer supplies the information, and inventing it is what this test exists to prevent.
+	 * Bodies that genuinely consumed the neighbouring position. Round 48 left these unmigrated because the
+	 * platform no longer supplies the information, and inventing it is what this test exists to prevent.
+	 * <p>
+	 * Recorded decision (cloud session, Registrate/NeoForge 26.1 batch): they are migrated with a
+	 * <em>conservative</em> rule rather than an invented position. {@code NeighborUpdate} derives the source only
+	 * from a non-null {@link Orientation} (redstone experiments) and otherwise answers "may have been this
+	 * neighbour", so every {@code fromPos.equals(x)} filter becomes permissive and the body re-checks the real
+	 * world state it always re-checked; fluid pipes consider every side via
+	 * {@code FluidPropagator.neighbourChangeMayAffect}. No precision is invented - only filtering is lost, at the
+	 * cost of an occasional redundant check. The set stays pinned so the decision remains visible.
 	 */
 	private static final Set<String> POSITION_DEPENDENT = Set.of(
 		"content/contraptions/gantry/GantryCarriageBlock.java",
@@ -149,14 +157,19 @@ class NeighborContextMigrationTest {
 	}
 
 	@Test
-	void positionDependentBodiesAreLeftUnmigrated() {
-		// Deliberately still broken. Migrating them without the position would be invented precision,
-		// so the compiler is left to keep pointing at them.
+	void positionDependentBodiesUseTheConservativeRule() {
+		// See POSITION_DEPENDENT: migrated to the Orientation signature, with the lost position replaced by the
+		// conservative NeighborUpdate rule - never by a guessed position.
 		for (String file : POSITION_DEPENDENT) {
 			String fifth = overrides().get(file);
 			assertNotNull(fifth, "missing override in " + file);
-			assertTrue(fifth.contains("BlockPos"),
-				file + " was migrated without a recorded decision; update the inventory first");
+			assertTrue(fifth.contains("Orientation"), file + " should take an Orientation, got: " + fifth);
+			String body = bodyOf(SOURCE_ROOT.resolve(file));
+			assertTrue(body.contains("NeighborUpdate.") || body.contains("neighbourChangeMayAffect(")
+					|| body.contains("super.neighborChanged("),
+				file + " lost its neighbour filter without going through the recorded conservative rule");
+			for (String name : List.of("fromPos", "neighborPos", "neighbourPos", "updatePos"))
+				assertFalse(body.contains(name), file + " still references " + name + " inside neighborChanged");
 		}
 	}
 

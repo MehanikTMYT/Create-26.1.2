@@ -1,5 +1,7 @@
 package com.simibubi.create.content.kinetics.crafter;
 
+import com.simibubi.create.foundation.item.ItemHelper;
+import com.simibubi.create.foundation.capability.CreateCapabilities;
 import static com.simibubi.create.content.kinetics.base.HorizontalKineticBlock.HORIZONTAL_FACING;
 
 import java.util.ArrayList;
@@ -120,9 +122,9 @@ public class MechanicalCrafterBlockEntity extends KineticBlockEntity implements 
 
 	public static void registerCapabilities(RegisterCapabilitiesEvent event) {
 		event.registerBlockEntity(
-				Capabilities.ItemHandler.BLOCK,
+				Capabilities.Item.BLOCK,
 				AllBlockEntityTypes.MECHANICAL_CRAFTER.get(),
-				(be, context) -> be.getInvCapability()
+				(be, context) -> CreateCapabilities.items(be.getInvCapability())
 		);
 	}
 
@@ -293,9 +295,8 @@ public class MechanicalCrafterBlockEntity extends KineticBlockEntity implements 
 					List<ItemStack> containers = new ArrayList<>();
 					groupedItems.grid.values()
 						.forEach(stack -> {
-							if (stack.hasCraftingRemainingItem())
-								containers.add(stack.getCraftingRemainingItem()
-									.copy());
+							if (ItemHelper.hasCraftingRemainder(stack))
+								containers.add(ItemHelper.craftingRemainder(stack));
 						});
 
 					if (isVirtual())
@@ -380,7 +381,7 @@ public class MechanicalCrafterBlockEntity extends KineticBlockEntity implements 
 								.scale(.25f);
 							Vec3 offset2 = randVec.add(vec);
 							randVec = randVec.scale(.35f);
-							level.addParticle(new ItemParticleOption(ParticleTypes.ITEM, stack), offset2.x, offset2.y,
+							level.addParticle(ItemHelper.itemParticle(stack), offset2.x, offset2.y,
 								offset2.z, randVec.x, randVec.y, randVec.z);
 						}
 					}

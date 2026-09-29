@@ -184,8 +184,9 @@ public class ElevatorContactBlock extends WrenchableDirectionalBlock
 		if (facing != stateIn.getValue(FACING))
 			return stateIn;
 		boolean hasValidContact = RedstoneContactBlock.hasValidContact(worldIn, currentPos, facing);
-		if (stateIn.getValue(POWERING) != hasValidContact)
-			scheduleActivation(worldIn, currentPos);
+		// PORT(26.1): updateShape now gets a LevelReader; side effects run only on a real level, as before.
+		if (stateIn.getValue(POWERING) != hasValidContact && worldIn instanceof LevelAccessor accessor)
+			scheduleActivation(accessor, currentPos);
 		return stateIn;
 	}
 
@@ -200,7 +201,7 @@ public class ElevatorContactBlock extends WrenchableDirectionalBlock
 	}
 
 	@Override
-	public ItemStack getCloneItemStack(BlockState state, HitResult target, LevelReader level, BlockPos pos, Player player) {
+	public ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state, boolean includeData, Player player) {
 		return AllBlocks.REDSTONE_CONTACT.asStack();
 	}
 

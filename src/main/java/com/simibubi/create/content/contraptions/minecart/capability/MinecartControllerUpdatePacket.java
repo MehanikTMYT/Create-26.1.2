@@ -35,7 +35,7 @@ public record MinecartControllerUpdatePacket(int entityId, @Nullable CompoundTag
 	@OnlyIn(Dist.CLIENT)
 	public void handle(Player player) {
 		LocalPlayer localPlayer = (LocalPlayer) player;
-		Entity entityByID = localPlayer.clientLevel.getEntity(entityId);
+		Entity entityByID = localPlayer.level().getEntity(entityId);
 		if (entityByID == null)
 			return;
 		if (entityByID.hasData(AllAttachmentTypes.MINECART_CONTROLLER)) {

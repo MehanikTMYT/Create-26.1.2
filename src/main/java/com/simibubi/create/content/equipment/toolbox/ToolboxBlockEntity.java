@@ -1,5 +1,8 @@
 package com.simibubi.create.content.equipment.toolbox;
 
+import net.minecraft.core.component.DataComponentGetter;
+import com.simibubi.create.foundation.utility.ComponentJson;
+import com.simibubi.create.foundation.capability.CreateCapabilities;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -77,9 +80,9 @@ public class ToolboxBlockEntity extends SmartBlockEntity implements MenuProvider
 
 	public static void registerCapabilities(RegisterCapabilitiesEvent event) {
 		event.registerBlockEntity(
-				Capabilities.ItemHandler.BLOCK,
+				Capabilities.Item.BLOCK,
 				AllBlockEntityTypes.TOOLBOX.get(),
-				(be, context) -> be.inventory
+				(be, context) -> CreateCapabilities.items(be.inventory)
 		);
 	}
 
@@ -149,7 +152,7 @@ public class ToolboxBlockEntity extends SmartBlockEntity implements MenuProvider
 					&& !ToolboxInventory.canItemsShareCompartment(playerStack, referenceItem)) {
 					player.getPersistentData()
 						.getCompound("CreateToolboxData")
-						.remove(String.valueOf(hotbarSlot));
+						.ifPresent(data -> data.remove(String.valueOf(hotbarSlot)));
 					playerEntries.remove();
 					if (player instanceof ServerPlayer)
 						ToolboxHandler.syncData(player);
@@ -287,7 +290,7 @@ public class ToolboxBlockEntity extends SmartBlockEntity implements MenuProvider
 		if (compound.contains("UniqueId"))
 			this.uniqueId = compound.read("UniqueId", net.minecraft.core.UUIDUtil.CODEC).orElseThrow(() -> new IllegalStateException("missing uuid: " + "UniqueId"));
 		if (compound.contains("CustomName"))
-			this.customName = Component.Serializer.fromJson(compound.getString("CustomName"), registries);
+			this.customName = ComponentJson.fromJson(compound.getString("CustomName"), registries);
 	}
 
 	@Override
@@ -299,7 +302,7 @@ public class ToolboxBlockEntity extends SmartBlockEntity implements MenuProvider
 		compound.store("UniqueId", net.minecraft.core.UUIDUtil.CODEC, uniqueId);
 
 		if (customName != null)
-			compound.putString("CustomName", Component.Serializer.toJson(customName, registries));
+			compound.putString("CustomName", ComponentJson.toJson(customName, registries));
 		super.write(compound, registries, clientPacket);
 	}
 
@@ -384,7 +387,7 @@ public class ToolboxBlockEntity extends SmartBlockEntity implements MenuProvider
 	}
 
 	@Override
-	protected void applyImplicitComponents(DataComponentInput componentInput) {
+	protected void applyImplicitComponents(DataComponentGetter componentInput) {
 		setUniqueId(componentInput.get(AllDataComponents.TOOLBOX_UUID));
 		readInventory(componentInput.get(AllDataComponents.TOOLBOX_INVENTORY));
 	}

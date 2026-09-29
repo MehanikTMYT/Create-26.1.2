@@ -1,5 +1,8 @@
 package com.simibubi.create.content.logistics.tableCloth;
 
+import java.util.function.Consumer;
+import net.minecraft.world.item.component.TooltipDisplay;
+import com.simibubi.create.foundation.item.TooltipLines;
 import java.util.List;
 
 import com.simibubi.create.AllDataComponents;
@@ -25,8 +28,9 @@ public class TableClothBlockItem extends BlockItem {
 	}
 
 	@Override
-	public void appendHoverText(ItemStack stack, TooltipContext tooltipContext, List<Component> tooltipComponents, TooltipFlag tooltipFlag) {
-		super.appendHoverText(stack, tooltipContext, tooltipComponents, tooltipFlag);
+	public void appendHoverText(ItemStack stack, TooltipContext tooltipContext, TooltipDisplay display, Consumer<Component> tooltipComponentsAdder, TooltipFlag tooltipFlag) {
+		List<Component> tooltipComponents = TooltipLines.forwarding(tooltipComponentsAdder);
+		super.appendHoverText(stack, tooltipContext, display, tooltipComponentsAdder, tooltipFlag);
 		if (!isFoil(stack))
 			return;
 

@@ -183,7 +183,7 @@ public class ScheduleRuntime {
 				displayLinkUpdateRequested |= i == 0;
 			}
 
-			displayLinkUpdateRequested |= i == 0 && prevVersion != tag.getInt("StatusVersion");
+			displayLinkUpdateRequested |= i == 0 && prevVersion != tag.getIntOr("StatusVersion", 0);
 		}
 
 		for (Carriage carriage : train.carriages)
@@ -390,9 +390,9 @@ public class ScheduleRuntime {
 		if (schedule != null)
 			tag.put("Schedule", schedule.write(registries));
 		CreateNbt.writeEnum(tag, "State", state);
-		tag.putIntArray("ConditionProgress", conditionProgress);
+		tag.putIntArray("ConditionProgress", conditionProgress.stream().mapToInt(Integer::intValue).toArray());
 		tag.put("ConditionContext", NBTHelper.writeCompoundList(conditionContext, CompoundTag::copy));
-		tag.putIntArray("TransitTimes", predictionTicks);
+		tag.putIntArray("TransitTimes", predictionTicks.stream().mapToInt(Integer::intValue).toArray());
 		return tag;
 	}
 
@@ -401,15 +401,15 @@ public class ScheduleRuntime {
 		paused = tag.getBooleanOr("Paused", false);
 		completed = tag.getBooleanOr("Completed", false);
 		isAutoSchedule = tag.getBooleanOr("AutoSchedule", false);
-		currentEntry = Math.max(0, tag.getInt("CurrentEntry"));
+		currentEntry = Math.max(0, tag.getIntOr("CurrentEntry", 0));
 		if (tag.contains("Schedule"))
 			schedule = Schedule.fromTag(registries, tag.getCompoundOrEmpty("Schedule"));
 		state = CreateNbt.readEnum(tag, "State", State.class);
-		for (int i : tag.getIntArray("ConditionProgress"))
+		for (int i : tag.getIntArray("ConditionProgress").orElseGet(() -> new int[0]))
 			conditionProgress.add(i);
 		NBTHelper.iterateCompoundList(tag.getListOrEmpty("ConditionContext"), conditionContext::add);
 
-		int[] readTransits = tag.getIntArray("TransitTimes");
+		int[] readTransits = tag.getIntArray("TransitTimes").orElseGet(() -> new int[0]);
 		if (schedule != null) {
 			schedule.entries.forEach($ -> predictionTicks.add(TBD));
 			if (readTransits.length == schedule.entries.size())

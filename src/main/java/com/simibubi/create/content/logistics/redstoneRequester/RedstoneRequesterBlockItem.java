@@ -1,5 +1,8 @@
 package com.simibubi.create.content.logistics.redstoneRequester;
 
+import java.util.function.Consumer;
+import net.minecraft.world.item.component.TooltipDisplay;
+import com.simibubi.create.foundation.item.TooltipLines;
 import java.util.List;
 
 import com.simibubi.create.AllDataComponents;
@@ -19,12 +22,13 @@ public class RedstoneRequesterBlockItem extends LogisticallyLinkedBlockItem {
 	}
 
 	@Override
-	public void appendHoverText(ItemStack stack, TooltipContext tooltipContext, List<Component> tooltipComponents, TooltipFlag tooltipFlag) {
+	public void appendHoverText(ItemStack stack, TooltipContext tooltipContext, TooltipDisplay display, Consumer<Component> tooltipComponentsAdder, TooltipFlag tooltipFlag) {
+		List<Component> tooltipComponents = TooltipLines.forwarding(tooltipComponentsAdder);
 		if (!isTuned(stack))
 			return;
 
 		if (!stack.has(AllDataComponents.AUTO_REQUEST_DATA)) {
-			super.appendHoverText(stack, tooltipContext, tooltipComponents, tooltipFlag);
+			super.appendHoverText(stack, tooltipContext, display, tooltipComponentsAdder, tooltipFlag);
 			return;
 		}
 

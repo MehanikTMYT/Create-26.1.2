@@ -20,7 +20,7 @@ import net.createmod.catnip.api.platform.CatnipServices;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.LayeredDraw;
+import net.neoforged.neoforge.client.gui.GuiLayer;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
@@ -39,7 +39,7 @@ import com.simibubi.create.foundation.networking.CreateNetwork;
 
 public class ToolboxHandlerClient {
 
-	public static final LayeredDraw.Layer OVERLAY = ToolboxHandlerClient::renderOverlay;
+	public static final GuiLayer OVERLAY = ToolboxHandlerClient::renderOverlay;
 
 	static int COOLDOWN = 0;
 
@@ -94,7 +94,7 @@ public class ToolboxHandlerClient {
 					continue;
 
 				CreateNetwork.sendToServer(
-					new ToolboxEquipPacket(toolboxBlockEntity.getBlockPos(), comp, player.getInventory().selected));
+					new ToolboxEquipPacket(toolboxBlockEntity.getBlockPos(), comp, player.getInventory().getSelectedSlot()));
 				return true;
 			}
 
@@ -123,7 +123,7 @@ public class ToolboxHandlerClient {
 		CompoundTag compound = player.getPersistentData()
 			.getCompoundOrEmpty("CreateToolboxData");
 
-		String slotKey = String.valueOf(player.getInventory().selected);
+		String slotKey = String.valueOf(player.getInventory().getSelectedSlot());
 		boolean equipped = compound.contains(slotKey);
 
 		if (equipped) {
@@ -136,8 +136,8 @@ public class ToolboxHandlerClient {
 				if (blockEntity instanceof ToolboxBlockEntity) {
 					RadialToolboxMenu screen = new RadialToolboxMenu(toolboxes,
 						RadialToolboxMenu.State.SELECT_ITEM_UNEQUIP, (ToolboxBlockEntity) blockEntity);
-					screen.prevSlot(compound.getCompound(slotKey)
-						.getInt("Slot"));
+					screen.prevSlot(compound.getCompoundOrEmpty(slotKey)
+						.getIntOr("Slot", 0));
 					ScreenOpener.open(screen);
 					return;
 				}
@@ -185,7 +185,7 @@ public class ToolboxHandlerClient {
 				continue;
 			BlockPos pos = NBTHelper.readBlockPos(compound.getCompoundOrEmpty(key), "Pos");
 			double max = ToolboxHandler.getMaxRange(player);
-			boolean selected = player.getInventory().selected == slot;
+			boolean selected = player.getInventory().getSelectedSlot() == slot;
 			int offset = selected ? 1 : 0;
 			AllGuiTextures texture = ToolboxHandler.distance(player.position(), pos) < max * max
 				? selected ? TOOLBELT_SELECTED_ON : TOOLBELT_HOTBAR_ON

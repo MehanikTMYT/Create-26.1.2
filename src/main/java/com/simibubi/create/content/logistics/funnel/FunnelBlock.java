@@ -1,5 +1,6 @@
 package com.simibubi.create.content.logistics.funnel;
 
+import net.minecraft.world.entity.InsideBlockEffectApplier;
 import com.simibubi.create.AllBlocks;
 import com.simibubi.create.AllItems;
 import com.simibubi.create.AllShapes;
@@ -109,7 +110,7 @@ public abstract class FunnelBlock extends AbstractDirectionalFunnelBlock {
 	}
 
 	@Override
-	public void entityInside(BlockState state, Level worldIn, BlockPos pos, Entity entityIn) {
+	public void entityInside(BlockState state, Level worldIn, BlockPos pos, Entity entityIn, InsideBlockEffectApplier effectApplier, boolean isPrecise) {
 		if (worldIn.isClientSide())
 			return;
 		ItemStack stack = ItemHelper.fromItemEntity(entityIn);
@@ -164,7 +165,7 @@ public abstract class FunnelBlock extends AbstractDirectionalFunnelBlock {
 	public BlockState updateShape(BlockState state, LevelReader world,
 		ScheduledTickAccess createScheduledTicks, BlockPos pos, Direction direction,
 		BlockPos p_196271_6_, BlockState p_196271_3_, RandomSource createRandom){
-		updateWater(world, state, pos);
+		updateWater(world, createScheduledTicks, state, pos);
 		if (getFacing(state).getAxis()
 			.isVertical() || direction != Direction.DOWN)
 			return state;

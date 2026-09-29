@@ -1,11 +1,6 @@
 package com.simibubi.create.foundation.mixin;
 
-import java.util.function.BiFunction;
-
-import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Shadow;
-import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
@@ -13,47 +8,39 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import com.simibubi.create.Create;
 import com.simibubi.create.content.equipment.armor.AllArmorMaterials;
 
-import net.minecraft.util.Util;
-import net.minecraft.core.Holder;
 import net.minecraft.resources.Identifier;
-import net.minecraft.world.item.equipment.ArmorMaterial;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.item.equipment.EquipmentAsset;
 import net.minecraft.world.item.equipment.trim.ArmorTrim;
-import net.minecraft.world.item.equipment.trim.TrimMaterial;
-import net.minecraft.world.item.equipment.trim.TrimPattern;
 
+/**
+ * Cardboard armor uses its own trim textures ({@code create:trims/models/armor/card_<pattern>[_leggings]_<color>}).
+ *
+ * <p>PORT(26.1): {@code ArmorTrim#innerTexture/outerTexture(Holder<ArmorMaterial>)} became a single
+ * {@link ArmorTrim#layerAssetId(String, ResourceKey)} keyed by the equipment asset, with the leggings layer named by
+ * the prefix. The texture names are unchanged; the color suffix now comes from the trim material's per-asset group,
+ * which is also where the old palette override lived.
+ */
 @Mixin(ArmorTrim.class)
 public abstract class ArmorTrimMixin {
-	@Shadow
-	@Final
-	private Holder<TrimMaterial> material;
 
-	@Shadow
-	@Final
-	private Holder<TrimPattern> pattern;
-
-	@Shadow
-	private static String getColorPaletteSuffix(Holder<TrimMaterial> trimMaterial, Holder<ArmorMaterial> armorMaterial) {
-		throw new AssertionError();
-	}
-
-	@Unique
-	private final BiFunction<Boolean, Holder<ArmorMaterial>, Identifier> create$textureCardboard = Util.memoize((inner, armorMaterial) -> {
-		String assetPath = pattern.value().assetId().getPath();
-		String colorSuffix = getColorPaletteSuffix(material, armorMaterial);
-		return Create.asResource("trims/models/armor/card_" + assetPath + (inner ? "_leggings_" : "_") + colorSuffix);
-	});
-
-	@Inject(method = "innerTexture", at = @At("HEAD"), cancellable = true)
-	private void create$swapTexturesForCardboardTrimsInner(Holder<ArmorMaterial> armorMaterial, CallbackInfoReturnable<Identifier> cir) {
-		if (armorMaterial == AllArmorMaterials.CARDBOARD) {
-			cir.setReturnValue(create$textureCardboard.apply(true, armorMaterial));
-		}
-	}
-
-	@Inject(method = "outerTexture", at = @At("HEAD"), cancellable = true)
-	private void create$swapTexturesForCardboardTrimsOuter(Holder<ArmorMaterial> armorMaterial, CallbackInfoReturnable<Identifier> cir) {
-		if (armorMaterial == AllArmorMaterials.CARDBOARD) {
-			cir.setReturnValue(create$textureCardboard.apply(false, armorMaterial));
-		}
+	@Inject(method = "layerAssetId", at = @At("HEAD"), cancellable = true)
+	private void create$swapTexturesForCardboardTrims(String layerAssetPrefix, ResourceKey<EquipmentAsset> equipmentAsset,
+		CallbackInfoReturnable<Identifier> cir) {
+		if (!equipmentAsset.equals(AllArmorMaterials.CARDBOARD.assetId()))
+			return;
+		ArmorTrim self = (ArmorTrim) (Object) this;
+		String patternPath = self.pattern()
+			.value()
+			.assetId()
+			.getPath();
+		String colorSuffix = self.material()
+			.value()
+			.assets()
+			.assetId(equipmentAsset)
+			.suffix();
+		boolean leggings = layerAssetPrefix.endsWith("leggings");
+		cir.setReturnValue(Create.asResource(
+			"trims/models/armor/card_" + patternPath + (leggings ? "_leggings_" : "_") + colorSuffix));
 	}
 }

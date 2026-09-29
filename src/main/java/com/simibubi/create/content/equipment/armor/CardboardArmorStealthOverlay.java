@@ -15,6 +15,7 @@ import net.minecraft.world.item.ItemStack;
 
 import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
 
+/** Also carries the cardboard helmet's armor textures: an item has exactly one client extension. */
 public class CardboardArmorStealthOverlay extends Gui implements IClientItemExtensions {
 
 	public CardboardArmorStealthOverlay() {
@@ -34,6 +35,12 @@ public class CardboardArmorStealthOverlay extends Gui implements IClientItemExte
 
 		opacity.tickChaser();
 		opacity.updateChaseTarget(CardboardArmorHandler.testForStealth(player) ? 1 : 0);
+	}
+
+	@Override
+	public Identifier getArmorTexture(ItemStack stack, net.minecraft.client.resources.model.EquipmentClientInfo.LayerType type,
+		net.minecraft.client.resources.model.EquipmentClientInfo.Layer layer, Identifier _default) {
+		return new BaseArmorItem.ArmorTextures().getArmorTexture(stack, type, layer, _default);
 	}
 
 	@Override

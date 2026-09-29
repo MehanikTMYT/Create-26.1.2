@@ -3,10 +3,10 @@ package com.simibubi.create.foundation.particle;
 import com.simibubi.create.Create;
 
 import net.createmod.catnip.api.math.VecHelper;
+import net.minecraft.util.RandomSource;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.Particle;
 import net.minecraft.client.particle.ParticleProvider;
-import net.minecraft.client.particle.ParticleRenderType;
 import net.minecraft.client.particle.SimpleAnimatedParticle;
 import net.minecraft.client.particle.SpriteSet;
 import net.minecraft.client.renderer.LevelRenderer;
@@ -55,9 +55,6 @@ public class AirParticle extends SimpleAnimatedParticle {
 		}
 	}
 
-	public ParticleRenderType getRenderType() {
-		return ParticleRenderType.PARTICLE_SHEET_TRANSLUCENT;
-	}
 
 	@Override
 	public void tick() {
@@ -85,7 +82,8 @@ public class AirParticle extends SimpleAnimatedParticle {
 		this.move(this.xd, this.yd, this.zd);
 	}
 
-	public int getLightColor(float partialTick) {
+	@Override
+	public int getLightCoords(float partialTick) {
 		BlockPos blockpos = BlockPos.containing(this.x, this.y, this.z);
 		return this.level.isLoaded(blockpos) ? LevelRenderer.getLightCoords(level, blockpos) : 0;
 	}
@@ -102,7 +100,7 @@ public class AirParticle extends SimpleAnimatedParticle {
 		}
 
 		public Particle createParticle(AirParticleData data, ClientLevel worldIn, double x, double y, double z, double xSpeed,
-			double ySpeed, double zSpeed) {
+			double ySpeed, double zSpeed, RandomSource random) {
 			return new AirParticle(worldIn, data, x, y, z, xSpeed, ySpeed, zSpeed, this.spriteSet);
 		}
 	}

@@ -1,5 +1,7 @@
 package com.simibubi.create.content.logistics.chute;
 
+import net.minecraft.world.level.redstone.Orientation;
+import com.simibubi.create.foundation.block.NeighborUpdate;
 import org.jetbrains.annotations.Nullable;
 
 import com.simibubi.create.content.equipment.wrench.IWrenchable;
@@ -155,10 +157,8 @@ public abstract class AbstractChuteBlock extends Block implements IWrenchable, I
 	}
 
 	@Override
-	public void neighborChanged(BlockState p_220069_1_, Level world, BlockPos pos, Block p_220069_4_,
-		BlockPos neighbourPos, boolean p_220069_6_) {
-		if (pos.below()
-			.equals(neighbourPos))
+	public void neighborChanged(BlockState p_220069_1_, Level world, BlockPos pos, Block p_220069_4_, @Nullable Orientation orientation, boolean p_220069_6_) {
+		if (NeighborUpdate.mayBeFrom(pos, orientation, pos.below()))
 			withBlockEntityDo(world, pos, ChuteBlockEntity::blockBelowChanged);
 	}
 

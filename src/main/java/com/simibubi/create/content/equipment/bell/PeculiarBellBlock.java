@@ -59,7 +59,8 @@ public class PeculiarBellBlock extends AbstractBellBlock<PeculiarBellBlockEntity
 		if (facing != Direction.DOWN)
 			return newState;
 
-		return tryConvert(world, currentPos, newState, facingState);
+		// PORT(26.1): updateShape now gets a LevelReader; conversion side effects need a real level, as before.
+		return world instanceof LevelAccessor accessor ? tryConvert(accessor, currentPos, newState, facingState) : newState;
 	}
 
 	protected BlockState tryConvert(LevelAccessor world, BlockPos pos, BlockState state, BlockState underState) {

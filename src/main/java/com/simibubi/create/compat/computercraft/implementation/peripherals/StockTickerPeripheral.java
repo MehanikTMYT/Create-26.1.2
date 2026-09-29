@@ -34,8 +34,8 @@ public class StockTickerPeripheral extends SyncedPeripheral<StockTickerBlockEnti
 			i++;
 			Map<String, Object> details = new HashMap<>(
 				detailed.isPresent() && detailed.get()
-					? VanillaDetailRegistries.ITEM_STACK.getDetails(entry.stack)
-					: VanillaDetailRegistries.ITEM_STACK.getBasicDetails(entry.stack));
+					? ComputerUtil.itemDetails(entry.stack)
+					: ComputerUtil.basicItemDetails(entry.stack));
 			details.put("count", entry.count);
 			result.put(i, details);
 		}

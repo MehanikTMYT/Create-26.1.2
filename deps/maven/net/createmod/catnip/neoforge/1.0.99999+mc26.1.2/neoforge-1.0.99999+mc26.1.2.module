@@ -1,0 +1,98 @@
+{
+  "formatVersion": "1.1",
+  "component": {
+    "group": "net.createmod.catnip",
+    "module": "neoforge",
+    "version": "1.0.99999+mc26.1.2",
+    "attributes": {
+      "org.gradle.status": "release"
+    }
+  },
+  "createdBy": {
+    "gradle": {
+      "version": "9.5.1"
+    }
+  },
+  "variants": [
+    {
+      "name": "apiElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.version": 25,
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-api"
+      },
+      "dependencies": [
+        {
+          "group": "dev.engine-room.flywheel",
+          "module": "flywheel-neoforge",
+          "version": {
+            "requires": "1.0.6-mc26.1"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "neoforge-1.0.99999+mc26.1.2.jar",
+          "url": "neoforge-1.0.99999+mc26.1.2.jar",
+          "size": 507018,
+          "sha512": "38ffbd9ceb9804b4cd17e923de341a49926caaf16d1e75484fceb77981bc96a0c768455db488f632467d94b2a8b65226e514d2cbd65989d95b771733eea87f23",
+          "sha256": "8917e7b2808be38927cf5e38599779b296bc7d686a96b67cd21f5d459181ed91",
+          "sha1": "575fadfe2d95105b3cc68a3ad9340a775a33a9b7",
+          "md5": "93fee0ff67360be585ae2a4f68ba4946"
+        }
+      ]
+    },
+    {
+      "name": "runtimeElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.version": 25,
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-runtime"
+      },
+      "dependencies": [
+        {
+          "group": "dev.engine-room.flywheel",
+          "module": "flywheel-neoforge",
+          "version": {
+            "requires": "1.0.6-mc26.1"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "neoforge-1.0.99999+mc26.1.2.jar",
+          "url": "neoforge-1.0.99999+mc26.1.2.jar",
+          "size": 507018,
+          "sha512": "38ffbd9ceb9804b4cd17e923de341a49926caaf16d1e75484fceb77981bc96a0c768455db488f632467d94b2a8b65226e514d2cbd65989d95b771733eea87f23",
+          "sha256": "8917e7b2808be38927cf5e38599779b296bc7d686a96b67cd21f5d459181ed91",
+          "sha1": "575fadfe2d95105b3cc68a3ad9340a775a33a9b7",
+          "md5": "93fee0ff67360be585ae2a4f68ba4946"
+        }
+      ]
+    },
+    {
+      "name": "sourcesElements",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.usage": "java-runtime"
+      },
+      "files": [
+        {
+          "name": "neoforge-1.0.99999+mc26.1.2-sources.jar",
+          "url": "neoforge-1.0.99999+mc26.1.2-sources.jar",
+          "size": 256068,
+          "sha512": "f35b94b65ac950cd420213d8484218d7ec687527a5d29412f85b228a97ea4b3863fb3951e0f3d518fb88ceb87632882fcd18c5e2188a096013de3dbfcd757efb",
+          "sha256": "79ba57c7fe4f45e3b102abe8bcb1c830047fb18a8da0080feed943d22ca72edc",
+          "sha1": "9d2aa3ca8e377628acbd4ffa7cd8978337baabe9",
+          "md5": "1ac52f512a3b0d8a10ff552929f14770"
+        }
+      ]
+    }
+  ]
+}

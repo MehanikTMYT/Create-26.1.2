@@ -1,5 +1,9 @@
 package com.simibubi.create.foundation.blockEntity.behaviour.inventory;
 
+import org.jetbrains.annotations.Nullable;
+import net.minecraft.world.level.Level;
+import net.minecraft.core.BlockPos;
+import com.simibubi.create.foundation.capability.CreateCapabilities;
 import java.util.function.Predicate;
 
 import net.minecraft.core.Direction;
@@ -57,8 +61,8 @@ public class TankManipulationBehaviour extends CapManipulationBehaviourBase<IFlu
 	}
 
 	@Override
-	protected BlockCapability<IFluidHandler, Direction> capability() {
-		return Capabilities.FluidHandler.BLOCK;
+	protected @Nullable IFluidHandler lookup(Level world, BlockPos pos, @Nullable Direction side) {
+		return CreateCapabilities.fluidHandler(world, pos, side);
 	}
 
 	@Override

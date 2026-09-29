@@ -1,5 +1,7 @@
 package com.simibubi.create.content.kinetics.saw;
 
+import com.simibubi.create.foundation.recipe.RecipeData;
+import com.simibubi.create.foundation.capability.CreateCapabilities;
 import java.util.ArrayList;
 import java.util.LinkedList;
 import java.util.List;
@@ -94,11 +96,11 @@ public class SawBlockEntity extends BlockBreakingKineticBlockEntity implements C
 
 	public static void registerCapabilities(RegisterCapabilitiesEvent event) {
 		event.registerBlockEntity(
-				Capabilities.ItemHandler.BLOCK,
+				Capabilities.Item.BLOCK,
 				AllBlockEntityTypes.SAW.get(),
 				(be, context) -> {
 					if (context != Direction.DOWN)
-						return be.inventory;
+						return CreateCapabilities.items(be.inventory);
 					return null;
 				}
 		);
@@ -292,7 +294,7 @@ public class SawBlockEntity extends BlockBreakingKineticBlockEntity implements C
 			particleData = new BlockParticleOption(ParticleTypes.BLOCK, ((BlockItem) stack.getItem()).getBlock()
 				.defaultBlockState());
 		else
-			particleData = new ItemParticleOption(ParticleTypes.ITEM, stack);
+			particleData = ItemHelper.itemParticle(stack);
 
 		RandomSource r = level.getRandom();
 		Vec3 v = VecHelper.getCenterOf(this.worldPosition)
@@ -313,7 +315,7 @@ public class SawBlockEntity extends BlockBreakingKineticBlockEntity implements C
 			particleData = new BlockParticleOption(ParticleTypes.BLOCK, ((BlockItem) stack.getItem()).getBlock()
 				.defaultBlockState());
 		else {
-			particleData = new ItemParticleOption(ParticleTypes.ITEM, stack);
+			particleData = ItemHelper.itemParticle(stack);
 			speed = .125f;
 		}
 
@@ -367,14 +369,13 @@ public class SawBlockEntity extends BlockBreakingKineticBlockEntity implements C
 			if (recipe instanceof CuttingRecipe)
 				results = ((CuttingRecipe) recipe).rollResults(level.getRandom());
 			else if (recipe instanceof StonecutterRecipe || recipe.getType() == woodcuttingRecipeType.get())
-				results.add(recipe.getResultItem(level.registryAccess())
-					.copy());
+				results.add(RecipeData.result(recipe));
 
 			for (ItemStack stack : results) {
 				ItemHelper.addToList(stack, list);
 			}
-			if (input.hasCraftingRemainingItem())
-				ItemHelper.addToList(input.getCraftingRemainingItem(), list);
+			if (ItemHelper.hasCraftingRemainder(input))
+				ItemHelper.addToList(ItemHelper.craftingRemainder(input), list);
 		}
 
 		for (int slot = 0; slot < list.size() && slot + 1 < inventory.getSlots(); slot++)
@@ -387,7 +388,7 @@ public class SawBlockEntity extends BlockBreakingKineticBlockEntity implements C
 		Optional<RecipeHolder<CuttingRecipe>> assemblyRecipe = SequencedAssemblyRecipe.getRecipe(level, inventory.getStackInSlot(0),
 			AllRecipeTypes.CUTTING.getType(), CuttingRecipe.class);
 		if (assemblyRecipe.isPresent() && filtering.test(assemblyRecipe.get().value()
-			.getResultItem(level.registryAccess())))
+			.getResultItem().create()))
 			return ImmutableList.of(assemblyRecipe.get());
 
 		Predicate<RecipeHolder<? extends Recipe<?>>> types = RecipeConditions.isOfType(AllRecipeTypes.CUTTING.getType(),

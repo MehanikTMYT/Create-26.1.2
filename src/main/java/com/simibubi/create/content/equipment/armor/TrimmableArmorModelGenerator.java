@@ -1,5 +1,6 @@
 package com.simibubi.create.content.equipment.armor;
 
+import com.simibubi.create.foundation.data.CreateItemModelProvider;
 import java.lang.invoke.MethodHandles;
 import java.lang.invoke.VarHandle;
 import java.util.Map;
@@ -7,7 +8,6 @@ import java.util.Map;
 import com.simibubi.create.Create;
 import com.simibubi.create.foundation.mixin.accessor.ItemModelGeneratorsAccessor;
 import com.tterrag.registrate.providers.DataGenContext;
-import com.tterrag.registrate.providers.RegistrateItemModelProvider;
 
 import net.minecraft.client.data.models.ItemModelGenerators;
 import net.minecraft.client.data.models.model.ModelLocationUtils;
@@ -31,7 +31,7 @@ public class TrimmableArmorModelGenerator {
 		}
 	}
 
-	public static <T extends ArmorItem> void generate(DataGenContext<Item, T> c, RegistrateItemModelProvider p) {
+	public static <T extends ArmorItem> void generate(DataGenContext<Item, T> c, CreateItemModelProvider p) {
 		T item = c.get();
 		ItemModelBuilder builder = p.generated(c);
 		for (ItemModelGenerators.TrimModelData data : ItemModelGeneratorsAccessor.create$getGENERATED_TRIM_MODELS()) {
@@ -51,7 +51,7 @@ public class TrimmableArmorModelGenerator {
 			textures.put("layer1", trimLoc.toString());
 			builder.override()
 				.predicate(ItemModelGenerators.TRIM_TYPE_PREDICATE_ID, data.itemModelIndex())
-				.model(itemModel)
+				.model(CreateItemModelProvider.of(itemModel))
 				.end();
 		}
 	}

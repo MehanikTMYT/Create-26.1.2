@@ -1,5 +1,6 @@
 package com.simibubi.create.content.logistics.itemHatch;
 
+import com.simibubi.create.foundation.capability.CreateCapabilities;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -41,7 +42,6 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-import net.neoforged.neoforge.capabilities.Capabilities.ItemHandler;
 import net.neoforged.neoforge.common.Tags.Items;
 import net.neoforged.neoforge.common.util.FakePlayer;
 import net.neoforged.neoforge.items.IItemHandler;
@@ -90,7 +90,7 @@ public class ItemHatchBlock extends HorizontalDirectionalBlock
 	public BlockState updateShape(BlockState pState, LevelReader pLevel,
 		ScheduledTickAccess createScheduledTicks, BlockPos pPos, Direction pDirection,
 		BlockPos pNeighborPos, BlockState pNeighborState, RandomSource createRandom){
-		updateWater(pLevel, pState, pPos);
+		updateWater(pLevel, createScheduledTicks, pState, pPos);
 		return pState;
 	}
 
@@ -104,7 +104,7 @@ public class ItemHatchBlock extends HorizontalDirectionalBlock
 		BlockEntity blockEntity = level.getBlockEntity(pos.relative(state.getValue(FACING)));
 		if (blockEntity == null)
 			return InteractionResult.FAIL;
-		IItemHandler targetInv = level.getCapability(ItemHandler.BLOCK, blockEntity.getBlockPos(), null);
+		IItemHandler targetInv = CreateCapabilities.itemHandler(level, blockEntity.getBlockPos(), null);
 		if (targetInv == null)
 			return InteractionResult.FAIL;
 
@@ -120,10 +120,10 @@ public class ItemHatchBlock extends HorizontalDirectionalBlock
 		if (!depositItemInHand && stack.is(Items.TOOLS_WRENCH))
 			return InteractionResult.TRY_WITH_EMPTY_HAND;
 
-		for (int i = 0; i < inventory.items.size(); i++) {
+		for (int i = 0; i < inventory.getNonEquipmentItems().size(); i++) {
 			if (Inventory.isHotbarSlot(i) != depositItemInHand)
 				continue;
-			if (depositItemInHand && i != inventory.selected)
+			if (depositItemInHand && i != inventory.getSelectedSlot())
 				continue;
 			ItemStack item = inventory.getItem(i);
 			if (item.isEmpty())

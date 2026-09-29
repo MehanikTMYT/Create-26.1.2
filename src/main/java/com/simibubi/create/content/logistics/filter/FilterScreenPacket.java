@@ -45,7 +45,7 @@ public record FilterScreenPacket(Option option, @Nullable CompoundTag data) impl
 				c.respectNBT = false;
 			if (this.option == Option.UPDATE_FILTER_ITEM)
 				c.ghostInventory.setStackInSlot(
-					tag.getInt("Slot"),
+					tag.getIntOr("Slot", 0),
 					com.simibubi.create.foundation.utility.NbtStacks.readOptional(player.registryAccess(), tag.getCompound("Item"))
 				);
 		}

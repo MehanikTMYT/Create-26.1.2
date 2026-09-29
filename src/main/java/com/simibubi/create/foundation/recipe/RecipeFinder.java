@@ -1,5 +1,6 @@
 package com.simibubi.create.foundation.recipe;
 
+import com.simibubi.create.foundation.recipe.CreateRecipes;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -51,7 +52,7 @@ public class RecipeFinder {
 
 	private static List<RecipeHolder<? extends Recipe<?>>> startSearch(Level level, Predicate<? super RecipeHolder<? extends Recipe<?>>> conditions) {
 		List<RecipeHolder<? extends Recipe<?>>> recipes = new ArrayList<>();
-		for (RecipeHolder<?> r : level.recipeAccess().getRecipes())
+		for (RecipeHolder<?> r : CreateRecipes.all(level))
 			if (conditions.test((RecipeHolder<? extends Recipe<?>>) r))
 				recipes.add((RecipeHolder<? extends Recipe<?>>) r);
 		return recipes;

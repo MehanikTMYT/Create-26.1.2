@@ -56,7 +56,7 @@ public class AssetLookup {
 	 * models/block/folders[0]/folders[1]/.../item.json "_" will be replaced by the
 	 * item name
 	 */
-	public static <I extends BlockItem> NonNullBiConsumer<DataGenContext<Item, I>, RegistrateItemModelGenerator> customBlockItemModel(
+	public static <I extends BlockItem> NonNullBiConsumer<DataGenContext<Item, I>, CreateItemModelProvider> customBlockItemModel(
 		String... folders) {
 		return (c, p) -> {
 			String path = "block";
@@ -66,7 +66,7 @@ public class AssetLookup {
 		};
 	}
 
-	public static <I extends Item> NonNullBiConsumer<DataGenContext<Item, I>, RegistrateItemModelGenerator> customGenericItemModel(
+	public static <I extends Item> NonNullBiConsumer<DataGenContext<Item, I>, CreateItemModelProvider> customGenericItemModel(
 		String... folders) {
 		return (c, p) -> {
 			String path = "block";
@@ -94,7 +94,7 @@ public class AssetLookup {
 	 * вместе с остальными вызовами withExistingParent(...).texture(...).
 	 */
 	public static Function<BlockState, MultiVariant> withIndicator(DataGenContext<?, ?> ctx,
-		RegistrateBlockModelGenerator prov, Function<BlockState, MultiVariant> baseModelFunc, IntegerProperty property) {
+		CreateBlockstateProvider prov, Function<BlockState, MultiVariant> baseModelFunc, IntegerProperty property) {
 		return state -> {
 			Identifier baseModel = baseModelFunc.apply(state)
 				.variants()
@@ -103,21 +103,21 @@ public class AssetLookup {
 				.value()
 				.modelLocation();
 			Integer integer = state.getValue(property);
-			return prov.models()
+			return CreateBlockstateProvider.toMultiVariant(prov.models()
 				.withExistingParent(ctx.getName() + "_" + integer, baseModel)
-				.texture("indicator", "block/indicator/" + integer);
+				.texture("indicator", "block/indicator/" + integer));
 		};
 	}
 
-	public static <T extends Item> NonNullBiConsumer<DataGenContext<Item, T>, RegistrateItemModelGenerator> existingItemModel() {
+	public static <T extends Item> NonNullBiConsumer<DataGenContext<Item, T>, CreateItemModelProvider> existingItemModel() {
 		return (c, p) -> p.getExistingFile(p.modLoc("item/" + c.getName()));
 	}
 
-	public static <T extends Item> NonNullBiConsumer<DataGenContext<Item, T>, RegistrateItemModelGenerator> itemModel(String name) {
+	public static <T extends Item> NonNullBiConsumer<DataGenContext<Item, T>, CreateItemModelProvider> itemModel(String name) {
 		return (c, p) -> p.getExistingFile(p.modLoc("item/" + name));
 	}
 
-	public static <T extends Item> NonNullBiConsumer<DataGenContext<Item, T>, RegistrateItemModelGenerator> itemModelWithPartials() {
+	public static <T extends Item> NonNullBiConsumer<DataGenContext<Item, T>, CreateItemModelProvider> itemModelWithPartials() {
 		return (c, p) -> p.withExistingParent("item/" + c.getName(), p.modLoc("item/" + c.getName() + "/item"));
 	}
 

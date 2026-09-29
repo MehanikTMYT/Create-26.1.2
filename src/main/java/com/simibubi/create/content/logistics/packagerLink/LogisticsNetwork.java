@@ -1,5 +1,6 @@
 package com.simibubi.create.content.logistics.packagerLink;
 
+import com.simibubi.create.foundation.utility.CreateNBTHelper;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.UUID;
@@ -45,7 +46,7 @@ public class LogisticsNetwork {
 			CompoundTag nbt = new CompoundTag();
 			nbt.store("Pos", net.minecraft.core.BlockPos.CODEC, p.pos());
 			if (p.dimension() != Level.OVERWORLD)
-				NBTHelper.writeResourceLocation(nbt, "Dim", p.dimension().identifier());
+				CreateNBTHelper.writeResourceLocation(nbt, "Dim", p.dimension().identifier());
 			return nbt;
 		}));
 
@@ -62,7 +63,7 @@ public class LogisticsNetwork {
 
 		NBTHelper.iterateCompoundList(tag.getListOrEmpty("Links"), nbt -> {
 			network.totalLinks.add(GlobalPos.of(nbt.contains("Dim")
-				? ResourceKey.create(Registries.DIMENSION, NBTHelper.readResourceLocation(nbt, "Dim"))
+				? ResourceKey.create(Registries.DIMENSION, CreateNBTHelper.readResourceLocation(nbt, "Dim"))
 				: Level.OVERWORLD, NBTHelper.readBlockPos(nbt, "Pos")));
 		});
 

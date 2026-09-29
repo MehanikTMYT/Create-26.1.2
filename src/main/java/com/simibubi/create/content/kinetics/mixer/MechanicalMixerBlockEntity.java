@@ -1,5 +1,7 @@
 package com.simibubi.create.content.kinetics.mixer;
 
+import com.simibubi.create.foundation.recipe.RecipeData;
+import com.simibubi.create.foundation.item.ItemHelper;
 import java.util.List;
 import java.util.Optional;
 
@@ -196,7 +198,7 @@ public class MechanicalMixerBlockEntity extends BasinOperatingBlockEntity {
 				ItemStack stackInSlot = inv.getItem(slot);
 				if (stackInSlot.isEmpty())
 					continue;
-				ItemParticleOption data = new ItemParticleOption(ParticleTypes.ITEM, stackInSlot);
+				ItemParticleOption data = ItemHelper.itemParticle(stackInSlot);
 				spillParticle(data);
 			}
 		}
@@ -263,7 +265,7 @@ public class MechanicalMixerBlockEntity extends BasinOperatingBlockEntity {
 	protected boolean matchStaticFilters(RecipeHolder<? extends Recipe<?>> recipe) {
 		Recipe<?> r = recipe.value();
 		return ((r instanceof CraftingRecipe && !(r instanceof ShapedRecipe)
-			&& AllConfigs.server().recipes.allowShapelessInMixer.get() && r.getIngredients()
+			&& AllConfigs.server().recipes.allowShapelessInMixer.get() && RecipeData.ingredients(r)
 			.size() > 1
 			&& !MechanicalPressBlockEntity.canCompress(r)) && !AllRecipeTypes.shouldIgnoreInAutomation(recipe)
 			|| r.getType() == AllRecipeTypes.MIXING.getType());

@@ -1,5 +1,7 @@
 package com.simibubi.create.foundation.data.recipe;
 
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -62,11 +64,11 @@ public class LogStrippingFakeRecipes {
 		Identifier id = Identifier.fromNamespaceAndPath(rn.getNamespace(), rn.getPath() + "_via_vanilla_stripping");
 		ManualApplicationRecipe recipe = new ItemApplicationRecipe.Builder<>(ManualApplicationRecipe::new, id)
 				.require(fromItem)
-				.require(Ingredient.of(axe))
+				.require(Ingredient.of(axe.getItem()))
 				.output(toItem)
 				.build();
 
-		return new RecipeHolder<>(id, recipe);
+		return new RecipeHolder<>(ResourceKey.create(Registries.RECIPE, id), recipe);
 	}
 
 }

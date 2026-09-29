@@ -253,13 +253,13 @@ public class DeployerMovementBehaviour implements MovementBehaviour {
 		Inventory inv = player.getInventory();
 		FilterItemStack filter = context.getFilterFromBE();
 
-		for (List<ItemStack> list : Arrays.asList(inv.armor, inv.offhand, inv.items)) {
+		for (List<ItemStack> list : Arrays.asList(inv.armor, inv.offhand, inv.getNonEquipmentItems())) {
 			for (int i = 0; i < list.size(); ++i) {
 				ItemStack itemstack = list.get(i);
 				if (itemstack.isEmpty())
 					continue;
 
-				if (list == inv.items && i == inv.selected && filter.test(context.world, itemstack))
+				if (list == inv.getNonEquipmentItems() && i == inv.getSelectedSlot() && filter.test(context.world, itemstack))
 					continue;
 
 				collectOrDropItem(context, itemstack);

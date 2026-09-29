@@ -1,5 +1,6 @@
 package com.simibubi.create.content.decoration.palettes;
 
+import com.simibubi.create.foundation.data.CreateBlockstateProvider;
 import static com.simibubi.create.content.decoration.palettes.PaletteBlockPartial.ALL_PARTIALS;
 import static com.simibubi.create.content.decoration.palettes.PaletteBlockPartial.FOR_POLISHED;
 import static com.simibubi.create.content.decoration.palettes.PaletteBlockPattern.PatternNameType.PREFIX;
@@ -19,8 +20,7 @@ import com.simibubi.create.foundation.block.connected.ConnectedTextureBehaviour;
 import com.simibubi.create.foundation.block.connected.HorizontalCTBehaviour;
 import com.simibubi.create.foundation.block.connected.RotatedPillarCTBehaviour;
 import com.tterrag.registrate.providers.DataGenContext;
-import com.tterrag.registrate.providers.RegistrateBlockstateProvider;
-import com.tterrag.registrate.providers.RegistrateRecipeProvider;
+import com.tterrag.registrate.providers.generators.RegistrateRecipeProvider;
 import com.tterrag.registrate.util.nullness.NonNullBiConsumer;
 import com.tterrag.registrate.util.nullness.NonNullFunction;
 import com.tterrag.registrate.util.nullness.NonNullSupplier;
@@ -238,7 +238,7 @@ public class PaletteBlockPattern {
 
 	@FunctionalInterface
 	static interface IBlockStateProvider
-		extends NonNullBiConsumer<DataGenContext<Block, ? extends Block>, RegistrateBlockstateProvider> {
+		extends NonNullBiConsumer<DataGenContext<Block, ? extends Block>, CreateBlockstateProvider> {
 	}
 
 	enum PatternNameType {

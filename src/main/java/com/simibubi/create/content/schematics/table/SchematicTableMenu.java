@@ -1,5 +1,6 @@
 package com.simibubi.create.content.schematics.table;
 
+import com.simibubi.create.foundation.utility.ValueIo;
 import com.simibubi.create.AllItems;
 import com.simibubi.create.AllMenuTypes;
 import com.simibubi.create.foundation.gui.menu.MenuBase;
@@ -57,7 +58,7 @@ public class SchematicTableMenu extends MenuBase<SchematicTableBlockEntity> {
 		ClientLevel world = Minecraft.getInstance().level;
 		BlockEntity blockEntity = world.getBlockEntity(extraData.readBlockPos());
 		if (blockEntity instanceof SchematicTableBlockEntity schematicTable) {
-			schematicTable.readClient(extraData.readNbt(), extraData.registryAccess());
+			schematicTable.readClient(ValueIo.input(extraData.registryAccess(), extraData.readNbt()));
 			return schematicTable;
 		}
 		return null;

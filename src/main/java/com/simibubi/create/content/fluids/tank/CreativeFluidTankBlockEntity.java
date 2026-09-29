@@ -1,5 +1,6 @@
 package com.simibubi.create.content.fluids.tank;
 
+import com.simibubi.create.foundation.capability.CreateCapabilities;
 import java.util.List;
 import java.util.function.Consumer;
 
@@ -27,12 +28,12 @@ public class CreativeFluidTankBlockEntity extends FluidTankBlockEntity {
 
 	public static void registerCapabilities(RegisterCapabilitiesEvent event) {
 		event.registerBlockEntity(
-				Capabilities.FluidHandler.BLOCK,
+				Capabilities.Fluid.BLOCK,
 				AllBlockEntityTypes.CREATIVE_FLUID_TANK.get(),
 				(be, context) -> {
 					if (be.fluidCapability == null)
 						be.refreshCapability();
-					return be.fluidCapability;
+					return CreateCapabilities.fluids(be.fluidCapability);
 				}
 		);
 	}

@@ -1,5 +1,6 @@
 package com.simibubi.create.content.logistics.factoryBoard;
 
+import net.neoforged.neoforge.event.level.block.BreakBlockEvent;
 import java.util.UUID;
 
 import org.jetbrains.annotations.NotNull;
@@ -180,7 +181,7 @@ public class FactoryPanelBlock extends FaceAttachedHorizontalDirectionalBlock
 			if (behaviour == null || !behaviour.isActive())
 				return InteractionResult.SUCCESS;
 
-			BlockEvent.BreakEvent event = new BlockEvent.BreakEvent(world, pos, world.getBlockState(pos), player);
+			BreakBlockEvent event = new BreakBlockEvent(world, pos, world.getBlockState(pos), player);
 			NeoForge.EVENT_BUS.post(event);
 			if (event.isCanceled())
 				return InteractionResult.SUCCESS;
@@ -251,11 +252,11 @@ public class FactoryPanelBlock extends FaceAttachedHorizontalDirectionalBlock
 	}
 
 	@Override
-	public boolean onDestroyedByPlayer(BlockState state, Level level, BlockPos pos, Player player, boolean willHarvest,
-									   FluidState fluid) {
+	public boolean onDestroyedByPlayer(BlockState state, Level level, BlockPos pos, Player player, ItemStack toolStack,
+									   boolean willHarvest, FluidState fluid) {
 		if (tryDestroySubPanelFirst(state, level, pos, player))
 			return false;
-		boolean result = super.onDestroyedByPlayer(state, level, pos, player, willHarvest, fluid);
+		boolean result = super.onDestroyedByPlayer(state, level, pos, player, toolStack, willHarvest, fluid);
 		return result;
 	}
 
@@ -326,7 +327,7 @@ public class FactoryPanelBlock extends FaceAttachedHorizontalDirectionalBlock
 	public BlockState updateShape(BlockState pState, LevelReader pLevel,
 		ScheduledTickAccess createScheduledTicks, BlockPos pCurrentPos, Direction pFacing,
 		BlockPos pFacingPos, BlockState pFacingState, RandomSource createRandom){
-		updateWater(pLevel, pState, pCurrentPos);
+		updateWater(pLevel, createScheduledTicks, pState, pCurrentPos);
 		return super.updateShape(pState, pLevel, createScheduledTicks, pCurrentPos, pFacing, pFacingPos, pFacingState, createRandom);
 	}
 

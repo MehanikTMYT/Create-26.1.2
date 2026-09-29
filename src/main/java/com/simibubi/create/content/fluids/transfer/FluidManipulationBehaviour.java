@@ -231,10 +231,10 @@ public abstract class FluidManipulationBehaviour extends BlockEntityBehaviour {
 		if (rootPos != null)
 			nbt.store("LastPos", net.minecraft.core.BlockPos.CODEC, rootPos);
 		if (affectedArea != null) {
-			nbt.put("AffectedAreaFrom",
-				net.minecraft.core.BlockPos.CODEC.encodeStart(net.minecraft.nbt.NbtOps.INSTANCE, new BlockPos(affectedArea.minX().getOrThrow(), affectedArea.minY(), affectedArea.minZ())));
-			nbt.put("AffectedAreaTo",
-				net.minecraft.core.BlockPos.CODEC.encodeStart(net.minecraft.nbt.NbtOps.INSTANCE, new BlockPos(affectedArea.maxX().getOrThrow(), affectedArea.maxY(), affectedArea.maxZ())));
+			nbt.store("AffectedAreaFrom", BlockPos.CODEC,
+				new BlockPos(affectedArea.minX(), affectedArea.minY(), affectedArea.minZ()));
+			nbt.store("AffectedAreaTo", BlockPos.CODEC,
+				new BlockPos(affectedArea.maxX(), affectedArea.maxY(), affectedArea.maxZ()));
 		}
 		super.write(nbt, registries, clientPacket);
 	}

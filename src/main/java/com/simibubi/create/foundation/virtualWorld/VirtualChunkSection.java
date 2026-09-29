@@ -1,5 +1,6 @@
 package com.simibubi.create.foundation.virtualWorld;
 
+import net.minecraft.world.level.chunk.PalettedContainerFactory;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunkSection;
@@ -13,8 +14,7 @@ public class VirtualChunkSection extends LevelChunkSection {
 	public final int zStart;
 
 	public VirtualChunkSection(VirtualChunk owner, int yBase) {
-		super(owner.world.registryAccess()
-			.registryOrThrow(Registries.BIOME));
+		super(PalettedContainerFactory.create(owner.world.registryAccess()));
 		this.owner = owner;
 		this.xStart = owner.getPos()
 			.getMinBlockX();

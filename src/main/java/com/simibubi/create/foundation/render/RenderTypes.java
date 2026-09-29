@@ -11,6 +11,7 @@ import com.mojang.blaze3d.textures.FilterMode;
 import com.mojang.blaze3d.textures.GpuSampler;
 import com.simibubi.create.Create;
 
+import net.createmod.catnip.api.client.gui.texture.CatnipSpecialTextures;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.rendertype.RenderSetup;
 import net.minecraft.client.renderer.rendertype.RenderType;
@@ -218,6 +219,20 @@ public class RenderTypes {
 			.createRenderSetup());
 
 	/**
+	 * Train cube particles. The old particle render type bound Catnip's blank texture and drew
+	 * {@code DefaultVertexFormat.PARTICLE} quads with translucent blending and depth writes off.
+	 * Vanilla's {@code WEATHER_NO_DEPTH_WRITE} is that state: the particle program and format,
+	 * {@code TRANSLUCENT} blending and a depth test without writes (it also disables culling).
+	 */
+	private static final RenderType CUBE_PARTICLE = RenderType.create(createLayerName("cube_particle"),
+		RenderSetup.builder(RenderPipelines.WEATHER_NO_DEPTH_WRITE)
+			.withTexture("Sampler0", CatnipSpecialTextures.BLANK.getId())
+			.useLightmap()
+			.sortOnUpload()
+			.bufferSize(256)
+			.createRenderSetup());
+
+	/**
 	 * Chain conveyor chains. The old shard was {@code RENDERTYPE_CUTOUT_MIPPED}, whose fragment
 	 * stage discards below 0.5 - which is {@code CUTOUT_BLOCK}'s {@code ALPHA_CUTOUT} in 26.1 - over
 	 * a mipmapped, unblurred texture. {@code COLOR_DEPTH_WRITE} was the default write mask and needs
@@ -267,6 +282,10 @@ public class RenderTypes {
 
 	public static RenderType itemGlowingTranslucent() {
 		return ITEM_GLOWING_TRANSLUCENT;
+	}
+
+	public static RenderType cubeParticle() {
+		return CUBE_PARTICLE;
 	}
 
 	public static RenderType chain(Identifier location) {

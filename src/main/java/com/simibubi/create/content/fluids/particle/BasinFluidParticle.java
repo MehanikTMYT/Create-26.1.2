@@ -2,7 +2,6 @@ package com.simibubi.create.content.fluids.particle;
 
 import org.joml.Quaternionf;
 
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.simibubi.create.AllBlocks;
 import com.simibubi.create.content.processing.basin.BasinBlock;
 import com.simibubi.create.content.processing.basin.BasinBlockEntity;
@@ -10,6 +9,7 @@ import com.simibubi.create.content.processing.basin.BasinBlockEntity;
 import net.createmod.catnip.api.math.VecHelper;
 import net.minecraft.client.Camera;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.renderer.state.level.QuadParticleRenderState;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -83,15 +83,11 @@ public class BasinFluidParticle extends FluidStackParticle {
 		}
 	}
 
+	// PORT(26.1): the old render temporarily replaced the camera rotation with a flat (-90 deg about X) one; the
+	// quad now takes that rotation directly.
 	@Override
-	public void render(VertexConsumer vb, Camera info, float pt) {
-		Quaternionf rotation = info.rotation();
-		Quaternionf prevRotation = new Quaternionf(rotation);
-		rotation.set(-1, 0, 0, 1);
-		rotation.normalize();
-		super.render(vb, info, pt);
-		rotation.set(0, 0, 0, 1);
-		rotation.mul(prevRotation);
+	protected void extractRotatedQuad(QuadParticleRenderState state, Camera camera, Quaternionf rotation, float pt) {
+		super.extractRotatedQuad(state, camera, new Quaternionf(-1, 0, 0, 1).normalize(), pt);
 	}
 
 	@Override

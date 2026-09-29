@@ -1,5 +1,7 @@
 package com.simibubi.create.content.fluids;
 
+import com.simibubi.create.foundation.utility.NbtStacks;
+import com.simibubi.create.foundation.utility.ValueIo;
 import java.util.Optional;
 import java.util.function.Predicate;
 
@@ -229,7 +231,7 @@ public class PipeConnection {
 			flowData.put("Fluid", com.simibubi.create.foundation.utility.NbtStacks.writeOptional(registries, flow.fluid));
 			flowData.putBoolean("In", flow.inbound);
 			if (!flow.complete)
-				flowData.put("Progress", flow.progress.writeNBT());
+				flowData.put("Progress", ValueIo.write(flow.progress));
 			connectionData.put("Flow", flowData);
 		}
 
@@ -240,11 +242,11 @@ public class PipeConnection {
 	}
 
 	public void deserializeNBT(CompoundTag tag, HolderLookup.Provider registries, BlockPos blockEntityPos, boolean clientPacket) {
-		CompoundTag connectionData = tag.getCompound(side.getName());
+		CompoundTag connectionData = tag.getCompoundOrEmpty(side.getName());
 
 		if (connectionData.contains("Pressure")) {
 			ListTag pressureData = connectionData.getListOrEmpty("Pressure");
-			pressure = Couple.create(pressureData.getFloat(0), pressureData.getFloat(1));
+			pressure = Couple.create(pressureData.getFloatOr(0, 0), pressureData.getFloatOr(1, 0));
 		} else
 			pressure.replace(f -> 0f);
 
@@ -255,7 +257,7 @@ public class PipeConnection {
 		if (connectionData.contains("Flow")) {
 			CompoundTag flowData = connectionData.getCompoundOrEmpty("Flow");
 
-			FluidStack fluid = FluidStack.parseOptional(registries, flowData.getCompoundOrEmpty("Fluid"));
+			FluidStack fluid = NbtStacks.readOptionalFluid(registries, flowData.getCompoundOrEmpty("Fluid"));
 			boolean inbound = flowData.getBooleanOr("In", false);
 			if (flow.isEmpty()) {
 				flow = Optional.of(new Flow(inbound, fluid));
@@ -269,7 +271,7 @@ public class PipeConnection {
 			flow.complete = !flowData.contains("Progress");
 
 			if (!flow.complete)
-				flow.progress.readNBT(flowData.getCompound("Progress"), clientPacket);
+				ValueIo.read(flow.progress, flowData.getCompoundOrEmpty("Progress"), clientPacket);
 			else {
 				if (flow.progress.getValue() == 0)
 					flow.progress.startWithValue(1);

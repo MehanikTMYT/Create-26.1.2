@@ -1,5 +1,7 @@
 package com.simibubi.create.content.logistics.depot;
 
+import com.simibubi.create.foundation.utility.ValueIo;
+import com.simibubi.create.foundation.capability.CreateCapabilities;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
@@ -106,9 +108,9 @@ public class EjectorBlockEntity extends KineticBlockEntity {
 
 	public static void registerCapabilities(RegisterCapabilitiesEvent event) {
 		event.registerBlockEntity(
-				Capabilities.ItemHandler.BLOCK,
+				Capabilities.Item.BLOCK,
 				AllBlockEntityTypes.WEIGHTED_EJECTOR.get(),
-				(be, context) -> be.depotBehaviour.itemHandler
+				(be, context) -> CreateCapabilities.items(be.depotBehaviour.itemHandler)
 		);
 	}
 
@@ -527,7 +529,7 @@ public class EjectorBlockEntity extends KineticBlockEntity {
 		compound.putInt("VerticalDistance", launcher.getVerticalDistance());
 		compound.putBoolean("Powered", powered);
 		CreateNbt.writeEnum(compound, "State", state);
-		compound.put("Lid", lidProgress.writeNBT());
+		compound.put("Lid", ValueIo.write(lidProgress));
 		compound.put("LaunchedItems",
 			NBTHelper.writeCompoundList(launchedItems, ia -> ia.serializeNBT(s -> (CompoundTag) com.simibubi.create.foundation.utility.NbtStacks.writeOptional(registries, s))));
 
@@ -559,7 +561,7 @@ public class EjectorBlockEntity extends KineticBlockEntity {
 
 		powered = compound.getBooleanOr("Powered", false);
 		state = CreateNbt.readEnum(compound, "State", State.class);
-		lidProgress.readNBT(compound.getCompound("Lid"), false);
+		ValueIo.read(lidProgress, compound.getCompoundOrEmpty("Lid"), false);
 		launchedItems = NBTHelper.readCompoundList(compound.getListOrEmpty("LaunchedItems"),
 			nbt -> IntAttached.read(nbt, t -> com.simibubi.create.foundation.utility.NbtStacks.readOptional(registries, t)));
 

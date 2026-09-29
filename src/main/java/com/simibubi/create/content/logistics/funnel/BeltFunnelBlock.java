@@ -122,7 +122,7 @@ public class BeltFunnelBlock extends AbstractHorizontalFunnelBlock implements Sp
 	}
 
 	@Override
-	public ItemStack getCloneItemStack(BlockState state, HitResult target, LevelReader level, BlockPos pos, Player player) {
+	public ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state, boolean includeData, Player player) {
 		return parent.asStack();
 	}
 
@@ -130,7 +130,7 @@ public class BeltFunnelBlock extends AbstractHorizontalFunnelBlock implements Sp
 	public BlockState updateShape(BlockState state, LevelReader world,
 		ScheduledTickAccess createScheduledTicks, BlockPos pos, Direction direction,
 		BlockPos p_196271_6_, BlockState neighbour, RandomSource createRandom){
-		updateWater(world, state, pos);
+		updateWater(world, createScheduledTicks, state, pos);
 		if (!isOnValidBelt(state, world, pos)) {
 			BlockState parentState = ProperWaterloggedBlock.withWater(world, parent.getDefaultState(), pos);
 			if (state.getOptionalValue(POWERED)

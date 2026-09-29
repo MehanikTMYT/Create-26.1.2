@@ -1,10 +1,12 @@
 package com.simibubi.create.content.decoration.steamWhistle;
 
+import net.minecraft.client.data.models.MultiVariant;
+import com.tterrag.registrate.providers.generators.RegistrateBlockModelGenerator;
+import com.simibubi.create.foundation.data.CreateBlockstateProvider;
 import com.simibubi.create.Create;
 import com.simibubi.create.foundation.data.AssetLookup;
 import com.simibubi.create.foundation.data.SpecialBlockStateGen;
 import com.tterrag.registrate.providers.DataGenContext;
-import com.tterrag.registrate.providers.RegistrateBlockstateProvider;
 
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.Block;
@@ -24,19 +26,20 @@ public class WhistleGenerator extends SpecialBlockStateGen {
 	}
 
 	@Override
-	public <T extends Block> ModelFile getModel(DataGenContext<Block, T> ctx, RegistrateBlockstateProvider prov,
+	public <T extends Block> MultiVariant getModel(DataGenContext<Block, T> ctx, RegistrateBlockModelGenerator provGenerator,
 		BlockState state) {
+		CreateBlockstateProvider prov = CreateBlockstateProvider.wrap(provGenerator);
 		String wall = state.getValue(WhistleBlock.WALL) ? "wall" : "floor";
 		String size = state.getValue(WhistleBlock.SIZE)
 			.getSerializedName();
 		boolean powered = state.getValue(WhistleBlock.POWERED);
-		ModelFile model = AssetLookup.partialBaseModel(ctx, prov, size, wall);
+		ModelFile model = CreateBlockstateProvider.file(AssetLookup.partialBaseModel(ctx, prov, size, wall));
 		if (!powered)
-			return model;
+			return CreateBlockstateProvider.toMultiVariant(model);
 		Identifier parentLocation = model.getLocation();
-		return prov.models()
+		return CreateBlockstateProvider.toMultiVariant(prov.models()
 			.withExistingParent(parentLocation.getPath() + "_powered", parentLocation)
-			.texture("2", Create.asResource("block/copper_redstone_plate_powered"));
+			.texture("2", Create.asResource("block/copper_redstone_plate_powered")));
 	}
 
 }

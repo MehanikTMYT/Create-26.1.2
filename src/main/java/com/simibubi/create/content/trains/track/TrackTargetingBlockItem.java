@@ -1,5 +1,6 @@
 package com.simibubi.create.content.trains.track;
 
+import com.simibubi.create.foundation.item.BlockEntityItemData;
 import java.util.List;
 import java.util.function.BiConsumer;
 
@@ -137,16 +138,14 @@ public class TrackTargetingBlockItem extends BlockItem {
 				stack.get(AllDataComponents.TRACK_TARGETING_ITEM_BEZIER);
 			CompoundTag bezierNbt = new CompoundTag();
 			bezierNbt.putInt("Segment", bezierTrackPointLocation.segment());
-			bezierNbt.put("Key", net.minecraft.core.BlockPos.CODEC.encodeStart(net.minecraft.nbt.NbtOps.INSTANCE, bezierTrackPointLocation.curveTarget().getOrThrow()
-				.subtract(placedPos)));
+			bezierNbt.store("Key", net.minecraft.core.BlockPos.CODEC, bezierTrackPointLocation.curveTarget()
+				.subtract(placedPos));
 			blockEntityData.put("Bezier", bezierNbt);
 		}
 
 		blockEntityData.store("TargetTrack", net.minecraft.core.BlockPos.CODEC, selectedPos.subtract(placedPos));
 		blockEntityData.putString("id", BuiltInRegistries.ITEM.getKey(stack.getItem()).toString());
-		BlockEntity.addEntityType(blockEntityData, ((IBE<?>) this.getBlock()).getBlockEntityType());
-
-		stack.set(DataComponents.BLOCK_ENTITY_DATA, CustomData.of(blockEntityData));
+		BlockEntityItemData.set(stack, ((IBE<?>) this.getBlock()).getBlockEntityType(), blockEntityData);
 		stack.remove(AllDataComponents.TRACK_TARGETING_ITEM_SELECTED_POS);
 		stack.remove(AllDataComponents.TRACK_TARGETING_ITEM_SELECTED_DIRECTION);
 		stack.remove(AllDataComponents.TRACK_TARGETING_ITEM_BEZIER);
@@ -186,7 +185,7 @@ public class TrackTargetingBlockItem extends BlockItem {
 			.dot(selection.direction()) < 0;
 
 		CreateNetwork.sendToServer(new CurvedTrackSelectionPacket(be.getBlockPos(), loc.curveTarget(),
-			front, loc.segment(), player.getInventory().selected));
+			front, loc.segment(), player.getInventory().getSelectedSlot()));
 		return true;
 	}
 

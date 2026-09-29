@@ -1,5 +1,10 @@
 package com.simibubi.create.content.contraptions.minecart.capability;
 
+import net.minecraft.core.UUIDUtil;
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.core.RegistryAccess;
+import com.simibubi.create.foundation.utility.ValueIo;
 import java.lang.ref.WeakReference;
 import java.util.ArrayList;
 import java.util.List;
@@ -41,16 +46,15 @@ import net.minecraft.world.phys.Vec3;
 
 import net.neoforged.neoforge.attachment.IAttachmentHolder;
 import net.neoforged.neoforge.attachment.IAttachmentSerializer;
-import net.neoforged.neoforge.common.util.INBTSerializable;
 
 /**
  * Extended code for Minecarts, this allows for handling stalled carts and
  * coupled trains
  */
-public class MinecartController implements INBTSerializable<CompoundTag> {
+public class MinecartController {
 	public static final MinecartController EMPTY = new MinecartController.Empty();
 
-	public static final IAttachmentSerializer<CompoundTag, MinecartController> SERIALIZER = Type.SERIALIZER;
+	public static final IAttachmentSerializer<MinecartController> SERIALIZER = Type.SERIALIZER;
 
 	private boolean needsEntryRefresh;
 	private WeakReference<AbstractMinecart> weakRef;
@@ -130,7 +134,7 @@ public class MinecartController implements INBTSerializable<CompoundTag> {
 		}
 		BlockPos blockpos = new BlockPos(i, j, k);
 		BlockState blockstate = world.getBlockState(blockpos);
-		if (cart.canUseRail() && blockstate.is(BlockTags.RAILS)
+		if (blockstate.is(BlockTags.RAILS)
 			&& blockstate.getBlock() instanceof PoweredRailBlock
 			&& ((PoweredRailBlock) blockstate.getBlock())
 			.isActivatorRail()) {
@@ -321,7 +325,6 @@ public class MinecartController implements INBTSerializable<CompoundTag> {
 		CatnipServices.NETWORK.sendToClientsTrackingEntity(this.cart(), new MinecartControllerUpdatePacket(this, getWorld().registryAccess()));
 	}
 
-	@Override
 	public CompoundTag serializeNBT(@NotNull HolderLookup.Provider provider) {
 		CompoundTag compoundNBT = new CompoundTag();
 
@@ -333,7 +336,6 @@ public class MinecartController implements INBTSerializable<CompoundTag> {
 		return compoundNBT;
 	}
 
-	@Override
 	public void deserializeNBT(@NotNull HolderLookup.Provider provider, CompoundTag nbt) {
 		Optional<StallData> internalSD = Optional.empty();
 		Optional<StallData> externalSD = Optional.empty();
@@ -390,16 +392,16 @@ public class MinecartController implements INBTSerializable<CompoundTag> {
 
 		CompoundTag serialize() {
 			CompoundTag nbt = new CompoundTag();
-			nbt.put("Main", NbtUtils.createUUID(mainCartID));
-			nbt.put("Connected", NbtUtils.createUUID(connectedCartID));
+			nbt.store("Main", UUIDUtil.CODEC, mainCartID);
+			nbt.store("Connected", UUIDUtil.CODEC, connectedCartID);
 			nbt.putFloat("Length", length);
 			nbt.putBoolean("Contraption", contraption);
 			return nbt;
 		}
 
 		static CouplingData read(CompoundTag nbt) {
-			UUID mainCartID = NbtUtils.loadUUID(NBTHelper.getINBT(nbt, "Main"));
-			UUID connectedCartID = NbtUtils.loadUUID(NBTHelper.getINBT(nbt, "Connected"));
+			UUID mainCartID = nbt.read("Main", UUIDUtil.CODEC).orElseThrow();
+			UUID connectedCartID = nbt.read("Connected", UUIDUtil.CODEC).orElseThrow();
 			float length = nbt.getFloatOr("Length", 0.0F);
 			boolean contraption = nbt.getBooleanOr("Contraption", false);
 			return new CouplingData(mainCartID, connectedCartID, length, contraption);
@@ -561,12 +563,10 @@ public class MinecartController implements INBTSerializable<CompoundTag> {
 			super.sendData();
 		}
 
-		@Override
 		public CompoundTag serializeNBT(@NotNull HolderLookup.Provider provider) {
 			return super.serializeNBT(provider);
 		}
 
-		@Override
 		public void deserializeNBT(@NotNull HolderLookup.Provider provider, CompoundTag nbt) {
 			super.deserializeNBT(provider, nbt);
 		}
@@ -583,56 +583,60 @@ public class MinecartController implements INBTSerializable<CompoundTag> {
 	}
 
 	protected enum Type implements StringRepresentable {
+		// PORT(26.1): IAttachmentSerializer reads a ValueInput and writes a ValueOutput. The controller's own data
+		// is still tag-shaped (and does not use registries), so it crosses the boundary through ValueIo; the saved
+		// layout - the controller tag plus "Type" - is unchanged.
 		EMPTY(new IAttachmentSerializer<>() {
 			@Override
-			public @NotNull MinecartController read(@NotNull IAttachmentHolder holder, @NotNull CompoundTag tag, @NotNull HolderLookup.Provider provider) {
+			public MinecartController read(IAttachmentHolder holder, ValueInput input) {
 				return MinecartController.EMPTY;
 			}
 
 			@Override
-			public CompoundTag write(@NotNull MinecartController attachment, @NotNull HolderLookup.Provider provider) {
-				return attachment.serializeNBT(provider);
+			public boolean write(MinecartController attachment, ValueOutput output) {
+				ValueIo.store(output, attachment.serializeNBT(RegistryAccess.EMPTY));
+				return true;
 			}
 		}),
 		NORMAL(new IAttachmentSerializer<>() {
 			@Override
-			public @NotNull MinecartController read(@NotNull IAttachmentHolder holder, @NotNull CompoundTag tag, @NotNull HolderLookup.Provider provider) {
+			public MinecartController read(IAttachmentHolder holder, ValueInput input) {
 				MinecartController controller = new MinecartController(null);
-				controller.deserializeNBT(provider, tag);
+				controller.deserializeNBT(RegistryAccess.EMPTY, ValueIo.toTag(input));
 				return controller;
 			}
 
 			@Override
-			public @Nullable CompoundTag write(@NotNull MinecartController attachment, @NotNull HolderLookup.Provider provider) {
-				return attachment.serializeNBT(provider);
+			public boolean write(MinecartController attachment, ValueOutput output) {
+				ValueIo.store(output, attachment.serializeNBT(RegistryAccess.EMPTY));
+				return true;
 			}
 		});
 
 		public static final Codec<Type> CODEC = StringRepresentable.fromValues(Type::values);
 
-		private final IAttachmentSerializer<CompoundTag, MinecartController> serializer;
+		private final IAttachmentSerializer<MinecartController> serializer;
 
-		private static final IAttachmentSerializer<CompoundTag, MinecartController> SERIALIZER = new IAttachmentSerializer<>() {
+		private static final IAttachmentSerializer<MinecartController> SERIALIZER = new IAttachmentSerializer<>() {
 			@Override
-			public @NotNull MinecartController read(@NotNull IAttachmentHolder holder, @NotNull CompoundTag tag, @NotNull HolderLookup.Provider provider) {
-				return Type.valueOf(tag.getString("Type")).getSerializer().read(holder, tag, provider);
+			public MinecartController read(IAttachmentHolder holder, ValueInput input) {
+				return Type.valueOf(input.getStringOr("Type", EMPTY.name())).getSerializer().read(holder, input);
 			}
 
 			@Override
-			public @Nullable CompoundTag write(MinecartController attachment, @NotNull HolderLookup.Provider provider) {
-				CompoundTag tag = attachment.serializeNBT(provider);
-				if (tag != null) {
-					tag.putString("Type", attachment.getType().name());
-				}
-				return tag;
+			public boolean write(MinecartController attachment, ValueOutput output) {
+				CompoundTag tag = attachment.serializeNBT(RegistryAccess.EMPTY);
+				tag.putString("Type", attachment.getType().name());
+				ValueIo.store(output, tag);
+				return true;
 			}
 		};
 
-		Type(IAttachmentSerializer<CompoundTag, MinecartController> serializer) {
+		Type(IAttachmentSerializer<MinecartController> serializer) {
 			this.serializer = serializer;
 		}
 
-		public IAttachmentSerializer<CompoundTag, MinecartController> getSerializer() {
+		public IAttachmentSerializer<MinecartController> getSerializer() {
 			return serializer;
 		}
 

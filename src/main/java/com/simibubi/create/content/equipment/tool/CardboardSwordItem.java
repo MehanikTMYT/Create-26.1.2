@@ -18,7 +18,7 @@ import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.SwordItem;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.Enchantments;
@@ -32,10 +32,11 @@ import net.neoforged.neoforge.event.entity.player.AttackEntityEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 
 @EventBusSubscriber
-public class CardboardSwordItem extends SwordItem {
+public class CardboardSwordItem extends Item {
 
+	// PORT(26.1): SwordItem was removed; the sword components come from Properties#sword (see AllItems).
 	public CardboardSwordItem(Properties pProperties) {
-		super(AllToolMaterials.CARDBOARD, pProperties);
+		super(pProperties);
 	}
 
 	@Override
@@ -43,15 +44,7 @@ public class CardboardSwordItem extends SwordItem {
 		return enchantment.getKey() == Enchantments.KNOCKBACK;
 	}
 
-	@Override
-	public boolean isBookEnchantable(ItemStack stack, ItemStack book) {
-		ItemEnchantments enchants = book.getOrDefault(DataComponents.STORED_ENCHANTMENTS, ItemEnchantments.EMPTY);
-		for (Holder<Enchantment> enchantment : enchants.keySet()) {
-			if (enchantment.getKey() != Enchantments.KNOCKBACK)
-				return false;
-		}
-		return true;
-	}
+	// PORT(26.1): isBookEnchantable was removed; supportsEnchantment above also governs enchanted books.
 
 	@SubscribeEvent
 	public static void cardboardSwordsMakeNoiseOnClick(PlayerInteractEvent.LeftClickBlock event) {
@@ -70,7 +63,7 @@ public class CardboardSwordItem extends SwordItem {
 	@SubscribeEvent(priority = EventPriority.HIGHEST)
 	public static void cardboardSwordsCannotHurtYou(AttackEntityEvent event) {
 		Player attacker = event.getEntity();
-		if (!(event.getTarget() instanceof LivingEntity target) || target.getType().is(EntityTypeTags.ARTHROPOD))
+		if (!(event.getTarget() instanceof LivingEntity target) || target.getType().builtInRegistryHolder().is(EntityTypeTags.ARTHROPOD))
 			return;
 		ItemStack stack = attacker.getItemInHand(InteractionHand.MAIN_HAND);
 		if (!(AllItems.CARDBOARD_SWORD.isIn(stack)))
@@ -102,7 +95,7 @@ public class CardboardSwordItem extends SwordItem {
 			CatnipServices.NETWORK.sendToClient(sp, new KnockbackPacket(yRot, (float) knockbackStrength));
 
 		if ((targetType == MobCategory.MISC || targetType == MobCategory.CREATURE) && !targetIsPlayer)
-			target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 60, 9, true, false, false));
+			target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 60, 9, true, false, false));
 
 		attacker.setDeltaMovement(attacker.getDeltaMovement()
 			.multiply(0.6D, 1.0D, 0.6D));

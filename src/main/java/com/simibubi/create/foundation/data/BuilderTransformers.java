@@ -1,5 +1,6 @@
 package com.simibubi.create.foundation.data;
 
+import com.simibubi.create.foundation.block.DeclaredRenderLayers;
 import static com.simibubi.create.api.behaviour.interaction.MovingInteractionBehaviour.interactionBehaviour;
 import static com.simibubi.create.api.behaviour.movement.MovementBehaviour.movementBehaviour;
 import static com.simibubi.create.foundation.data.BlockStateGen.axisBlock;
@@ -54,12 +55,14 @@ import com.simibubi.create.foundation.item.ItemDescription;
 import com.simibubi.create.infrastructure.config.CStress;
 import com.tterrag.registrate.builders.BlockBuilder;
 import com.tterrag.registrate.builders.ItemBuilder;
-import com.tterrag.registrate.providers.RegistrateRecipeProvider;
+import com.tterrag.registrate.providers.generators.RegistrateRecipeProvider;
 import com.tterrag.registrate.util.DataIngredient;
 import com.tterrag.registrate.util.nullness.NonNullSupplier;
 import com.tterrag.registrate.util.nullness.NonNullUnaryOperator;
 
 import net.createmod.catnip.api.registry.RegisteredObjectsHelper;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.core.Direction.Axis;
 import net.minecraft.core.Direction.AxisDirection;
@@ -102,10 +105,10 @@ public class BuilderTransformers {
 			.onRegister(CreateRegistrate.connectedTextures(() -> new EncasedCTBehaviour(casingShift.get())))
 			.onRegister(CreateRegistrate.casingConnectivity((block, cc) -> cc.make(block, casingShift.get(),
 				(s, f) -> f.getAxis() != s.getValue(EncasedShaftBlock.AXIS))))
-			.blockstate((c, p) -> axisBlock(c, p, blockState -> p.models()
-				.getExistingFile(p.modLoc("block/encased_shaft/block_" + casing)), true))
+			.blockstate(CreateBlockstateProvider.of((c, p) -> axisBlock(c, p, blockState -> CreateBlockstateProvider.toMultiVariant(p.models()
+				.getExistingFile(p.modLoc("block/encased_shaft/block_" + casing))), true)))
 			.item()
-			.model(AssetLookup.customBlockItemModel("encased_shaft", "item_" + casing))
+			.model(CreateItemModelProvider.of(AssetLookup.customBlockItemModel("encased_shaft", "item_" + casing)))
 			.build();
 	}
 
@@ -114,8 +117,8 @@ public class BuilderTransformers {
 			.properties(p -> p.sound(SoundType.NETHERITE_BLOCK))
 			.properties(p -> p.noOcclusion())
 			.transform(pickaxeOnly())
-			.blockstate((c, p) -> BlockStateGen.horizontalAxisBlock(c, p, s -> p.models()
-				.getExistingFile(p.modLoc("block/track/bogey/top"))))
+			.blockstate(CreateBlockstateProvider.of((c, p) -> BlockStateGen.horizontalAxisBlock(c, p, s -> CreateBlockstateProvider.toMultiVariant(p.models()
+				.getExistingFile(p.modLoc("block/track/bogey/top"))))))
 			.loot((p, l) -> p.dropOther(l, AllBlocks.RAILWAY_CASING.get()))
 			.onRegister(
 				block -> AbstractBogeyBlock.registerStandardBogey(RegisteredObjectsHelper.getKeyOrThrow(block)));
@@ -123,28 +126,28 @@ public class BuilderTransformers {
 
 	public static <B extends CopycatBlock, P> NonNullUnaryOperator<BlockBuilder<B, P>> copycat() {
 		return b -> b.initialProperties(SharedProperties::softMetal)
-			.blockstate((c, p) -> p.simpleBlock(c.get(), p.models()
-				.getExistingFile(p.mcLoc("air"))))
+			.blockstate(CreateBlockstateProvider.of((c, p) -> p.simpleBlock(c.get(), p.models()
+				.getExistingFile(p.mcLoc("air")))))
 			.initialProperties(SharedProperties::softMetal)
 			.properties(p -> p.noOcclusion()
 				.mapColor(MapColor.NONE)
 				.isValidSpawn((state, level, pos, type) -> false))
-			.addLayer(() -> RenderType::translucent)
+			.transform(DeclaredRenderLayers.translucent())
 			.color(() -> CopycatBlock::wrappedColor)
 			.transform(TagGen.axeOrPickaxe());
 	}
 
 	public static <B extends TrapDoorBlock, P> NonNullUnaryOperator<BlockBuilder<B, P>> trapdoor(boolean orientable) {
-		return b -> b.blockstate((c, p) -> {
-				ModelFile bottom = AssetLookup.partialBaseModel(c, p, "bottom");
-				ModelFile top = AssetLookup.partialBaseModel(c, p, "top");
-				ModelFile open = AssetLookup.partialBaseModel(c, p, "open");
+		return b -> b.blockstate(CreateBlockstateProvider.of((c, p) -> {
+				ModelFile bottom = CreateBlockstateProvider.file(AssetLookup.partialBaseModel(c, p, "bottom"));
+				ModelFile top = CreateBlockstateProvider.file(AssetLookup.partialBaseModel(c, p, "top"));
+				ModelFile open = CreateBlockstateProvider.file(AssetLookup.partialBaseModel(c, p, "open"));
 				if (orientable)
 					p.trapdoorBlock(c.get(), bottom, top, open, orientable);
 				else
 					BlockStateGen.uvLockedTrapdoorBlock(c.get(), bottom, top, open)
 						.accept(c, p);
-			})
+			}))
 			.transform(pickaxeOnly())
 			.tag(BlockTags.TRAPDOORS)
 			.onRegister(interactionBehaviour(new TrapdoorMovingInteraction()))
@@ -157,11 +160,11 @@ public class BuilderTransformers {
 		return b -> b.initialProperties(() -> Blocks.IRON_DOOR)
 			.properties(p -> p.requiresCorrectToolForDrops()
 				.strength(3.0F, 6.0F))
-			.blockstate((c, p) -> {
-				ModelFile bottom = AssetLookup.partialBaseModel(c, p, "bottom");
-				ModelFile top = AssetLookup.partialBaseModel(c, p, "top");
+			.blockstate(CreateBlockstateProvider.of((c, p) -> {
+				ModelFile bottom = CreateBlockstateProvider.file(AssetLookup.partialBaseModel(c, p, "bottom"));
+				ModelFile top = CreateBlockstateProvider.file(AssetLookup.partialBaseModel(c, p, "top"));
 				p.doorBlock(c.get(), bottom, bottom, bottom, bottom, top, top, top, top);
-			})
+			}))
 			.transform(pickaxeOnly())
 			.onRegister(interactionBehaviour(new DoorMovingInteraction()))
 			.onRegister(movementBehaviour(new SlidingDoorMovementBehaviour()))
@@ -172,7 +175,7 @@ public class BuilderTransformers {
 			.item()
 			.tag(ItemTags.DOORS)
 			.tag(AllItemTags.CONTRAPTION_CONTROLLED.tag)
-			.model((c, p) -> p.blockSprite(c, p.modLoc("item/" + type + "_door")))
+			.model(CreateItemModelProvider.of((c, p) -> p.blockSprite(c, p.modLoc("item/" + type + "_door"))))
 			.build();
 	}
 
@@ -198,24 +201,24 @@ public class BuilderTransformers {
 				(s, f) -> f.getAxis() == s.getValue(EncasedCogwheelBlock.AXIS)
 					&& !s.getValue(f.getAxisDirection() == AxisDirection.POSITIVE ? EncasedCogwheelBlock.TOP_SHAFT
 					: EncasedCogwheelBlock.BOTTOM_SHAFT))))
-			.blockstate((c, p) -> axisBlock(c, p, blockState -> {
+			.blockstate(CreateBlockstateProvider.of((c, p) -> axisBlock(c, p, blockState -> {
 				String suffix = (blockState.getValue(EncasedCogwheelBlock.TOP_SHAFT) ? "_top" : "")
 					+ (blockState.getValue(EncasedCogwheelBlock.BOTTOM_SHAFT) ? "_bottom" : "");
 				String modelName = c.getName() + suffix;
-				return p.models()
+				return CreateBlockstateProvider.toMultiVariant(p.models()
 					.withExistingParent(modelName, p.modLoc("block/" + blockFolder + "/block" + suffix))
 					.texture("casing", Create.asResource("block/" + casing + "_casing"))
 					.texture("particle", Create.asResource("block/" + casing + "_casing"))
 					.texture("4", Create.asResource("block/" + gearbox))
 					.texture("1", Identifier.withDefaultNamespace("block/stripped_" + wood + "_log_top"))
-					.texture("side", Create.asResource("block/" + casing + encasedSuffix));
-			}, false))
+					.texture("side", Create.asResource("block/" + casing + encasedSuffix)));
+			}, false)))
 			.item()
-			.model((c, p) -> p.withExistingParent(c.getName(), p.modLoc("block/" + blockFolder + "/item"))
+			.model(CreateItemModelProvider.of((c, p) -> p.withExistingParent(c.getName(), p.modLoc("block/" + blockFolder + "/item"))
 				.texture("casing", Create.asResource("block/" + casing + "_casing"))
 				.texture("particle", Create.asResource("block/" + casing + "_casing"))
 				.texture("1", Identifier.withDefaultNamespace("block/stripped_" + wood + "_log_top"))
-				.texture("side", Create.asResource("block/" + casing + encasedSuffix)))
+				.texture("side", Create.asResource("block/" + casing + encasedSuffix))))
 			.build();
 	}
 
@@ -229,8 +232,8 @@ public class BuilderTransformers {
 
 	public static <B extends Block, P> NonNullUnaryOperator<BlockBuilder<B, P>> cuckooClock() {
 		return b -> b.initialProperties(SharedProperties::wooden)
-			.blockstate((c, p) -> p.horizontalBlock(c.get(), p.models()
-				.getExistingFile(p.modLoc("block/cuckoo_clock/block"))))
+			.blockstate(CreateBlockstateProvider.of((c, p) -> p.horizontalBlock(c.get(), p.models()
+				.getExistingFile(p.modLoc("block/cuckoo_clock/block")))))
 			.transform(CStress.setImpact(1))
 			.item()
 			.transform(ModelGen.customItemModel("cuckoo_clock", "item"));
@@ -240,17 +243,17 @@ public class BuilderTransformers {
 																					   Supplier<DataIngredient> ingredient, MapColor color) {
 		return b -> b.initialProperties(() -> Blocks.LADDER)
 			.properties(p -> p.mapColor(color))
-			.blockstate((c, p) -> p.horizontalBlock(c.get(), p.models()
+			.blockstate(CreateBlockstateProvider.of((c, p) -> p.horizontalBlock(c.get(), p.models()
 				.withExistingParent(c.getName(), p.modLoc("block/ladder"))
 				.texture("0", p.modLoc("block/ladder_" + name + "_hoop"))
 				.texture("1", p.modLoc("block/ladder_" + name))
-				.texture("particle", p.modLoc("block/ladder_" + name))))
+				.texture("particle", p.modLoc("block/ladder_" + name)))))
 			.properties(p -> p.sound(SoundType.COPPER))
 			.transform(pickaxeOnly())
 			.tag(BlockTags.CLIMBABLE)
 			.item()
 			.recipe((c, p) -> p.stonecutting(ingredient.get(), RecipeCategory.DECORATIONS, c::get, 2))
-			.model((c, p) -> p.blockSprite(c::get, p.modLoc("block/ladder_" + name)))
+			.model(CreateItemModelProvider.of((c, p) -> p.blockSprite(c::get, p.modLoc("block/ladder_" + name))))
 			.build();
 	}
 
@@ -260,7 +263,7 @@ public class BuilderTransformers {
 		return b -> b.initialProperties(() -> Blocks.SCAFFOLDING)
 			.properties(p -> p.sound(SoundType.COPPER)
 				.mapColor(color))
-			.blockstate((c, p) -> p.getVariantBuilder(c.get())
+			.blockstate(CreateBlockstateProvider.of((c, p) -> p.getVariantBuilder(c.get())
 				.forAllStatesExcept(s -> {
 					String suffix = s.getValue(MetalScaffoldingBlock.BOTTOM) ? "_horizontal" : "";
 					return ConfiguredModel.builder()
@@ -272,26 +275,26 @@ public class BuilderTransformers {
 							.texture("casing", p.modLoc("block/" + name + "_casing"))
 							.texture("particle", p.modLoc("block/scaffold/" + name + "_scaffold")))
 						.build();
-				}, MetalScaffoldingBlock.WATERLOGGED, MetalScaffoldingBlock.DISTANCE))
+				}, MetalScaffoldingBlock.WATERLOGGED, MetalScaffoldingBlock.DISTANCE)))
 			.onRegister(connectedTextures(
 				() -> new MetalScaffoldingCTBehaviour(scaffoldShift, scaffoldInsideShift, casingShift)))
 			.transform(pickaxeOnly())
 			.tag(BlockTags.CLIMBABLE)
 			.item(MetalScaffoldingBlockItem::new)
 			.recipe((c, p) -> p.stonecutting(ingredient.get(), RecipeCategory.DECORATIONS, c::get, 2))
-			.model((c, p) -> p.withExistingParent(c.getName(), p.modLoc("block/" + c.getName())))
+			.model(CreateItemModelProvider.of((c, p) -> p.withExistingParent(c.getName(), p.modLoc("block/" + c.getName()))))
 			.build();
 	}
 
 	public static <B extends ValveHandleBlock> NonNullUnaryOperator<BlockBuilder<B, CreateRegistrate>> valveHandle(
 		@Nullable DyeColor color) {
 		return b -> b.initialProperties(SharedProperties::copperMetal)
-			.blockstate((c, p) -> {
+			.blockstate(CreateBlockstateProvider.of((c, p) -> {
 				String variant = color == null ? "copper" : color.getSerializedName();
 				p.directionalBlock(c.get(), p.models()
 					.withExistingParent(variant + "_valve_handle", p.modLoc("block/valve_handle"))
 					.texture("3", p.modLoc("block/valve_handle/valve_handle_" + variant)));
-			})
+			}))
 			.tag(AllBlockTags.BRITTLE.tag, AllBlockTags.VALVE_HANDLES.tag)
 			.onRegister(BlockStressValues.setGeneratorSpeed(32))
 			.onRegister(ItemUseOverrides::addBlock)
@@ -305,7 +308,7 @@ public class BuilderTransformers {
 		return b -> b.initialProperties(SharedProperties::stone)
 			.properties(p -> p.sound(SoundType.WOOD))
 			.transform(axeOrPickaxe())
-			.blockstate((c, p) -> p.simpleBlock(c.get()))
+			.blockstate(CreateBlockstateProvider.of((c, p) -> p.simpleBlock(c.get())))
 			.onRegister(connectedTextures(() -> new EncasedCTBehaviour(ct.get())))
 			.onRegister(casingConnectivity((block, cc) -> cc.makeCasing(block, ct.get())))
 			.tag(AllBlockTags.CASING.tag)
@@ -318,11 +321,11 @@ public class BuilderTransformers {
 		Supplier<CTSpriteShiftEntry> ct, Supplier<CTSpriteShiftEntry> ct2) {
 		return b -> b.initialProperties(SharedProperties::stone)
 			.transform(axeOrPickaxe())
-			.blockstate((c, p) -> p.simpleBlock(c.get(), p.models()
+			.blockstate(CreateBlockstateProvider.of((c, p) -> p.simpleBlock(c.get(), p.models()
 				.cubeColumn(c.getName(), ct.get()
-						.getOriginalResourceLocation(),
+						.getOriginalIdentifier(),
 					ct2.get()
-						.getOriginalResourceLocation())))
+						.getOriginalIdentifier()))))
 			.onRegister(connectedTextures(() -> new HorizontalCTBehaviour(ct.get(), ct2.get())))
 			.onRegister(casingConnectivity((block, cc) -> cc.makeCasing(block, ct.get())))
 			.tag(AllBlockTags.CASING.tag)
@@ -338,7 +341,7 @@ public class BuilderTransformers {
 		return b -> b.initialProperties(SharedProperties::stone)
 			.properties(BlockBehaviour.Properties::noOcclusion)
 			.transform(pickaxeOnly())
-			.blockstate((c, p) -> p.getVariantBuilder(c.get())
+			.blockstate(CreateBlockstateProvider.of((c, p) -> p.getVariantBuilder(c.get())
 				.forAllStates(state -> {
 					Shape shape = state.getValue(BeltTunnelBlock.SHAPE);
 					String window = shape == Shape.WINDOW ? "_window" : "";
@@ -355,23 +358,23 @@ public class BuilderTransformers {
 							.texture("particle", particleTexture))
 						.rotationY(state.getValue(BeltTunnelBlock.HORIZONTAL_AXIS) == Axis.X ? 0 : 90)
 						.build();
-				}))
+				})))
 			.item(BeltTunnelItem::new)
-			.model((c, p) -> {
+			.model(CreateItemModelProvider.of((c, p) -> {
 				p.withExistingParent("item/" + type + "_tunnel", p.modLoc("block/belt_tunnel/item"))
 					.texture("top", p.modLoc(prefix + "_top"))
 					.texture("tunnel", p.modLoc(prefix))
 					.texture("direction", p.modLoc(funnel_prefix + "_neutral"))
 					.texture("frame", p.modLoc(funnel_prefix + "_frame"))
 					.texture("particle", particleTexture);
-			})
+			}))
 			.build();
 	}
 
 	public static <B extends Block, P> NonNullUnaryOperator<BlockBuilder<B, P>> mechanicalPiston(PistonType type) {
 		return b -> b.initialProperties(SharedProperties::stone)
 			.properties(p -> p.noOcclusion())
-			.blockstate(new MechanicalPistonGenerator(type)::generate)
+			.blockstate(CreateBlockstateProvider.of(new MechanicalPistonGenerator(type)::generate))
 			.transform(CStress.setImpact(4.0))
 			.item()
 			.transform(ModelGen.customItemModel("mechanical_piston", type.getSerializedName(), "item"));
@@ -386,22 +389,22 @@ public class BuilderTransformers {
 		Identifier backTextureLocation = Create.asResource("block/" + backTexture);
 		return b -> b.initialProperties(SharedProperties::stone)
 			.properties(p -> p.noOcclusion())
-			.blockstate((c, p) -> p.directionalBlock(c.get(), p.models()
+			.blockstate(CreateBlockstateProvider.of((c, p) -> p.directionalBlock(c.get(), p.models()
 				.withExistingParent(c.getName(), baseBlockModelLocation)
 				.texture("side", sideTextureLocation)
-				.texture("back", backTextureLocation)))
+				.texture("back", backTextureLocation))))
 			.item()
-			.model((c, p) -> p.withExistingParent(c.getName(), baseItemModelLocation)
+			.model(CreateItemModelProvider.of((c, p) -> p.withExistingParent(c.getName(), baseItemModelLocation)
 				.texture("top", topTextureLocation)
 				.texture("side", sideTextureLocation)
-				.texture("back", backTextureLocation))
+				.texture("back", backTextureLocation)))
 			.build();
 	}
 
 	public static <B extends Block, P> NonNullUnaryOperator<BlockBuilder<B, P>> crate(String type) {
 		return b -> b.initialProperties(SharedProperties::stone)
 			.transform(axeOrPickaxe())
-			.blockstate((c, p) -> {
+			.blockstate(CreateBlockstateProvider.of((c, p) -> {
 				String[] variants = {"single", "top", "bottom", "left", "right"};
 				Map<String, ModelFile> models = new HashMap<>();
 
@@ -423,14 +426,14 @@ public class BuilderTransformers {
 							.modelFile(models.get(variant))
 							.build();
 					});
-			})
+			}))
 			.item()
 			.properties(p -> type.equals("creative") ? p.rarity(Rarity.EPIC) : p)
 			.transform(ModelGen.customItemModel("crate", type, "single"));
 	}
 
 	public static <B extends Block, P> NonNullUnaryOperator<BlockBuilder<B, P>> backtank(Supplier<ItemLike> drop) {
-		return b -> b.blockstate((c, p) -> p.horizontalBlock(c.getEntry(), AssetLookup.partialBaseModel(c, p)))
+		return b -> b.blockstate(CreateBlockstateProvider.of((c, p) -> p.horizontalBlock(c.getEntry(), AssetLookup.partialBaseModel(c, p))))
 			.transform(pickaxeOnly())
 			.transform(CStress.setImpact(4.0))
 			.loot((lt, block) -> {
@@ -440,7 +443,7 @@ public class BuilderTransformers {
 					.when(survivesExplosion)
 					.setRolls(ConstantValue.exactly(1))
 					.add(LootItem.lootTableItem(drop.get())
-						.apply(CopyComponentsFunction.copyComponents(CopyComponentsFunction.Source.BLOCK_ENTITY)
+						.apply(CopyComponentsFunction.copyComponentsFromBlockEntity(LootContextParams.BLOCK_ENTITY)
 							.include(AllDataComponents.BACKTANK_AIR)))));
 			});
 	}
@@ -451,14 +454,14 @@ public class BuilderTransformers {
 				.sound(SoundType.ANVIL))
 			.transform(pickaxeOnly())
 			.tag(AllBlockTags.BRITTLE.tag)
-			.blockstate((c, p) -> p.horizontalBlock(c.getEntry(), state -> {
+			.blockstate(CreateBlockstateProvider.of((c, p) -> p.horizontalBlock(c.getEntry(), state -> {
 				String variant = state.getValue(BlockStateProperties.BELL_ATTACHMENT)
 					.getSerializedName();
-				return p.models()
-					.withExistingParent(c.getName() + "_" + variant, p.modLoc("block/bell_base/block_" + variant));
-			}))
+				return CreateBlockstateProvider.toMultiVariant(p.models()
+					.withExistingParent(c.getName() + "_" + variant, p.modLoc("block/bell_base/block_" + variant)));
+			})))
 			.item()
-			.model((c, p) -> p.withExistingParent(c.getName(), p.modLoc("block/" + c.getName())))
+			.model(CreateItemModelProvider.of((c, p) -> p.withExistingParent(c.getName(), p.modLoc("block/" + c.getName()))))
 			.tag(AllItemTags.CONTRAPTION_CONTROLLED.tag)
 			.build();
 	}
@@ -469,13 +472,13 @@ public class BuilderTransformers {
 				.getPath(), p -> new PackageItem(p, style))
 			.properties(p -> p.stacksTo(1))
 			.tag(AllItemTags.PACKAGES.tag)
-			.model((c, p) -> {
+			.model(CreateItemModelProvider.of((c, p) -> {
 				if (style.rare())
 					p.withExistingParent(c.getName(), p.modLoc("item/package/custom" + size))
 						.texture("2", p.modLoc("item/package/" + style.type()));
 				else
 					p.withExistingParent(c.getName(), p.modLoc("item/package/" + style.type() + size));
-			})
+			}))
 			.lang((style.rare() ? "Rare"
 				: style.type()
 				.substring(0, 1)
@@ -491,9 +494,9 @@ public class BuilderTransformers {
 			TagKey<Block> soundTag = dyed ? BlockTags.COMBINATION_STEP_SOUND_BLOCKS : BlockTags.INSIDE_STEP_SOUND_BLOCKS;
 
 			ItemBuilder<TableClothBlockItem, BlockBuilder<B, P>> item = b.initialProperties(initialProps)
-				.blockstate((c, p) -> p.simpleBlock(c.get(), p.models()
+				.blockstate(CreateBlockstateProvider.of((c, p) -> p.simpleBlock(c.get(), p.models()
 					.withExistingParent(name + "_table_cloth", p.modLoc("block/table_cloth/block"))
-					.texture("0", p.modLoc("block/table_cloth/" + name))))
+					.texture("0", p.modLoc("block/table_cloth/" + name)))))
 				.onRegister(CreateRegistrate.blockModel(() -> TableClothModel::new))
 				.tag(AllBlockTags.TABLE_CLOTHS.tag, soundTag)
 				.onRegisterAfter(Registries.ITEM, v -> ItemDescription.useKey(v, "block.create.table_cloth"))
@@ -502,13 +505,13 @@ public class BuilderTransformers {
 			if (dyed)
 				item.tag(AllItemTags.DYED_TABLE_CLOTHS.tag);
 
-			return item.model((c, p) -> p.withExistingParent(name + "_table_cloth", p.modLoc("block/table_cloth/item"))
-					.texture("0", p.modLoc("block/table_cloth/" + name)))
+			return item.model(CreateItemModelProvider.of((c, p) -> p.withExistingParent(name + "_table_cloth", p.modLoc("block/table_cloth/item"))
+					.texture("0", p.modLoc("block/table_cloth/" + name))))
 				.tag(AllItemTags.TABLE_CLOTHS.tag)
-				.recipe((c, p) -> ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, c.get())
+				.recipe((c, p) -> p.shapeless(RecipeCategory.MISC, c.get())
 					.requires(c.get())
-					.unlockedBy("has_" + c.getName(), RegistrateRecipeProvider.has(c.get()))
-					.save(p, Create.asResource("crafting/logistics/" + c.getName() + "_clear")))
+					.unlockedBy("has_" + c.getName(), p.has(c.get()))
+					.save(p, p.safeKey(Create.asResource("crafting/logistics/" + c.getName() + "_clear"))))
 				.build();
 		};
 	}
@@ -520,9 +523,9 @@ public class BuilderTransformers {
 			.properties(p -> p.mapColor(MapColor.TERRACOTTA_BLUE)
 				.sound(SoundType.NETHERITE_BLOCK))
 			.transform(pickaxeOnly())
-			.blockstate(new PackagerGenerator()::generate)
+			.blockstate(CreateBlockstateProvider.of(new PackagerGenerator()::generate))
 			.item()
-			.model(AssetLookup::customItemModel)
+			.model(CreateItemModelProvider.of(AssetLookup::customItemModel))
 			.build();
 	}
 
@@ -532,10 +535,10 @@ public class BuilderTransformers {
 				.sound(SoundType.NETHERITE_BLOCK)
 				.requiresCorrectToolForDrops())
 			.transform(pickaxeOnly())
-			.blockstate((c, p) -> p.simpleBlock(c.get(), p.models()
-				.cubeColumn(c.getName(), p.modLoc("block/" + c.getName()), p.modLoc("block/" + c.getName() + "_top"))))
+			.blockstate(CreateBlockstateProvider.of((c, p) -> p.simpleBlock(c.get(), p.models()
+				.cubeColumn(c.getName(), p.modLoc("block/" + c.getName()), p.modLoc("block/" + c.getName() + "_top")))))
 			.tag(AllBlockTags.WRENCH_PICKUP.tag)
-			.recipe((c, p) -> p.stonecutting(DataIngredient.tag(Tags.Items.INGOTS_IRON), RecipeCategory.BUILDING_BLOCKS,
+			.recipe((c, p) -> p.stonecutting(CreateIngredients.tag(Tags.Items.INGOTS_IRON), RecipeCategory.BUILDING_BLOCKS,
 				c::get, 2))
 			.simpleItem();
 	}

@@ -93,7 +93,7 @@ public class DisplayLinkPeripheral extends SyncedPeripheral<DisplayLinkBlockEnti
 			tag.add(StringTag.valueOf(""));
 		}
 
-		StringBuilder builder = new StringBuilder(tag.getString(y));
+		StringBuilder builder = new StringBuilder(tag.getStringOr(y, ""));
 
 		builder.append(" ".repeat(Math.max(0, x - builder.length())));
 		builder.replace(x, x + text.length(), text);

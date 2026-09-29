@@ -2,6 +2,7 @@ package com.simibubi.create.content.logistics.depot;
 
 import net.createmod.catnip.api.platform.CatnipServices;
 
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionResult;
@@ -43,8 +44,8 @@ public class EjectorItem extends BlockItem {
 	}
 
 	@Override
-	public boolean canAttackBlock(BlockState state, Level world, BlockPos pos,
-		Player p_195938_4_) {
+	public boolean canDestroyBlock(ItemStack stack, BlockState state, Level world, BlockPos pos,
+		LivingEntity p_195938_4_) {
 		return !p_195938_4_.isShiftKeyDown();
 	}
 

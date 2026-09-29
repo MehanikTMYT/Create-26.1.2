@@ -1,5 +1,9 @@
 package com.simibubi.create.content.equipment.zapper;
 
+import com.simibubi.create.foundation.utility.ValueIo;
+import java.util.function.Consumer;
+import net.minecraft.world.item.component.TooltipDisplay;
+import com.simibubi.create.foundation.item.TooltipLines;
 import java.util.List;
 
 import org.jetbrains.annotations.NotNull;
@@ -29,7 +33,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
-import net.minecraft.world.item.UseAnim;
+import net.minecraft.world.item.ItemUseAnimation;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.block.Block;
@@ -52,7 +56,8 @@ public abstract class ZapperItem extends Item implements CustomArmPoseItem {
 
 	@Override
 	@OnlyIn(Dist.CLIENT)
-	public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flagIn) {
+	public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> tooltipAdder, TooltipFlag flagIn) {
+		List<Component> tooltip = TooltipLines.forwarding(tooltipAdder);
 		if (stack.has(AllDataComponents.SHAPER_BLOCK_USED)) {
 			MutableComponent usedBlock = stack.get(AllDataComponents.SHAPER_BLOCK_USED).getBlock().getName();
 			tooltip.add(CreateLang.translateDirect("terrainzapper.usingBlock", usedBlock.withStyle(ChatFormatting.GRAY))
@@ -84,8 +89,7 @@ public abstract class ZapperItem extends Item implements CustomArmPoseItem {
 				});
 				context.getPlayer()
 					.getCooldowns()
-					.addCooldown(context.getItemInHand()
-						.getItem(), 10);
+					.addCooldown(context.getItemInHand(), 10);
 			}
 			return InteractionResult.SUCCESS;
 		}
@@ -104,13 +108,13 @@ public abstract class ZapperItem extends Item implements CustomArmPoseItem {
 					openHandgunGUI(item, hand);
 				});
 				player.getCooldowns()
-					.addCooldown(item.getItem(), 10);
+					.addCooldown(item, 10);
 			}
-			return new InteractionResult(InteractionResult.SUCCESS, item);
+			return InteractionResult.SUCCESS.heldItemTransformedTo(item);
 		}
 
 		if (ShootableGadgetItemMethods.shouldSwap(player, item, hand, this::isZapper))
-			return new InteractionResult(InteractionResult.FAIL, item);
+			return InteractionResult.FAIL;
 
 		// Check if can be used
 		Component msg = validateUsage(item);
@@ -118,7 +122,7 @@ public abstract class ZapperItem extends Item implements CustomArmPoseItem {
 			AllSoundEvents.DENY.play(world, player, player.blockPosition());
 			player.sendOverlayMessage(msg.plainCopy()
 				.withStyle(ChatFormatting.RED));
-			return new InteractionResult(InteractionResult.FAIL, item);
+			return InteractionResult.FAIL;
 		}
 
 		BlockState stateToUse = Blocks.AIR.defaultBlockState();
@@ -143,7 +147,7 @@ public abstract class ZapperItem extends Item implements CustomArmPoseItem {
 		// No target
 		if (pos == null || stateReplaced.getBlock() == Blocks.AIR) {
 			ShootableGadgetItemMethods.applyCooldown(player, item, hand, this::isZapper, getCooldownDelay(item));
-			return new InteractionResult(InteractionResult.SUCCESS, item);
+			return InteractionResult.SUCCESS.heldItemTransformedTo(item);
 		}
 
 		// Find exact position of gun barrel for VFX
@@ -152,7 +156,7 @@ public abstract class ZapperItem extends Item implements CustomArmPoseItem {
 		// Client side
 		if (world.isClientSide()) {
 			CreateClient.ZAPPER_RENDER_HANDLER.dontAnimateItem(hand);
-			return new InteractionResult(InteractionResult.SUCCESS, item);
+			return InteractionResult.SUCCESS.heldItemTransformedTo(item);
 		}
 
 		// Server side
@@ -162,7 +166,7 @@ public abstract class ZapperItem extends Item implements CustomArmPoseItem {
 				b -> new ZapperBeamPacket(barrelPos, hand, b, raytrace.getLocation()));
 		}
 
-		return new InteractionResult(InteractionResult.SUCCESS, item);
+		return InteractionResult.SUCCESS.heldItemTransformedTo(item);
 	}
 
 	public Component validateUsage(ItemStack item) {
@@ -186,18 +190,18 @@ public abstract class ZapperItem extends Item implements CustomArmPoseItem {
 	}
 
 	@Override
-	public boolean onEntitySwing(ItemStack stack, LivingEntity entity) {
+	public boolean onEntitySwing(ItemStack stack, LivingEntity entity, InteractionHand hand) {
 		return true;
 	}
 
 	@Override
-	public boolean canAttackBlock(BlockState state, Level worldIn, BlockPos pos, Player player) {
+	public boolean canDestroyBlock(ItemStack stack, BlockState state, Level worldIn, BlockPos pos, LivingEntity player) {
 		return false;
 	}
 
 	@Override
-	public UseAnim getUseAnimation(ItemStack stack) {
-		return UseAnim.NONE;
+	public ItemUseAnimation getUseAnimation(ItemStack stack) {
+		return ItemUseAnimation.NONE;
 	}
 
 	@Override
@@ -219,7 +223,7 @@ public abstract class ZapperItem extends Item implements CustomArmPoseItem {
 				data.putInt("x", pos.getX());
 				data.putInt("y", pos.getY());
 				data.putInt("z", pos.getZ());
-				blockEntity.loadWithComponents(data, world.registryAccess());
+				blockEntity.loadWithComponents(ValueIo.input(world.registryAccess(), data));
 			}
 		}
 	}

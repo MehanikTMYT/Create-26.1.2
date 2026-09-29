@@ -1,5 +1,9 @@
 package com.simibubi.create.content.decoration.copycat;
 
+import net.minecraft.world.level.BlockAndLightGetter;
+import net.minecraft.client.color.block.BlockTintSource;
+import java.util.List;
+import java.util.ArrayList;
 import org.jetbrains.annotations.Nullable;
 
 import com.simibubi.create.AllBlockEntityTypes;
@@ -9,7 +13,6 @@ import com.simibubi.create.content.equipment.wrench.IWrenchable;
 import com.simibubi.create.foundation.block.IBE;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.color.block.BlockColor;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Direction.Axis;
@@ -240,7 +243,7 @@ public abstract class CopycatBlock extends Block implements IBE<CopycatBlockEnti
 
 	@Override
 	@OnlyIn(Dist.CLIENT)
-	public BlockState getAppearance(BlockState state, BlockAndTintGetter level, BlockPos pos, Direction side,
+	public BlockState getAppearance(BlockState state, BlockAndLightGetter level, BlockPos pos, Direction side,
 									@Nullable BlockState queryState, @Nullable BlockPos queryPos) {
 
 		if (isIgnoredConnectivitySide(level, state, side, pos, queryPos))
@@ -252,7 +255,7 @@ public abstract class CopycatBlock extends Block implements IBE<CopycatBlockEnti
 		return CopycatModel.getMaterial(modelData);
 	}
 
-	public boolean isIgnoredConnectivitySide(BlockAndTintGetter reader, BlockState state, Direction face,
+	public boolean isIgnoredConnectivitySide(BlockAndLightGetter reader, BlockState state, Direction face,
 											 @Nullable BlockPos fromPos, @Nullable BlockPos toPos) {
 		return false;
 	}
@@ -313,12 +316,11 @@ public abstract class CopycatBlock extends Block implements IBE<CopycatBlockEnti
 	}
 
 	@Override
-	public ItemStack getCloneItemStack(BlockState state, HitResult target, LevelReader level, BlockPos pos,
-									   Player player) {
+	public ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state, boolean includeData, Player player) {
 		BlockState material = getMaterial(level, pos);
 		if (AllBlocks.COPYCAT_BASE.has(material) || player != null && player.isShiftKeyDown())
 			return new ItemStack(this);
-		return material.getCloneItemStack(target, level, pos, player);
+		return material.getCloneItemStack(pos, level, includeData, player);
 	}
 
 	@Override
@@ -333,8 +335,10 @@ public abstract class CopycatBlock extends Block implements IBE<CopycatBlockEnti
 	}
 
 	@Override
-	public float getEnchantPowerBonus(BlockState state, LevelReader level, BlockPos pos) {
-		return getMaterial(level, pos).getEnchantPowerBonus(level, pos);
+	public float getEnchantPowerBonus(BlockState state, BlockGetter level, BlockPos pos) {
+		BlockState material = getMaterial(level, pos);
+		return material.getBlock()
+			.getEnchantPowerBonus(material, level, pos);
 	}
 
 	@Override
@@ -343,7 +347,7 @@ public abstract class CopycatBlock extends Block implements IBE<CopycatBlockEnti
 	}
 
 	@Override
-	public void fallOn(Level pLevel, BlockState pState, BlockPos pPos, Entity pEntity, float p_152430_) {
+	public void fallOn(Level pLevel, BlockState pState, BlockPos pPos, Entity pEntity, double p_152430_) {
 		BlockState material = getMaterial(pLevel, pPos);
 		material.getBlock()
 			.fallOn(pLevel, material, pPos, pEntity, p_152430_);
@@ -356,24 +360,37 @@ public abstract class CopycatBlock extends Block implements IBE<CopycatBlockEnti
 
 	//
 
+	/**
+	 * PORT(26.1): block colors are per-layer {@link BlockTintSource}s. Each layer forwards to the same layer of the
+	 * copied material's tint; the first few layers cover the tint indices vanilla models use.
+	 */
 	@OnlyIn(Dist.CLIENT)
-	public static BlockColor wrappedColor() {
-		return new WrappedBlockColor();
+	public static List<BlockTintSource> wrappedColor() {
+		List<BlockTintSource> layers = new ArrayList<>();
+		for (int layer = 0; layer < WRAPPED_TINT_LAYERS; layer++)
+			layers.add(new WrappedTint(layer));
+		return layers;
 	}
 
-	@OnlyIn(Dist.CLIENT)
-	public static class WrappedBlockColor implements BlockColor {
+	private static final int WRAPPED_TINT_LAYERS = 4;
 
+	@OnlyIn(Dist.CLIENT)
+	private record WrappedTint(int layer) implements BlockTintSource {
+
+		/** Without a world position (items, particles) the old color was the default grass tint. */
 		@Override
-		public int getColor(BlockState pState, @Nullable BlockAndTintGetter pLevel, @Nullable BlockPos pPos,
-							int pTintIndex) {
-			if (pLevel == null || pPos == null)
-				return GrassColor.get(0.5D, 1.0D);
-			return Minecraft.getInstance()
-				.getBlockColors()
-				.getColor(getMaterial(pLevel, pPos), pLevel, pPos, pTintIndex);
+		public int color(BlockState state) {
+			return GrassColor.get(0.5D, 1.0D);
 		}
 
+		@Override
+		public int colorInWorld(BlockState state, BlockAndTintGetter level, BlockPos pos) {
+			BlockState material = getMaterial(level, pos);
+			BlockTintSource source = Minecraft.getInstance()
+				.getBlockColors()
+				.getTintSource(material, layer);
+			return source == null ? -1 : source.colorInWorld(material, level, pos);
+		}
 	}
 
 }

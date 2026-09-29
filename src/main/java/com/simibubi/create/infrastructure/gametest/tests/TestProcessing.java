@@ -1,5 +1,8 @@
 package com.simibubi.create.infrastructure.gametest.tests;
 
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
+import com.simibubi.create.foundation.recipe.CreateRecipes;
 import java.util.List;
 
 import com.simibubi.create.AllBlocks;
@@ -80,10 +83,9 @@ public class TestProcessing {
 		BlockPos output = new BlockPos(11, 3, 1);
 		helper.pullLever(lever);
 
-		SequencedAssemblyRecipe recipe = (SequencedAssemblyRecipe) helper.getLevel().getRecipeManager()
-				.byKey(Create.asResource("sequenced_assembly/precision_mechanism"))
+		SequencedAssemblyRecipe recipe = (SequencedAssemblyRecipe) CreateRecipes.byKey(helper.getLevel(), ResourceKey.create(Registries.RECIPE, Create.asResource("sequenced_assembly/precision_mechanism")))
 				.orElseThrow(() -> new GameTestAssertException("Precision Mechanism recipe not found")).value();
-		Item result = recipe.getResultItem(helper.getLevel().registryAccess()).getItem();
+		Item result = recipe.getResultItem().create().getItem();
 		Item[] possibleResults = recipe.resultPool.stream()
 				.map(ProcessingOutput::getStack)
 				.map(ItemStack::getItem)

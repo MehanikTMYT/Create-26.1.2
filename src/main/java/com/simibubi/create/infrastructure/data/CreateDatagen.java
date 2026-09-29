@@ -27,49 +27,50 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.data.DataGenerator;
 import net.minecraft.data.PackOutput;
 
-import net.neoforged.neoforge.common.data.ExistingFileHelper;
 import net.neoforged.neoforge.data.event.GatherDataEvent;
 
 public class CreateDatagen {
-	public static void gatherDataHighPriority(GatherDataEvent event) {
-		if (event.getMods().contains(Create.ID))
+	// PORT(26.1): GatherDataEvent is fired per mod and split into Client/Server runs, and ExistingFileHelper is
+	// gone. Like Registrate (which generates everything from the client run), Create generates both its client
+	// and server data from GatherDataEvent.Client.
+
+	public static void gatherDataHighPriority(GatherDataEvent.Client event) {
+		if (Create.ID.equals(event.getModContainer().getModId()))
 			addExtraRegistrateData();
 	}
 
-	public static void gatherData(GatherDataEvent event) {
-		if (!event.getMods().contains(Create.ID))
+	public static void gatherData(GatherDataEvent.Client event) {
+		if (!Create.ID.equals(event.getModContainer().getModId()))
 			return;
 
 		DataGenerator generator = event.getGenerator();
 		PackOutput output = generator.getPackOutput();
 		CompletableFuture<HolderLookup.Provider> lookupProvider = event.getLookupProvider();
-		ExistingFileHelper existingFileHelper = event.getExistingFileHelper();
 
-		generator.addProvider(event.includeClient(), AllSoundEvents.provider(generator));
+		generator.addProvider(true, AllSoundEvents.provider(generator));
 
 		GeneratedEntriesProvider generatedEntriesProvider = new GeneratedEntriesProvider(output, lookupProvider);
 		lookupProvider = generatedEntriesProvider.getRegistryProvider();
-		generator.addProvider(event.includeServer(), generatedEntriesProvider);
+		generator.addProvider(true, generatedEntriesProvider);
 
-		generator.addProvider(event.includeServer(), new CreateRecipeSerializerTagsProvider(output, lookupProvider, existingFileHelper));
-		generator.addProvider(event.includeServer(), new CreateContraptionTypeTagsProvider(output, lookupProvider, existingFileHelper));
-		generator.addProvider(event.includeServer(), new CreateMountedItemStorageTypeTagsProvider(output, lookupProvider, existingFileHelper));
-		generator.addProvider(event.includeServer(), new DamageTypeTagGen(output, lookupProvider, existingFileHelper));
-		generator.addProvider(event.includeServer(), new AllAdvancements(output, lookupProvider));
-		generator.addProvider(event.includeServer(), new BaseRecipeProvider.Runner(output, lookupProvider,
+		generator.addProvider(true, new CreateRecipeSerializerTagsProvider(output, lookupProvider));
+		generator.addProvider(true, new CreateContraptionTypeTagsProvider(output, lookupProvider));
+		generator.addProvider(true, new CreateMountedItemStorageTypeTagsProvider(output, lookupProvider));
+		generator.addProvider(true, new DamageTypeTagGen(output, lookupProvider));
+		generator.addProvider(true, new AllAdvancements(output, lookupProvider));
+		generator.addProvider(true, new BaseRecipeProvider.Runner(output, lookupProvider,
 				CreateStandardRecipeGen::new, "Create's Standard Recipes"));
-		generator.addProvider(event.includeServer(), new BaseRecipeProvider.Runner(output, lookupProvider,
+		generator.addProvider(true, new BaseRecipeProvider.Runner(output, lookupProvider,
 				CreateMechanicalCraftingRecipeGen::new, "Create's Mechanical Crafting Recipes"));
-		generator.addProvider(event.includeServer(), new BaseRecipeProvider.Runner(output, lookupProvider,
+		generator.addProvider(true, new BaseRecipeProvider.Runner(output, lookupProvider,
 				CreateSequencedAssemblyRecipeGen::new, "Create's Sequenced Assembly Recipes"));
-		generator.addProvider(event.includeServer(), new CreateDatamapProvider(output, lookupProvider));
-		generator.addProvider(event.includeServer(), new VanillaHatOffsetGenerator(output, lookupProvider));
-		generator.addProvider(event.includeServer(), new CuriosDataGenerator(output, lookupProvider, existingFileHelper));
-		generator.addProvider(event.includeServer(), new CreateEnchantmentTagsProvider(output, lookupProvider, existingFileHelper));
-		generator.addProvider(event.includeClient(), new CreateWikiBlockInfoProvider(output));
+		generator.addProvider(true, new CreateDatamapProvider(output, lookupProvider));
+		generator.addProvider(true, new VanillaHatOffsetGenerator(output, lookupProvider));
+		generator.addProvider(true, new CuriosDataGenerator(output, lookupProvider));
+		generator.addProvider(true, new CreateEnchantmentTagsProvider(output, lookupProvider));
+		generator.addProvider(true, new CreateWikiBlockInfoProvider(output));
 
-		if (event.includeServer())
-			CreateRecipeProvider.registerAllProcessing(generator, output, lookupProvider);
+		CreateRecipeProvider.registerAllProcessing(generator, output, lookupProvider);
 	}
 
 	private static void addExtraRegistrateData() {

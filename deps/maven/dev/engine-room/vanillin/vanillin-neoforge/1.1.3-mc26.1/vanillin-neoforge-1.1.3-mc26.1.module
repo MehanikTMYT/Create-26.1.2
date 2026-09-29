@@ -1,0 +1,89 @@
+{
+  "formatVersion": "1.1",
+  "component": {
+    "group": "dev.engine-room.vanillin",
+    "module": "vanillin-neoforge",
+    "version": "1.1.3-mc26.1",
+    "attributes": {
+      "org.gradle.status": "release"
+    }
+  },
+  "createdBy": {
+    "gradle": {
+      "version": "9.6.1"
+    }
+  },
+  "variants": [
+    {
+      "name": "apiElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.version": 25,
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-api"
+      },
+      "files": [
+        {
+          "name": "vanillin-neoforge-1.1.3-mc26.1.jar",
+          "url": "vanillin-neoforge-1.1.3-mc26.1.jar",
+          "size": 850122,
+          "sha512": "9c02d59e5f345c6f2a436fa6e2f9c11d8af1ca00b4b182a02e83bbcde52c988d8b28c4944fd5a36ab7b55b8bad77c6b5b43b255e9b605be9cad9193c35c8e038",
+          "sha256": "c2ea84d075438d146151ea164d493083c930dc5a49bad38ae7f357cd4fd43e03",
+          "sha1": "ead67faf97d43c0baa971abf8936b8f8e0c751b0",
+          "md5": "33b9bd77702b280539d6584b045f06f1"
+        }
+      ]
+    },
+    {
+      "name": "runtimeElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.version": 25,
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-runtime"
+      },
+      "dependencies": [
+        {
+          "group": "dev.engine-room.flywheel",
+          "module": "flywheel-neoforge",
+          "version": {
+            "requires": "1.0.6-mc26.1"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "vanillin-neoforge-1.1.3-mc26.1.jar",
+          "url": "vanillin-neoforge-1.1.3-mc26.1.jar",
+          "size": 850122,
+          "sha512": "9c02d59e5f345c6f2a436fa6e2f9c11d8af1ca00b4b182a02e83bbcde52c988d8b28c4944fd5a36ab7b55b8bad77c6b5b43b255e9b605be9cad9193c35c8e038",
+          "sha256": "c2ea84d075438d146151ea164d493083c930dc5a49bad38ae7f357cd4fd43e03",
+          "sha1": "ead67faf97d43c0baa971abf8936b8f8e0c751b0",
+          "md5": "33b9bd77702b280539d6584b045f06f1"
+        }
+      ]
+    },
+    {
+      "name": "sourcesElements",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.usage": "java-runtime"
+      },
+      "files": [
+        {
+          "name": "vanillin-neoforge-1.1.3-mc26.1-sources.jar",
+          "url": "vanillin-neoforge-1.1.3-mc26.1-sources.jar",
+          "size": 60368,
+          "sha512": "96c3c1eef9ca5f19dec98f69d3122315bd1e2fc780e9425c0a12d9d9859b729b4e13c816e0d398ed35bfca3cded982296ab0c8a9d3330b14cbccd2ce94f86106",
+          "sha256": "168219719241f2deb715090a34907aee5c8356fd0af723b377c7f42c79f89e08",
+          "sha1": "eb40240608463d258750d326df3ef3caa0210f76",
+          "md5": "bc5abaa2d8cc930010f7818978396be7"
+        }
+      ]
+    }
+  ]
+}

@@ -1,5 +1,6 @@
 package com.simibubi.create.content.contraptions.glue;
 
+import net.minecraft.world.item.component.TypedEntityData;
 import java.util.HashSet;
 import java.util.Set;
 
@@ -95,9 +96,10 @@ public class SuperGlueHandler {
 			return;
 
 		SuperGlueEntity entity = new SuperGlueEntity(world, SuperGlueEntity.span(gluePos, gluePos.relative(face)));
-		CustomData customData = itemstack.get(DataComponents.CUSTOM_DATA);
-		if (customData != null)
-			EntityType.updateCustomEntityTag(world, placer, entity, customData);
+		// PORT(26.1): entity data for spawned entities is the typed ENTITY_DATA component, as vanilla hanging items use.
+		TypedEntityData<EntityType<?>> entityData = itemstack.get(DataComponents.ENTITY_DATA);
+		if (entityData != null)
+			EntityType.updateCustomEntityTag(world, placer, entity, entityData);
 
 		if (SuperGlueEntity.isValidFace(world, gluePos, face)) {
 			if (!world.isClientSide()) {

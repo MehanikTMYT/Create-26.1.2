@@ -1,5 +1,7 @@
 package com.simibubi.create.content.trains.entity;
 
+import com.simibubi.create.foundation.item.ItemHelper;
+import com.simibubi.create.foundation.utility.ComponentJson;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
@@ -1132,7 +1134,7 @@ public class Train {
 
 				stack = fuelItems.extractItem(slot, 1, false);
 				fuelTicks += burnTime * stack.getCount();
-				ItemStack containerItem = stack.getCraftingRemainingItem();
+				ItemStack containerItem = ItemHelper.craftingRemainder(stack);
 				if (!containerItem.isEmpty())
 					ItemHandlerHelper.insertItemStacked(fuelItems, containerItem, false);
 				return;
@@ -1163,7 +1165,7 @@ public class Train {
 		if (graph != null)
 			tag.store("Graph", net.minecraft.core.UUIDUtil.CODEC, graph.id);
 		tag.put("Carriages", NBTHelper.writeCompoundList(carriages, c -> c.write(dimensions, registries)));
-		tag.putIntArray("CarriageSpacing", carriageSpacing);
+		tag.putIntArray("CarriageSpacing", carriageSpacing.stream().mapToInt(Integer::intValue).toArray());
 		tag.putBoolean("DoubleEnded", doubleEnded);
 		tag.putDouble("Speed", speed);
 		tag.putDouble("Throttle", throttle);
@@ -1173,7 +1175,7 @@ public class Train {
 		tag.putDouble("TargetSpeed", targetSpeed);
 		tag.putString("IconType", icon.id.toString());
 		tag.putInt("MapColorIndex", mapColorIndex);
-		tag.putString("Name", Component.Serializer.toJson(name, registries));
+		tag.putString("Name", ComponentJson.toJson(name, registries));
 		if (currentStation != null)
 			tag.store("Station", net.minecraft.core.UUIDUtil.CODEC, currentStation);
 		tag.putBoolean("Backwards", currentlyBackwards);
@@ -1213,7 +1215,7 @@ public class Train {
 		NBTHelper.iterateCompoundList(tag.getListOrEmpty("Carriages"),
 			c -> carriages.add(Carriage.read(c, registries, graph, dimensions)));
 		List<Integer> carriageSpacing = new ArrayList<>();
-		for (int i : tag.getIntArray("CarriageSpacing"))
+		for (int i : tag.getIntArray("CarriageSpacing").orElseGet(() -> new int[0]))
 			carriageSpacing.add(i);
 		boolean doubleEnded = tag.getBooleanOr("DoubleEnded", false);
 		int mapColorIndex = tag.getIntOr("MapColorIndex", 0);
@@ -1226,7 +1228,7 @@ public class Train {
 			train.speedBeforeStall = tag.getDoubleOr("SpeedBeforeStall", 0.0);
 		train.targetSpeed = tag.getDoubleOr("TargetSpeed", 0.0);
 		train.icon = TrainIconType.byId(Identifier.parse(tag.getStringOr("IconType", "")));
-		train.name = Component.Serializer.fromJson(tag.getString("Name"), registries);
+		train.name = ComponentJson.fromJson(tag.getString("Name"), registries);
 		train.currentStation = tag.contains("Station") ? tag.read("Station", net.minecraft.core.UUIDUtil.CODEC).orElseThrow(() -> new IllegalStateException("missing uuid: " + "Station")) : null;
 		train.currentlyBackwards = tag.getBooleanOr("Backwards", false);
 		train.derailed = tag.getBooleanOr("Derailed", false);

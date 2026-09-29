@@ -1,5 +1,6 @@
 package com.simibubi.create.content.kinetics.belt;
 
+import com.simibubi.create.foundation.capability.CreateCapabilities;
 import static com.simibubi.create.content.kinetics.belt.BeltPart.MIDDLE;
 import static com.simibubi.create.content.kinetics.belt.BeltSlope.HORIZONTAL;
 import static net.minecraft.core.Direction.AxisDirection.NEGATIVE;
@@ -86,14 +87,14 @@ public class BeltBlockEntity extends KineticBlockEntity implements Clearable {
 
 	public static void registerCapabilities(RegisterCapabilitiesEvent event) {
 		event.registerBlockEntity(
-				Capabilities.ItemHandler.BLOCK,
+				Capabilities.Item.BLOCK,
 				AllBlockEntityTypes.BELT.get(),
 				(be, context) -> {
 						if (!BeltBlock.canTransportObjects(be.getBlockState()))
 							return null;
 						if (!be.isRemoved() && be.itemHandler == null)
 							be.initializeItemHandler();
-						return be.itemHandler;
+						return CreateCapabilities.items(be.itemHandler);
 				}
 		);
 	}

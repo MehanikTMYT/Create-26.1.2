@@ -1,5 +1,6 @@
 package com.simibubi.create.content.processing.sequenced;
 
+import com.simibubi.create.foundation.recipe.CreateRecipes;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -27,7 +28,10 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.item.crafting.PlacementInfo;
 import net.minecraft.world.item.crafting.Recipe;
+import net.minecraft.world.item.crafting.RecipeBookCategories;
+import net.minecraft.world.item.crafting.RecipeBookCategory;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeInput;
 import net.minecraft.world.item.crafting.RecipeSerializer;
@@ -66,10 +70,8 @@ public class SequencedAssemblyRecipe implements Recipe<RecipeWrapper> {
 
 	public static <R extends ProcessingRecipe<?, ?>> Optional<RecipeHolder<R>> getRecipe(Level level, ItemStack item,
 		RecipeType<R> type, Class<R> recipeClass) {
-		List<RecipeHolder<SequencedAssemblyRecipe>> all = level.recipeAccess().recipeMap()
-			.byType(AllRecipeTypes.SEQUENCED_ASSEMBLY.getType()).stream()
-			.map(holder -> (RecipeHolder<SequencedAssemblyRecipe>) holder)
-			.toList();
+		List<RecipeHolder<SequencedAssemblyRecipe>> all = List.copyOf(CreateRecipes.map(level)
+			.byType(AllRecipeTypes.SEQUENCED_ASSEMBLY.<RecipeWrapper, SequencedAssemblyRecipe>getType()));
 		for (RecipeHolder<SequencedAssemblyRecipe> holder : all) {
 			Identifier id = holder.id().identifier();
 			if (!holder.value().appliesTo(id, item))
@@ -85,10 +87,8 @@ public class SequencedAssemblyRecipe implements Recipe<RecipeWrapper> {
 	}
 
 	public static <R extends ProcessingRecipe<?, ?>> List<RecipeHolder<R>> getRecipes(Level level, ItemStack item, RecipeType<R> type, Class<R> recipeClass, Predicate<? super RecipeHolder<R>> recipeFilter) {
-		List<RecipeHolder<SequencedAssemblyRecipe>> all = level.recipeAccess().recipeMap()
-			.byType(AllRecipeTypes.SEQUENCED_ASSEMBLY.getType()).stream()
-			.map(holder -> (RecipeHolder<SequencedAssemblyRecipe>) holder)
-			.toList();
+		List<RecipeHolder<SequencedAssemblyRecipe>> all = List.copyOf(CreateRecipes.map(level)
+			.byType(AllRecipeTypes.SEQUENCED_ASSEMBLY.<RecipeWrapper, SequencedAssemblyRecipe>getType()));
 		List<RecipeHolder<R>> result = new ArrayList<>();
 		for (RecipeHolder<SequencedAssemblyRecipe> holder : all) {
 			Identifier id = holder.id().identifier();
@@ -118,6 +118,14 @@ public class SequencedAssemblyRecipe implements Recipe<RecipeWrapper> {
 	}
 
 	public int getLoops() { return loops; }
+
+	/** Share of the result pool's weight held by the primary result (1 when there is no junk output). */
+	public float getOutputChance() {
+		float totalWeight = 0;
+		for (ProcessingOutput entry : resultPool)
+			totalWeight += entry.getChance();
+		return resultPool.getFirst().getChance() / totalWeight;
+	}
 
 	private ItemStack rollResult(RandomSource random) {
 		float totalWeight = 0;
@@ -151,11 +159,16 @@ public class SequencedAssemblyRecipe implements Recipe<RecipeWrapper> {
 
 	@Override public boolean matches(RecipeWrapper inv, Level level) { return false; }
 	@Override public ItemStack assemble(RecipeWrapper input) { return ItemStack.EMPTY; }
-	@Override public boolean canCraftInDimensions(int width, int height) { return false; }
-	@Override public ItemStackTemplate getResultItem() { return resultPool.getFirst().getTemplate(); }
-	@Override public RecipeSerializer<?> getSerializer() { return AllRecipeTypes.SEQUENCED_ASSEMBLY.getSerializer(); }
+	public ItemStackTemplate getResultItem() { return resultPool.getFirst().getTemplate(); }
+	@Override public RecipeSerializer<SequencedAssemblyRecipe> getSerializer() { return AllRecipeTypes.SEQUENCED_ASSEMBLY.getSerializer(); }
 	@Override public boolean isSpecial() { return true; }
-	@Override public RecipeType<?> getType() { return AllRecipeTypes.SEQUENCED_ASSEMBLY.getType(); }
+	@Override public RecipeType<SequencedAssemblyRecipe> getType() { return AllRecipeTypes.SEQUENCED_ASSEMBLY.getType(); }
+
+	// PORT(26.1): recipe-book metadata; sequenced assemblies are special like processing recipes.
+	@Override public boolean showNotification() { return false; }
+	@Override public String group() { return "processing"; }
+	@Override public PlacementInfo placementInfo() { return PlacementInfo.NOT_PLACEABLE; }
+	@Override public RecipeBookCategory recipeBookCategory() { return RecipeBookCategories.CRAFTING_MISC; }
 
 	@OnlyIn(Dist.CLIENT)
 	public static void addToTooltip(ItemTooltipEvent event) {
@@ -163,7 +176,7 @@ public class SequencedAssemblyRecipe implements Recipe<RecipeWrapper> {
 		if (!stack.has(AllDataComponents.SEQUENCED_ASSEMBLY)) return;
 		SequencedAssembly sequencedAssembly = stack.get(AllDataComponents.SEQUENCED_ASSEMBLY);
 		ResourceKey<Recipe<?>> key = ResourceKey.create(Registries.RECIPE, sequencedAssembly.id());
-		Optional<RecipeHolder<?>> optionalRecipe = Minecraft.getInstance().level.recipeAccess().byKey(key);
+		Optional<RecipeHolder<?>> optionalRecipe = CreateRecipes.byKey(Minecraft.getInstance().level, key);
 		if (optionalRecipe.isEmpty()) return;
 		Recipe<?> recipe = optionalRecipe.get().value();
 		if (!(recipe instanceof SequencedAssemblyRecipe sequencedAssemblyRecipe)) return;

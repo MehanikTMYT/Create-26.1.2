@@ -1,5 +1,8 @@
 package com.simibubi.create.foundation.item;
 
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
+import com.simibubi.create.foundation.utility.ValueIo;
 import java.util.function.BiPredicate;
 import java.util.function.Consumer;
 
@@ -12,12 +15,12 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.item.ItemStack;
 
-import net.neoforged.neoforge.common.util.INBTSerializable;
+import net.neoforged.neoforge.common.util.ValueIOSerializable;
 import net.neoforged.neoforge.items.IItemHandlerModifiable;
 import net.neoforged.neoforge.items.ItemStackHandler;
 
 public class SmartInventory extends ItemHandlerContainer
-	implements IItemHandlerModifiable, INBTSerializable<CompoundTag> {
+	implements IItemHandlerModifiable, ValueIOSerializable {
 
 	protected boolean extractionAllowed;
 	protected boolean insertionAllowed;
@@ -129,14 +132,24 @@ public class SmartInventory extends ItemHandlerContainer
 		return Math.min(getSlotLimit(slot), stack.getMaxStackSize());
 	}
 
+	// PORT(26.1): INBTSerializable was removed; the inventory is ValueIOSerializable like NeoForge's handlers,
+	// and the tag-shaped methods remain as Create API on top of it.
 	@Override
-	public CompoundTag serializeNBT(HolderLookup.Provider registries) {
-		return getInv().serializeNBT(registries);
+	public void serialize(ValueOutput output) {
+		getInv().serialize(output);
 	}
 
 	@Override
+	public void deserialize(ValueInput input) {
+		getInv().deserialize(input);
+	}
+
+	public CompoundTag serializeNBT(HolderLookup.Provider registries) {
+		return ValueIo.write(this, registries);
+	}
+
 	public void deserializeNBT(HolderLookup.Provider registries, CompoundTag nbt) {
-		getInv().deserializeNBT(registries, nbt);
+		ValueIo.read(this, registries, nbt);
 	}
 
 	private SyncedStackHandler getInv() {

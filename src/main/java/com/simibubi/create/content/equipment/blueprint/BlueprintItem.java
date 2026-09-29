@@ -1,18 +1,19 @@
 package com.simibubi.create.content.equipment.blueprint;
 
+import net.minecraft.world.item.component.TypedEntityData;
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Stream;
 
 import com.simibubi.create.AllDataComponents;
 import com.simibubi.create.AllItems;
 import com.simibubi.create.foundation.item.ItemHelper;
+import com.simibubi.create.foundation.recipe.RecipeData;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.util.context.ContextKeySet;
-import net.minecraft.util.context.ContextMap;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.decoration.HangingEntity;
@@ -50,10 +51,11 @@ public class BlueprintItem extends Item {
 		Level world = ctx.getLevel();
 		HangingEntity hangingentity = new BlueprintEntity(world, pos, face, face.getAxis()
 			.isHorizontal() ? Direction.DOWN : ctx.getHorizontalDirection());
-		CustomData customData = stack.get(DataComponents.CUSTOM_DATA);
+		// PORT(26.1): entity data for spawned entities is the typed ENTITY_DATA component, as vanilla hanging items use.
+		TypedEntityData<EntityType<?>> entityData = stack.get(DataComponents.ENTITY_DATA);
 
-		if (customData != null)
-			EntityType.updateCustomEntityTag(world, player, hangingentity, customData);
+		if (entityData != null)
+			EntityType.updateCustomEntityTag(world, player, hangingentity, entityData);
 		if (!hangingentity.survives())
 			return InteractionResult.CONSUME;
 		if (!world.isClientSide()) {
@@ -62,26 +64,18 @@ public class BlueprintItem extends Item {
 		}
 
 		stack.shrink(1);
-		return InteractionResult.sidedSuccess(world.isClientSide());
+		return InteractionResult.SUCCESS;
 	}
 
 	public static void assignCompleteRecipe(Level level, ItemStackHandler inv, Recipe<?> recipe) {
-		List<Ingredient> ingredients;
-		if (recipe instanceof ShapedRecipe shapedRecipe)
-			ingredients = shapedRecipe.getIngredients().stream().map(optional -> optional.orElse(Ingredient.EMPTY)).toList();
-		else if (recipe instanceof CraftingRecipe craftingRecipe)
-			ingredients = craftingRecipe.placementInfo().stackedRecipeContents().toList();
-		else
+		if (!(recipe instanceof CraftingRecipe))
 			return;
+		List<Optional<Ingredient>> ingredients = RecipeData.grid(recipe);
 
 		for (int i = 0; i < 9; i++)
 			inv.setStackInSlot(i, ItemStack.EMPTY);
 
-		ItemStack result = recipe.display().stream()
-			.findFirst()
-			.map(display -> display.result().resolveForFirstStack(ContextMap.Builder.create(ContextKeySet.EMPTY).build()))
-			.orElse(ItemStack.EMPTY);
-		inv.setStackInSlot(9, result);
+		inv.setStackInSlot(9, RecipeData.result(recipe));
 
 		if (recipe instanceof ShapedRecipe shapedRecipe) {
 			for (int row = 0; row < shapedRecipe.getHeight(); row++)
@@ -92,6 +86,11 @@ public class BlueprintItem extends Item {
 			for (int i = 0; i < ingredients.size(); i++)
 				inv.setStackInSlot(i, convertIngredientToFilter(ingredients.get(i)));
 		}
+	}
+
+	private static ItemStack convertIngredientToFilter(Optional<Ingredient> ingredient) {
+		return ingredient.map(BlueprintItem::convertIngredientToFilter)
+			.orElse(ItemStack.EMPTY);
 	}
 
 	private static ItemStack convertIngredientToFilter(Ingredient ingredient) {

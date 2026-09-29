@@ -1,5 +1,8 @@
 package com.simibubi.create.foundation.recipe.trie;
 
+import com.simibubi.create.foundation.fluid.FluidHelper;
+import com.simibubi.create.foundation.recipe.RecipeData;
+import com.simibubi.create.foundation.item.ItemHelper;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -183,7 +186,7 @@ public class RecipeTrie<R extends Recipe<?>> {
 		private <R1 extends R> AbstractRecipe<R1> createRecipe(R1 recipe) {
 			Set<AbstractIngredient> ingredients = new HashSet<>();
 
-			for (Ingredient ingredient : recipe.getIngredients()) {
+			for (Ingredient ingredient : RecipeData.ingredients(recipe)) {
 				if (ingredient.isEmpty()) {
 					ingredients.add(AbstractIngredient.Universal.INSTANCE);
 					continue;
@@ -194,7 +197,7 @@ public class RecipeTrie<R extends Recipe<?>> {
 				}
 
 				Set<AbstractVariant> variants = new HashSet<>();
-				for (ItemStack stack : ingredient.getItems()) {
+				for (ItemStack stack : ItemHelper.stacks(ingredient)) {
 					variants.add(getOrAssignVariant(stack.getItem()));
 				}
 
@@ -209,7 +212,7 @@ public class RecipeTrie<R extends Recipe<?>> {
 					}
 
 					Set<AbstractVariant> variants = new HashSet<>();
-					for (FluidStack stack : ingredient.getFluids()) {
+					for (FluidStack stack : FluidHelper.stacks(ingredient)) {
 						variants.add(getOrAssignVariant(stack.getFluid()));
 					}
 

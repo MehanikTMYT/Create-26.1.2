@@ -1,5 +1,6 @@
 package com.simibubi.create.content.processing.burner;
 
+import com.simibubi.create.foundation.item.ItemHelper;
 import javax.annotation.ParametersAreNonnullByDefault;
 
 import org.jetbrains.annotations.Nullable;
@@ -91,7 +92,7 @@ public class BlazeBurnerBlock extends HorizontalDirectionalBlock implements IBE<
 	}
 
 	@Override
-	public ItemStack getCloneItemStack(BlockState state, HitResult target, LevelReader level, BlockPos pos, Player player) {
+	public ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state, boolean includeData, Player player) {
 		return getLitOrUnlitStack(state);
 	}
 
@@ -149,7 +150,7 @@ public class BlazeBurnerBlock extends HorizontalDirectionalBlock implements IBE<
 					level.getRandom().nextFloat() * 0.4F + 0.8F);
 				if (level.isClientSide())
 					return InteractionResult.SUCCESS;
-				stack.hurtAndBreak(1, player, LivingEntity.getSlotForHand(hand));
+				stack.hurtAndBreak(1, player, hand.asEquipmentSlot());
 				level.setBlockAndUpdate(pos, AllBlocks.LIT_BLAZE_BURNER.getDefaultState());
 				return InteractionResult.SUCCESS;
 			}
@@ -191,7 +192,7 @@ public class BlazeBurnerBlock extends HorizontalDirectionalBlock implements IBE<
 			return FuelInsertion.refused();
 
 		if (!doNotConsume) {
-			ItemStack container = stack.hasCraftingRemainingItem() ? stack.getCraftingRemainingItem() : ItemStack.EMPTY;
+			ItemStack container = ItemHelper.hasCraftingRemainder(stack) ? ItemHelper.craftingRemainder(stack) : ItemStack.EMPTY;
 			if (!world.isClientSide()) {
 				stack.shrink(1);
 			}

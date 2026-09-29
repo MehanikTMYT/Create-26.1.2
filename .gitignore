@@ -45,3 +45,7 @@ local.properties
 
 .DS_Store
 /libs/
+
+# Local port/runtime diagnostics
+/logs/
+/src/main/java/com/simibubi/round*-checkpoint-*.log

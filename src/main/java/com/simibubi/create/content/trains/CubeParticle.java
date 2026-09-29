@@ -1,26 +1,32 @@
 package com.simibubi.create.content.trains;
 
-import org.jetbrains.annotations.NotNull;
+import java.util.ArrayList;
+import java.util.List;
 
-import com.mojang.blaze3d.platform.GlStateManager;
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.BufferBuilder;
-import com.mojang.blaze3d.vertex.DefaultVertexFormat;
-import com.mojang.blaze3d.vertex.Tesselator;
+import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.mojang.blaze3d.vertex.VertexFormat;
+import com.simibubi.create.foundation.render.RenderTypes;
 
-import net.createmod.ponder.enums.PonderSpecialTextures;
-import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.client.Camera;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.Particle;
+import net.minecraft.client.particle.ParticleEngine;
+import net.minecraft.client.particle.ParticleGroup;
 import net.minecraft.client.particle.ParticleProvider;
 import net.minecraft.client.particle.ParticleRenderType;
-import net.minecraft.client.renderer.texture.TextureManager;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.culling.Frustum;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
+import net.minecraft.client.renderer.state.level.ParticleGroupRenderState;
 import net.minecraft.core.BlockPos;
+import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.RegisterParticleGroupsEvent;
 
 public class CubeParticle extends Particle {
 
@@ -43,30 +49,14 @@ public class CubeParticle extends Particle {
 		// RIGHT
 		new Vec3(1, -1, 1), new Vec3(1, 1, 1), new Vec3(1, 1, -1), new Vec3(1, -1, -1) };
 
-	private static final ParticleRenderType RENDER_TYPE = new ParticleRenderType() {
+	/**
+	 * PORT(26.1): particles are grouped by {@link ParticleRenderType} and each group extracts a render state. Cubes
+	 * are not single quads, so they get their own group, registered through {@link RegisterParticleGroupsEvent}, which
+	 * submits all cubes as custom geometry with {@link RenderTypes#cubeParticle()}.
+	 */
+	public static final ParticleRenderType RENDER_TYPE = new ParticleRenderType("create:cube");
 
-		@Override
-		public @NotNull BufferBuilder begin(Tesselator tesselator, TextureManager textureManager) {
-			PonderSpecialTextures.BLANK.bind();
-
-			// transparent, additive blending
-			RenderSystem.depthMask(false);
-			RenderSystem.enableBlend();
-			RenderSystem.blendFunc(GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ONE);
-
-			// opaque
-//			RenderSystem.depthMask(true);
-//			RenderSystem.disableBlend();
-//			RenderSystem.enableLighting();
-
-			BufferBuilder builder = tesselator.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.PARTICLE);
-
-			RenderSystem.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA);
-
-			return builder;
-		}
-	};
-
+	protected float r = 1, g = 1, b = 1, alpha = 1;
 	protected float scale;
 	protected boolean hot;
 
@@ -86,6 +76,12 @@ public class CubeParticle extends Particle {
 
 	public void averageAge(int age) {
 		this.lifetime = (int) (age + (random.nextDouble() * 2D - 1D) * 8);
+	}
+
+	public void setColor(float r, float g, float b) {
+		this.r = r;
+		this.g = g;
+		this.b = b;
 	}
 
 	public void setHot(boolean hot) {
@@ -117,44 +113,82 @@ public class CubeParticle extends Particle {
 		super.tick();
 	}
 
+	private CubeState extract(Camera camera, float partialTicks) {
+		Vec3 projectedView = camera.position();
+		float lerpedX = (float) (Mth.lerp(partialTicks, this.xo, this.x) - projectedView.x());
+		float lerpedY = (float) (Mth.lerp(partialTicks, this.yo, this.y) - projectedView.y());
+		float lerpedZ = (float) (Mth.lerp(partialTicks, this.zo, this.z) - projectedView.z());
+		double ageMultiplier = 1 - Math.pow(Mth.clamp(age + partialTicks, 0, lifetime), 3) / Math.pow(lifetime, 3);
+		return new CubeState(lerpedX, lerpedY, lerpedZ, (float) (scale * ageMultiplier), r, g, b, alpha);
+	}
+
 	@Override
-	public void render(VertexConsumer builder, Camera renderInfo, float p_225606_3_) {
-		Vec3 projectedView = renderInfo.getPosition();
-		float lerpedX = (float) (Mth.lerp(p_225606_3_, this.xo, this.x) - projectedView.x());
-		float lerpedY = (float) (Mth.lerp(p_225606_3_, this.yo, this.y) - projectedView.y());
-		float lerpedZ = (float) (Mth.lerp(p_225606_3_, this.zo, this.z) - projectedView.z());
+	public ParticleRenderType getGroup() {
+		return RENDER_TYPE;
+	}
 
-		// int light = getBrightnessForRender(p_225606_3_);
-		int light = LightCoordsUtil.FULL_BRIGHT;
-		double ageMultiplier = 1 - Math.pow(Mth.clamp(age + p_225606_3_, 0, lifetime), 3) / Math.pow(lifetime, 3);
+	private record CubeState(float x, float y, float z, float size, float r, float g, float b, float alpha) {
+		void emit(PoseStack.Pose pose, VertexConsumer builder) {
+			// int light = getBrightnessForRender(p_225606_3_);
+			int light = LightCoordsUtil.FULL_BRIGHT;
+			for (int i = 0; i < 6; i++) {
+				// 6 faces to a cube
+				for (int j = 0; j < 4; j++) {
+					Vec3 vec = CUBE[i * 4 + j].scale(-1);
+					vec = vec
+						/* .rotate(?) */
+						.scale(size)
+						.add(x, y, z);
 
-		for (int i = 0; i < 6; i++) {
-			// 6 faces to a cube
-			for (int j = 0; j < 4; j++) {
-				Vec3 vec = CUBE[i * 4 + j].scale(-1);
-				vec = vec
-					/* .rotate(?) */
-					.scale(scale * ageMultiplier)
-					.add(lerpedX, lerpedY, lerpedZ);
-
-				builder.addVertex((float) vec.x, (float) vec.y, (float) vec.z)
-					.setUv((float) j / 2, j % 2)
-					.setColor(rCol, gCol, bCol, alpha)
-					.setLight(light);
+					builder.addVertex(pose, (float) vec.x, (float) vec.y, (float) vec.z)
+						.setUv((float) j / 2, j % 2)
+						.setColor(r, g, b, alpha)
+						.setLight(light);
+				}
 			}
 		}
 	}
 
-	@Override
-	public ParticleRenderType getRenderType() {
-		return RENDER_TYPE;
+	public static class Group extends ParticleGroup<CubeParticle> {
+		public Group(ParticleEngine engine) {
+			super(engine);
+		}
+
+		@Override
+		public ParticleGroupRenderState extractRenderState(Frustum frustum, Camera camera, float partialTicks) {
+			List<CubeState> cubes = new ArrayList<>(particles.size());
+			for (CubeParticle particle : particles)
+				if (frustum.pointInFrustum(particle.x, particle.y, particle.z))
+					cubes.add(particle.extract(camera, partialTicks));
+			return new GroupState(cubes);
+		}
+	}
+
+	private record GroupState(List<CubeState> cubes) implements ParticleGroupRenderState {
+		@Override
+		public void submit(SubmitNodeCollector collector, CameraRenderState camera) {
+			if (cubes.isEmpty())
+				return;
+			collector.submitCustomGeometry(new PoseStack(), RenderTypes.cubeParticle(), (pose, buffer) -> {
+				for (CubeState cube : cubes)
+					cube.emit(pose, buffer);
+			});
+		}
+	}
+
+	@EventBusSubscriber(value = Dist.CLIENT)
+	public static class Registration {
+		@SubscribeEvent
+		public static void registerGroup(RegisterParticleGroupsEvent event) {
+			event.register(RENDER_TYPE, Group::new);
+		}
 	}
 
 	public static class Factory implements ParticleProvider<CubeParticleData> {
 
 		@Override
 		public Particle createParticle(CubeParticleData data, ClientLevel world, double x, double y, double z, double motionX,
-			double motionY, double motionZ) {
+			double motionY, double motionZ, RandomSource random) {
 			CubeParticle particle = new CubeParticle(world, x, y, z, motionX, motionY, motionZ);
 			particle.setColor(data.r, data.g, data.b);
 			particle.setScale(data.scale);

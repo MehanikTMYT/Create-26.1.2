@@ -1,8 +1,10 @@
 package com.simibubi.create.content.contraptions.glue;
 
+import com.simibubi.create.foundation.item.ItemHelper;
 import com.simibubi.create.content.contraptions.chassis.AbstractChassisBlock;
 
 import net.createmod.catnip.api.math.VecHelper;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ItemParticleOption;
@@ -47,7 +49,7 @@ public class SuperGlueItem extends Item {
 	}
 
 	@Override
-	public boolean canAttackBlock(BlockState pState, Level pLevel, BlockPos pPos, Player pPlayer) {
+	public boolean canDestroyBlock(ItemStack stack, BlockState pState, Level pLevel, BlockPos pPos, LivingEntity pPlayer) {
 		return false;
 	}
 
@@ -70,7 +72,7 @@ public class SuperGlueItem extends Item {
 				offset =
 					new Vec3(Mth.clamp(offset.x, -.5, .5), Mth.clamp(offset.y, -.5, .5), Mth.clamp(offset.z, -.5, .5));
 			Vec3 particlePos = facePos.add(offset);
-			world.addParticle(new ItemParticleOption(ParticleTypes.ITEM, stack), particlePos.x, particlePos.y,
+			world.addParticle(ItemHelper.itemParticle(stack), particlePos.x, particlePos.y,
 				particlePos.z, motion.x, motion.y, motion.z);
 		}
 

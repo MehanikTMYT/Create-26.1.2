@@ -1,11 +1,14 @@
 package com.simibubi.create.content.contraptions.actors.seat;
 
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.server.level.ServerLevel;
 import com.simibubi.create.AllEntityTypes;
 import com.simibubi.create.content.logistics.box.PackageEntity;
 
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -123,6 +126,12 @@ public class SeatEntity extends Entity implements IEntityWithComplexSpawn {
 	@Override
 	protected void defineSynchedData(SynchedEntityData.Builder builder) {}
 
+	/** PORT(26.1): hurt became abstract hurtServer; seats were never damageable (1.21.1 default returned false). */
+	@Override
+	public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
+		return false;
+	}
+
 	@Override
 	protected void readAdditionalSaveData(net.minecraft.world.level.storage.ValueInput valueInput) {
 		CompoundTag tag = com.simibubi.create.foundation.utility.ValueIo.toTag(valueInput);
@@ -134,7 +143,9 @@ public class SeatEntity extends Entity implements IEntityWithComplexSpawn {
 		com.simibubi.create.foundation.utility.ValueIo.store(valueOutput, tag);
 	}
 
-	public static class Render extends EntityRenderer<SeatEntity> {
+	// PORT(26.1): entity renderers extract a render state; seats have nothing to draw, so the plain state is enough
+	// and shouldRender still culls them unconditionally. Renderers no longer name a texture.
+	public static class Render extends EntityRenderer<SeatEntity, EntityRenderState> {
 
 		public Render(EntityRendererProvider.Context context) {
 			super(context);
@@ -147,8 +158,8 @@ public class SeatEntity extends Entity implements IEntityWithComplexSpawn {
 		}
 
 		@Override
-		public Identifier getTextureLocation(SeatEntity seatEntity) {
-			return null;
+		public EntityRenderState createRenderState() {
+			return new EntityRenderState();
 		}
 	}
 

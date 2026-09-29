@@ -215,7 +215,7 @@ public class CarriageContraption extends Contraption {
 		forwardControls = nbt.getBooleanOr("FrontControls", false);
 		backwardControls = nbt.getBooleanOr("BackControls", false);
 		blockConductors =
-			Couple.create(nbt.getBoolean("FrontBlazeConductor"), nbt.getBoolean("BackBlazeConductor"));
+			Couple.create(nbt.getBooleanOr("FrontBlazeConductor", false), nbt.getBooleanOr("BackBlazeConductor", false));
 		conductorSeats.clear();
 		NBTHelper.iterateCompoundList(nbt.getListOrEmpty("ConductorSeats"),
 			c -> conductorSeats.put(NBTHelper.readBlockPos(c, "Pos"),

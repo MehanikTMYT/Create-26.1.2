@@ -1,5 +1,6 @@
 package com.simibubi.create.content.schematics;
 
+import com.simibubi.create.foundation.utility.ValueIo;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -71,7 +72,7 @@ public class SchematicPrinter {
 		}
 
 		printingEntityIndex = compound.getIntOr("EntityProgress", 0);
-		printStage = PrintStage.valueOf(compound.getString("PrintStage"));
+		printStage = PrintStage.valueOf(compound.getStringOr("PrintStage", ""));
 		compound.getListOrEmpty("DeferredBlocks").stream()
 			.map(p -> NBTHelper.readBlockPos((CompoundTag) p, "Pos"))
 			.collect(Collectors.toCollection(() -> deferredBlocks));
@@ -255,7 +256,7 @@ public class SchematicPrinter {
 			blockEntity = ((EntityBlock) blockState.getBlock()).newBlockEntity(target, blockState);
 			CompoundTag data = BlockHelper.prepareBlockEntityData(blockReader, blockState, blockReader.getBlockEntity(target));
 			if (blockEntity != null && data != null)
-				blockEntity.loadWithComponents(data, blockReader.registryAccess());
+				blockEntity.loadWithComponents(ValueIo.input(blockReader.registryAccess(), data));
 		}
 		return ItemRequirement.of(blockState, blockEntity);
 	}

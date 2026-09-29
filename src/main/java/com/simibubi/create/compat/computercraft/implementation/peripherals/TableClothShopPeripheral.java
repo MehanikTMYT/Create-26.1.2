@@ -1,5 +1,6 @@
 package com.simibubi.create.compat.computercraft.implementation.peripherals;
 
+import com.simibubi.create.compat.computercraft.implementation.ComputerUtil;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -54,7 +55,7 @@ public class TableClothShopPeripheral extends SyncedPeripheral<TableClothBlockEn
 	@LuaFunction(mainThread = true)
 	public final Map<String, ?> getPriceTagItem() throws LuaException {
 		assertShop();
-		return VanillaDetailRegistries.ITEM_STACK.getDetails(blockEntity.priceTag.getFilter());
+		return ComputerUtil.itemDetails(blockEntity.priceTag.getFilter());
 	}
 
 	@LuaFunction(mainThread = true)
@@ -63,7 +64,7 @@ public class TableClothShopPeripheral extends SyncedPeripheral<TableClothBlockEn
 		Identifier resourceLocation = Identifier.tryParse("minecraft:air");
 		if (itemName.isPresent())
 			resourceLocation = Identifier.tryParse(itemName.get());
-		ItemLike item = BuiltInRegistries.ITEM.get(resourceLocation);
+		ItemLike item = BuiltInRegistries.ITEM.getValue(resourceLocation);
 		blockEntity.priceTag.setFilter(new ItemStack(item));
 	}
 
@@ -91,7 +92,7 @@ public class TableClothShopPeripheral extends SyncedPeripheral<TableClothBlockEn
 		for (int i = 0; i < wares.size(); i++) {
 			ItemStack stack = wares.get(i).stack;
 			Map<String, Object> details = new HashMap<>(
-				VanillaDetailRegistries.ITEM_STACK.getDetails(stack));
+				ComputerUtil.itemDetails(stack));
 			details.put("count", wares.get(i).count);
 			result.put(i + 1, details); // +1 because lua
 		}
@@ -130,7 +131,7 @@ public class TableClothShopPeripheral extends SyncedPeripheral<TableClothBlockEn
 						throw new LuaException("Count for item " + itemName + " exceeds 256");
 				}
 				Identifier resourceLocation = Identifier.tryParse(itemName);
-				ItemLike item = BuiltInRegistries.ITEM.get(resourceLocation);
+				ItemLike item = BuiltInRegistries.ITEM.getValue(resourceLocation);
 				ItemStack itemStack = new ItemStack(item);
 				if (itemStack.isEmpty())
 					throw new LuaException("Invalid item at index: " + (i + 1));

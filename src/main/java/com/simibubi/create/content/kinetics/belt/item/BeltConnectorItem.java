@@ -1,5 +1,6 @@
 package com.simibubi.create.content.kinetics.belt.item;
 
+import net.minecraft.core.registries.BuiltInRegistries;
 import java.util.LinkedList;
 import java.util.List;
 
@@ -36,13 +37,9 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 
 public class BeltConnectorItem extends BlockItem {
 
+	// PORT(26.1): Item#getDescriptionId() is final; the id is fixed through Item.Properties at construction.
 	public BeltConnectorItem(Properties properties) {
-		super(AllBlocks.BELT.get(), properties);
-	}
-
-	@Override
-	public String getDescriptionId() {
-		return getOrCreateDescriptionId();
+		super(AllBlocks.BELT.get(), properties.useItemDescriptionPrefix());
 	}
 
 	@NotNull
@@ -93,14 +90,14 @@ public class BeltConnectorItem extends BlockItem {
 				.isEmpty()) {
 				heldStack.remove(AllDataComponents.BELT_FIRST_SHAFT);
 				playerEntity.getCooldowns()
-					.addCooldown(this, 5);
+					.addCooldown(BuiltInRegistries.ITEM.getKey(this), 5);
 			}
 			return InteractionResult.SUCCESS;
 		}
 
 		heldStack.set(AllDataComponents.BELT_FIRST_SHAFT, pos);
 		playerEntity.getCooldowns()
-			.addCooldown(this, 5);
+			.addCooldown(BuiltInRegistries.ITEM.getKey(this), 5);
 		return InteractionResult.SUCCESS;
 	}
 

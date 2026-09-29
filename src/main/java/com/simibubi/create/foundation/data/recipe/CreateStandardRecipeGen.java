@@ -1,5 +1,6 @@
 package com.simibubi.create.foundation.data.recipe;
 
+import com.simibubi.create.foundation.data.CreateIngredients;
 import static com.simibubi.create.foundation.data.recipe.CommonMetal.ALUMINUM;
 import static com.simibubi.create.foundation.data.recipe.CommonMetal.LEAD;
 import static com.simibubi.create.foundation.data.recipe.CommonMetal.NICKEL;
@@ -42,6 +43,8 @@ import com.tterrag.registrate.util.entry.ItemEntry;
 import com.tterrag.registrate.util.entry.ItemProviderEntry;
 
 import net.createmod.catnip.api.registry.RegisteredObjectsHelper;
+import net.minecraft.world.item.crafting.RecipeBookCategory;
+import net.minecraft.world.item.crafting.PlacementInfo;
 import net.minecraft.advancements.Advancement;
 import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.advancements.criterion.ItemPredicate;
@@ -215,7 +218,7 @@ public final class CreateStandardRecipeGen extends BaseRecipeProvider {
 
 	ROSE_QUARTZ = create(AllItems.ROSE_QUARTZ).unlockedBy(() -> Items.REDSTONE)
 		.viaShapeless(b -> b.requires(Tags.Items.GEMS_QUARTZ)
-			.requires(Ingredient.of(I.redstone()), 8)),
+			.requires(CreateIngredients.of(I.redstone()), 8)),
 
 	SAND_PAPER = create(AllItems.SAND_PAPER).unlockedBy(() -> Items.PAPER)
 		.viaShapeless(b -> b.requires(Items.PAPER)
@@ -308,7 +311,7 @@ public final class CreateStandardRecipeGen extends BaseRecipeProvider {
 			.pattern(" B ")),
 
 	SUPER_GLUE = create(AllItems.SUPER_GLUE).unlockedByTag(I::ironSheet)
-		.viaShaped(b -> b.define('A', Tags.Items.SLIMEBALLS)
+		.viaShaped(b -> b.define('A', Tags.Items.SLIME_BALLS)
 			.define('S', I.ironSheet())
 			.define('N', Tags.Items.NUGGETS_IRON)
 			.pattern("AS")
@@ -377,7 +380,7 @@ public final class CreateStandardRecipeGen extends BaseRecipeProvider {
 			.pattern("I")),
 
 	STICKY_MECHANICAL_PISTON = create(AllBlocks.STICKY_MECHANICAL_PISTON).unlockedBy(I::andesiteAlloy)
-		.viaShaped(b -> b.define('S', Tags.Items.SLIMEBALLS)
+		.viaShaped(b -> b.define('S', Tags.Items.SLIME_BALLS)
 			.define('P', AllBlocks.MECHANICAL_PISTON.get())
 			.pattern("S")
 			.pattern("P")),
@@ -854,7 +857,7 @@ public final class CreateStandardRecipeGen extends BaseRecipeProvider {
 		.viaShaped(b -> b.define('I', I.andesiteAlloy())
 			.define('C', Tags.Items.COBBLESTONES)
 			.define('R', I.redstone())
-			.define('S', Tags.Items.SLIMEBALLS)
+			.define('S', Tags.Items.SLIME_BALLS)
 			.pattern("ISI")
 			.pattern("CRC")),
 
@@ -1106,7 +1109,7 @@ public final class CreateStandardRecipeGen extends BaseRecipeProvider {
 
 	PACKAGE_FROGPORT = create(AllBlocks.PACKAGE_FROGPORT).unlockedBy(I::cardboard)
 		.viaShaped(b -> b.define('C', I.andesiteAlloy())
-			.define('B', Tags.Items.SLIMEBALLS)
+			.define('B', Tags.Items.SLIME_BALLS)
 			.define('A', I.vault())
 			.pattern("B")
 			.pattern("A")
@@ -1308,7 +1311,7 @@ public final class CreateStandardRecipeGen extends BaseRecipeProvider {
 
 	TREE_FERTILIZER = create(AllItems.TREE_FERTILIZER).returns(2)
 		.unlockedBy(() -> Items.BONE_MEAL)
-		.viaShapeless(b -> b.requires(Ingredient.of(ItemTags.SMALL_FLOWERS), 2)
+		.viaShapeless(b -> b.requires(CreateIngredients.of(ItemTags.SMALL_FLOWERS), 2)
 			.requires(Ingredient.of(Items.HORN_CORAL, Items.BRAIN_CORAL, Items.TUBE_CORAL, Items.BUBBLE_CORAL,
 				Items.FIRE_CORAL))
 			.requires(Items.BONE_MEAL)),
@@ -1376,7 +1379,7 @@ public final class CreateStandardRecipeGen extends BaseRecipeProvider {
 	UA_TREE_FERTILIZER = create(AllItems.TREE_FERTILIZER::get).returns(2)
 		.unlockedBy(() -> Items.BONE_MEAL)
 		.whenModLoaded(Mods.UA.getId())
-		.viaShapeless(b -> b.requires(Ingredient.of(ItemTags.SMALL_FLOWERS), 2)
+		.viaShapeless(b -> b.requires(CreateIngredients.of(ItemTags.SMALL_FLOWERS), 2)
 			.requires(AllItemTags.UA_CORAL.tag)
 			.requires(Items.BONE_MEAL));
 
@@ -1550,14 +1553,14 @@ public final class CreateStandardRecipeGen extends BaseRecipeProvider {
 
 		GeneratedRecipeBuilder unlockedBy(Supplier<? extends ItemLike> item) {
 			this.unlockedBy = () -> ItemPredicate.Builder.item()
-				.of(item.get())
+				.of(items(), item.get())
 				.build();
 			return this;
 		}
 
 		GeneratedRecipeBuilder unlockedByTag(Supplier<TagKey<Item>> tag) {
 			this.unlockedBy = () -> ItemPredicate.Builder.item()
-				.of(tag.get())
+				.of(items(), tag.get())
 				.build();
 			return this;
 		}
@@ -1584,23 +1587,23 @@ public final class CreateStandardRecipeGen extends BaseRecipeProvider {
 		GeneratedRecipe viaShaped(UnaryOperator<ShapedRecipeBuilder> builder) {
 			return register(consumer -> {
 				ShapedRecipeBuilder b =
-					builder.apply(ShapedRecipeBuilder.shaped(RecipeCategory.MISC, result.get(), amount));
+					builder.apply(ShapedRecipeBuilder.shaped(items(), RecipeCategory.MISC, result.get(), amount));
 				if (unlockedBy != null)
 					b.unlockedBy("has_item", inventoryTrigger(unlockedBy.get()));
-				b.save(consumer, createLocation("crafting"));
+				b.save(consumer, recipeKey(createLocation("crafting")));
 			});
 		}
 
 		GeneratedRecipe viaShapeless(UnaryOperator<ShapelessRecipeBuilder> builder) {
 			return register(recipeOutput -> {
 				ShapelessRecipeBuilder b =
-					builder.apply(ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, result.get(), amount));
+					builder.apply(ShapelessRecipeBuilder.shapeless(items(), RecipeCategory.MISC, result.get(), amount));
 				if (unlockedBy != null)
 					b.unlockedBy("has_item", inventoryTrigger(unlockedBy.get()));
 
 				RecipeOutput conditionalOutput = recipeOutput.withConditions(recipeConditions.toArray(new ICondition[0]));
 
-				b.save(conditionalOutput, createLocation("crafting"));
+				b.save(conditionalOutput, recipeKey(createLocation("crafting")));
 			});
 		}
 
@@ -1611,9 +1614,9 @@ public final class CreateStandardRecipeGen extends BaseRecipeProvider {
 						Ingredient.of(base.get()), upgradeMaterial.get(), RecipeCategory.COMBAT, result.get()
 							.asItem());
 				b.unlocks("has_item", inventoryTrigger(ItemPredicate.Builder.item()
-					.of(base.get())
+					.of(items(), base.get())
 					.build()));
-				b.save(consumer, createLocation("crafting"));
+				b.save(consumer, recipeKey(createLocation("crafting")));
 			});
 		}
 
@@ -1635,7 +1638,7 @@ public final class CreateStandardRecipeGen extends BaseRecipeProvider {
 		}
 
 		GeneratedCookingRecipeBuilder viaCookingTag(Supplier<TagKey<Item>> tag) {
-			return unlockedByTag(tag).viaCookingIngredient(() -> Ingredient.of(tag.get()));
+			return unlockedByTag(tag).viaCookingIngredient(() -> CreateIngredients.of(tag.get()));
 		}
 
 		GeneratedCookingRecipeBuilder viaCookingIngredient(Supplier<Ingredient> ingredient) {
@@ -1707,7 +1710,7 @@ public final class CreateStandardRecipeGen extends BaseRecipeProvider {
 
 					b.save(
 						isOtherMod ? new ModdedCookingRecipeOutput(conditionalOutput, compatDatagenOutput) : conditionalOutput,
-						createSimpleLocation(RegisteredObjectsHelper.getKeyOrThrow(serializer).getPath())
+						recipeKey(createSimpleLocation(RegisteredObjectsHelper.getKeyOrThrow(serializer).getPath()))
 					);
 				});
 			}
@@ -1749,10 +1752,19 @@ public final class CreateStandardRecipeGen extends BaseRecipeProvider {
 		return CookingBookCategory.FOOD;
 	}
 
+	/**
+	 * Writes a cooking recipe whose result belongs to another mod (not registered during datagen) by encoding the
+	 * wrapped recipe with its own codec and overriding {@code result}.
+	 *
+	 * <p>PORT(26.1): {@link RecipeSerializer} is a record of codecs, so the shim builds one per recipe type instead of
+	 * implementing the interface, and registers it under the wrapped serializer's id so the dispatch codec writes the
+	 * wrapped type. The recipe contract gained book metadata, answered here for completeness only.
+	 */
 	@ParametersAreNonnullByDefault
 	private static class ModdedCookingRecipeOutputShim implements Recipe<RecipeInput> {
 
-		private static final Map<RecipeType<?>, Serializer> serializers = new ConcurrentHashMap<>();
+		private static final Map<RecipeType<?>, RecipeSerializer<ModdedCookingRecipeOutputShim>> serializers =
+			new ConcurrentHashMap<>();
 
 		private final Recipe<?> wrapped;
 		private final Identifier overrideID;
@@ -1773,68 +1785,76 @@ public final class CreateStandardRecipeGen extends BaseRecipeProvider {
 		}
 
 		@Override
-		public boolean canCraftInDimensions(int pWidth, int pHeight) {
-			throw new AssertionError("Only for datagen output");
+		public boolean showNotification() {
+			return wrapped.showNotification();
 		}
 
 		@Override
-		public RecipeSerializer<?> getSerializer() {
-			return serializers.computeIfAbsent(
-				getType(),
-				t -> Serializer.create(wrapped)
-			);
+		public String group() {
+			return wrapped.group();
 		}
 
 		@Override
-		public RecipeType<?> getType() {
-			return wrapped.getType();
+		public PlacementInfo placementInfo() {
+			return PlacementInfo.NOT_PLACEABLE;
 		}
 
-		private record Serializer(
-			MapCodec<Recipe<?>> wrappedCodec) implements RecipeSerializer<ModdedCookingRecipeOutputShim> {
-			private static Serializer create(Recipe<?> wrapped) {
-				RecipeSerializer<?> wrappedSerializer = wrapped.getSerializer();
-				@SuppressWarnings("unchecked")
-				Serializer serializer = new Serializer((MapCodec<Recipe<?>>) wrappedSerializer.codec());
+		@Override
+		public RecipeBookCategory recipeBookCategory() {
+			return wrapped.recipeBookCategory();
+		}
 
-				// Need to do some registry injection to get the Recipe/Registry#byNameCodec to encode the right type for this
-				// getResourceKey and getId
-				// byValue and toId
-				// Holder.Reference: key
-				if (BuiltInRegistries.RECIPE_SERIALIZER instanceof MappedRegistryAccessor<?> mra) {
-					@SuppressWarnings("unchecked")
-					MappedRegistryAccessor<RecipeSerializer<?>> mra$ = (MappedRegistryAccessor<RecipeSerializer<?>>) mra;
+		@Override
+		public RecipeSerializer<ModdedCookingRecipeOutputShim> getSerializer() {
+			return serializers.computeIfAbsent(wrapped.getType(), t -> createSerializer(wrapped));
+		}
 
-					int wrappedId = mra$.getToId().getOrDefault(wrappedSerializer, -1);
-					ResourceKey<RecipeSerializer<?>> wrappedKey = mra$.getByValue().get(wrappedSerializer).key();
+		@SuppressWarnings("unchecked")
+		@Override
+		public RecipeType<ModdedCookingRecipeOutputShim> getType() {
+			return (RecipeType<ModdedCookingRecipeOutputShim>) (RecipeType<?>) wrapped.getType();
+		}
 
-					mra$.getToId().put(serializer, wrappedId);
-					//noinspection DataFlowIssue - it is ok to pass null as the owner, because this is only being used for serialization
-					mra$.getByValue().put(serializer, Holder.Reference.createStandAlone(null, wrappedKey));
-				} else {
-					throw new AssertionError("ModdedCookingRecipeOutputShim will not be able to" +
-						" serialize without injecting into a registry. Expected" +
-						" BuiltInRegistries.RECIPE_SERIALIZER to be of class MappedRegistry, is of class " +
-						BuiltInRegistries.RECIPE_SERIALIZER.getClass()
-					);
-				}
-				return serializer;
-			}
-
-			@Override
-			public MapCodec<ModdedCookingRecipeOutputShim> codec() {
-				return RecordCodecBuilder.mapCodec(instance -> instance.group(
-					wrappedCodec.forGetter(i -> i.wrapped),
-					FakeItemStack.CODEC.fieldOf("result").forGetter(i -> new FakeItemStack(i.overrideID))
-				).apply(instance, (wrappedRecipe, fakeItemStack) -> {
-					throw new AssertionError("Only for datagen output");
-				}));
-			}
-
-			@Override
-			public StreamCodec<RegistryFriendlyByteBuf, ModdedCookingRecipeOutputShim> streamCodec() {
+		private static RecipeSerializer<ModdedCookingRecipeOutputShim> createSerializer(Recipe<?> wrapped) {
+			RecipeSerializer<?> wrappedSerializer = wrapped.getSerializer();
+			@SuppressWarnings("unchecked")
+			MapCodec<Recipe<?>> wrappedCodec = (MapCodec<Recipe<?>>) wrappedSerializer.codec();
+			MapCodec<ModdedCookingRecipeOutputShim> codec = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				wrappedCodec.forGetter(i -> i.wrapped),
+				FakeItemStack.CODEC.fieldOf("result").forGetter(i -> new FakeItemStack(i.overrideID))
+			).apply(instance, (wrappedRecipe, fakeItemStack) -> {
 				throw new AssertionError("Only for datagen output");
+			}));
+			StreamCodec<RegistryFriendlyByteBuf, ModdedCookingRecipeOutputShim> streamCodec = StreamCodec.of(
+				(buf, recipe) -> {
+					throw new AssertionError("Only for datagen output");
+				}, buf -> {
+					throw new AssertionError("Only for datagen output");
+				});
+			RecipeSerializer<ModdedCookingRecipeOutputShim> serializer = new RecipeSerializer<>(codec, streamCodec);
+
+			// Need to do some registry injection to get the Recipe/Registry#byNameCodec to encode the right type for this
+			// getResourceKey and getId
+			// byValue and toId
+			// Holder.Reference: key
+			if (BuiltInRegistries.RECIPE_SERIALIZER instanceof MappedRegistryAccessor<?> mra) {
+				@SuppressWarnings("unchecked")
+				MappedRegistryAccessor<RecipeSerializer<?>> mra$ = (MappedRegistryAccessor<RecipeSerializer<?>>) mra;
+
+				int wrappedId = mra$.getToId().getOrDefault(wrappedSerializer, -1);
+				ResourceKey<RecipeSerializer<?>> wrappedKey = mra$.getByValue().get(wrappedSerializer).key();
+
+				mra$.getToId().put(serializer, wrappedId);
+				//noinspection DataFlowIssue - it is ok to pass null as the owner, because this is only being used for serialization
+				mra$.getByValue().put(serializer, Holder.Reference.createStandAlone(null, wrappedKey));
+			} else {
+				throw new AssertionError("ModdedCookingRecipeOutputShim will not be able to" +
+					" serialize without injecting into a registry. Expected" +
+					" BuiltInRegistries.RECIPE_SERIALIZER to be of class MappedRegistry, is of class " +
+					BuiltInRegistries.RECIPE_SERIALIZER.getClass()
+				);
 			}
+			return serializer;
 		}
 
 		private record FakeItemStack(Identifier id) {
@@ -1856,6 +1876,11 @@ public final class CreateStandardRecipeGen extends BaseRecipeProvider {
 		@Override
 		public void accept(ResourceKey<Recipe<?>> id, Recipe<?> recipe, @Nullable AdvancementHolder advancement, ICondition... conditions) {
 			wrapped.accept(id, new ModdedCookingRecipeOutputShim(recipe, outputOverride), advancement, conditions);
+		}
+
+		@Override
+		public void includeRootAdvancement() {
+			wrapped.includeRootAdvancement();
 		}
 	}
 }

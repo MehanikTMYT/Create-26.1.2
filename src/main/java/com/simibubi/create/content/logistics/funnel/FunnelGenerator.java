@@ -1,10 +1,12 @@
 package com.simibubi.create.content.logistics.funnel;
 
+import com.simibubi.create.foundation.data.CreateItemModelProvider;
+import net.minecraft.client.data.models.MultiVariant;
+import com.tterrag.registrate.providers.generators.RegistrateBlockModelGenerator;
+import com.simibubi.create.foundation.data.CreateBlockstateProvider;
 import com.simibubi.create.Create;
 import com.simibubi.create.foundation.data.SpecialBlockStateGen;
 import com.tterrag.registrate.providers.DataGenContext;
-import com.tterrag.registrate.providers.RegistrateBlockstateProvider;
-import com.tterrag.registrate.providers.RegistrateItemModelProvider;
 import com.tterrag.registrate.util.nullness.NonNullBiConsumer;
 
 import net.minecraft.core.Direction;
@@ -38,8 +40,9 @@ public class FunnelGenerator extends SpecialBlockStateGen {
 	}
 
 	@Override
-	public <T extends Block> ModelFile getModel(DataGenContext<Block, T> c, RegistrateBlockstateProvider p,
+	public <T extends Block> MultiVariant getModel(DataGenContext<Block, T> c, RegistrateBlockModelGenerator pGenerator,
 		BlockState s) {
+		CreateBlockstateProvider p = CreateBlockstateProvider.wrap(pGenerator);
 		String prefix = "block/funnel/";
 		String powered = s.getValue(FunnelBlock.POWERED) ? "_powered" : "_unpowered";
 		String closed = s.getValue(FunnelBlock.POWERED) ? "_closed" : "_open";
@@ -58,13 +61,13 @@ public class FunnelGenerator extends SpecialBlockStateGen {
 			.texture("direction", p.modLoc(prefix + type + "_funnel" + extracting));
 
 		if (horizontal)
-			return model.texture("block", blockTexture);
+			return CreateBlockstateProvider.toMultiVariant(model.texture("block", blockTexture));
 
-		return model.texture("frame", p.modLoc(prefix + type + "_funnel_frame"))
-			.texture("open", p.modLoc(prefix + "funnel" + closed));
+		return CreateBlockstateProvider.toMultiVariant(model.texture("frame", p.modLoc(prefix + type + "_funnel_frame"))
+			.texture("open", p.modLoc(prefix + "funnel" + closed)));
 	}
 
-	public static NonNullBiConsumer<DataGenContext<Item, FunnelItem>, RegistrateItemModelProvider> itemModel(
+	public static NonNullBiConsumer<DataGenContext<Item, FunnelItem>, CreateItemModelProvider> itemModel(
 		String type) {
 		String prefix = "block/funnel/";
 		Identifier blockTexture = Create.asResource("block/" + type + "_block");

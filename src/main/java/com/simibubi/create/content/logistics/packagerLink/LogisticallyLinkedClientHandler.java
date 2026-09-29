@@ -1,5 +1,6 @@
 package com.simibubi.create.content.logistics.packagerLink;
 
+import com.simibubi.create.foundation.item.BlockEntityItemData;
 import java.util.UUID;
 
 import org.apache.commons.lang3.tuple.Pair;
@@ -34,7 +35,7 @@ public class LogisticallyLinkedClientHandler {
 			|| !LogisticallyLinkedBlockItem.isTuned(mainHandItem))
 			return;
 
-		CompoundTag tag = mainHandItem.getOrDefault(DataComponents.BLOCK_ENTITY_DATA, CustomData.EMPTY).copyTag();
+		CompoundTag tag = BlockEntityItemData.copy(mainHandItem);
 		if (!tag.contains("Freq"))
 			return;
 
@@ -47,7 +48,7 @@ public class LogisticallyLinkedClientHandler {
 				.getShape(player.level(), be.getBlockPos());
 			if (shape.isEmpty())
 				continue;
-			if (!player.canInteractWithBlock(be.getBlockPos(), 64))
+			if (!player.isWithinBlockInteractionRange(be.getBlockPos(), 64))
 				continue;
 			for (int i = 0; i < shape.toAabbs()
 				.size(); i++) {

@@ -1,5 +1,7 @@
 package com.simibubi.create.content.logistics.item.filter.attribute;
 
+import com.simibubi.create.foundation.recipe.CreateRecipes;
+import com.simibubi.create.foundation.capability.CreateCapabilities;
 import java.util.function.BiPredicate;
 import java.util.function.Predicate;
 
@@ -41,7 +43,7 @@ public class AllItemAttributeTypes {
 	public static final ItemAttributeType
 		PLACEABLE = singleton("placeable", s -> s.getItem() instanceof BlockItem),
 		CONSUMABLE = singleton("consumable", s -> s.has(DataComponents.FOOD)),
-		FLUID_CONTAINER = singleton("fluid_container", s -> s.getCapability(Capabilities.FluidHandler.ITEM) != null),
+		FLUID_CONTAINER = singleton("fluid_container", s -> CreateCapabilities.fluidHandler(s) != null),
 		ENCHANTED = singleton("enchanted", ItemStack::isEnchanted),
 		MAX_ENCHANTED = singleton("max_enchanted", AllItemAttributeTypes::maxEnchanted),
 		RENAMED = singleton("renamed", s -> s.has(DataComponents.CUSTOM_NAME)),
@@ -75,8 +77,7 @@ public class AllItemAttributeTypes {
 		BOOK_COPY = register("book_copy", new BookCopyAttribute.Type());
 
 	private static <T extends Recipe<SingleRecipeInput>> boolean testRecipe(ItemStack s, Level w, RecipeType<T> type) {
-		return w.getRecipeManager()
-				.getRecipeFor(type, new SingleRecipeInput(s.copy()), w)
+		return CreateRecipes.getRecipeFor(type, new SingleRecipeInput(s.copy()), w)
 				.isPresent();
 	}
 

@@ -22,7 +22,7 @@ import net.minecraft.world.item.DyeColor;
 public class DebugHatsCommand {
 	public static ArgumentBuilder<CommandSourceStack, ?> register() {
 		return Commands.literal("debugHats")
-			.requires(cs -> cs.hasPermission(4))
+			.requires(Commands.hasPermission(Commands.LEVEL_OWNERS))
 			.then(Commands.argument("pos", BlockPosArgument.blockPos())
 				.executes((ctx) -> {
 					BlockPos origin = BlockPosArgument.getLoadedBlockPos(ctx, "pos");
@@ -35,7 +35,7 @@ public class DebugHatsCommand {
 							level.setBlockAndUpdate(pos, AllBlocks.SEATS.get(DyeColor.RED).getDefaultState());
 							level.setBlockAndUpdate(pos.east(), AllBlocks.STOCK_TICKER.getDefaultState().setValue(StockTickerBlock.FACING, Direction.EAST));
 
-							entity.moveTo(pos.getCenter());
+							entity.snapTo(pos.getCenter());
 
 							if (entity instanceof Mob mob)
 								mob.setNoAi(true);

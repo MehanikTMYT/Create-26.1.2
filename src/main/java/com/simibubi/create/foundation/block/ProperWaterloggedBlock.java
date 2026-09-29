@@ -1,5 +1,8 @@
 package com.simibubi.create.foundation.block;
 
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.ScheduledTickAccess;
+import net.minecraft.world.level.LevelReader;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.LevelAccessor;
@@ -31,11 +34,20 @@ public interface ProperWaterloggedBlock extends SimpleWaterloggedBlock {
 			level.scheduleTick(pos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
 	}
 
+	/**
+	 * PORT(26.1): {@code updateShape} now receives a {@link LevelReader} and a separate {@link ScheduledTickAccess};
+	 * the water tick goes through the latter, as vanilla's waterlogged blocks do.
+	 */
+	default void updateWater(LevelReader level, ScheduledTickAccess ticks, BlockState state, BlockPos pos) {
+		if (state.getValue(BlockStateProperties.WATERLOGGED))
+			ticks.scheduleTick(pos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
+	}
+
 	default BlockState withWater(BlockState placementState, BlockPlaceContext ctx) {
 		return withWater(ctx.getLevel(), placementState, ctx.getClickedPos());
 	}
 
-	static BlockState withWater(LevelAccessor level, BlockState placementState, BlockPos pos) {
+	static BlockState withWater(BlockGetter level, BlockState placementState, BlockPos pos) {
 		if (placementState == null)
 			return null;
 		FluidState ifluidstate = level.getFluidState(pos);

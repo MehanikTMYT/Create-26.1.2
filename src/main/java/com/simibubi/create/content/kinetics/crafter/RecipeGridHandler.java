@@ -1,5 +1,6 @@
 package com.simibubi.create.content.kinetics.crafter;
 
+import com.simibubi.create.foundation.recipe.CreateRecipes;
 import static com.simibubi.create.content.kinetics.base.HorizontalKineticBlock.HORIZONTAL_FACING;
 
 import java.util.ArrayList;
@@ -142,8 +143,7 @@ public class RecipeGridHandler {
 		CraftingInput craftingInput = MechanicalCraftingInput.of(items);
 		ItemStack result = null;
 		if (AllConfigs.server().recipes.allowRegularCraftingInCrafter.get())
-			result = world.recipeAccess()
-				.getRecipeFor(RecipeType.CRAFTING, craftingInput, world)
+			result = CreateRecipes.getRecipeFor(RecipeType.CRAFTING, craftingInput, world)
 				.filter(r -> isRecipeAllowed(r, craftingInput))
 				.map(r -> r.value().assemble(craftingInput))
 				.orElse(null);

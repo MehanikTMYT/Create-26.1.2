@@ -10,7 +10,7 @@ import net.createmod.catnip.api.theme.Color;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.LayeredDraw;
+import net.neoforged.neoforge.client.gui.GuiLayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.MutableComponent;
@@ -22,7 +22,7 @@ import net.minecraft.world.phys.HitResult;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import com.simibubi.create.foundation.networking.CreateNetwork;
 
-public class ValueSettingsClient implements LayeredDraw.Layer {
+public class ValueSettingsClient implements GuiLayer {
 	private Minecraft mc;
 
 	public int interactHeldTicks = -1;

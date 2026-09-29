@@ -175,6 +175,10 @@ public class CreateRegistrateTags {
 	private static void genItemTags(RegistrateTagsProvider<Item> provIn) {
 		CreateTagsProvider<Item> prov = new CreateTagsProvider<>(provIn, Item::builtInRegistryHolder);
 
+		// PORT(26.1): armor repair ingredients are tags now (ArmorMaterial#repairIngredient).
+		prov.tag(AllItemTags.REPAIRS_CARDBOARD_ARMOR.tag)
+			.add(AllItems.CARDBOARD.get());
+
 		prov.tag(AllItemTags.CHAIN_RIDEABLE.tag)
 			.addTag(Tags.Items.TOOLS_WRENCH);
 
@@ -208,12 +212,12 @@ public class CreateRegistrateTags {
 
 		prov.tag(ItemTags.TRIMMABLE_ARMOR)
 			.remove(
-				AllItems.COPPER_DIVING_BOOTS.getId(),
-				AllItems.COPPER_BACKTANK.getId(),
-				AllItems.COPPER_DIVING_HELMET.getId(),
-				AllItems.NETHERITE_DIVING_BOOTS.getId(),
-				AllItems.NETHERITE_BACKTANK.getId(),
-				AllItems.NETHERITE_DIVING_HELMET.getId()
+				AllItems.COPPER_DIVING_BOOTS.get(),
+				AllItems.COPPER_BACKTANK.get(),
+				AllItems.COPPER_DIVING_HELMET.get(),
+				AllItems.NETHERITE_DIVING_BOOTS.get(),
+				AllItems.NETHERITE_BACKTANK.get(),
+				AllItems.NETHERITE_DIVING_HELMET.get()
 			);
 
 		prov.tag(ItemTags.DURABILITY_ENCHANTABLE)

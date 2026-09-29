@@ -1,5 +1,6 @@
 package com.simibubi.create.content.trains.station;
 
+import com.simibubi.create.foundation.utility.ComponentJson;
 import java.util.Objects;
 import java.util.Optional;
 
@@ -34,7 +35,7 @@ public class StationMarker {
 	public static StationMarker load(CompoundTag tag, HolderLookup.Provider registries) {
 		BlockPos source = NBTHelper.readBlockPos(tag, "source");
 		BlockPos target = NBTHelper.readBlockPos(tag, "target");
-		Component name = Component.Serializer.fromJson(tag.getString("name"), registries);
+		Component name = ComponentJson.fromJson(tag.getString("name"), registries);
 		if (name == null) name = CommonComponents.EMPTY;
 
 		return new StationMarker(source, target, name);
@@ -56,7 +57,7 @@ public class StationMarker {
 		CompoundTag tag = new CompoundTag();
 		tag.store("source", net.minecraft.core.BlockPos.CODEC, source);
 		tag.store("target", net.minecraft.core.BlockPos.CODEC, target);
-		tag.putString("name", Component.Serializer.toJson(name, registries));
+		tag.putString("name", ComponentJson.toJson(name, registries));
 
 		return tag;
 	}

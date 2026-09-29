@@ -1,7 +1,11 @@
 package com.simibubi.create.foundation.utility;
 
+import net.createmod.catnip.api.animation.LerpedFloat;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.RegistryAccess;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.entity.Entity;
+import net.neoforged.neoforge.common.util.ValueIOSerializable;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.world.level.storage.TagValueOutput;
@@ -78,5 +82,69 @@ public final class ValueIo {
 	public static CompoundTag toTag(ValueInput input) {
 		return input.read(com.mojang.serialization.MapCodec.assumeMapUnsafe(CompoundTag.CODEC))
 			.orElseGet(CompoundTag::new);
+	}
+
+	// ---- entity snapshots ----------------------------------------------------------------------------------
+	//
+	// Contraptions, carriages and cart assemblers keep whole entities as tags (seat passengers, the serialised
+	// carriage entity). These are the old CompoundTag-taking Entity methods, expressed through the lifecycle above.
+
+	/** {@code entity.saveAsPassenger(tag)}: the snapshot, or an empty tag if the entity refuses to be saved. */
+	public static CompoundTag saveAsPassenger(Entity entity) {
+		TagValueOutput output = output(entity.registryAccess());
+		return entity.saveAsPassenger(output) ? finish(output) : new CompoundTag();
+	}
+
+	/** {@code entity.save(tag)}: the snapshot with its type id, or an empty tag if the entity refuses. */
+	public static CompoundTag save(Entity entity) {
+		TagValueOutput output = output(entity.registryAccess());
+		return entity.save(output) ? finish(output) : new CompoundTag();
+	}
+
+	/** {@code entity.saveWithoutId(new CompoundTag())}. */
+	public static CompoundTag saveWithoutId(Entity entity) {
+		TagValueOutput output = output(entity.registryAccess());
+		entity.saveWithoutId(output);
+		return finish(output);
+	}
+
+	/** {@code entity.load(tag)}. */
+	public static void load(Entity entity, CompoundTag tag) {
+		entity.load(input(entity.registryAccess(), tag));
+	}
+
+	// ---- ValueIOSerializable (NeoForge's legacy ItemStackHandler & co.) -------------------------------------
+	//
+	// NeoForge 26.1 moved these from INBTSerializable (serializeNBT/deserializeNBT) to ValueIOSerializable. The tag
+	// layout written through a TagValueOutput is the same one serializeNBT produced, so saved data stays readable.
+
+	/** The old {@code serializable.serializeNBT(registries)}. */
+	public static CompoundTag write(ValueIOSerializable serializable, HolderLookup.Provider registries) {
+		TagValueOutput output = output(registries);
+		serializable.serialize(output);
+		return finish(output);
+	}
+
+	/** The old {@code serializable.deserializeNBT(registries, tag)}. */
+	public static void read(ValueIOSerializable serializable, HolderLookup.Provider registries, CompoundTag tag) {
+		serializable.deserialize(input(registries, tag));
+	}
+
+	// ---- Catnip LerpedFloat -------------------------------------------------------------------------------------
+	//
+	// Catnip 26.1 dropped LerpedFloat#writeNBT/readNBT for write(ValueOutput)/read(ValueInput, boolean). Create's
+	// smart block entities still assemble their sync/save data as compound tags, so the old shapes live here. A
+	// LerpedFloat only holds primitives, so no registry context is needed.
+
+	/** The old {@code value.writeNBT()}. */
+	public static CompoundTag write(LerpedFloat value) {
+		TagValueOutput output = outputWithoutRegistries();
+		value.write(output);
+		return finish(output);
+	}
+
+	/** The old {@code value.readNBT(tag, clientPacket)}. */
+	public static void read(LerpedFloat value, CompoundTag tag, boolean clientPacket) {
+		value.read(input(RegistryAccess.EMPTY, tag), clientPacket);
 	}
 }

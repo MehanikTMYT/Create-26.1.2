@@ -6,6 +6,7 @@ import java.util.function.Predicate;
 import org.jetbrains.annotations.Nullable;
 
 import com.simibubi.create.foundation.ICapabilityProvider;
+import com.simibubi.create.foundation.capability.CreateCapabilities;
 import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
 
 import net.createmod.catnip.api.math.BlockFace;
@@ -83,8 +84,8 @@ public abstract class FlowSource {
 				BlockEntity blockEntity = level.getBlockEntity(location.getConnectedPos());
 				if (blockEntity != null) {
 					if (level instanceof ServerLevel serverLevel) {
-						fluidHandlerCache = ICapabilityProvider.of((invalidate) -> BlockCapabilityCache.create(
-							Capabilities.FluidHandler.BLOCK,
+						fluidHandlerCache = ICapabilityProvider.of((Runnable invalidate) -> BlockCapabilityCache.create(
+							Capabilities.Fluid.BLOCK,
 							serverLevel,
 							blockEntity.getBlockPos(),
 							location.getOppositeFace(),
@@ -93,10 +94,9 @@ public abstract class FlowSource {
 								fluidHandlerCache = EMPTY;
 								invalidate.run();
 							}
-						));
+						)).map(CreateCapabilities::legacyFluids);
 					} else if (level instanceof PonderLevel) {
-						fluidHandlerCache = ICapabilityProvider.of(() -> level.getCapability(
-							Capabilities.FluidHandler.BLOCK,
+						fluidHandlerCache = ICapabilityProvider.of(() -> CreateCapabilities.fluidHandler(level,
 							blockEntity.getBlockPos(),
 							location.getOppositeFace()
 						));

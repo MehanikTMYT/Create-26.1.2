@@ -1,5 +1,6 @@
 package com.simibubi.create.content.logistics.redstoneRequester;
 
+import com.simibubi.create.foundation.item.BlockEntityItemData;
 import java.util.List;
 
 import com.simibubi.create.AllBlockEntityTypes;
@@ -108,10 +109,9 @@ public class RedstoneRequesterBlock extends Block implements IBE<RedstoneRequest
 		autoRequestData.writeToItem(BlockPos.ZERO, stack);
 
 		if (isRequester) {
-			CompoundTag beTag = stack.getOrDefault(DataComponents.BLOCK_ENTITY_DATA, CustomData.EMPTY).copyTag();
+			CompoundTag beTag = BlockEntityItemData.copy(stack);
 			beTag.store("Freq", net.minecraft.core.UUIDUtil.CODEC, be.behaviour.freqId);
-			BlockEntity.addEntityType(beTag, AllBlockEntityTypes.REDSTONE_REQUESTER.get());
-			stack.set(DataComponents.BLOCK_ENTITY_DATA, CustomData.of(beTag));
+			BlockEntityItemData.set(stack, AllBlockEntityTypes.REDSTONE_REQUESTER.get(), beTag);
 		}
 
 		player.setItemInHand(InteractionHand.MAIN_HAND, stack);

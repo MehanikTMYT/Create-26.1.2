@@ -41,7 +41,7 @@ public record ContraptionSeatMappingPacket(int entityId, Map<UUID, Integer> mapp
 	@OnlyIn(Dist.CLIENT)
 	public void handle(Player player) {
 		LocalPlayer localPlayer = (LocalPlayer) player;
-		Entity entityByID = localPlayer.clientLevel.getEntity(entityId);
+		Entity entityByID = localPlayer.level().getEntity(entityId);
 		if (!(entityByID instanceof AbstractContraptionEntity contraptionEntity))
 			return;
 

@@ -25,7 +25,7 @@ public abstract class ScheduleWaitCondition extends ScheduleDataEntry {
 	public abstract boolean tickCompletion(Level level, Train train, CompoundTag context);
 
 	protected void requestStatusToUpdate(CompoundTag context) {
-		context.putInt("StatusVersion", context.getInt("StatusVersion") + 1);
+		context.putInt("StatusVersion", context.getIntOr("StatusVersion", 0) + 1);
 	}
 
 	public final CompoundTag write(HolderLookup.Provider registries) {

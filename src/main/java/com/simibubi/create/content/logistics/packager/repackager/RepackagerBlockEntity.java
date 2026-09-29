@@ -1,5 +1,6 @@
 package com.simibubi.create.content.logistics.packager.repackager;
 
+import com.simibubi.create.foundation.capability.CreateCapabilities;
 import java.util.List;
 
 import com.simibubi.create.AllBlockEntityTypes;
@@ -143,9 +144,9 @@ public class RepackagerBlockEntity extends PackagerBlockEntity {
 
 	public static void registerCapabilities(RegisterCapabilitiesEvent event) {
 		event.registerBlockEntity(
-			Capabilities.ItemHandler.BLOCK,
+			Capabilities.Item.BLOCK,
 			AllBlockEntityTypes.REPACKAGER.get(),
-			(be, context) -> be.inventory
+			(be, context) -> CreateCapabilities.items(be.inventory)
 		);
 
 		if (Mods.COMPUTERCRAFT.isLoaded()) {

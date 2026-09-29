@@ -1,5 +1,6 @@
 package com.simibubi.create.content.processing.recipe;
 
+import com.simibubi.create.foundation.data.CreateIngredients;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -46,12 +47,12 @@ public abstract class ProcessingRecipeBuilder<P extends ProcessingRecipeParams, 
 	}
 	protected abstract P createParams();
 	public abstract S self();
-	public S withItemIngredients(Ingredient... ingredients) { return withItemIngredients(NonNullList.of(Ingredient.EMPTY, ingredients)); }
+	public S withItemIngredients(Ingredient... ingredients) { return withItemIngredients(NonNullList.copyOf(java.util.Arrays.asList(ingredients))); }
 	public S withItemIngredients(NonNullList<Ingredient> ingredients) { params.ingredients = ingredients; return self(); }
 	public S withSingleItemOutput(ItemStack output) { return withItemOutputs(new ProcessingOutput(output, 1)); }
 	public S withItemOutputs(ProcessingOutput... outputs) { return withItemOutputs(NonNullList.of(ProcessingOutput.EMPTY, outputs)); }
 	public S withItemOutputs(NonNullList<ProcessingOutput> outputs) { params.results = outputs; return self(); }
-	public S withFluidIngredients(SizedFluidIngredient... ingredients) { return withFluidIngredients(NonNullList.of(new SizedFluidIngredient(FluidIngredient.empty(), 1000), ingredients)); }
+	public S withFluidIngredients(SizedFluidIngredient... ingredients) { return withFluidIngredients(NonNullList.copyOf(java.util.Arrays.asList(ingredients))); }
 	public S withFluidIngredients(NonNullList<SizedFluidIngredient> ingredients) { params.fluidIngredients = ingredients; return self(); }
 	public S withFluidOutputs(FluidStack... outputs) { return withFluidOutputs(NonNullList.of(FluidStack.EMPTY, outputs)); }
 	public S withFluidOutputs(NonNullList<FluidStack> outputs) { params.fluidResults = outputs; return self(); }
@@ -64,7 +65,7 @@ public abstract class ProcessingRecipeBuilder<P extends ProcessingRecipeParams, 
 		R recipe = build();
 		IRecipeTypeInfo recipeType = recipe.getTypeInfo();
 		Identifier typeId = recipeType.getId();
-		Identifier id = recipeId.withPath(path -> typeId.path() + "/" + path);
+		Identifier id = recipeId.withPath(path -> typeId.getPath() + "/" + path);
 		var errors = recipe.validate();
 		if (!errors.isEmpty()) {
 			errors.add(recipe.getClass().getSimpleName() + " with id " + id + " failed validation:");
@@ -74,13 +75,13 @@ public abstract class ProcessingRecipeBuilder<P extends ProcessingRecipeParams, 
 		consumer.accept(key, recipe, null, recipeConditions.toArray(new ICondition[0]));
 	}
 
-	public S require(TagKey<Item> tag) { return require(Ingredient.of(tag)); }
+	public S require(TagKey<Item> tag) { return require(CreateIngredients.of(tag)); }
 	public S require(ItemLike item) { return require(Ingredient.of(item)); }
 	public S require(Ingredient ingredient) { params.ingredients.add(ingredient); return self(); }
 	public S require(ICustomIngredient ingredient) { params.ingredients.add(ingredient.toVanilla()); return self(); }
 	public S require(DatagenMod mod, String id) { params.ingredients.add(new SimpleDatagenIngredient(mod, id).toVanilla()); return self(); }
 	public S require(FlowingFluid fluid, int amount) { return require(SizedFluidIngredient.of(fluid.getSource(), amount)); }
-	public S require(TagKey<Fluid> fluidTag, int amount) { return require(SizedFluidIngredient.of(fluidTag, amount)); }
+	public S require(TagKey<Fluid> fluidTag, int amount) { return require(FluidHelper.sized(fluidTag, amount)); }
 	public S require(SizedFluidIngredient ingredient) { params.fluidIngredients.add(ingredient); return self(); }
 	public S output(ItemLike item) { return output(item, 1); }
 	public S output(float chance, ItemLike item) { return output(chance, item, 1); }

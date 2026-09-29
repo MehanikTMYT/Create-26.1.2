@@ -28,14 +28,14 @@ public record LimbSwingUpdatePacket(int entityId, Vec3 position, float limbSwing
 	@OnlyIn(Dist.CLIENT)
 	public void handle(Player player) {
 		LocalPlayer localPlayer = (LocalPlayer) player;
-		Entity entity = localPlayer.clientLevel.getEntity(entityId);
+		Entity entity = localPlayer.level().getEntity(entityId);
 		if (entity == null)
 			return;
 		CompoundTag data = entity.getPersistentData();
 		data.putInt("LastOverrideLimbSwingUpdate", 0);
 		data.putFloat("OverrideLimbSwing", limbSwing);
-		entity.lerpTo(position.x, position.y, position.z, entity.getYRot(),
-				entity.getXRot(), 2);
+		// PORT(26.1): lerpTo is gone; the entity's own interpolation handler takes the target.
+		entity.moveOrInterpolateTo(position, entity.getYRot(), entity.getXRot());
 	}
 
 	@Override

@@ -10,7 +10,8 @@ import com.simibubi.create.foundation.gui.AllGuiTextures;
 import com.simibubi.create.foundation.utility.CreateLang;
 
 import dev.engine_room.flywheel.lib.transform.TransformStack;
-import net.createmod.catnip.config.ui.BaseConfigScreen;
+import net.neoforged.fml.ModList;
+import net.neoforged.neoforge.client.gui.ConfigurationScreen;
 import net.createmod.catnip.api.data.Iterate;
 import com.simibubi.create.foundation.gui.AbstractSimiWindowScreen;
 import net.createmod.catnip.api.client.gui.ScreenOpener;
@@ -158,7 +159,7 @@ public class CreateMainMenuScreen extends AbstractSimiWindowScreen {
 		addRenderableWidget(Button.builder(CreateLang.translateDirect("menu.return"), $ -> linkTo(parent))
 			.bounds(center - 100, yStart + 92, bLongWidth, bHeight)
 			.build());
-		addRenderableWidget(Button.builder(CreateLang.translateDirect("menu.configure"), $ -> linkTo(new BaseConfigScreen(this, Create.ID)))
+		addRenderableWidget(Button.builder(CreateLang.translateDirect("menu.configure"), $ -> linkTo(new ConfigurationScreen(ModList.get().getModContainerById(Create.ID).orElseThrow(), this)))
 			.bounds(center - 100, yStart + 24 + -16, bLongWidth, bHeight)
 			.build());
 

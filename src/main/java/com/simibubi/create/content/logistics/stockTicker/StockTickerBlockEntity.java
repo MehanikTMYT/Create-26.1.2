@@ -1,5 +1,7 @@
 package com.simibubi.create.content.logistics.stockTicker;
 
+import com.simibubi.create.foundation.utility.CreateNBTHelper;
+import com.simibubi.create.foundation.capability.CreateCapabilities;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Iterator;
@@ -84,9 +86,9 @@ public class StockTickerBlockEntity extends StockCheckingBlockEntity implements 
 
 	public static void registerCapabilities(RegisterCapabilitiesEvent event) {
 		event.registerBlockEntity(
-			Capabilities.ItemHandler.BLOCK,
+			Capabilities.Item.BLOCK,
 			AllBlockEntityTypes.STOCK_TICKER.get(),
-			(be, context) -> be.receivedPayments
+			(be, context) -> CreateCapabilities.items(be.receivedPayments)
 		);
 
 		if (Mods.COMPUTERCRAFT.isLoaded()) {
@@ -165,11 +167,11 @@ public class StockTickerBlockEntity extends StockCheckingBlockEntity implements 
 		super.write(tag, registries, clientPacket);
 		tag.putString("PreviousAddress", previouslyUsedAddress);
 		tag.put("ReceivedPayments", receivedPayments.serializeNBT(registries));
-		tag.put("Categories", NBTHelper.writeItemList(categories, registries));
+		tag.put("Categories", CreateNBTHelper.writeItemList(categories, registries));
 		tag.put("HiddenCategories", NBTHelper.writeCompoundList(hiddenCategoriesByPlayer.entrySet(), e -> {
 			CompoundTag c = new CompoundTag();
 			c.store("Id", net.minecraft.core.UUIDUtil.CODEC, e.getKey());
-			c.putIntArray("Indices", e.getValue());
+			c.putIntArray("Indices", e.getValue().stream().mapToInt(Integer::intValue).toArray());
 			return c;
 		}));
 
@@ -182,12 +184,12 @@ public class StockTickerBlockEntity extends StockCheckingBlockEntity implements 
 		super.read(tag, registries, clientPacket);
 		previouslyUsedAddress = tag.getStringOr("PreviousAddress", "");
 		receivedPayments.deserializeNBT(registries, tag.getCompoundOrEmpty("ReceivedPayments"));
-		categories = NBTHelper.readItemList(tag.getListOrEmpty("Categories"), registries);
+		categories = CreateNBTHelper.readItemList(tag.getListOrEmpty("Categories"), registries);
 		categories.removeIf(stack -> !stack.isEmpty() && !(stack.getItem() instanceof FilterItem));
 		hiddenCategoriesByPlayer.clear();
 
 		NBTHelper.iterateCompoundList(tag.getListOrEmpty("HiddenCategories"),
-			c -> hiddenCategoriesByPlayer.put(c.read("Id", net.minecraft.core.UUIDUtil.CODEC).orElseThrow(() -> new IllegalStateException("missing uuid: " + "Id")), IntStream.of(c.getIntArray("Indices"))
+			c -> hiddenCategoriesByPlayer.put(c.read("Id", net.minecraft.core.UUIDUtil.CODEC).orElseThrow(() -> new IllegalStateException("missing uuid: " + "Id")), IntStream.of(c.getIntArray("Indices").orElseGet(() -> new int[0]))
 				.boxed()
 				.toList()));
 
@@ -261,7 +263,7 @@ public class StockTickerBlockEntity extends StockCheckingBlockEntity implements 
 			summary.add(receivedPayments.getStackInSlot(i));
 		for (BigItemStack entry : summary.getStacksByCount())
 			CreateLang.builder()
-				.text(Component.translatable(entry.stack.getDescriptionId())
+				.text(Component.translatable(entry.stack.getItem().getDescriptionId())
 					.getString() + " x" + entry.count)
 				.style(ChatFormatting.GREEN)
 				.forGoggles(tooltip);

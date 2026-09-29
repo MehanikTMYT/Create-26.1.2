@@ -1,5 +1,8 @@
 package com.simibubi.create.content.fluids;
 
+import java.util.function.Predicate;
+import net.minecraft.world.level.redstone.Orientation;
+import com.simibubi.create.foundation.block.NeighborUpdate;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -133,6 +136,26 @@ public class FluidPropagator {
 				frontier.add(target);
 			}
 		}
+	}
+
+	/**
+	 * PORT(26.1): replaces the {@code validateNeighbourChange(..., fromPos, ...)} + {@code isOpenAt} pattern of
+	 * {@code neighborChanged}. The changed neighbour is only known under the redstone experiments; otherwise every
+	 * side is considered, which at worst schedules one redundant pipe tick.
+	 */
+	public static boolean neighbourChangeMayAffect(BlockState state, Level world, BlockPos pos,
+		@Nullable Orientation orientation, Predicate<Direction> openAt) {
+		BlockPos source = NeighborUpdate.source(pos, orientation);
+		for (Direction side : Iterate.directions) {
+			BlockPos neighborPos = pos.relative(side);
+			if (source != null && !source.equals(neighborPos))
+				continue;
+			Direction d = validateNeighbourChange(state, world, pos, world.getBlockState(neighborPos).getBlock(),
+				neighborPos, false);
+			if (d != null && openAt.test(d))
+				return true;
+		}
+		return false;
 	}
 
 	public static Direction validateNeighbourChange(BlockState state, Level world, BlockPos pos, Block otherBlock,

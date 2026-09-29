@@ -1,5 +1,6 @@
 package com.simibubi.create.foundation.utility;
 
+import com.simibubi.create.foundation.utility.ComponentJson;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonParseException;
 import com.google.gson.JsonParser;
@@ -53,7 +54,7 @@ public class DynamicComponent {
 	public void read(BlockPos pos, CompoundTag nbt, HolderLookup.Provider registries) {
 		rawCustomText = getJsonFromString(nbt.getStringOr("RawCustomText", ""));
 		try {
-			parsedCustomText = Component.Serializer.fromJson(nbt.getString("CustomText"), registries);
+			parsedCustomText = ComponentJson.fromJson(nbt.getString("CustomText"), registries);
 		} catch (JsonParseException e) {
 			parsedCustomText = null;
 		}
@@ -64,7 +65,7 @@ public class DynamicComponent {
 			return;
 
 		nbt.putString("RawCustomText", rawCustomText.toString());
-		nbt.putString("CustomText", Component.Serializer.toJson(parsedCustomText, registries));
+		nbt.putString("CustomText", ComponentJson.toJson(parsedCustomText, registries));
 	}
 
 	public static JsonElement getJsonFromString(String string) {
@@ -80,7 +81,7 @@ public class DynamicComponent {
 			return null;
 		try {
 			return ComponentUtils.updateForEntity(getCommandSource(serverLevel, pos),
-				Component.Serializer.fromJson(customText, level.registryAccess()), null, 0);
+				ComponentJson.fromJson(customText, level.registryAccess()), null, 0);
 		} catch (JsonParseException | CommandSyntaxException e) {
 			return null;
 		}
