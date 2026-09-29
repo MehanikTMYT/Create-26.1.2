@@ -8,6 +8,7 @@ import com.simibubi.create.content.logistics.box.PackageEntity;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -142,7 +143,9 @@ public class SeatEntity extends Entity implements IEntityWithComplexSpawn {
 		com.simibubi.create.foundation.utility.ValueIo.store(valueOutput, tag);
 	}
 
-	public static class Render extends EntityRenderer<SeatEntity> {
+	// PORT(26.1): entity renderers extract a render state; seats have nothing to draw, so the plain state is enough
+	// and shouldRender still culls them unconditionally. Renderers no longer name a texture.
+	public static class Render extends EntityRenderer<SeatEntity, EntityRenderState> {
 
 		public Render(EntityRendererProvider.Context context) {
 			super(context);
@@ -155,8 +158,8 @@ public class SeatEntity extends Entity implements IEntityWithComplexSpawn {
 		}
 
 		@Override
-		public Identifier getTextureLocation(SeatEntity seatEntity) {
-			return null;
+		public EntityRenderState createRenderState() {
+			return new EntityRenderState();
 		}
 	}
 
