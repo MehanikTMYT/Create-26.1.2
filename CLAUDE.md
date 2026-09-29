@@ -37,7 +37,10 @@ GRADLE_USER_HOME=/tmp/create-cloud-gradle-home ./gradlew compileJava --no-daemon
 - Gradle prints each javac diagnostic twice. Report both the raw `error:` line count and the unique count
   (`error-census.py` prints both); always compare like with like.
 - `./gradlew serializationTest` runs the self-contained serialization/datagen-semantics tests that compile
-  without `main`. Keep it green.
+  without `main`. Keep it green, and run it after every batch. Several of these tests are **source ledgers**
+  (e.g. `NeighborContextMigrationTest`, `RenderLayerOwnershipTest`, `RemovalOwnershipTest`) that pin decisions
+  earlier rounds made about *what must not be migrated blindly*. When a batch legitimately changes such a
+  decision, update the ledger with the recorded rationale - never delete or loosen the check to get green.
 - Maven Central sometimes answers 429 (rate limit). Re-run without `--refresh-dependencies`; the partially
   filled cache is reused.
 
