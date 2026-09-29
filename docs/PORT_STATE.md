@@ -34,6 +34,10 @@ suppressed, so a batch may occasionally raise the count. Judge batches by famili
 | `0602ebe` capabilities, goggle lang, block hooks | 5216 | 2608 | 632 | |
 | `a66d752` Registrate datagen adapters, tags, datagen entry | 4396 | 2198 | 591 | |
 | `ffd8fbe` placement helpers, waterlogging, interaction results, recipe contract | 4162 | 2081 | 544 | |
+| `23dc678` tooltips, BE item data, entity save/hurt/kill boundaries | 3968 | 1984 | 536 | |
+| `2238f7e` vanilla renames (farmland, use anim, build height, clock, break event, remainders) | 3748 | 1874 | 509 | |
+| `b2300bc` NBT helpers, ValueIOSerializable inventories, attachment serializer | 3530 | 1765 | 490 | |
+| `454f577` CreateRecipes side-agnostic recipe access | 3464 | 1732 | 477 | serializationTest 142/142 |
 
 ## Baseline error families (cloud baseline, unique diagnostics)
 
@@ -60,3 +64,47 @@ mismatches (mostly downstream of changed functional-interface signatures).
 | Compat | JEI 134, trainmap (JourneyMap/FTB/Xaero) 77, ComputerCraft 29, Curios 14 | 250 |
 | Catnip/Ponder API | `PlacementHelpers.get` (19), `net.createmod.catnip.config.ui` (5), `DetailRegistry.getDetails` (14) | 40 |
 | Interaction results | `InteractionResult` is abstract (16) | 16 |
+
+## Facades added by the cloud session (extend these, do not bypass them)
+
+| Facade | Replaces |
+|---|---|
+| `foundation/capability/CreateCapabilities` + `LegacyItemResourceHandler`/`LegacyFluidResourceHandler` | `Capabilities.ItemHandler/FluidHandler` (both directions: lookups and registrations), `FluidHandler.ITEM` |
+| `foundation/data/CreateBlockstateProvider` / `CreateItemModelProvider` | `RegistrateBlockstateProvider` / `RegistrateItemModelProvider`; wrap callbacks with `.of(...)` |
+| `foundation/data/CreateIngredients` | `Ingredient.of(TagKey)`, `DataIngredient.tag(TagKey)` |
+| `foundation/data/TagGen.CreateTagsProvider` | Registrate `addTag` appenders |
+| `foundation/utility/CreateLangBuilder` | Catnip `LangBuilder.forGoggles` |
+| `foundation/utility/ComponentJson` | `Component.Serializer` |
+| `foundation/utility/CreateNBTHelper` | Catnip `NBTHelper` item lists / AABB / identifiers / `BlockFace` NBT |
+| `foundation/utility/ValueIo` (extended) | entity tag snapshots, `ValueIOSerializable` <-> tag |
+| `foundation/utility/ServerEntityOps` | `Entity#kill()`, `spawnAtLocation(stack)` |
+| `foundation/item/TooltipLines` | `appendHoverText(List<Component>)` |
+| `foundation/item/BlockEntityItemData` | `CustomData` + `BlockEntity.addEntityType` for `BLOCK_ENTITY_DATA` |
+| `foundation/item/ItemHelper` (extended) | crafting remainders, fire resistance, `Ingredient#getItems` |
+| `foundation/block/NeighborUpdate` | `neighborChanged` `fromPos` (conservative rule, see `NeighborContextMigrationTest`) |
+| `foundation/block/PickTarget` | `getCloneItemStack` `HitResult` |
+| `foundation/block/DeclaredRenderLayers` | `addLayer(...)`; translucent declarations kept on record (see `RenderLayerOwnershipTest`) |
+| `foundation/recipe/CreateRecipes` (+ `CreateClientRecipes`) | `Level#getRecipeManager()`, `recipeAccess().recipeMap()`; client recipes via NeoForge sync |
+
+## Remaining dominant families (at `454f577`, unique diagnostics)
+
+| Area / family | ~Count | Notes |
+|---|---|---|
+| Armor (`content/equipment/armor`, `AllItems`) | 130 | `ArmorItem`/`ArmorMaterial.Layer` removed: needs `Item.Properties#humanoidArmor`, `ArmorMaterial` record, equipment-asset JSON, new armor layer rendering. Design batch. |
+| JEI compat (`compat/jei`) | 123 | JEI 29 API (`IRecipeCategory#getWidth/getHeight`, drawables), recipe ingredient access. |
+| Particles (`content/fluids/particle`, trains, fan) | ~90 | `SpriteParticleRegistration`, `ItemParticleOption(type, ItemStackTemplate)`, `SingleQuadParticle` render API. |
+| Train map compat (`compat/trainmap`) | 76 | JourneyMap/FTB/Xaero API versions - check actual dependency APIs before touching. |
+| GUI/2D rendering | ~120 | `GuiGraphics.pose()` is `Matrix3x2fStack` (no `mulPose`/3D), `LayeredDraw`, `bufferSource()`, `GlStateManager`, `ClickType`. 3D-in-GUI needs picture-in-picture renderers. |
+| Generic recipe data | ~50 | `Recipe#getIngredients()`/`getResultItem(RegistryAccess)` on arbitrary recipes (shaped grids need positions: `ShapedRecipe#getIngredients()` is `List<Optional<Ingredient>>`). |
+| Entity/BE renderers | ~100 | render-state renderers (`EntityRenderer<T, S>`), `PlayerRenderer`, `ItemRenderer`, `BakedModel` (21). |
+| `VirtualRenderWorld` & world wrappers | ~40 | new `Level`/`BlockAndTintGetter` abstract methods (`fuelValues`, `cardinalLighting`, clocks, map data). |
+| Remaining `@Override` mismatches | 154 | spread; mostly renderer/particle/entity API changes above. |
+| ComputerCraft compat | 28 | CC:Tweaked 1.120 API. |
+
+## Known behaviour notes introduced by the cloud session
+
+- `neighborChanged` filters that compared `fromPos` are now permissive unless an `Orientation` is supplied
+  (occasional redundant checks; recorded in `NeighborContextMigrationTest`).
+- `Ingredient` stacks from `ItemHelper.stacks` are plain items (no component requirements of custom ingredients).
+- Client-side recipe features only see the recipe types listed in `CreateRecipes#clientRecipeTypes`.
+- `architectury-neoforge:20.0.7+neoforge` (runtime-only, FTB compat) still does not resolve - fix before `runClient`.
