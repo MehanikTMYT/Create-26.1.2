@@ -33,7 +33,7 @@ python3 scripts/error-census.py build/port-compile.log
 | | raw `error:` | unique | files |
 |---|---|---|---|
 | start (`cc8f22a`, = VPS baseline) | 5668 | 2834 | 693 |
-| end (`a390bf0`) | 3120 | 1560 | 445 |
+| end (`1991c2c`) | 2064 | 1032 | — |
 
 `compileJava` still fails (expected). `serializationTest`: 142/142 passing.
 
@@ -53,6 +53,15 @@ python3 scripts/error-census.py build/port-compile.log
 | `0c7f3ed` | armor: `ArmorMaterial` records, `humanoidArmor`, equipment JSON, texture client extension, trim mixin |
 | `d5a498c` | `ToolMaterial` cardboard sword, Builder's Tea consumable, mob effect renames, tag checks |
 | `a390bf0` | item particles (`ItemHelper.itemParticle`), `ChunkPos.containing`, cooldowns, registry `getValue`, int arrays |
+| `0d2f5fa` | `RecipeData` for foreign recipe ingredients / shaped grids / results (−70) |
+| `e48ef41` | 26.1 particle API: render-state quads, provider signature, `FluidModels`, cube particle group (−133) |
+| `30c225c` | vanilla renames 1 (−89) |
+| `b89dbf7` | BE/entity serialization boundaries (−53) |
+| `08d1ac0` | vanilla renames 2 (−43) |
+| `cdb9233` | `VirtualRenderWorld` on the 26.1 `Level` contract (−38) |
+| `e84edd2` | HUD overlays as `GuiLayer` (−27) |
+| `546b56a` | optional NBT getters, codec positions, chat events, holder sounds (−37) |
+| `1991c2c` | vanilla renames 3 (−38) |
 
 ### Decisions worth reviewing
 
@@ -65,10 +74,14 @@ python3 scripts/error-census.py build/port-compile.log
 
 ### Remaining blockers / next batches (see `docs/PORT_STATE.md` for counts)
 
-1. **Generic recipe data** (~40, `getIngredients` 28 + `getResultItem` 12) — recommended next batch
-2. **Armor rendering remainder** (~25): backtank/layered armor layers, trim model generator: add `CreateRecipes.ingredients/result` helpers that keep shaped-grid positions.
-3. **Particles** (~90): 26.1 particle provider/registration API.
-4. **GUI rendering** (~120) and **entity/BE renderers** (~100): render-state architecture; needs design.
-5. **JEI** (123) and **train-map compat** (76): compat APIs, lower priority than core.
+The remaining diagnostics are a long tail; the cheap high-fan-out families are done. Next batches need design:
+
+1. **GUI 3D-in-2D** (~80): move `mulPose` scene rotations into Catnip's `GuiGameElement` builder. Confirm the
+   builder's transform order (vendored jar, no source here) before converting JEI animations and screens.
+2. **Entity renderers** (~60): `EntityRenderer<T, S>` render states for seat, glue, potato projectile, package,
+   blueprint renderers; `ItemRenderer` access.
+3. **Minecart simulation** (~30): minecart behaviour API for `MinecartSim2020` and the cart ponder scenes.
+4. **ComputerCraft** (~28) and **JEI** (~100) / **train map** (~70) compat.
+5. Decide `DimensionType.natural()` and `OPTIONAL_UUID` replacements (behaviour decisions).
 6. Runtime: fix `architectury-neoforge` resolution before `runClient`; then run datagen and diff against
    `src/generated` to validate the datagen adapters.

@@ -41,6 +41,15 @@ suppressed, so a batch may occasionally raise the count. Judge batches by famili
 | `0c7f3ed` armor: ArmorMaterial records, humanoidArmor, equipment assets | 3300 | 1650 | — | |
 | `d5a498c` tool material, cardboard sword, drink consumable, mob effects | 3238 | 1619 | — | |
 | `a390bf0` item particles, chunk positions, cooldowns, registry lookups | 3120 | 1560 | 445 | serializationTest 142/142 |
+| `0d2f5fa` RecipeData: generic ingredients / shaped grids / results | 2980 | 1490 | 435 | |
+| `e48ef41` 26.1 particle API (render-state quads, providers, fluid models, cube group) | 2714 | 1357 | 411 | |
+| `30c225c` vanilla renames 1 (interaction results, ContainerInput, camera entity, game rules) | 2536 | 1268 | 384 | |
+| `b89dbf7` BE/entity serialization boundaries (LerpedFloat, fluid stacks, tanks, spawn data) | 2430 | 1215 | 371 | |
+| `08d1ac0` vanilla renames 2 (recipe keys, registry lookups, spawn reasons, colors, evaporation) | 2344 | 1172 | — | |
+| `cdb9233` VirtualRenderWorld on the 26.1 Level contract | 2268 | 1134 | — | |
+| `e84edd2` HUD overlays as NeoForge GuiLayer | 2214 | 1107 | — | |
+| `546b56a` optional NBT getters, codec positions, chat events, holder sounds | 2140 | 1070 | — | |
+| `1991c2c` vanilla renames 3 (hanging direction, window handle, lines, holders) | 2064 | 1032 | — | serializationTest 142/142 |
 
 ## Baseline error families (cloud baseline, unique diagnostics)
 
@@ -88,21 +97,27 @@ mismatches (mostly downstream of changed functional-interface signatures).
 | `foundation/block/PickTarget` | `getCloneItemStack` `HitResult` |
 | `foundation/block/DeclaredRenderLayers` | `addLayer(...)`; translucent declarations kept on record (see `RenderLayerOwnershipTest`) |
 | `foundation/recipe/CreateRecipes` (+ `CreateClientRecipes`) | `Level#getRecipeManager()`, `recipeAccess().recipeMap()`; client recipes via NeoForge sync |
+| `foundation/recipe/RecipeData` | `Recipe#getIngredients()` / `getResultItem(RegistryAccess)` on foreign recipes (`ingredients`, positional `grid`, `result`) |
+| `foundation/render/FluidModels` | `IClientFluidTypeExtensions#getStillTexture/getFlowingTexture/getTintColor` (baked `FluidModel`) |
+| `foundation/utility/NbtStacks` (fluid overloads) | `FluidStack#saveOptional/parseOptional` |
+| `foundation/utility/ValueIo` (LerpedFloat) | Catnip `LerpedFloat#writeNBT/readNBT` |
 
-## Remaining dominant families (at `a390bf0`, unique diagnostics)
+## Remaining dominant families (at `1991c2c`, 1032 unique diagnostics)
+
+The remainder is a long tail: no single missing symbol accounts for more than 30 diagnostics. What is left is
+grouped by the design it needs rather than by symbol.
 
 | Area / family | ~Count | Notes |
 |---|---|---|
-| Armor rendering remainder | ~25 | Items/materials migrated (`0c7f3ed`); left: `BacktankArmorLayer`, `LayeredArmorItem`, `TrimmableArmorModelGenerator` (render-state armor layers). |
-| JEI compat (`compat/jei`) | 123 | JEI 29 API (`IRecipeCategory#getWidth/getHeight`, drawables), recipe ingredient access. |
-| Particles (`content/fluids/particle`, trains, fan) | ~90 | `SpriteParticleRegistration`, `ItemParticleOption(type, ItemStackTemplate)`, `SingleQuadParticle` render API. |
-| Train map compat (`compat/trainmap`) | 76 | JourneyMap/FTB/Xaero API versions - check actual dependency APIs before touching. |
-| GUI/2D rendering | ~120 | `GuiGraphics.pose()` is `Matrix3x2fStack` (no `mulPose`/3D), `LayeredDraw`, `bufferSource()`, `GlStateManager`, `ClickType`. 3D-in-GUI needs picture-in-picture renderers. |
-| Generic recipe data | ~50 | `Recipe#getIngredients()`/`getResultItem(RegistryAccess)` on arbitrary recipes (shaped grids need positions: `ShapedRecipe#getIngredients()` is `List<Optional<Ingredient>>`). |
-| Entity/BE renderers | ~100 | render-state renderers (`EntityRenderer<T, S>`), `PlayerRenderer`, `ItemRenderer`, `BakedModel` (21). |
-| `VirtualRenderWorld` & world wrappers | ~40 | new `Level`/`BlockAndTintGetter` abstract methods (`fuelValues`, `cardinalLighting`, clocks, map data). |
-| Remaining `@Override` mismatches | 136 | spread; mostly renderer/particle/entity API changes above. |
-| ComputerCraft compat | 28 | CC:Tweaked 1.120 API. |
+| GUI 3D-in-2D (JEI animations, zapper/symmetry/stock keeper screens, ponder scenes) | ~80 | `GuiGraphics.pose()` is a `Matrix3x2fStack`: `mulPose(Quaternionf)` (30), `translate(double,double)` (10), `PoseStack` conversions (11), `bufferSource()` (9). The 3D rotation must move into Catnip's `GuiGameElement` builder (`rotate`, `rotateBlock`); its transform order is in the vendored Catnip jar, whose source is not in this repo. Confirm the order before converting (design batch). |
+| Entity renderers | ~60 | `EntityRenderer<T, S>` render states (15 "required 2 type arguments"), `PlayerRenderer`, `ItemRenderer`/`getItemRenderer()` (11), `BakedModel` (10+). Render-state architecture batch. |
+| JEI compat (`compat/jei`) | ~100 | JEI 29 category API (`getWidth/getHeight`, drawables, tooltips) plus the GUI family above. |
+| Train map compat (`compat/trainmap`) | ~70 | JourneyMap/FTB/Xaero API versions; check the actual dependency APIs before touching. |
+| Minecart simulation (`MinecartSim2020`, cart assembler ponder scenes) | ~30 | `AbstractMinecart#getPos/getPosOffs/getSlopeAdjustment`, `MinecartFurnace#xPush/zPush` moved into minecart behaviours; constructor references for `Minecart::new`. |
+| ComputerCraft compat | ~28 | CC:Tweaked 1.120: `DetailRegistry.getDetails(Provider, T)` (14) etc. |
+| Custom ingredients | ~12 | `Ingredient.EMPTY/TagValue/Value` removed; custom ingredient types. |
+| Remaining `@Override` mismatches | ~117 | spread; mostly the renderer/GUI/entity API changes above. |
+| Behaviour decisions pending | small | `DimensionType.natural()` (clocks/cuckoo clock/time display: 26.1 clocks read `SUN_ANGLE`), `EntityDataSerializers.OPTIONAL_UUID` (needs a registered serializer or `EntityReference`). |
 
 ## Known behaviour notes introduced by the cloud session
 
@@ -110,4 +125,9 @@ mismatches (mostly downstream of changed functional-interface signatures).
   (occasional redundant checks; recorded in `NeighborContextMigrationTest`).
 - `Ingredient` stacks from `ItemHelper.stacks` are plain items (no component requirements of custom ingredients).
 - Client-side recipe features only see the recipe types listed in `CreateRecipes#clientRecipeTypes`.
+- Custom-rotation / steam jet / basin fluid particles emit through vanilla's quad emitter; UV orientation is kept,
+  quad winding now follows vanilla. Cube particles render through a Create particle group with the
+  `create:cube_particle` render type (vanilla `WEATHER_NO_DEPTH_WRITE` pipeline + Catnip blank texture).
+- `RecipeData.ingredients` drops the empty padding of shaped grids; positional callers use `RecipeData.grid`.
+- The train HUD registers above `CONTEXTUAL_INFO_BAR` (the experience bar's new host layer).
 - `architectury-neoforge:20.0.7+neoforge` (runtime-only, FTB compat) still does not resolve - fix before `runClient`.
