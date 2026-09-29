@@ -246,7 +246,7 @@ public class PipeConnection {
 
 		if (connectionData.contains("Pressure")) {
 			ListTag pressureData = connectionData.getListOrEmpty("Pressure");
-			pressure = Couple.create(pressureData.getFloat(0), pressureData.getFloat(1));
+			pressure = Couple.create(pressureData.getFloatOr(0, 0), pressureData.getFloatOr(1, 0));
 		} else
 			pressure.replace(f -> 0f);
 

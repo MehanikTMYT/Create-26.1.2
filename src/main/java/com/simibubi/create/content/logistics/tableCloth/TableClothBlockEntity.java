@@ -350,7 +350,7 @@ public class TableClothBlockEntity extends SmartBlockEntity implements Transform
 		requestData = CatnipCodecUtils.decode(AutoRequestData.CODEC, registries, tag.get("RequestData"))
 			.orElse(new AutoRequestData());
 		owner = tag.contains("OwnerUUID") ? tag.read("OwnerUUID", net.minecraft.core.UUIDUtil.CODEC).orElseThrow(() -> new IllegalStateException("missing uuid: " + "OwnerUUID")) : null;
-		facing = Direction.from2DDataValue(Mth.positiveModulo(tag.getInt("Facing"), 4));
+		facing = Direction.from2DDataValue(Mth.positiveModulo(tag.getIntOr("Facing", 0), 4));
 	}
 
 	@Override

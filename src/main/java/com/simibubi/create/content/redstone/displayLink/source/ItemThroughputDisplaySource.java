@@ -26,7 +26,7 @@ public class ItemThroughputDisplaySource extends AccumulatedItemCountDisplaySour
 			return ZERO.copy();
 
 		double interval = 20 * Math.pow(60, conf.getIntOr("Interval", 0));
-		double rate = conf.getFloat("Rate") * interval;
+		double rate = conf.getFloatOr("Rate", 0) * interval;
 
 		if (rate > 0) {
 			long previousTime = conf.getLongOr("LastReceived", 0L);
@@ -71,7 +71,7 @@ public class ItemThroughputDisplaySource extends AccumulatedItemCountDisplaySour
 				rates.add(FloatTag.valueOf(-1));
 		}
 
-		int poolIndex = conf.getInt("Index") % POOL_SIZE;
+		int poolIndex = conf.getIntOr("Index", 0) % POOL_SIZE;
 		rates.set(poolIndex, FloatTag.valueOf((float) (amount / (double) (gameTime - previousTime))));
 
 		float rate = 0;

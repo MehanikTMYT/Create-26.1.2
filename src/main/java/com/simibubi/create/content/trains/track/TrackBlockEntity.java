@@ -223,7 +223,7 @@ public class TrackBlockEntity extends SmartBlockEntity implements TransformableB
 		}
 
 		boolean smoothingPreviously = tilt.smoothingAngle.isPresent();
-		tilt.smoothingAngle = Optional.ofNullable(tag.contains("Smoothing") ? tag.getDouble("Smoothing") : null);
+		tilt.smoothingAngle = Optional.ofNullable(tag.contains("Smoothing") ? tag.getDoubleOr("Smoothing", 0) : null);
 		if (smoothingPreviously != tilt.smoothingAngle.isPresent() && clientPacket) {
 			requestModelDataUpdate();
 			level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 16);

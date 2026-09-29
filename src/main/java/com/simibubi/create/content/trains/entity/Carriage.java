@@ -522,7 +522,7 @@ public class Carriage {
 		Carriage carriage = new Carriage(bogey1, bogey2, tag.getIntOr("Spacing", 0));
 
 		carriage.stalled = tag.getBooleanOr("Stalled", false);
-		carriage.presentConductors = Couple.create(tag.getBoolean("FrontConductor"), tag.getBoolean("BackConductor"));
+		carriage.presentConductors = Couple.create(tag.getBooleanOr("FrontConductor", false), tag.getBooleanOr("BackConductor", false));
 		carriage.serialisedEntity = tag.getCompound("Entity")
 			.copy();
 

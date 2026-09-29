@@ -894,7 +894,7 @@ public class FactoryPanelBehaviour extends FilteringBehaviour implements MenuPro
 		recipeAddress = panelTag.getStringOr("RecipeAddress", "");
 		recipeOutput = panelTag.getIntOr("RecipeOutput", 0);
 
-		if (nbt.getBoolean("Restocker") && !clientPacket) {
+		if (nbt.getBooleanOr("Restocker", false) && !clientPacket) {
 			restockerPromises = RequestPromiseQueue.read(panelTag.getCompoundOrEmpty("Promises"), registries, () -> {
 			});
 			promisePrimedForMarkDirty = false;

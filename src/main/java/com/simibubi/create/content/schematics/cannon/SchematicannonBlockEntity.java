@@ -173,7 +173,7 @@ public class SchematicannonBlockEntity extends SmartBlockEntity implements MenuP
 		bookPrintingProgress = compound.getFloatOr("PaperProgress", 0.0F);
 		remainingFuel = compound.getIntOr("RemainingFuel", 0);
 		String stateString = compound.getStringOr("State", "");
-		state = stateString.isEmpty() ? State.STOPPED : State.valueOf(compound.getString("State"));
+		state = stateString.isEmpty() ? State.STOPPED : State.valueOf(compound.getStringOr("State", ""));
 		blocksPlaced = compound.getIntOr("AmountPlaced", 0);
 		blocksToPlace = compound.getIntOr("AmountToPlace", 0);
 

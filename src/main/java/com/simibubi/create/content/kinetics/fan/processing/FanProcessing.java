@@ -25,9 +25,9 @@ public class FanProcessing {
 
 				if (AllFanProcessingTypes.parseLegacy(processing.getStringOr("Type", "")) != type)
 					return type.canProcess(entity.getItem(), entity.level());
-				else if (processing.getInt("Time") >= 0)
+				else if (processing.getIntOr("Time", 0) >= 0)
 					return true;
-				else if (processing.getInt("Time") == -1)
+				else if (processing.getIntOr("Time", 0) == -1)
 					return false;
 			}
 		}
@@ -107,7 +107,7 @@ public class FanProcessing {
 			processing.putInt("Time", processingTime);
 		}
 
-		int value = processing.getInt("Time") - 1;
+		int value = processing.getIntOr("Time", 0) - 1;
 		processing.putInt("Time", value);
 		return value;
 	}

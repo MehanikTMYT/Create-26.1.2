@@ -106,7 +106,7 @@ public class BezierConnection implements Iterable<BezierConnection.Segment> {
 				.map(v -> v.add(Vec3.atLowerCornerOf(localTo))),
 			Couple.deserializeEach(compound.getListOrEmpty("Axes"), VecHelper::readNBTCompound),
 			Couple.deserializeEach(compound.getListOrEmpty("Normals"), VecHelper::readNBTCompound),
-			compound.getBoolean("Primary"), compound.getBoolean("Girder"),
+			compound.getBooleanOr("Primary", false), compound.getBooleanOr("Girder", false),
 			TrackMaterial.deserialize(compound.getStringOr("Material", "")));
 
 		if (compound.contains("Smoothing"))

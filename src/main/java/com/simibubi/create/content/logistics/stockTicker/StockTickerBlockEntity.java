@@ -189,7 +189,7 @@ public class StockTickerBlockEntity extends StockCheckingBlockEntity implements 
 		hiddenCategoriesByPlayer.clear();
 
 		NBTHelper.iterateCompoundList(tag.getListOrEmpty("HiddenCategories"),
-			c -> hiddenCategoriesByPlayer.put(c.read("Id", net.minecraft.core.UUIDUtil.CODEC).orElseThrow(() -> new IllegalStateException("missing uuid: " + "Id")), IntStream.of(c.getIntArray("Indices"))
+			c -> hiddenCategoriesByPlayer.put(c.read("Id", net.minecraft.core.UUIDUtil.CODEC).orElseThrow(() -> new IllegalStateException("missing uuid: " + "Id")), IntStream.of(c.getIntArray("Indices").orElseGet(() -> new int[0]))
 				.boxed()
 				.toList()));
 
