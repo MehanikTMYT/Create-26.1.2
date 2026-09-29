@@ -31,6 +31,9 @@ suppressed, so a batch may occasionally raise the count. Judge batches by famili
 |---|---|---|---|---|
 | VPS baseline (custom deps) | ~5668 | — | — | before cloud prep |
 | Cloud baseline `cc8f22a` + exact pins | 5668 | 2834 | 693 | identical to VPS → dependency parity confirmed |
+| `0602ebe` capabilities, goggle lang, block hooks | 5216 | 2608 | 632 | |
+| `a66d752` Registrate datagen adapters, tags, datagen entry | 4396 | 2198 | 591 | |
+| `ffd8fbe` placement helpers, waterlogging, interaction results, recipe contract | 4162 | 2081 | 544 | |
 
 ## Baseline error families (cloud baseline, unique diagnostics)
 
