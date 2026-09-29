@@ -1,5 +1,9 @@
 package com.simibubi.create.content.contraptions.mounted;
 
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityType;
+import java.util.function.Supplier;
 import java.util.List;
 
 import org.jetbrains.annotations.Nullable;
@@ -37,7 +41,6 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.vehicle.minecart.AbstractMinecart;
-import net.minecraft.world.entity.vehicle.AbstractMinecart.Type;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.UseOnContext;
@@ -58,7 +61,34 @@ import com.simibubi.create.foundation.utility.CreateNbt;
 @EventBusSubscriber
 public class MinecartContraptionItem extends Item {
 
-	private final AbstractMinecart.Type minecartType;
+	/**
+	 * PORT(26.1): {@code AbstractMinecart.Type} is gone; carts are told apart by entity type. These are the three cart
+	 * kinds a contraption can be mounted on.
+	 */
+	public enum Type {
+		RIDEABLE(() -> EntityType.MINECART),
+		FURNACE(() -> EntityType.FURNACE_MINECART),
+		CHEST(() -> EntityType.CHEST_MINECART);
+
+		private final Supplier<EntityType<? extends AbstractMinecart>> entityType;
+
+		Type(Supplier<EntityType<? extends AbstractMinecart>> entityType) {
+			this.entityType = entityType;
+		}
+
+		public EntityType<? extends AbstractMinecart> entityType() {
+			return entityType.get();
+		}
+
+		public static @Nullable Type of(AbstractMinecart cart) {
+			for (Type type : values())
+				if (cart.getType() == type.entityType())
+					return type;
+			return null;
+		}
+	}
+
+	private final Type minecartType;
 
 	public static MinecartContraptionItem rideable(Properties builder) {
 		return new MinecartContraptionItem(Type.RIDEABLE, builder);
@@ -127,7 +157,8 @@ public class MinecartContraptionItem extends Item {
 			}
 
 			AbstractMinecart abstractminecartentity = AbstractMinecart.createMinecart(world, d0, d1 + d3, d2,
-				((MinecartContraptionItem) stack.getItem()).minecartType, stack, null);
+				((MinecartContraptionItem) stack.getItem()).minecartType.entityType(), EntitySpawnReason.DISPENSER, stack,
+				null);
 			if (stack.has(DataComponents.CUSTOM_NAME))
 				abstractminecartentity.setCustomName(stack.getHoverName());
 			world.addFreshEntity(abstractminecartentity);
@@ -165,7 +196,8 @@ public class MinecartContraptionItem extends Item {
 
 				AbstractMinecart abstractminecartentity =
 					AbstractMinecart.createMinecart(serverlevel, (double) blockpos.getX() + 0.5D,
-						(double) blockpos.getY() + 0.0625D + d0, (double) blockpos.getZ() + 0.5D, this.minecartType, itemstack, null);
+						(double) blockpos.getY() + 0.0625D + d0, (double) blockpos.getZ() + 0.5D, this.minecartType.entityType(),
+						EntitySpawnReason.SPAWN_ITEM_USE, itemstack, context.getPlayer());
 				if (itemstack.has(DataComponents.CUSTOM_NAME))
 					abstractminecartentity.setCustomName(itemstack.getHoverName());
 				Player player = context.getPlayer();
@@ -198,9 +230,10 @@ public class MinecartContraptionItem extends Item {
 		}
 	}
 
+	// PORT(26.1): Item#getDescriptionId() takes no stack and is final; the shared name is the display name.
 	@Override
-	public String getDescriptionId(ItemStack stack) {
-		return "item.create.minecart_contraption";
+	public Component getName(ItemStack stack) {
+		return Component.translatable("item.create.minecart_contraption");
 	}
 
 	@SubscribeEvent
@@ -223,8 +256,8 @@ public class MinecartContraptionItem extends Item {
 			return;
 		if (player instanceof DeployerFakePlayer dfp && dfp.onMinecartContraption)
 			return;
-		Type type = cart.getMinecartType();
-		if (type != Type.RIDEABLE && type != Type.FURNACE && type != Type.CHEST)
+		Type type = Type.of(cart);
+		if (type == null)
 			return;
 		List<Entity> passengers = cart.getPassengers();
 		if (passengers.isEmpty() || !(passengers.get(0) instanceof OrientedContraptionEntity oce))
@@ -253,7 +286,7 @@ public class MinecartContraptionItem extends Item {
 		ItemStack generatedStack = create(type, oce);
 		generatedStack.set(DataComponents.CUSTOM_NAME, entity.getCustomName());
 
-		if (com.simibubi.create.foundation.utility.NbtStacks.writeOptional(event.getLevel().registryAccess(), ContraptionPickupLimiting.isTooLargeForPickup(generatedStack))) {
+		if (ContraptionPickupLimiting.isTooLargeForPickup(com.simibubi.create.foundation.utility.NbtStacks.writeOptional(event.getLevel().registryAccess(), generatedStack))) {
 			MutableComponent message = CreateLang.translateDirect("contraption.minecart_contraption_too_big")
 				.withStyle(ChatFormatting.RED);
 			player.sendOverlayMessage(message);

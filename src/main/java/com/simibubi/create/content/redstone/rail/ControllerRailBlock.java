@@ -1,5 +1,8 @@
 package com.simibubi.create.content.redstone.rail;
 
+import com.simibubi.create.content.contraptions.minecart.MinecartTrack;
+import net.minecraft.server.level.ServerLevel;
+import com.simibubi.create.content.contraptions.minecart.MinecartPassHandler;
 import org.jetbrains.annotations.Nullable;
 import javax.annotation.ParametersAreNonnullByDefault;
 
@@ -38,7 +41,7 @@ import net.minecraft.world.level.block.state.properties.RailShape;
 import net.minecraft.world.phys.Vec3;
 
 @ParametersAreNonnullByDefault
-public class ControllerRailBlock extends BaseRailBlock implements IWrenchable {
+public class ControllerRailBlock extends BaseRailBlock implements IWrenchable, MinecartPassHandler {
 
 	public static final EnumProperty<RailShape> SHAPE = BlockStateProperties.RAIL_SHAPE_STRAIGHT;
 	public static final BooleanProperty BACKWARDS = BooleanProperty.create("backwards");
@@ -111,7 +114,7 @@ public class ControllerRailBlock extends BaseRailBlock implements IWrenchable {
 		cart.setDeltaMovement(diff.x / 16f, 0, diff.z / 16f);
 
 		if (cart instanceof MinecartFurnace fme) {
-			fme.xPush = fme.zPush = 0;
+			fme.push = Vec3.ZERO;
 		}
 	}
 
@@ -139,15 +142,14 @@ public class ControllerRailBlock extends BaseRailBlock implements IWrenchable {
 	}
 
 	@Override
-	public void onMinecartPass(BlockState state, Level world, BlockPos pos, AbstractMinecart cart) {
+	public void onMinecartPass(BlockState state, ServerLevel world, BlockPos pos, AbstractMinecart cart) {
 		if (world.isClientSide())
 			return;
 		Vec3 accelerationVec = Vec3.atLowerCornerOf(getAccelerationVector(state));
-		double targetSpeed = cart.getMaxSpeedWithRail() * state.getValue(POWER) / 15f;
+		double targetSpeed = MinecartTrack.maxSpeedWithRail(cart) * state.getValue(POWER) / 15f;
 
 		if (cart instanceof MinecartFurnace fme) {
-			fme.xPush = accelerationVec.x;
-			fme.zPush = accelerationVec.z;
+			fme.push = new Vec3(accelerationVec.x, 0, accelerationVec.z);
 		}
 
 		Vec3 motion = cart.getDeltaMovement();
