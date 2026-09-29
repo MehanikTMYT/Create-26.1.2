@@ -1,5 +1,8 @@
 package com.simibubi.create.content.kinetics.crank;
 
+import org.jetbrains.annotations.Nullable;
+import net.minecraft.world.level.redstone.Orientation;
+import com.simibubi.create.foundation.block.NeighborUpdate;
 import com.simibubi.create.AllBlockEntityTypes;
 import com.simibubi.create.AllItems;
 import com.simibubi.create.AllShapes;
@@ -98,13 +101,12 @@ public class HandCrankBlock extends DirectionalKineticBlock
 	}
 
 	@Override
-	public void neighborChanged(BlockState state, Level worldIn, BlockPos pos, Block blockIn, BlockPos fromPos,
-		boolean isMoving) {
+	public void neighborChanged(BlockState state, Level worldIn, BlockPos pos, Block blockIn, @Nullable Orientation orientation, boolean isMoving) {
 		if (worldIn.isClientSide())
 			return;
 
 		Direction blockFacing = state.getValue(FACING);
-		if (fromPos.equals(pos.relative(blockFacing.getOpposite()))) {
+		if (NeighborUpdate.mayBeFrom(pos, orientation, pos.relative(blockFacing.getOpposite()))) {
 			if (!canSurvive(state, worldIn, pos)) {
 				worldIn.destroyBlock(pos, true);
 			}

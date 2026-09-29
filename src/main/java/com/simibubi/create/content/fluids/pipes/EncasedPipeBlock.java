@@ -1,5 +1,8 @@
 package com.simibubi.create.content.fluids.pipes;
 
+import org.jetbrains.annotations.Nullable;
+import net.minecraft.world.level.redstone.Orientation;
+import com.simibubi.create.foundation.block.NeighborUpdate;
 import static net.minecraft.world.level.block.state.properties.BlockStateProperties.DOWN;
 import static net.minecraft.world.level.block.state.properties.BlockStateProperties.EAST;
 import static net.minecraft.world.level.block.state.properties.BlockStateProperties.NORTH;
@@ -94,18 +97,14 @@ public class EncasedPipeBlock extends Block
 	}
 
 	@Override
-	public ItemStack getCloneItemStack(BlockState state, HitResult target, LevelReader level, BlockPos pos, Player player) {
+	public ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state, boolean includeData, Player player) {
 		return AllBlocks.FLUID_PIPE.asStack();
 	}
 
 	@Override
-	public void neighborChanged(BlockState state, Level world, BlockPos pos, Block otherBlock, BlockPos neighborPos,
-		boolean isMoving) {
+	public void neighborChanged(BlockState state, Level world, BlockPos pos, Block otherBlock, @Nullable Orientation orientation, boolean isMoving) {
 		DebugPackets.sendNeighborsUpdatePacket(world, pos);
-		Direction d = FluidPropagator.validateNeighbourChange(state, world, pos, otherBlock, neighborPos, isMoving);
-		if (d == null)
-			return;
-		if (!state.getValue(FACING_TO_PROPERTY_MAP.get(d)))
+		if (!FluidPropagator.neighbourChangeMayAffect(state, world, pos, orientation, d -> state.getValue(FACING_TO_PROPERTY_MAP.get(d))))
 			return;
 		world.scheduleTick(pos, this, 1, TickPriority.HIGH);
 	}

@@ -115,7 +115,7 @@ public class ClipboardBlock extends FaceAttachedHorizontalDirectionalBlock
 	@OnlyIn(Dist.CLIENT)
 	private void openScreen(Player player, DataComponentMap components, BlockPos pos) {
 		if (Minecraft.getInstance().player == player)
-			ScreenOpener.open(new ClipboardScreen(player.getInventory().selected, components, pos));
+			ScreenOpener.open(new ClipboardScreen(player.getInventory().getSelectedSlot(), components, pos));
 	}
 
 	@Override
@@ -128,13 +128,13 @@ public class ClipboardBlock extends FaceAttachedHorizontalDirectionalBlock
 			return;
 		if (pLevel.isClientSide())
 			return;
-		ItemStack cloneItemStack = getCloneItemStack(pLevel, pPos, pState);
+		ItemStack cloneItemStack = getCloneItemStack(pLevel, pPos, pState, true);
 		pLevel.destroyBlock(pPos, false);
 		if (pLevel.getBlockState(pPos) != pState) {
 			Inventory inv = pPlayer.getInventory();
 			ItemStack selected = inv.getSelected();
 			if (selected.isEmpty()) {
-				inv.setItem(inv.selected, cloneItemStack);
+				inv.setItem(inv.getSelectedSlot(), cloneItemStack);
 			} else {
 				inv.placeItemBackInInventory(cloneItemStack);
 			}
@@ -142,7 +142,7 @@ public class ClipboardBlock extends FaceAttachedHorizontalDirectionalBlock
 	}
 
 	@Override
-	public ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state) {
+	public ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state, boolean includeData) {
 		return applyComponentsToDropStack(new ItemStack(this), level.getBlockEntity(pos));
 	}
 

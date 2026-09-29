@@ -186,7 +186,7 @@ public class TrackTargetingBlockItem extends BlockItem {
 			.dot(selection.direction()) < 0;
 
 		CreateNetwork.sendToServer(new CurvedTrackSelectionPacket(be.getBlockPos(), loc.curveTarget(),
-			front, loc.segment(), player.getInventory().selected));
+			front, loc.segment(), player.getInventory().getSelectedSlot()));
 		return true;
 	}
 

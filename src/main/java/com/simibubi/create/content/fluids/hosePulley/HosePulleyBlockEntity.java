@@ -1,5 +1,6 @@
 package com.simibubi.create.content.fluids.hosePulley;
 
+import com.simibubi.create.foundation.capability.CreateCapabilities;
 import java.util.List;
 
 import com.simibubi.create.AllBlockEntityTypes;
@@ -47,11 +48,11 @@ public class HosePulleyBlockEntity extends KineticBlockEntity {
 
 	public static void registerCapabilities(RegisterCapabilitiesEvent event) {
 		event.registerBlockEntity(
-				Capabilities.FluidHandler.BLOCK,
+				Capabilities.Fluid.BLOCK,
 				AllBlockEntityTypes.HOSE_PULLEY.get(),
 				(be, context) -> {
 					if (context == null || HosePulleyBlock.hasPipeTowards(be.level, be.worldPosition, be.getBlockState(), context))
-						return be.handler;
+						return CreateCapabilities.fluids(be.handler);
 					return null;
 				}
 		);

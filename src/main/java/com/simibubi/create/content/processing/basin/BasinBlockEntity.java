@@ -135,14 +135,14 @@ public class BasinBlockEntity extends SmartBlockEntity implements IHaveGoggleInf
 
 	public static void registerCapabilities(RegisterCapabilitiesEvent event) {
 		event.registerBlockEntity(
-				Capabilities.ItemHandler.BLOCK,
+				Capabilities.Item.BLOCK,
 				AllBlockEntityTypes.BASIN.get(),
-				(be, context) -> be.itemCapability
+				(be, context) -> CreateCapabilities.items(be.itemCapability)
 		);
 		event.registerBlockEntity(
-				Capabilities.FluidHandler.BLOCK,
+				Capabilities.Fluid.BLOCK,
 				AllBlockEntityTypes.BASIN.get(),
-				(be, context) -> be.fluidCapability
+				(be, context) -> CreateCapabilities.fluids(be.fluidCapability)
 		);
 	}
 

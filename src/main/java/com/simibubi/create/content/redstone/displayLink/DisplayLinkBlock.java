@@ -1,5 +1,8 @@
 package com.simibubi.create.content.redstone.displayLink;
 
+import org.jetbrains.annotations.Nullable;
+import net.minecraft.world.level.redstone.Orientation;
+import com.simibubi.create.foundation.block.NeighborUpdate;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 
@@ -105,14 +108,13 @@ public class DisplayLinkBlock extends WrenchableDirectionalBlock implements IBE<
 	}
 
 	@Override
-	public void neighborChanged(BlockState state, Level worldIn, BlockPos pos, Block blockIn, BlockPos fromPos,
-		boolean isMoving) {
+	public void neighborChanged(BlockState state, Level worldIn, BlockPos pos, Block blockIn, @Nullable Orientation orientation, boolean isMoving) {
 		if (worldIn.isClientSide())
 			return;
 
-		if (fromPos.equals(pos.relative(state.getValue(FACING)
+		if (NeighborUpdate.mayBeFrom(pos, orientation, pos.relative(state.getValue(FACING)
 			.getOpposite())))
-			sendToGatherers(worldIn, fromPos, (dlte, p) -> dlte.tickSource(), RedstonePowerDisplaySource.class);
+			sendToGatherers(worldIn, pos.relative(state.getValue(FACING).getOpposite()), (dlte, p) -> dlte.tickSource(), RedstonePowerDisplaySource.class);
 
 		boolean powered = shouldBePowered(state, worldIn, pos);
 		boolean previouslyPowered = state.getValue(POWERED);

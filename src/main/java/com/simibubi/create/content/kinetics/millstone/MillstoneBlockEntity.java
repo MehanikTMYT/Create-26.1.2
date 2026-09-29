@@ -1,5 +1,6 @@
 package com.simibubi.create.content.kinetics.millstone;
 
+import com.simibubi.create.foundation.capability.CreateCapabilities;
 import java.util.List;
 import java.util.Optional;
 
@@ -55,9 +56,9 @@ public class MillstoneBlockEntity extends KineticBlockEntity implements Clearabl
 
 	public static void registerCapabilities(RegisterCapabilitiesEvent event) {
 		event.registerBlockEntity(
-				Capabilities.ItemHandler.BLOCK,
+				Capabilities.Item.BLOCK,
 				AllBlockEntityTypes.MILLSTONE.get(),
-				(be, context) -> be.capability
+				(be, context) -> CreateCapabilities.items(be.capability)
 		);
 	}
 

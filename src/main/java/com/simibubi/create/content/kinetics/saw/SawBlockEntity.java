@@ -1,5 +1,6 @@
 package com.simibubi.create.content.kinetics.saw;
 
+import com.simibubi.create.foundation.capability.CreateCapabilities;
 import java.util.ArrayList;
 import java.util.LinkedList;
 import java.util.List;
@@ -94,11 +95,11 @@ public class SawBlockEntity extends BlockBreakingKineticBlockEntity implements C
 
 	public static void registerCapabilities(RegisterCapabilitiesEvent event) {
 		event.registerBlockEntity(
-				Capabilities.ItemHandler.BLOCK,
+				Capabilities.Item.BLOCK,
 				AllBlockEntityTypes.SAW.get(),
 				(be, context) -> {
 					if (context != Direction.DOWN)
-						return be.inventory;
+						return CreateCapabilities.items(be.inventory);
 					return null;
 				}
 		);

@@ -1,5 +1,8 @@
 package com.simibubi.create.foundation.blockEntity.behaviour.inventory;
 
+import net.minecraft.world.level.Level;
+import net.minecraft.core.BlockPos;
+import com.simibubi.create.foundation.capability.CreateCapabilities;
 import java.util.function.Predicate;
 
 import org.jetbrains.annotations.Nullable;
@@ -58,8 +61,8 @@ public class InvManipulationBehaviour extends CapManipulationBehaviourBase<IItem
 	}
 
 	@Override
-	protected BlockCapability<IItemHandler, Direction> capability() {
-		return Capabilities.ItemHandler.BLOCK;
+	protected @Nullable IItemHandler lookup(Level world, BlockPos pos, @Nullable Direction side) {
+		return CreateCapabilities.itemHandler(world, pos, side);
 	}
 
 	public ItemStack extract() {

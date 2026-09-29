@@ -16,7 +16,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
-import net.neoforged.neoforge.capabilities.BlockCapability;
 
 public abstract class CapManipulationBehaviourBase<T, S extends CapManipulationBehaviourBase<?, ?>>
 	extends BlockEntityBehaviour {
@@ -38,7 +37,11 @@ public abstract class CapManipulationBehaviourBase<T, S extends CapManipulationB
 		filter = Predicates.alwaysTrue();
 	}
 
-	protected abstract BlockCapability<T, Direction> capability();
+	/**
+	 * Looks the handler up at {@code pos}. PORT(26.1): was {@code BlockCapability<T, Direction> capability()};
+	 * the 26.1 capabilities yield {@code ResourceHandler}s, so subclasses resolve through {@code CreateCapabilities}.
+	 */
+	protected abstract @Nullable T lookup(Level world, BlockPos pos, @Nullable Direction side);
 
 	@Override
 	public void initialize() {
@@ -47,8 +50,8 @@ public abstract class CapManipulationBehaviourBase<T, S extends CapManipulationB
 	}
 
 	@Override
-	public void onNeighborChanged(BlockPos neighborPos) {
-		if (this.getTarget().getConnectedPos().equals(neighborPos))
+	public void onNeighborChanged(@Nullable BlockPos neighborPos) {
+		if (neighborPos == null || this.getTarget().getConnectedPos().equals(neighborPos))
 			onHandlerInvalidated();
 	}
 
@@ -143,8 +146,7 @@ public abstract class CapManipulationBehaviourBase<T, S extends CapManipulationB
 		BlockEntity invBE = world.getBlockEntity(pos);
 		if (!filter.test(invBE))
 			return;
-		BlockCapability<T, Direction> capability = capability();
-		targetCapability = world.getCapability(capability, pos, bypassSided ? null : targetBlockFace.getFace());
+		targetCapability = lookup(world, pos, bypassSided ? null : targetBlockFace.getFace());
 	}
 
 	@FunctionalInterface

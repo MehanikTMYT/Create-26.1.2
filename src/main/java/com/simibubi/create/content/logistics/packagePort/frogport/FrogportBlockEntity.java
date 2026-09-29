@@ -1,5 +1,6 @@
 package com.simibubi.create.content.logistics.packagePort.frogport;
 
+import com.simibubi.create.foundation.capability.CreateCapabilities;
 import java.util.List;
 
 import com.simibubi.create.AllBlockEntityTypes;
@@ -45,7 +46,6 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.capabilities.Capabilities.ItemHandler;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.items.ItemHandlerHelper;
@@ -86,9 +86,9 @@ public class FrogportBlockEntity extends PackagePortBlockEntity implements IHave
 
 	public static void registerCapabilities(RegisterCapabilitiesEvent event) {
 		event.registerBlockEntity(
-			Capabilities.ItemHandler.BLOCK,
+			Capabilities.Item.BLOCK,
 			AllBlockEntityTypes.PACKAGE_FROGPORT.get(),
-			(be, context) -> be.itemHandler
+			(be, context) -> CreateCapabilities.items(be.itemHandler)
 		);
 
 		if (Mods.COMPUTERCRAFT.isLoaded()) {
@@ -329,7 +329,7 @@ public class FrogportBlockEntity extends PackagePortBlockEntity implements IHave
 		BlockEntity blockEntity = level.getBlockEntity(worldPosition.relative(side));
 		if (blockEntity == null || blockEntity instanceof FrogportBlockEntity)
 			return null;
-		return level.getCapability(ItemHandler.BLOCK, blockEntity.getBlockPos(), side.getOpposite());
+		return CreateCapabilities.itemHandler(level, blockEntity.getBlockPos(), side.getOpposite());
 	}
 
 	@Override

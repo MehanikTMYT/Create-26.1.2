@@ -1,5 +1,6 @@
 package com.simibubi.create.foundation.blockEntity.behaviour;
 
+import org.jetbrains.annotations.Nullable;
 import java.util.ConcurrentModificationException;
 
 import com.simibubi.create.content.schematics.requirement.ItemRequirement;
@@ -65,7 +66,8 @@ public abstract class BlockEntityBehaviour {
 
 	}
 
-	public void onNeighborChanged(BlockPos neighborPos) {
+	/** @param neighborPos the changed neighbour, or {@code null} when unknown (see {@code NeighborUpdate}) */
+	public void onNeighborChanged(@Nullable BlockPos neighborPos) {
 
 	}
 

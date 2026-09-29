@@ -1,5 +1,7 @@
 package com.simibubi.create.content.equipment.toolbox;
 
+import com.simibubi.create.foundation.utility.ComponentJson;
+import com.simibubi.create.foundation.capability.CreateCapabilities;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -77,9 +79,9 @@ public class ToolboxBlockEntity extends SmartBlockEntity implements MenuProvider
 
 	public static void registerCapabilities(RegisterCapabilitiesEvent event) {
 		event.registerBlockEntity(
-				Capabilities.ItemHandler.BLOCK,
+				Capabilities.Item.BLOCK,
 				AllBlockEntityTypes.TOOLBOX.get(),
-				(be, context) -> be.inventory
+				(be, context) -> CreateCapabilities.items(be.inventory)
 		);
 	}
 
@@ -287,7 +289,7 @@ public class ToolboxBlockEntity extends SmartBlockEntity implements MenuProvider
 		if (compound.contains("UniqueId"))
 			this.uniqueId = compound.read("UniqueId", net.minecraft.core.UUIDUtil.CODEC).orElseThrow(() -> new IllegalStateException("missing uuid: " + "UniqueId"));
 		if (compound.contains("CustomName"))
-			this.customName = Component.Serializer.fromJson(compound.getString("CustomName"), registries);
+			this.customName = ComponentJson.fromJson(compound.getString("CustomName"), registries);
 	}
 
 	@Override
@@ -299,7 +301,7 @@ public class ToolboxBlockEntity extends SmartBlockEntity implements MenuProvider
 		compound.store("UniqueId", net.minecraft.core.UUIDUtil.CODEC, uniqueId);
 
 		if (customName != null)
-			compound.putString("CustomName", Component.Serializer.toJson(customName, registries));
+			compound.putString("CustomName", ComponentJson.toJson(customName, registries));
 		super.write(compound, registries, clientPacket);
 	}
 

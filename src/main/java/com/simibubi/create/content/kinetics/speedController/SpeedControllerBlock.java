@@ -1,5 +1,8 @@
 package com.simibubi.create.content.kinetics.speedController;
 
+import org.jetbrains.annotations.Nullable;
+import net.minecraft.world.level.redstone.Orientation;
+import com.simibubi.create.foundation.block.NeighborUpdate;
 import java.util.function.Predicate;
 
 import javax.annotation.ParametersAreNonnullByDefault;
@@ -53,9 +56,8 @@ public class SpeedControllerBlock extends HorizontalAxisKineticBlock implements 
 	}
 
 	@Override
-	public void neighborChanged(BlockState state, Level world, BlockPos pos, Block p_220069_4_, BlockPos neighbourPos,
-		boolean p_220069_6_) {
-		if (neighbourPos.equals(pos.above()))
+	public void neighborChanged(BlockState state, Level world, BlockPos pos, Block p_220069_4_, @Nullable Orientation orientation, boolean p_220069_6_) {
+		if (NeighborUpdate.mayBeFrom(pos, orientation, pos.above()))
 			withBlockEntityDo(world, pos, SpeedControllerBlockEntity::updateBracket);
 	}
 

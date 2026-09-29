@@ -12,6 +12,18 @@ public interface ICapabilityProvider<T> {
 	@Nullable
 	T getCapability();
 
+	/**
+	 * PORT(26.1): capabilities now yield {@code ResourceHandler}s while Create's transfer code consumes the legacy
+	 * handlers; {@code provider.map(CreateCapabilities::legacyFluids)} keeps caching and invalidation intact.
+	 */
+	default <R> ICapabilityProvider<R> map(Function<? super T, ? extends @Nullable R> mapper) {
+		ICapabilityProvider<T> self = this;
+		return () -> {
+			T capability = self.getCapability();
+			return capability == null ? null : mapper.apply(capability);
+		};
+	}
+
 	static <T, C> ICapabilityProvider<T> of(Function<Runnable, BlockCapabilityCache<T, C>> cacheFactory) {
 		return new BlockCapabilityCacheProvider<>(cacheFactory);
 	}

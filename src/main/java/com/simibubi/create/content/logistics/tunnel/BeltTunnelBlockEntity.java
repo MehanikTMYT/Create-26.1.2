@@ -57,7 +57,7 @@ public class BeltTunnelBlockEntity extends SmartBlockEntity {
 
 	public static void registerCapabilities(RegisterCapabilitiesEvent event) {
 		event.registerBlockEntity(
-				Capabilities.ItemHandler.BLOCK,
+				Capabilities.Item.BLOCK,
 				AllBlockEntityTypes.ANDESITE_TUNNEL.get(),
 				(be, context) ->  {
 					if (be.cap == null) {
@@ -71,7 +71,7 @@ public class BeltTunnelBlockEntity extends SmartBlockEntity {
 							}
 						}
 					}
-					return be.cap;
+					return CreateCapabilities.items(be.cap);
 				}
 		);
 	}

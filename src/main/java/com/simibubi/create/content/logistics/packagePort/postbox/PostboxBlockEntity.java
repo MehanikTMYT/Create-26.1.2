@@ -1,5 +1,6 @@
 package com.simibubi.create.content.logistics.packagePort.postbox;
 
+import com.simibubi.create.foundation.capability.CreateCapabilities;
 import java.lang.ref.WeakReference;
 import java.util.List;
 
@@ -47,9 +48,9 @@ public class PostboxBlockEntity extends PackagePortBlockEntity {
 
 	public static void registerCapabilities(RegisterCapabilitiesEvent event) {
 		event.registerBlockEntity(
-			Capabilities.ItemHandler.BLOCK,
+			Capabilities.Item.BLOCK,
 			AllBlockEntityTypes.PACKAGE_POSTBOX.get(),
-			(be, context) -> be.itemHandler
+			(be, context) -> CreateCapabilities.items(be.itemHandler)
 		);
 	}
 
