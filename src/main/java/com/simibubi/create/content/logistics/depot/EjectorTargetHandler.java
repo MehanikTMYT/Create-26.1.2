@@ -1,6 +1,6 @@
 package com.simibubi.create.content.logistics.depot;
 
-import net.createmod.catnip.platform.CatnipServices;
+import net.createmod.catnip.api.platform.CatnipServices;
 
 import org.joml.Vector3f;
 
@@ -9,10 +9,10 @@ import com.simibubi.create.AllItems;
 import com.simibubi.create.foundation.utility.CreateLang;
 import com.simibubi.create.infrastructure.config.AllConfigs;
 
-import net.createmod.catnip.animation.AnimationTickHolder;
-import net.createmod.catnip.math.VecHelper;
-import net.createmod.catnip.outliner.Outliner;
-import net.createmod.catnip.theme.Color;
+import net.createmod.catnip.api.client.animation.AnimationTickHolder;
+import net.createmod.catnip.api.math.VecHelper;
+import net.createmod.catnip.api.client.outliner.Outliner;
+import net.createmod.catnip.api.theme.Color;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -41,6 +41,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 
 import java.util.Objects;
+import com.simibubi.create.foundation.networking.CreateNetwork;
 
 @EventBusSubscriber(value = Dist.CLIENT)
 public class EjectorTargetHandler {
@@ -56,7 +57,7 @@ public class EjectorTargetHandler {
 			return;
 		BlockPos pos = event.getPos();
 		Level world = event.getLevel();
-		if (!world.isClientSide)
+		if (!world.isClientSide())
 			return;
 		Player player = event.getEntity();
 		if (player == null || player.isSpectator() || !player.isShiftKeyDown())
@@ -64,8 +65,8 @@ public class EjectorTargetHandler {
 
 		String key = "weighted_ejector.target_set";
 		ChatFormatting colour = ChatFormatting.GOLD;
-		player.displayClientMessage(CreateLang.translateDirect(key)
-			.withStyle(colour), true);
+		player.sendOverlayMessage(CreateLang.translateDirect(key)
+			.withStyle(colour));
 		currentSelection = pos;
 		launcher = null;
 		event.setCanceled(true);
@@ -76,7 +77,7 @@ public class EjectorTargetHandler {
 	public static void leftClickingBlocksDeselectsThem(PlayerInteractEvent.LeftClickBlock event) {
 		if (currentItem == null)
 			return;
-		if (!event.getLevel().isClientSide)
+		if (!event.getLevel().isClientSide())
 			return;
 		if (!event.getEntity()
 			.isShiftKeyDown())
@@ -102,8 +103,8 @@ public class EjectorTargetHandler {
 
 		Direction validTargetDirection = getValidTargetDirection(pos);
 		if (validTargetDirection == null) {
-			player.displayClientMessage(CreateLang.translateDirect(key)
-				.withStyle(colour), true);
+			player.sendOverlayMessage(CreateLang.translateDirect(key)
+				.withStyle(colour));
 			currentItem = null;
 			currentSelection = null;
 			return;
@@ -112,16 +113,15 @@ public class EjectorTargetHandler {
 		key = "weighted_ejector.targeting";
 		colour = ChatFormatting.GREEN;
 
-		player.displayClientMessage(
+		player.sendOverlayMessage(
 			CreateLang.translateDirect(key, currentSelection.getX(), currentSelection.getY(), currentSelection.getZ())
-				.withStyle(colour),
-			true);
+				.withStyle(colour));
 
 		BlockPos diff = pos.subtract(currentSelection);
 		h = Math.abs(diff.getX() + diff.getZ());
 		v = -diff.getY();
 
-		CatnipServices.NETWORK.sendToServer(new EjectorPlacementPacket(h, v, pos, validTargetDirection));
+		CreateNetwork.sendToServer(new EjectorPlacementPacket(h, v, pos, validTargetDirection));
 		currentSelection = null;
 		currentItem = null;
 

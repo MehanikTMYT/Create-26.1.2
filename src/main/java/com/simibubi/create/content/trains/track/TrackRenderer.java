@@ -4,110 +4,131 @@ import static com.simibubi.create.AllPartialModels.GIRDER_SEGMENT_BOTTOM;
 import static com.simibubi.create.AllPartialModels.GIRDER_SEGMENT_MIDDLE;
 import static com.simibubi.create.AllPartialModels.GIRDER_SEGMENT_TOP;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.PoseStack.Pose;
-import com.mojang.blaze3d.vertex.VertexConsumer;
+import net.minecraft.core.Direction.Axis;
 import com.simibubi.create.content.trains.track.BezierConnection.GirderAngles;
 import com.simibubi.create.content.trains.track.BezierConnection.SegmentAngles;
+import com.simibubi.create.foundation.blockEntity.renderer.CreateBlockEntityRenderState;
 import com.simibubi.create.foundation.blockEntity.renderer.SafeBlockEntityRenderer;
+import com.simibubi.create.foundation.render.CachedBuffers;
+import com.simibubi.create.foundation.render.SuperBufferSubmit;
 
 import dev.engine_room.flywheel.api.visualization.VisualizationManager;
-import net.createmod.catnip.data.Iterate;
-import net.createmod.catnip.math.AngleHelper;
-import net.createmod.catnip.math.VecHelper;
-import net.createmod.catnip.render.CachedBuffers;
+import dev.engine_room.flywheel.lib.model.baked.PartialModel;
+import net.createmod.catnip.api.data.Iterate;
+import net.createmod.catnip.api.math.AngleHelper;
+import net.createmod.catnip.api.math.VecHelper;
 import net.minecraft.client.renderer.LevelRenderer;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction.Axis;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
-public class TrackRenderer extends SafeBlockEntityRenderer<TrackBlockEntity> {
+public class TrackRenderer extends SafeBlockEntityRenderer<TrackBlockEntity, TrackRenderer.State> {
+
+	/**
+	 * One piece of curved track or girder, already placed.
+	 *
+	 * The transforms come from the connection's baked segments, which are worked out once when the curve
+	 * is laid and do not change per frame. The light does change, and is sampled at each segment's own
+	 * position while the level is readable.
+	 */
+	public record Piece(PartialModel model, Pose transform, int light) {
+	}
+
+	public static class State extends CreateBlockEntityRenderState {
+		public final List<Piece> pieces = new ArrayList<>();
+	}
 
 	public TrackRenderer(BlockEntityRendererProvider.Context context) {}
 
 	@Override
-	protected void renderSafe(TrackBlockEntity be, float partialTicks, PoseStack ms, MultiBufferSource buffer, int light,
-		int overlay) {
+	public State createRenderState() {
+		return new State();
+	}
+
+	@Override
+	protected void extractSafe(TrackBlockEntity be, State state, float partialTicks, Vec3 cameraPosition) {
+		state.pieces.clear();
+
 		Level level = be.getLevel();
 		if (VisualizationManager.supportsVisualization(level))
 			return;
-		VertexConsumer vb = buffer.getBuffer(RenderType.cutoutMipped());
+
 		be.connections.values()
-			.forEach(bc -> renderBezierTurn(level, bc, ms, vb));
+			.forEach(bc -> extractBezierTurn(level, bc, state.pieces));
 	}
 
-	public static void renderBezierTurn(Level level, BezierConnection bc, PoseStack ms, VertexConsumer vb) {
+	/** Collects every piece of one curved connection. */
+	public static void extractBezierTurn(Level level, BezierConnection bc, List<Piece> out) {
 		if (!bc.isPrimary())
 			return;
 
-		ms.pushPose();
 		BlockPos bePosition = bc.bePositions.getFirst();
-		BlockState air = Blocks.AIR.defaultBlockState();
 		SegmentAngles segment = bc.getBakedSegments();
 
-		renderGirder(level, bc, ms, vb, bePosition);
+		extractGirder(level, bc, out, bePosition);
 
 		for (int i = 1; i < segment.length; i++) {
-			int light = LevelRenderer.getLightColor(level, segment.lightPosition[i].offset(bePosition));
+			int light = LevelRenderer.getLightCoords(level, segment.lightPosition[i].offset(bePosition));
+			TrackMaterial.TrackModelHolder modelHolder = bc.getMaterial()
+				.getModelHolder();
 
-			TrackMaterial.TrackModelHolder modelHolder = bc.getMaterial().getModelHolder();
+			out.add(new Piece(modelHolder.tie(), segment.tieTransform[i], light));
 
-			CachedBuffers.partial(modelHolder.tie(), air)
-				.mulPose(segment.tieTransform[i].pose())
-				.mulNormal(segment.tieTransform[i].normal())
-				.light(light)
-				.renderInto(ms, vb);
-
-			for (boolean first : Iterate.trueAndFalse) {
-				Pose transform = segment.railTransforms[i].get(first);
-				CachedBuffers.partial(first ? modelHolder.leftSegment() : modelHolder.rightSegment(), air)
-					.mulPose(transform.pose())
-					.mulNormal(transform.normal())
-					.light(light)
-					.renderInto(ms, vb);
-			}
+			for (boolean first : Iterate.trueAndFalse)
+				out.add(new Piece(first ? modelHolder.leftSegment() : modelHolder.rightSegment(),
+					segment.railTransforms[i].get(first), light));
 		}
-
-		ms.popPose();
 	}
 
-	private static void renderGirder(Level level, BezierConnection bc, PoseStack ms, VertexConsumer vb,
-		BlockPos tePosition) {
+	private static void extractGirder(Level level, BezierConnection bc, List<Piece> out, BlockPos tePosition) {
 		if (!bc.hasGirder)
 			return;
 
-		BlockState air = Blocks.AIR.defaultBlockState();
 		GirderAngles segment = bc.getBakedGirders();
 
 		for (int i = 1; i < segment.length; i++) {
-			int light = LevelRenderer.getLightColor(level, segment.lightPosition[i].offset(tePosition));
+			int light = LevelRenderer.getLightCoords(level, segment.lightPosition[i].offset(tePosition));
 
 			for (boolean first : Iterate.trueAndFalse) {
-				Pose beamTransform = segment.beams[i].get(first);
-				CachedBuffers.partial(GIRDER_SEGMENT_MIDDLE, air)
-					.mulPose(beamTransform.pose())
-					.mulNormal(beamTransform.normal())
-					.light(light)
-					.renderInto(ms, vb);
+				out.add(new Piece(GIRDER_SEGMENT_MIDDLE, segment.beams[i].get(first), light));
 
-				for (boolean top : Iterate.trueAndFalse) {
-					Pose beamCapTransform = segment.beamCaps[i].get(top)
-						.get(first);
-					CachedBuffers.partial(top ? GIRDER_SEGMENT_TOP : GIRDER_SEGMENT_BOTTOM, air)
-						.mulPose(beamCapTransform.pose())
-						.mulNormal(beamCapTransform.normal())
-						.light(light)
-						.renderInto(ms, vb);
-				}
+				for (boolean top : Iterate.trueAndFalse)
+					out.add(new Piece(top ? GIRDER_SEGMENT_TOP : GIRDER_SEGMENT_BOTTOM, segment.beamCaps[i].get(top)
+						.get(first), light));
 			}
 		}
+	}
+
+	@Override
+	protected void submitSafe(State state, PoseStack ms, SubmitNodeCollector collector, CameraRenderState camera) {
+		if (state.pieces.isEmpty())
+			return;
+
+		BlockState air = Blocks.AIR.defaultBlockState();
+
+		ms.pushPose();
+		for (Piece piece : state.pieces)
+			// A fresh buffer per piece: drawing one consumes its transforms.
+			SuperBufferSubmit.submit(collector, ms, RenderTypes.cutoutMovingBlock(),
+				CachedBuffers.partial(piece.model(), air)
+					.mulPose(piece.transform()
+						.pose())
+					.mulNormal(piece.transform()
+						.normal())
+					.light(piece.light()));
+		ms.popPose();
 	}
 
 	public static Vec3 getModelAngles(Vec3 normal, Vec3 diff) {
@@ -120,7 +141,6 @@ public class TrackRenderer extends SafeBlockEntityRenderer<TrackBlockEntity> {
 
 		Vec3 yawPitchNormal = VecHelper.rotate(VecHelper.rotate(new Vec3(0, 1, 0), AngleHelper.deg(pitch), Axis.X),
 			AngleHelper.deg(yaw), Axis.Y);
-
 		double signum = Math.signum(yawPitchNormal.dot(normal));
 		if (Math.abs(signum) < 0.5f)
 			signum = yawPitchNormal.distanceToSqr(normal) < 0.5f ? -1 : 1;
@@ -128,11 +148,17 @@ public class TrackRenderer extends SafeBlockEntityRenderer<TrackBlockEntity> {
 			.normalize()
 			.dot(yawPitchNormal);
 		double roll = Math.acos(Mth.clamp(dot, -1, 1)) * signum;
+
 		return new Vec3(pitch, yaw, roll);
 	}
 
+	/**
+	 * Case A: the old override already answered a constant.
+	 *
+	 * A curved connection is drawn from the block entity at one end and reaches all the way to the other.
+	 */
 	@Override
-	public boolean shouldRenderOffScreen(TrackBlockEntity pBlockEntity) {
+	public boolean shouldRenderOffScreen() {
 		return true;
 	}
 

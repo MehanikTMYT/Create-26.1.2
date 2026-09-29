@@ -14,9 +14,10 @@ import com.google.common.base.Predicates;
 import com.simibubi.create.Create;
 import com.simibubi.create.content.trains.entity.Train;
 
-import net.createmod.catnip.nbt.NBTHelper;
+import net.createmod.catnip.api.nbt.NBTHelper;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
+import com.simibubi.create.foundation.utility.CreateNbt;
 
 public class SignalEdgeGroup {
 
@@ -132,22 +133,22 @@ public class SignalEdgeGroup {
 	}
 
 	public static SignalEdgeGroup read(CompoundTag tag) {
-		SignalEdgeGroup group = new SignalEdgeGroup(tag.getUUID("Id"));
-		group.color = NBTHelper.readEnum(tag, "Color", EdgeGroupColor.class);
-		NBTHelper.iterateCompoundList(tag.getList("Connected", Tag.TAG_COMPOUND),
-			nbt -> group.intersecting.put(nbt.getUUID("Key"), nbt.getUUID("Value")));
-		group.fallbackGroup = tag.getBoolean("Fallback");
+		SignalEdgeGroup group = new SignalEdgeGroup(tag.read("Id", net.minecraft.core.UUIDUtil.CODEC).orElseThrow(() -> new IllegalStateException("missing uuid: " + "Id")));
+		group.color = CreateNbt.readEnum(tag, "Color", EdgeGroupColor.class);
+		NBTHelper.iterateCompoundList(tag.getListOrEmpty("Connected"),
+			nbt -> group.intersecting.put(nbt.read("Key", net.minecraft.core.UUIDUtil.CODEC).orElseThrow(() -> new IllegalStateException("missing uuid: " + "Key")), nbt.read("Value", net.minecraft.core.UUIDUtil.CODEC).orElseThrow(() -> new IllegalStateException("missing uuid: " + "Value"))));
+		group.fallbackGroup = tag.getBooleanOr("Fallback", false);
 		return group;
 	}
 
 	public CompoundTag write() {
 		CompoundTag tag = new CompoundTag();
-		tag.putUUID("Id", id);
-		NBTHelper.writeEnum(tag, "Color", color);
+		tag.store("Id", net.minecraft.core.UUIDUtil.CODEC, id);
+		CreateNbt.writeEnum(tag, "Color", color);
 		tag.put("Connected", NBTHelper.writeCompoundList(intersecting.entrySet(), e -> {
 			CompoundTag nbt = new CompoundTag();
-			nbt.putUUID("Key", e.getKey());
-			nbt.putUUID("Value", e.getValue());
+			nbt.store("Key", net.minecraft.core.UUIDUtil.CODEC, e.getKey());
+			nbt.store("Value", net.minecraft.core.UUIDUtil.CODEC, e.getValue());
 			return nbt;
 		}));
 		tag.putBoolean("Fallback", fallbackGroup);

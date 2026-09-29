@@ -11,18 +11,18 @@ import com.simibubi.create.foundation.utility.CreateLang;
 
 import dev.engine_room.flywheel.lib.transform.TransformStack;
 import net.createmod.catnip.config.ui.BaseConfigScreen;
-import net.createmod.catnip.data.Iterate;
-import net.createmod.catnip.gui.AbstractSimiScreen;
-import net.createmod.catnip.gui.ScreenOpener;
-import net.createmod.catnip.gui.element.BoxElement;
-import net.createmod.catnip.gui.element.GuiGameElement;
-import net.createmod.catnip.lang.FontHelper;
-import net.createmod.catnip.lang.FontHelper.Palette;
-import net.createmod.catnip.theme.Color;
-import net.createmod.ponder.foundation.ui.PonderTagIndexScreen;
+import net.createmod.catnip.api.data.Iterate;
+import com.simibubi.create.foundation.gui.AbstractSimiWindowScreen;
+import net.createmod.catnip.api.client.gui.ScreenOpener;
+import net.createmod.catnip.api.client.gui.element.BoxElement;
+import net.createmod.catnip.api.client.gui.element.GuiGameElement;
+import net.createmod.catnip.api.client.lang.FontHelper;
+import net.createmod.catnip.api.client.lang.FontHelper.Palette;
+import net.createmod.catnip.api.theme.Color;
+import net.createmod.ponder.impl.client.gui.PonderTagIndexScreen;
 import net.minecraft.ChatFormatting;
-import net.minecraft.Util;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.util.Util;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.ConfirmLinkScreen;
@@ -32,15 +32,16 @@ import net.minecraft.client.renderer.CubeMap;
 import net.minecraft.client.renderer.PanoramaRenderer;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
+import org.joml.Matrix3x2fStack;
 
-public class CreateMainMenuScreen extends AbstractSimiScreen {
+public class CreateMainMenuScreen extends AbstractSimiWindowScreen {
 
 	public static final CubeMap PANORAMA_RESOURCES =
 		new CubeMap(Create.asResource("textures/gui/title/background/panorama"));
-	public static final ResourceLocation PANORAMA_OVERLAY_TEXTURES =
-		ResourceLocation.withDefaultNamespace("textures/gui/title/background/panorama_overlay.png");
+	public static final Identifier PANORAMA_OVERLAY_TEXTURES =
+		Identifier.withDefaultNamespace("textures/gui/title/background/panorama_overlay.png");
 	public static final PanoramaRenderer PANORAMA = new PanoramaRenderer(PANORAMA_RESOURCES);
 
 	private static final Component CURSEFORGE_TOOLTIP;
@@ -77,17 +78,17 @@ public class CreateMainMenuScreen extends AbstractSimiScreen {
 	}
 
 	@Override
-	public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
+	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
 		if (firstRenderTime == 0L)
 			this.firstRenderTime = Util.getMillis();
-		super.render(graphics, mouseX, mouseY, partialTicks);
+		super.extractRenderState(graphics, mouseX, mouseY, partialTicks);
 	}
 
 	@Override
-	protected void renderWindow(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
+	protected void renderWindow(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
 		float f = (float) (Util.getMillis() - this.firstRenderTime) / 1000.0F;
 		float alpha = Mth.clamp(f, 0.0F, 1.0F);
-		float elapsedPartials = minecraft.getTimer().getGameTimeDeltaPartialTick(false);
+		float elapsedPartials = minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(false);
 
 		if (parent instanceof TitleScreen) {
 			if (alpha < 1)
@@ -100,51 +101,45 @@ public class CreateMainMenuScreen extends AbstractSimiScreen {
 			graphics.blit(PANORAMA_OVERLAY_TEXTURES, 0, 0, this.width, this.height, 0.0F, 0.0F, 16, 128, 16, 128);
 		}
 
-		RenderSystem.enableDepthTest();
-
-		PoseStack ms = graphics.pose();
+		Matrix3x2fStack ms = graphics.pose();
 
 		for (int side : Iterate.positiveAndNegative) {
-			ms.pushPose();
-			ms.translate(width / 2, 60, 200);
-			ms.scale(24 * side, 24 * side, 32);
-			ms.translate(-1.75 * ((alpha * alpha) / 2f + .5f), .25f, 0);
+			ms.pushMatrix();
+			ms.translate(width / 2, 60);
+			ms.scale(24 * side, 24 * side);
+			ms.translate((float) (-1.75 * ((alpha * alpha) / 2f + .5f)), .25f);
 			TransformStack.of(ms)
 				.rotateXDegrees(45);
 			GuiGameElement.of(AllBlocks.LARGE_COGWHEEL.getDefaultState())
 				.rotateBlock(0, Util.getMillis() / 32f * side, 0)
-				.render(graphics);
-			ms.translate(-1, 0, -1);
+				.submit(graphics);
+			ms.translate(-1f, 0f);
 			GuiGameElement.of(AllBlocks.COGWHEEL.getDefaultState())
 				.rotateBlock(0, Util.getMillis() / -16f * side + 22.5f, 0)
-				.render(graphics);
-			ms.popPose();
+				.submit(graphics);
+			ms.popMatrix();
 		}
 
-		RenderSystem.enableBlend();
-
-		ms.pushPose();
-		ms.translate(width / 2 - 32, 32, -10);
-		ms.pushPose();
-		ms.scale(0.25f, 0.25f, 0.25f);
+		ms.pushMatrix();
+		ms.translate(width / 2 - 32, 32);
+		ms.pushMatrix();
+		ms.scale(0.25f, 0.25f);
 		AllGuiTextures.LOGO.render(graphics, 0, 0);
-		ms.popPose();
+		ms.popMatrix();
 		new BoxElement().withBackground(0x88_000000)
 			.flatBorder(new Color(0x01_000000))
 			.at(-32, 56, 100)
 			.withBounds(128, 11)
-			.render(graphics);
-		ms.popPose();
+			.submit(graphics);
+		ms.popMatrix();
 
-		ms.pushPose();
-		ms.translate(0, 0, 200);
-		graphics.drawCenteredString(font, Component.literal(Create.NAME).withStyle(ChatFormatting.BOLD)
+		ms.pushMatrix();
+		ms.translate(0f, 0f);
+		graphics.centeredText(font, Component.literal(Create.NAME).withStyle(ChatFormatting.BOLD)
 				.append(
 					Component.literal(" v" + CreateBuildInfo.VERSION).withStyle(ChatFormatting.BOLD, ChatFormatting.WHITE)),
 			width / 2, 89, 0xFF_E4BB67);
-		ms.popPose();
-
-		RenderSystem.disableDepthTest();
+		ms.popMatrix();
 	}
 
 	protected void init() {
@@ -191,16 +186,16 @@ public class CreateMainMenuScreen extends AbstractSimiScreen {
 	}
 
 	@Override
-	protected void renderWindowForeground(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
+	protected void renderWindowForeground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
 		super.renderWindowForeground(graphics, mouseX, mouseY, partialTicks);
-		renderables.forEach(w -> w.render(graphics, mouseX, mouseY, partialTicks));
+		renderables.forEach(w -> w.extractRenderState(graphics, mouseX, mouseY, partialTicks));
 
 		if (parent instanceof TitleScreen) {
 			if (mouseX < gettingStarted.getX() || mouseX > gettingStarted.getX() + 98)
 				return;
 			if (mouseY < gettingStarted.getY() || mouseY > gettingStarted.getY() + 20)
 				return;
-			graphics.renderComponentTooltip(font,
+			graphics.setComponentTooltipForNextFrame(font,
 				FontHelper.cutTextComponent(CreateLang.translateDirect("menu.only_ingame"), Palette.ALL_GRAY), mouseX,
 				mouseY);
 		}
@@ -238,14 +233,14 @@ public class CreateMainMenuScreen extends AbstractSimiScreen {
 		}
 
 		@Override
-		protected void renderWidget(GuiGraphics graphics, int pMouseX, int pMouseY, float pt) {
-			super.renderWidget(graphics, pMouseX, pMouseY, pt);
-			PoseStack pPoseStack = graphics.pose();
-			pPoseStack.pushPose();
-			pPoseStack.translate(getX() + width / 2 - (icon.getWidth() * scale) / 2, getY() + height / 2 - (icon.getHeight() * scale) / 2, 0);
-			pPoseStack.scale(scale, scale, 1);
+		protected void extractContents(GuiGraphicsExtractor graphics, int pMouseX, int pMouseY, float pt) {
+			extractDefaultSprite(graphics);
+			Matrix3x2fStack pPoseStack = graphics.pose();
+			pPoseStack.pushMatrix();
+			pPoseStack.translate(getX() + width / 2 - (icon.getWidth() * scale) / 2, getY() + height / 2 - (icon.getHeight() * scale) / 2);
+			pPoseStack.scale(scale, scale);
 			icon.render(graphics, 0, 0);
-			pPoseStack.popPose();
+			pPoseStack.popMatrix();
 		}
 	}
 

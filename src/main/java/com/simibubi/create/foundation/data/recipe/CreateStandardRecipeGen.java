@@ -15,7 +15,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.function.Function;
 import java.util.function.UnaryOperator;
 
 import javax.annotation.ParametersAreNonnullByDefault;
@@ -42,13 +41,13 @@ import com.tterrag.registrate.util.entry.BlockEntry;
 import com.tterrag.registrate.util.entry.ItemEntry;
 import com.tterrag.registrate.util.entry.ItemProviderEntry;
 
-import net.createmod.catnip.registry.RegisteredObjectsHelper;
-import net.minecraft.MethodsReturnNonnullByDefault;
+import net.createmod.catnip.api.registry.RegisteredObjectsHelper;
 import net.minecraft.advancements.Advancement;
 import net.minecraft.advancements.AdvancementHolder;
-import net.minecraft.advancements.critereon.ItemPredicate;
+import net.minecraft.advancements.criterion.ItemPredicate;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.PackOutput;
 import net.minecraft.data.recipes.RecipeCategory;
@@ -61,9 +60,10 @@ import net.minecraft.data.recipes.SpecialRecipeBuilder;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagKey;
+import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -71,6 +71,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.AbstractCookingRecipe;
 import net.minecraft.world.item.crafting.BlastingRecipe;
 import net.minecraft.world.item.crafting.CampfireCookingRecipe;
+import net.minecraft.world.item.crafting.CookingBookCategory;
 import net.minecraft.world.item.crafting.CraftingBookCategory;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.Recipe;
@@ -543,7 +544,7 @@ public final class CreateStandardRecipeGen extends BaseRecipeProvider {
 	MECHANICAL_CRAFTER = create(AllBlocks.MECHANICAL_CRAFTER).returns(3)
 		.unlockedBy(I::brassCasing)
 		.viaShaped(b -> b.define('B', I.electronTube())
-			.define('R', Blocks.CRAFTING_TABLE)
+			.define('R', Tags.Items.PLAYER_WORKSTATIONS_CRAFTING_TABLES)
 			.define('C', I.brassCasing())
 			.pattern("B")
 			.pattern("C")
@@ -1201,7 +1202,7 @@ public final class CreateStandardRecipeGen extends BaseRecipeProvider {
 		.viaShapeless(b -> b.requires(I.wheatFlour())
 			.requires(Items.WATER_BUCKET)),
 
-	CHAIN_FROM_ZINC = create(() -> Items.CHAIN).withSuffix("_from_zinc")
+	CHAIN_FROM_ZINC = create(() -> Items.IRON_CHAIN).withSuffix("_from_zinc")
 		.unlockedByTag(I::zinc)
 		.viaShaped(b -> b.define('C', I.zinc())
 			.define('S', I.zincNugget())
@@ -1397,7 +1398,7 @@ public final class CreateStandardRecipeGen extends BaseRecipeProvider {
 		return new GeneratedRecipeBuilder(currentFolder, result);
 	}
 
-	GeneratedRecipeBuilder create(ResourceLocation result) {
+	GeneratedRecipeBuilder create(Identifier result) {
 		return new GeneratedRecipeBuilder(currentFolder, result);
 	}
 
@@ -1405,9 +1406,19 @@ public final class CreateStandardRecipeGen extends BaseRecipeProvider {
 		return create(result::get);
 	}
 
-	GeneratedRecipe createSpecial(Function<CraftingBookCategory, Recipe<?>> builder, String recipeType,
-								  String path) {
-		ResourceLocation location = Create.asResource(recipeType + "/" + currentFolder + "/" + path);
+	/**
+	 * Upstream a5a3ad8..8073b96 adapted this by calling {@code builder.apply(CraftingBookCategory.MISC)}.
+	 * 26.1's {@code SpecialRecipeBuilder.special} takes a {@code Supplier<Recipe<?>>}, not a recipe, and
+	 * the category left {@code CustomRecipe}'s constructor altogether - Create's own special recipes
+	 * already take no arguments here - so the parameter becomes the supplier it now is.
+	 *
+	 * <p>{@code save(output, String)} is kept: 26.1 implements it as
+	 * {@code save(output, ResourceKey.create(Registries.RECIPE, Identifier.parse(name)))}, which is
+	 * exactly what upstream spelled out by hand.
+	 */
+	// Fully qualified: this file already imports com.google.common.base.Supplier.
+	GeneratedRecipe createSpecial(java.util.function.Supplier<Recipe<?>> builder, String recipeType, String path) {
+		Identifier location = Create.asResource(recipeType + "/" + currentFolder + "/" + path);
 		return register(consumer -> {
 			SpecialRecipeBuilder b = SpecialRecipeBuilder.special(builder);
 			b.save(consumer, location.toString());
@@ -1424,7 +1435,7 @@ public final class CreateStandardRecipeGen extends BaseRecipeProvider {
 	GeneratedRecipe blastModdedCrushedMetal(ItemEntry<? extends Item> ingredient, CommonMetal metal) {
 		for (Mods mod : metal.mods) {
 			String metalName = metal.getName(mod);
-			ResourceLocation ingot = mod.ingotOf(metalName);
+			Identifier ingot = mod.ingotOf(metalName);
 			String modId = mod.getId();
 			create(ingot).withSuffix("_compat_" + modId)
 				.whenModLoaded(modId)
@@ -1509,7 +1520,7 @@ public final class CreateStandardRecipeGen extends BaseRecipeProvider {
 		private String path;
 		private String suffix;
 		private Supplier<? extends ItemLike> result;
-		private ResourceLocation compatDatagenOutput;
+		private Identifier compatDatagenOutput;
 		List<ICondition> recipeConditions;
 
 		private Supplier<ItemPredicate> unlockedBy;
@@ -1527,7 +1538,7 @@ public final class CreateStandardRecipeGen extends BaseRecipeProvider {
 			this.result = result;
 		}
 
-		public GeneratedRecipeBuilder(String path, ResourceLocation result) {
+		public GeneratedRecipeBuilder(String path, Identifier result) {
 			this(path);
 			this.compatDatagenOutput = result;
 		}
@@ -1606,15 +1617,15 @@ public final class CreateStandardRecipeGen extends BaseRecipeProvider {
 			});
 		}
 
-		private ResourceLocation createSimpleLocation(String recipeType) {
+		private Identifier createSimpleLocation(String recipeType) {
 			return Create.asResource(recipeType + "/" + getRegistryName().getPath() + suffix);
 		}
 
-		private ResourceLocation createLocation(String recipeType) {
+		private Identifier createLocation(String recipeType) {
 			return Create.asResource(recipeType + "/" + path + "/" + getRegistryName().getPath() + suffix);
 		}
 
-		private ResourceLocation getRegistryName() {
+		private Identifier getRegistryName() {
 			return compatDatagenOutput == null ? RegisteredObjectsHelper.getKeyOrThrow(result.get()
 				.asItem()) : compatDatagenOutput;
 		}
@@ -1658,7 +1669,7 @@ public final class CreateStandardRecipeGen extends BaseRecipeProvider {
 			}
 
 			GeneratedRecipe inFurnace(UnaryOperator<SimpleCookingRecipeBuilder> builder) {
-				return create(RecipeSerializer.SMELTING_RECIPE, builder, SmeltingRecipe::new, 1);
+				return create(SmeltingRecipe.SERIALIZER, builder, SmeltingRecipe::new, 1);
 			}
 
 			GeneratedRecipe inSmoker() {
@@ -1666,9 +1677,9 @@ public final class CreateStandardRecipeGen extends BaseRecipeProvider {
 			}
 
 			GeneratedRecipe inSmoker(UnaryOperator<SimpleCookingRecipeBuilder> builder) {
-				create(RecipeSerializer.SMELTING_RECIPE, builder, SmeltingRecipe::new, 1);
-				create(RecipeSerializer.CAMPFIRE_COOKING_RECIPE, builder, CampfireCookingRecipe::new, 3);
-				return create(RecipeSerializer.SMOKING_RECIPE, builder, SmokingRecipe::new, .5f);
+				create(SmeltingRecipe.SERIALIZER, builder, SmeltingRecipe::new, 1);
+				create(CampfireCookingRecipe.SERIALIZER, builder, CampfireCookingRecipe::new, 3);
+				return create(SmokingRecipe.SERIALIZER, builder, SmokingRecipe::new, .5f);
 			}
 
 			GeneratedRecipe inBlastFurnace() {
@@ -1676,8 +1687,8 @@ public final class CreateStandardRecipeGen extends BaseRecipeProvider {
 			}
 
 			GeneratedRecipe inBlastFurnace(UnaryOperator<SimpleCookingRecipeBuilder> builder) {
-				create(RecipeSerializer.SMELTING_RECIPE, builder, SmeltingRecipe::new, 1);
-				return create(RecipeSerializer.BLASTING_RECIPE, builder, BlastingRecipe::new, .5f);
+				create(SmeltingRecipe.SERIALIZER, builder, SmeltingRecipe::new, 1);
+				return create(BlastingRecipe.SERIALIZER, builder, BlastingRecipe::new, .5f);
 			}
 
 			private <T extends AbstractCookingRecipe> GeneratedRecipe create(RecipeSerializer<T> serializer,
@@ -1685,9 +1696,10 @@ public final class CreateStandardRecipeGen extends BaseRecipeProvider {
 				return register(recipeOutput -> {
 					boolean isOtherMod = compatDatagenOutput != null;
 
+					ItemLike cookingResult = isOtherMod ? Items.DIRT : result.get();
 					SimpleCookingRecipeBuilder b = builder.apply(SimpleCookingRecipeBuilder.generic(ingredient.get(),
-						RecipeCategory.MISC, isOtherMod ? Items.DIRT : result.get(), exp,
-						(int) (cookingTime * cookingTimeModifier), serializer, factory));
+						RecipeCategory.MISC, determineRecipeCategory(serializer, cookingResult),
+						new ItemStack(cookingResult), exp, (int) (cookingTime * cookingTimeModifier), factory));
 					if (unlockedBy != null)
 						b.unlockedBy("has_item", inventoryTrigger(unlockedBy.get()));
 
@@ -1711,16 +1723,41 @@ public final class CreateStandardRecipeGen extends BaseRecipeProvider {
 		super(output, registries, Create.ID);
 	}
 
+	/**
+	 * The recipe-book category a cooking recipe lands in.
+	 *
+	 * <p>26.1 dropped the {@code RecipeSerializer} parameter of
+	 * {@code SimpleCookingRecipeBuilder.generic} and takes the {@link CookingBookCategory} directly,
+	 * so the classification vanilla used to do inside that call has to be done by the caller. This is
+	 * that classification, unchanged: smelting sorts food, blocks and everything else apart, blasting
+	 * sorts blocks from the rest, and the two food-only types are always food.
+	 *
+	 * <p>Upstream a5a3ad8..8073b96 passed {@code CraftingBookCategory.MISC} here - the wrong enum, and
+	 * a classification that would have put every cooked result in one tab.
+	 */
+	private static CookingBookCategory determineRecipeCategory(RecipeSerializer<? extends AbstractCookingRecipe> serializer,
+		ItemLike result) {
+		if (serializer == SmeltingRecipe.SERIALIZER)
+			return result.asItem()
+				.components()
+				.has(DataComponents.FOOD) ? CookingBookCategory.FOOD
+					: result.asItem() instanceof BlockItem ? CookingBookCategory.BLOCKS : CookingBookCategory.MISC;
+		if (serializer == BlastingRecipe.SERIALIZER)
+			return result.asItem() instanceof BlockItem ? CookingBookCategory.BLOCKS : CookingBookCategory.MISC;
+		if (serializer != SmokingRecipe.SERIALIZER && serializer != CampfireCookingRecipe.SERIALIZER)
+			throw new IllegalStateException("Unknown cooking recipe type");
+		return CookingBookCategory.FOOD;
+	}
+
 	@ParametersAreNonnullByDefault
-	@MethodsReturnNonnullByDefault
 	private static class ModdedCookingRecipeOutputShim implements Recipe<RecipeInput> {
 
 		private static final Map<RecipeType<?>, Serializer> serializers = new ConcurrentHashMap<>();
 
 		private final Recipe<?> wrapped;
-		private final ResourceLocation overrideID;
+		private final Identifier overrideID;
 
-		private ModdedCookingRecipeOutputShim(Recipe<?> wrapped, ResourceLocation overrideID) {
+		private ModdedCookingRecipeOutputShim(Recipe<?> wrapped, Identifier overrideID) {
 			this.wrapped = wrapped;
 			this.overrideID = overrideID;
 		}
@@ -1731,17 +1768,12 @@ public final class CreateStandardRecipeGen extends BaseRecipeProvider {
 		}
 
 		@Override
-		public ItemStack assemble(RecipeInput input, HolderLookup.Provider registries) {
+		public ItemStack assemble(RecipeInput input) {
 			throw new AssertionError("Only for datagen output");
 		}
 
 		@Override
 		public boolean canCraftInDimensions(int pWidth, int pHeight) {
-			throw new AssertionError("Only for datagen output");
-		}
-
-		@Override
-		public ItemStack getResultItem(HolderLookup.Provider registries) {
 			throw new AssertionError("Only for datagen output");
 		}
 
@@ -1805,17 +1837,16 @@ public final class CreateStandardRecipeGen extends BaseRecipeProvider {
 			}
 		}
 
-		private record FakeItemStack(ResourceLocation id) {
+		private record FakeItemStack(Identifier id) {
 			public static Codec<FakeItemStack> CODEC = RecordCodecBuilder.create(instance -> instance.group(
-				ResourceLocation.CODEC.fieldOf("id").forGetter(FakeItemStack::id)
+				Identifier.CODEC.fieldOf("id").forGetter(FakeItemStack::id)
 			).apply(instance, FakeItemStack::new));
 		}
 	}
 
 	@ParametersAreNonnullByDefault
-	@MethodsReturnNonnullByDefault
 	private record ModdedCookingRecipeOutput(RecipeOutput wrapped,
-											 ResourceLocation outputOverride) implements RecipeOutput {
+											 Identifier outputOverride) implements RecipeOutput {
 
 		@Override
 		public Advancement.Builder advancement() {
@@ -1823,7 +1854,7 @@ public final class CreateStandardRecipeGen extends BaseRecipeProvider {
 		}
 
 		@Override
-		public void accept(ResourceLocation id, Recipe<?> recipe, @Nullable AdvancementHolder advancement, ICondition... conditions) {
+		public void accept(ResourceKey<Recipe<?>> id, Recipe<?> recipe, @Nullable AdvancementHolder advancement, ICondition... conditions) {
 			wrapped.accept(id, new ModdedCookingRecipeOutputShim(recipe, outputOverride), advancement, conditions);
 		}
 	}

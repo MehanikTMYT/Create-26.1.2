@@ -10,6 +10,7 @@ import net.minecraft.network.codec.StreamCodec;
 
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
+import net.minecraft.world.entity.player.Player;
 
 public record KnockbackPacket(float yRot, float strength) implements ClientboundPacketPayload {
 	public static final StreamCodec<ByteBuf, KnockbackPacket> STREAM_CODEC = StreamCodec.composite(
@@ -25,7 +26,7 @@ public record KnockbackPacket(float yRot, float strength) implements Clientbound
 
 	@Override
 	@OnlyIn(Dist.CLIENT)
-	public void handle(LocalPlayer player) {
+	public void handle(Player player) {
 		if (player != null)
 			CardboardSwordItem.knockback(player, strength, yRot);
 	}

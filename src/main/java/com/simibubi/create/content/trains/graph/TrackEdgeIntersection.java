@@ -2,7 +2,7 @@ package com.simibubi.create.content.trains.graph;
 
 import java.util.UUID;
 
-import net.createmod.catnip.data.Couple;
+import net.createmod.catnip.api.data.Couple;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
 
@@ -29,9 +29,9 @@ public class TrackEdgeIntersection {
 
 	public CompoundTag write(DimensionPalette dimensions) {
 		CompoundTag nbt = new CompoundTag();
-		nbt.putUUID("Id", id);
+		nbt.store("Id", net.minecraft.core.UUIDUtil.CODEC, id);
 		if (groupId != null)
-			nbt.putUUID("GroupId", groupId);
+			nbt.store("GroupId", net.minecraft.core.UUIDUtil.CODEC, groupId);
 		nbt.putDouble("Location", location);
 		nbt.putDouble("TargetLocation", targetLocation);
 		nbt.put("TargetEdge", target.serializeEach(loc -> loc.write(dimensions)));
@@ -40,12 +40,12 @@ public class TrackEdgeIntersection {
 
 	public static TrackEdgeIntersection read(CompoundTag nbt, DimensionPalette dimensions) {
 		TrackEdgeIntersection intersection = new TrackEdgeIntersection();
-		intersection.id = nbt.getUUID("Id");
+		intersection.id = nbt.read("Id", net.minecraft.core.UUIDUtil.CODEC).orElseThrow(() -> new IllegalStateException("missing uuid: " + "Id"));
 		if (nbt.contains("GroupId"))
-			intersection.groupId = nbt.getUUID("GroupId");
-		intersection.location = nbt.getDouble("Location");
-		intersection.targetLocation = nbt.getDouble("TargetLocation");
-		intersection.target = Couple.deserializeEach(nbt.getList("TargetEdge", Tag.TAG_COMPOUND),
+			intersection.groupId = nbt.read("GroupId", net.minecraft.core.UUIDUtil.CODEC).orElseThrow(() -> new IllegalStateException("missing uuid: " + "GroupId"));
+		intersection.location = nbt.getDoubleOr("Location", 0.0);
+		intersection.targetLocation = nbt.getDoubleOr("TargetLocation", 0.0);
+		intersection.target = Couple.deserializeEach(nbt.getListOrEmpty("TargetEdge"),
 			tag -> TrackNodeLocation.read(tag, dimensions));
 		return intersection;
 	}

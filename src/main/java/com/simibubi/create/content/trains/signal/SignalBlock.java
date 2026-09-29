@@ -9,7 +9,7 @@ import com.simibubi.create.content.equipment.wrench.IWrenchable;
 import com.simibubi.create.foundation.block.IBE;
 import com.simibubi.create.foundation.utility.CreateLang;
 
-import net.createmod.catnip.lang.Lang;
+import net.createmod.catnip.api.lang.Lang;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -28,6 +28,7 @@ import net.minecraft.world.level.block.state.StateDefinition.Builder;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
+import net.minecraft.world.level.redstone.Orientation;
 
 public class SignalBlock extends Block implements IBE<SignalBlockEntity>, IWrenchable {
 
@@ -73,9 +74,8 @@ public class SignalBlock extends Block implements IBE<SignalBlockEntity>, IWrenc
 	}
 
 	@Override
-	public void neighborChanged(BlockState pState, Level pLevel, BlockPos pPos, Block pBlock, BlockPos pFromPos,
-		boolean pIsMoving) {
-		if (pLevel.isClientSide)
+	public void neighborChanged(BlockState pState, Level pLevel, BlockPos pPos, Block pBlock, @Nullable Orientation orientation, boolean pIsMoving) {
+		if (pLevel.isClientSide())
 			return;
 		boolean powered = pState.getValue(POWERED);
 		Optional<SignalBlockEntity> ste = getBlockEntityOptional(pLevel, pPos);
@@ -99,10 +99,6 @@ public class SignalBlock extends Block implements IBE<SignalBlockEntity>, IWrenc
 			pLevel.setBlock(pPos, pState.cycle(POWERED), Block.UPDATE_CLIENTS);
 	}
 
-	@Override
-	public void onRemove(BlockState state, Level worldIn, BlockPos pos, BlockState newState, boolean isMoving) {
-		IBE.onRemove(state, worldIn, pos, newState);
-	}
 
 	@Override
 	public BlockEntityType<? extends SignalBlockEntity> getBlockEntityType() {
@@ -113,23 +109,23 @@ public class SignalBlock extends Block implements IBE<SignalBlockEntity>, IWrenc
 	public InteractionResult onWrenched(BlockState state, UseOnContext context) {
 		Level level = context.getLevel();
 		BlockPos pos = context.getClickedPos();
-		if (level.isClientSide)
+		if (level.isClientSide())
 			return InteractionResult.SUCCESS;
 		withBlockEntityDo(level, pos, ste -> {
 			Player player = context.getPlayer();
 			if (ste.computerBehaviour.hasAttachedComputer()) {
 				if (player != null)
-					player.displayClientMessage(CreateLang.translateDirect("track_signal.mode_controlled_by_computer"), true);
+					player.sendOverlayMessage(CreateLang.translateDirect("track_signal.mode_controlled_by_computer"));
 				return;
 			}
 			SignalBoundary signal = ste.getSignal();
 			if (signal != null) {
 				signal.cycleSignalType(pos);
 				if (player != null)
-					player.displayClientMessage(CreateLang.translateDirect("track_signal.mode_change." + signal.getTypeFor(pos)
-						.getSerializedName()), true);
+					player.sendOverlayMessage(CreateLang.translateDirect("track_signal.mode_change." + signal.getTypeFor(pos)
+						.getSerializedName()));
 			} else if (player != null)
-				player.displayClientMessage(CreateLang.translateDirect("track_signal.cannot_change_mode"), true);
+				player.sendOverlayMessage(CreateLang.translateDirect("track_signal.cannot_change_mode"));
 		});
 		return InteractionResult.SUCCESS;
 	}
@@ -140,7 +136,7 @@ public class SignalBlock extends Block implements IBE<SignalBlockEntity>, IWrenc
 	}
 
 	@Override
-	public int getAnalogOutputSignal(BlockState pState, Level blockAccess, BlockPos pPos) {
+	public int getAnalogOutputSignal(BlockState pState, Level blockAccess, BlockPos pPos, net.minecraft.core.Direction direction) {
 		return getBlockEntityOptional(blockAccess, pPos).filter(SignalBlockEntity::isPowered)
 			.map($ -> 15)
 			.orElse(0);

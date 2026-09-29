@@ -3,7 +3,7 @@ package com.simibubi.create.content.contraptions.sync;
 import com.simibubi.create.AllPackets;
 
 import io.netty.buffer.ByteBuf;
-import net.createmod.catnip.codecs.stream.CatnipStreamCodecs;
+import net.createmod.catnip.api.data.codec.stream.CatnipStreamCodecs;
 import net.createmod.catnip.net.base.ClientboundPacketPayload;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.nbt.CompoundTag;
@@ -14,6 +14,7 @@ import net.minecraft.world.phys.Vec3;
 
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
+import net.minecraft.world.entity.player.Player;
 
 public record LimbSwingUpdatePacket(int entityId, Vec3 position, float limbSwing) implements ClientboundPacketPayload {
 	public static final StreamCodec<ByteBuf, LimbSwingUpdatePacket> STREAM_CODEC = StreamCodec.composite(
@@ -25,8 +26,9 @@ public record LimbSwingUpdatePacket(int entityId, Vec3 position, float limbSwing
 
 	@Override
 	@OnlyIn(Dist.CLIENT)
-	public void handle(LocalPlayer player) {
-		Entity entity = player.clientLevel.getEntity(entityId);
+	public void handle(Player player) {
+		LocalPlayer localPlayer = (LocalPlayer) player;
+		Entity entity = localPlayer.clientLevel.getEntity(entityId);
 		if (entity == null)
 			return;
 		CompoundTag data = entity.getPersistentData();

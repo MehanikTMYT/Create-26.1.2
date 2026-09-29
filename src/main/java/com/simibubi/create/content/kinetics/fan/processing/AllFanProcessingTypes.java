@@ -20,8 +20,8 @@ import com.simibubi.create.foundation.damageTypes.CreateDamageSources;
 import com.simibubi.create.foundation.recipe.RecipeApplier;
 
 import it.unimi.dsi.fastutil.objects.Object2ReferenceOpenHashMap;
-import net.createmod.catnip.math.VecHelper;
-import net.createmod.catnip.theme.Color;
+import net.createmod.catnip.api.math.VecHelper;
+import net.createmod.catnip.api.theme.Color;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponents;
@@ -38,8 +38,8 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.animal.horse.Horse;
-import net.minecraft.world.entity.animal.horse.SkeletonHorse;
+import net.minecraft.world.entity.animal.equine.Horse;
+import net.minecraft.world.entity.animal.equine.SkeletonHorse;
 import net.minecraft.world.entity.monster.EnderMan;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.AbstractCookingRecipe;
@@ -186,7 +186,7 @@ public class AllFanProcessingTypes {
 
 		@Override
 		public void affectEntity(Entity entity, Level level) {
-			if (level.isClientSide)
+			if (level.isClientSide())
 				return;
 
 			if (!entity.fireImmune()) {
@@ -258,7 +258,7 @@ public class AllFanProcessingTypes {
 
 		@Override
 		public void affectEntity(Entity entity, Level level) {
-			if (level.isClientSide) {
+			if (level.isClientSide()) {
 				if (entity instanceof Horse) {
 					Vec3 p = entity.getPosition(0);
 					Vec3 v = p.add(0, 0.5f, 0)
@@ -362,7 +362,7 @@ public class AllFanProcessingTypes {
 
 		@Override
 		public void affectEntity(Entity entity, Level level) {
-			if (level.isClientSide)
+			if (level.isClientSide())
 				return;
 			if (entity instanceof LivingEntity livingEntity)
 				livingEntity.setRemainingFireTicks(Math.min(livingEntity.getRemainingFireTicks() + 100, 200));
@@ -409,7 +409,7 @@ public class AllFanProcessingTypes {
 
 		@Override
 		public void affectEntity(Entity entity, Level level) {
-			if (level.isClientSide)
+			if (level.isClientSide())
 				return;
 			if (entity instanceof EnderMan enderman)
 				enderman.hurt(CreateDamageSources.fanDamage(level), 2);

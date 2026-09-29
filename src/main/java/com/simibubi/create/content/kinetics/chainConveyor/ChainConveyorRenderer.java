@@ -16,61 +16,92 @@ import com.simibubi.create.foundation.render.RenderTypes;
 
 import dev.engine_room.flywheel.api.visualization.VisualizationManager;
 import dev.engine_room.flywheel.lib.transform.TransformStack;
-import net.createmod.catnip.animation.AnimationTickHolder;
-import net.createmod.catnip.math.AngleHelper;
-import net.createmod.catnip.math.VecHelper;
-import net.createmod.catnip.render.CachedBuffers;
-import net.createmod.catnip.render.SuperByteBuffer;
+import com.simibubi.create.foundation.animation.AnimationTime;
+import net.createmod.catnip.api.math.AngleHelper;
+import net.createmod.catnip.api.math.VecHelper;
+import com.simibubi.create.content.kinetics.base.KineticBlockEntityRenderState;
+import com.simibubi.create.foundation.render.CachedBuffers;
+import com.simibubi.create.foundation.render.SuperBufferSubmit;
+import net.createmod.catnip.api.client.render.SuperByteBuffer;
+import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.LightTexture;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider.Context;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction.Axis;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
-public class ChainConveyorRenderer extends KineticBlockEntityRenderer<ChainConveyorBlockEntity> {
+public class ChainConveyorRenderer
+	extends KineticBlockEntityRenderer<ChainConveyorBlockEntity, ChainConveyorRenderer.State> {
 
-	public static final ResourceLocation CHAIN_LOCATION = ResourceLocation.withDefaultNamespace("textures/block/chain.png");
+	public static final Identifier CHAIN_LOCATION = Identifier.withDefaultNamespace("textures/block/chain.png");
 	public static final int MIP_DISTANCE = 48;
+
+	/** One run of chain between this conveyor and a neighbour. */
+	public record Chain(float yaw, float pitch, Vec3 startOffset, float length, int light1, int light2, boolean far,
+		boolean drawGuard) {
+	}
+
+	/** One package riding the chain, with the sway it had when the frame was extracted. */
+	public record Box(Identifier modelKey, Vec3 offset, float yaw, float zRot, float xRot, boolean flipped,
+		float hookDistance, int light) {
+	}
+
+	/**
+	 * The wheel, the chains it drives, and the packages hanging from them.
+	 *
+	 * Every package's sway is integrated by its own physics data, and each chain samples the light at both
+	 * of its ends, so all of it is settled while the level is readable.
+	 */
+	public static class State extends KineticBlockEntityRenderState {
+		public boolean drawWheel;
+		public float animation;
+		public final java.util.List<Chain> chains = new java.util.ArrayList<>();
+		public final java.util.List<Box> boxes = new java.util.ArrayList<>();
+	}
 
 	public ChainConveyorRenderer(Context context) {
 		super(context);
 	}
 
 	@Override
-	protected void renderSafe(ChainConveyorBlockEntity be, float partialTicks, PoseStack ms, MultiBufferSource buffer,
-		int light, int overlay) {
-		super.renderSafe(be, partialTicks, ms, buffer, light, overlay);
-		BlockPos pos = be.getBlockPos();
-
-		renderChains(be, ms, buffer, light, overlay);
-
-		if (VisualizationManager.supportsVisualization(be.getLevel()))
-			return;
-
-		CachedBuffers.partial(AllPartialModels.CHAIN_CONVEYOR_WHEEL, be.getBlockState())
-			.light(light)
-			.overlay(overlay)
-			.renderInto(ms, buffer.getBuffer(RenderType.cutoutMipped()));
-
-		for (ChainConveyorPackage box : be.loopingPackages)
-			renderBox(be, ms, buffer, overlay, pos, box, partialTicks);
-		for (Entry<BlockPos, List<ChainConveyorPackage>> entry : be.travellingPackages.entrySet())
-			for (ChainConveyorPackage box : entry.getValue())
-				renderBox(be, ms, buffer, overlay, pos, box, partialTicks);
+	public State createRenderState() {
+		return new State();
 	}
 
-	private void renderBox(ChainConveyorBlockEntity be, PoseStack ms, MultiBufferSource buffer, int overlay,
-		BlockPos pos, ChainConveyorPackage box, float partialTicks) {
+	@Override
+	protected void extractSafe(ChainConveyorBlockEntity be, State state, float partialTicks, Vec3 cameraPosition) {
+		super.extractSafe(be, state, partialTicks, cameraPosition);
+
+		state.chains.clear();
+		state.boxes.clear();
+
+		BlockPos pos = be.getBlockPos();
+		extractChains(be, state, cameraPosition);
+
+		state.drawWheel = !VisualizationManager.supportsVisualization(be.getLevel());
+		if (!state.drawWheel)
+			return;
+
+		for (ChainConveyorPackage box : be.loopingPackages)
+			extractBox(be, state, pos, box, partialTicks);
+		for (Entry<BlockPos, List<ChainConveyorPackage>> entry : be.travellingPackages.entrySet())
+			for (ChainConveyorPackage box : entry.getValue())
+				extractBox(be, state, pos, box, partialTicks);
+	}
+
+	private void extractBox(ChainConveyorBlockEntity be, State state, BlockPos pos, ChainConveyorPackage box,
+		float partialTicks) {
+
 		if (box.worldPosition == null)
 			return;
 		if (box.item == null || box.item.isEmpty())
@@ -83,26 +114,21 @@ public class ChainConveyorRenderer extends KineticBlockEntityRenderer<ChainConve
 		Vec3 position = physicsData.prevPos.lerp(physicsData.pos, partialTicks);
 		Vec3 targetPosition = physicsData.prevTargetPos.lerp(physicsData.targetPos, partialTicks);
 		float yaw = AngleHelper.angleLerp(partialTicks, physicsData.prevYaw, physicsData.yaw);
+
 		Vec3 offset =
 			new Vec3(targetPosition.x - pos.getX(), targetPosition.y - pos.getY(), targetPosition.z - pos.getZ());
 
 		BlockPos containingPos = BlockPos.containing(position);
 		Level level = be.getLevel();
-		BlockState blockState = be.getBlockState();
-		int light = LightTexture.pack(level.getBrightness(LightLayer.BLOCK, containingPos),
+		int light = LightCoordsUtil.pack(level.getBrightness(LightLayer.BLOCK, containingPos),
 			level.getBrightness(LightLayer.SKY, containingPos));
 
 		if (physicsData.modelKey == null) {
-			ResourceLocation key = BuiltInRegistries.ITEM.getKey(box.item.getItem());
+			Identifier key = BuiltInRegistries.ITEM.getKey(box.item.getItem());
 			if (key == BuiltInRegistries.ITEM.getDefaultKey())
 				return;
 			physicsData.modelKey = key;
 		}
-
-		SuperByteBuffer rigBuffer =
-			CachedBuffers.partial(AllPartialModels.PACKAGE_RIGGING.get(physicsData.modelKey), blockState);
-		SuperByteBuffer boxBuffer =
-			CachedBuffers.partial(AllPartialModels.PACKAGES.get(physicsData.modelKey), blockState);
 
 		Vec3 dangleDiff = VecHelper.rotate(targetPosition.add(0, 0.5, 0)
 			.subtract(position), -yaw, Axis.Y);
@@ -111,34 +137,20 @@ public class ChainConveyorRenderer extends KineticBlockEntityRenderer<ChainConve
 		zRot = Mth.clamp(zRot, -25, 25);
 		xRot = Mth.clamp(xRot, -25, 25);
 
-		for (SuperByteBuffer buf : new SuperByteBuffer[] { rigBuffer, boxBuffer }) {
-			buf.translate(offset);
-			buf.translate(0, 10 / 16f, 0);
-			buf.rotateYDegrees(yaw);
-
-			buf.rotateZDegrees(zRot);
-			buf.rotateXDegrees(xRot);
-
-			if (physicsData.flipped && buf == rigBuffer)
-				buf.rotateYDegrees(180);
-
-			buf.uncenter();
-			buf.translate(0, -PackageItem.getHookDistance(box.item) + 7 / 16f, 0);
-
-			buf.light(light)
-				.overlay(overlay)
-				.renderInto(ms, buffer.getBuffer(RenderType.cutoutMipped()));
-		}
+		state.boxes.add(new Box(physicsData.modelKey, offset, yaw, zRot, xRot, physicsData.flipped,
+			PackageItem.getHookDistance(box.item), light));
 	}
 
-	private void renderChains(ChainConveyorBlockEntity be, PoseStack ms, MultiBufferSource buffer, int light,
-		int overlay) {
-		float time = AnimationTickHolder.getRenderTime(be.getLevel()) / (360f / Math.abs(be.getSpeed()));
+	private void extractChains(ChainConveyorBlockEntity be, State state, Vec3 cameraPosition) {
+		float time = AnimationTime.getRenderTime(be.getLevel()) / (360f / Math.abs(be.getSpeed()));
 		time %= 1;
 		if (time < 0)
 			time += 1;
+		state.animation = time - 0.5f;
 
-		float animation = time - 0.5f;
+		boolean drawGuard = !VisualizationManager.supportsVisualization(be.getLevel());
+		Level level = be.getLevel();
+		BlockPos tilePos = be.getBlockPos();
 
 		for (BlockPos blockPos : be.connections) {
 			ConnectionStats stats = be.connectionStats.get(blockPos);
@@ -151,51 +163,92 @@ public class ChainConveyorRenderer extends KineticBlockEntityRenderer<ChainConve
 			double pitch = (float) Mth.RAD_TO_DEG * Mth.atan2(diff.y, diff.multiply(1, 0, 1)
 				.length());
 
-			Level level = be.getLevel();
-			BlockPos tilePos = be.getBlockPos();
 			Vec3 startOffset = stats.start()
 				.subtract(Vec3.atCenterOf(tilePos));
 
-			if (!VisualizationManager.supportsVisualization(be.getLevel())) {
-				SuperByteBuffer guard =
-					CachedBuffers.partial(AllPartialModels.CHAIN_CONVEYOR_GUARD, be.getBlockState());
-				guard.center();
-				guard.rotateYDegrees((float) yaw);
-
-				guard.uncenter();
-				guard.light(light)
-					.overlay(overlay)
-					.renderInto(ms, buffer.getBuffer(RenderType.cutoutMipped()));
-			}
-
-			ms.pushPose();
-			var chain = TransformStack.of(ms);
-			chain.center();
-			chain.translate(startOffset);
-			chain.rotateYDegrees((float) yaw);
-			chain.rotateXDegrees(90 - (float) pitch);
-			chain.rotateYDegrees(45);
-			chain.translate(0, 8 / 16f, 0);
-			chain.uncenter();
-
-			int light1 = LightTexture.pack(level.getBrightness(LightLayer.BLOCK, tilePos),
+			int light1 = LightCoordsUtil.pack(level.getBrightness(LightLayer.BLOCK, tilePos),
 				level.getBrightness(LightLayer.SKY, tilePos));
-			int light2 = LightTexture.pack(level.getBrightness(LightLayer.BLOCK, tilePos.offset(blockPos)),
+			int light2 = LightCoordsUtil.pack(level.getBrightness(LightLayer.BLOCK, tilePos.offset(blockPos)),
 				level.getBrightness(LightLayer.SKY, tilePos.offset(blockPos)));
 
-			boolean far = Minecraft.getInstance().level == be.getLevel() && !Minecraft.getInstance()
-				.getBlockEntityRenderDispatcher().camera.getPosition()
-					.closerThan(Vec3.atCenterOf(tilePos)
-						.add(blockPos.getX() / 2f, blockPos.getY() / 2f, blockPos.getZ() / 2f), MIP_DISTANCE);
+			// Far chains drop to a single mip-friendly strip. The camera position is a frame input now, so
+			// the test reads it rather than the dispatcher.
+			boolean far = Minecraft.getInstance().level == level && !cameraPosition.closerThan(Vec3.atCenterOf(tilePos)
+				.add(blockPos.getX() / 2f, blockPos.getY() / 2f, blockPos.getZ() / 2f), MIP_DISTANCE);
 
-			renderChain(ms, buffer, animation, stats.chainLength(), light1, light2, far);
-
-			ms.popPose();
+			state.chains.add(new Chain((float) yaw, (float) pitch, startOffset, stats.chainLength(), light1, light2,
+				far, drawGuard));
 		}
 	}
 
-	public static void renderChain(PoseStack ms, MultiBufferSource buffer, float animation, float length, int light1,
-		int light2, boolean far) {
+	@Override
+	protected void submitSafe(State state, PoseStack ms, SubmitNodeCollector collector, CameraRenderState camera) {
+		super.submitSafe(state, ms, collector, camera);
+
+		for (Chain chain : state.chains) {
+			if (chain.drawGuard()) {
+				SuperByteBuffer guard =
+					CachedBuffers.partial(AllPartialModels.CHAIN_CONVEYOR_GUARD, state.blockState);
+				guard.center();
+				guard.rotateYDegrees(chain.yaw());
+				guard.uncenter();
+				guard.light(state.lightCoords);
+				SuperBufferSubmit.submit(collector, ms,
+					net.minecraft.client.renderer.rendertype.RenderTypes.cutoutMovingBlock(), guard);
+			}
+
+			ms.pushPose();
+			var chainStack = TransformStack.of(ms);
+			chainStack.center();
+			chainStack.translate(chain.startOffset());
+			chainStack.rotateYDegrees(chain.yaw());
+			chainStack.rotateXDegrees(90 - chain.pitch());
+			chainStack.rotateYDegrees(45);
+			chainStack.translate(0, 8 / 16f, 0);
+			chainStack.uncenter();
+			submitChain(ms, collector, state.animation, chain.length(), chain.light1(), chain.light2(), chain.far());
+			ms.popPose();
+		}
+
+		if (!state.drawWheel)
+			return;
+
+		SuperBufferSubmit.submit(collector, ms,
+			net.minecraft.client.renderer.rendertype.RenderTypes.cutoutMovingBlock(),
+			CachedBuffers.partial(AllPartialModels.CHAIN_CONVEYOR_WHEEL, state.blockState)
+				.light(state.lightCoords));
+
+		for (Box box : state.boxes)
+			submitBox(state, box, ms, collector);
+	}
+
+	private static void submitBox(State state, Box box, PoseStack ms, SubmitNodeCollector collector) {
+		// The rigging and the parcel are two independent draws, so each cuts its own buffer.
+		for (boolean rig : new boolean[] { true, false }) {
+			SuperByteBuffer buf = CachedBuffers.partial(
+				rig ? AllPartialModels.PACKAGE_RIGGING.get(box.modelKey())
+					: AllPartialModels.PACKAGES.get(box.modelKey()),
+				state.blockState);
+
+			buf.translate(box.offset());
+			buf.translate(0, 10 / 16f, 0);
+			buf.rotateYDegrees(box.yaw());
+			buf.rotateZDegrees(box.zRot());
+			buf.rotateXDegrees(box.xRot());
+			if (box.flipped() && rig)
+				buf.rotateYDegrees(180);
+			buf.uncenter();
+			buf.translate(0, -box.hookDistance() + 7 / 16f, 0);
+			buf.light(box.light());
+
+			SuperBufferSubmit.submit(collector, ms,
+				net.minecraft.client.renderer.rendertype.RenderTypes.cutoutMovingBlock(), buf);
+		}
+	}
+
+	/** The chain strip is hand-built geometry, so it goes through the custom-geometry bridge. */
+	public static void submitChain(PoseStack ms, SubmitNodeCollector collector, float animation, float length,
+		int light1, int light2, boolean far) {
 		float radius = far ? 1f / 16f : 1.5f / 16f;
 		float minV = far ? 0 : animation;
 		float maxV = far ? 1 / 16f : length + minV;
@@ -205,9 +258,13 @@ public class ChainConveyorRenderer extends KineticBlockEntityRenderer<ChainConve
 		ms.pushPose();
 		ms.translate(0.5D, 0.0D, 0.5D);
 
-		VertexConsumer vc = buffer.getBuffer(RenderTypes.chain(CHAIN_LOCATION));
-		renderPart(ms, vc, length, 0.0F, radius, radius, 0.0F, -radius, 0.0F, 0.0F, -radius, minU, maxU, minV, maxV,
-			light1, light2, far);
+		collector.submitCustomGeometry(ms, RenderTypes.chain(CHAIN_LOCATION), (pose, vc) -> {
+			PoseStack snapshot = new PoseStack();
+			snapshot.last()
+				.set(pose);
+			renderPart(snapshot, vc, length, 0.0F, radius, radius, 0.0F, -radius, 0.0F, 0.0F, -radius, minU, maxU,
+				minV, maxV, light1, light2, far);
+		});
 
 		ms.popPose();
 	}
@@ -253,19 +310,24 @@ public class ChainConveyorRenderer extends KineticBlockEntityRenderer<ChainConve
 		return 256;
 	}
 
+	/**
+	 * Case A: the old override already answered a constant.
+	 *
+	 * The chains run all the way to the neighbouring conveyor, far past this block.
+	 */
 	@Override
-	public boolean shouldRenderOffScreen(ChainConveyorBlockEntity be) {
+	public boolean shouldRenderOffScreen() {
 		return true;
 	}
 
 	@Override
-	protected SuperByteBuffer getRotatedModel(ChainConveyorBlockEntity be, BlockState state) {
-		return CachedBuffers.partial(AllPartialModels.CHAIN_CONVEYOR_SHAFT, state);
+	protected SuperByteBuffer getRotatedModel(State state) {
+		return CachedBuffers.partial(AllPartialModels.CHAIN_CONVEYOR_SHAFT, state.renderedBlockState);
 	}
 
 	@Override
 	protected RenderType getRenderType(ChainConveyorBlockEntity be, BlockState state) {
-		return RenderType.cutoutMipped();
+		return net.minecraft.client.renderer.rendertype.RenderTypes.cutoutMovingBlock();
 	}
 
 }

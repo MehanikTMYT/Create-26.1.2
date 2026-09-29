@@ -27,13 +27,13 @@ import com.simibubi.create.content.trains.graph.TrackGraph;
 import com.simibubi.create.content.trains.graph.TrackNodeLocation;
 import com.simibubi.create.foundation.advancement.AllAdvancements;
 
-import net.createmod.catnip.codecs.stream.CatnipStreamCodecBuilders;
-import net.createmod.catnip.data.Couple;
-import net.createmod.catnip.data.Iterate;
-import net.createmod.catnip.data.Pair;
-import net.createmod.catnip.math.VecHelper;
-import net.createmod.catnip.nbt.NBTHelper;
-import net.createmod.catnip.platform.CatnipServices;
+import net.createmod.catnip.api.data.codec.stream.CatnipStreamCodecBuilders;
+import net.createmod.catnip.api.data.Couple;
+import net.createmod.catnip.api.data.Iterate;
+import net.createmod.catnip.api.data.Pair;
+import net.createmod.catnip.api.math.VecHelper;
+import net.createmod.catnip.api.nbt.NBTHelper;
+import net.createmod.catnip.api.platform.CatnipServices;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -515,25 +515,25 @@ public class Carriage {
 	}
 
 	public static Carriage read(CompoundTag tag, HolderLookup.Provider registries, TrackGraph graph, DimensionPalette dimensions) {
-		CarriageBogey bogey1 = CarriageBogey.read(tag.getCompound("FirstBogey"), graph, dimensions);
+		CarriageBogey bogey1 = CarriageBogey.read(tag.getCompoundOrEmpty("FirstBogey"), graph, dimensions);
 		CarriageBogey bogey2 =
-			tag.contains("SecondBogey") ? CarriageBogey.read(tag.getCompound("SecondBogey"), graph, dimensions) : null;
+			tag.contains("SecondBogey") ? CarriageBogey.read(tag.getCompoundOrEmpty("SecondBogey"), graph, dimensions) : null;
 
-		Carriage carriage = new Carriage(bogey1, bogey2, tag.getInt("Spacing"));
+		Carriage carriage = new Carriage(bogey1, bogey2, tag.getIntOr("Spacing", 0));
 
-		carriage.stalled = tag.getBoolean("Stalled");
+		carriage.stalled = tag.getBooleanOr("Stalled", false);
 		carriage.presentConductors = Couple.create(tag.getBoolean("FrontConductor"), tag.getBoolean("BackConductor"));
 		carriage.serialisedEntity = tag.getCompound("Entity")
 			.copy();
 
-		NBTHelper.iterateCompoundList(tag.getList("EntityPositioning", Tag.TAG_COMPOUND),
-			c -> carriage.getDimensional(dimensions.decode(c.getInt("Dim")))
+		NBTHelper.iterateCompoundList(tag.getListOrEmpty("EntityPositioning"),
+			c -> carriage.getDimensional(dimensions.decode(c.getIntOr("Dim", 0)))
 				.read(c, registries));
 
-		CompoundTag passengersTag = tag.getCompound("Passengers");
-		passengersTag.getAllKeys()
+		CompoundTag passengersTag = tag.getCompoundOrEmpty("Passengers");
+		passengersTag.keySet()
 			.forEach(key -> carriage.serialisedPassengers.put(Integer.valueOf(key.substring(4)),
-				passengersTag.getCompound(key)));
+				passengersTag.getCompoundOrEmpty(key)));
 
 		return carriage;
 	}
@@ -660,17 +660,17 @@ public class Carriage {
 		}
 
 		public void read(CompoundTag tag, HolderLookup.Provider registries) {
-			cutoff = tag.getFloat("Cutoff");
-			discardTicks = tag.getInt("DiscardTicks");
+			cutoff = tag.getFloatOr("Cutoff", 0.0F);
+			discardTicks = tag.getIntOr("DiscardTicks", 0);
 			storage.read(tag, registries, false, null);
 			if (tag.contains("Pivot"))
-				pivot = TrackNodeLocation.read(tag.getCompound("Pivot"), null);
+				pivot = TrackNodeLocation.read(tag.getCompoundOrEmpty("Pivot"), null);
 			if (positionAnchor != null)
 				return;
 			if (tag.contains("PositionAnchor"))
-				positionAnchor = VecHelper.readNBT(tag.getList("PositionAnchor", Tag.TAG_DOUBLE));
+				positionAnchor = VecHelper.readNBT(tag.getListOrEmpty("PositionAnchor"));
 			if (tag.contains("RotationAnchors"))
-				rotationAnchors = Couple.deserializeEach(tag.getList("RotationAnchors", Tag.TAG_COMPOUND),
+				rotationAnchors = Couple.deserializeEach(tag.getListOrEmpty("RotationAnchors"),
 					VecHelper::readNBTCompound);
 		}
 
@@ -726,7 +726,7 @@ public class Carriage {
 				if (tag.contains("PlayerPassenger")) {
 					passenger = sLevel.getServer()
 						.getPlayerList()
-						.getPlayer(tag.getUUID("PlayerPassenger"));
+						.getPlayer(tag.read("PlayerPassenger", net.minecraft.core.UUIDUtil.CODEC).orElseThrow(() -> new IllegalStateException("missing uuid: " + "PlayerPassenger")));
 
 				} else {
 					passenger = EntityType.loadEntityRecursive(tag, entity.level(), e -> {
@@ -780,7 +780,7 @@ public class Carriage {
 			}
 
 			CompoundTag tag = new CompoundTag();
-			tag.putUUID("PlayerPassenger", sp.getUUID());
+			tag.store("PlayerPassenger", net.minecraft.core.UUIDUtil.CODEC, sp.getUUID());
 			serialisedPassengers.put(seat, tag);
 			sp.stopRiding();
 			sp.getPersistentData()

@@ -4,44 +4,68 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.simibubi.create.AllBlocks;
 import com.simibubi.create.AllPartialModels;
 import com.simibubi.create.content.kinetics.base.KineticBlockEntityRenderer;
+import com.simibubi.create.content.kinetics.base.KineticBlockEntityRenderState;
+import com.simibubi.create.foundation.animation.AnimationTime;
+import com.simibubi.create.foundation.render.CachedBuffers;
+import com.simibubi.create.foundation.render.SuperBufferSubmit;
 
 import dev.engine_room.flywheel.lib.model.baked.PartialModel;
-import net.createmod.catnip.animation.AnimationTickHolder;
-import net.createmod.catnip.math.AngleHelper;
-import net.createmod.catnip.render.CachedBuffers;
-import net.createmod.catnip.render.SuperByteBuffer;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
+import net.createmod.catnip.api.client.render.SuperByteBuffer;
+import net.createmod.catnip.api.math.AngleHelper;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
 
-public class BacktankRenderer extends KineticBlockEntityRenderer<BacktankBlockEntity> {
+public class BacktankRenderer extends KineticBlockEntityRenderer<BacktankBlockEntity, BacktankRenderer.State> {
+
+	/** The little cogs on the back of the tank turn at a quarter of the network's speed. */
+	public static class State extends KineticBlockEntityRenderState {
+		public float cogAngle;
+	}
+
 	public BacktankRenderer(BlockEntityRendererProvider.Context context) {
 		super(context);
 	}
 
 	@Override
-	protected void renderSafe(BacktankBlockEntity be, float partialTicks, PoseStack ms, MultiBufferSource buffer,
-		int light, int overlay) {
-		super.renderSafe(be, partialTicks, ms, buffer, light, overlay);
+	public State createRenderState() {
+		return new State();
+	}
 
-		BlockState blockState = be.getBlockState();
+	@Override
+	protected void extractSafe(BacktankBlockEntity be, State state, float partialTicks, Vec3 cameraPosition) {
+		super.extractSafe(be, state, partialTicks, cameraPosition);
+		if (state.visualized)
+			return;
+
+		state.cogAngle = AngleHelper.rad(be.getSpeed() / 4f * AnimationTime.getRenderTime(be.getLevel()) % 360);
+	}
+
+	@Override
+	protected void submitSafe(State state, PoseStack ms, SubmitNodeCollector collector, CameraRenderState camera) {
+		super.submitSafe(state, ms, collector, camera);
+		if (state.visualized)
+			return;
+
+		BlockState blockState = state.blockState;
 		SuperByteBuffer cogs = CachedBuffers.partial(getCogsModel(blockState), blockState);
 		cogs.center()
 			.rotateYDegrees(180 + AngleHelper.horizontalAngle(blockState.getValue(BacktankBlock.HORIZONTAL_FACING)))
 			.uncenter()
 			.translate(0, 6.5f / 16, 11f / 16)
-			.rotate(AngleHelper.rad(be.getSpeed() / 4f * AnimationTickHolder.getRenderTime(be.getLevel()) % 360),
-				Direction.EAST)
+			.rotate(state.cogAngle, Direction.EAST)
 			.translate(0, -6.5f / 16, -11f / 16);
-		cogs.light(light)
-			.renderInto(ms, buffer.getBuffer(RenderType.solid()));
+		cogs.light(state.lightCoords);
+		SuperBufferSubmit.submit(collector, ms, RenderTypes.solidMovingBlock(), cogs);
 	}
 
 	@Override
-	protected SuperByteBuffer getRotatedModel(BacktankBlockEntity be, BlockState state) {
-		return CachedBuffers.partial(getShaftModel(state), state);
+	protected SuperByteBuffer getRotatedModel(State state) {
+		return CachedBuffers.partial(getShaftModel(state.renderedBlockState), state.renderedBlockState);
 	}
 
 	public static PartialModel getCogsModel(BlockState state) {

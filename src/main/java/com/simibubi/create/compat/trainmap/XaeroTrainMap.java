@@ -11,7 +11,7 @@ import com.simibubi.create.foundation.utility.CreateLang;
 import com.simibubi.create.infrastructure.config.AllConfigs;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.renderer.Rect2i;
 import net.minecraft.network.chat.FormattedText;
@@ -22,6 +22,7 @@ import xaero.lib.client.gui.ScreenBase;
 import xaero.map.gui.GuiMap;
 
 import net.neoforged.neoforge.client.event.InputEvent;
+import org.joml.Matrix3x2fStack;
 
 public class XaeroTrainMap {
 	private static boolean requesting;
@@ -63,7 +64,7 @@ public class XaeroTrainMap {
 	}
 
 	// Called by XaeroFullscreenMapMixin, guarded by try-catch
-	public static void onRender(GuiGraphics graphics, GuiMap screen, int mX, int mY, float pt) {
+	public static void onRender(GuiGraphicsExtractor graphics, GuiMap screen, int mX, int mY, float pt) {
 		double x = ((XaeroFullscreenMapAccessor) screen).create$getCameraX();
 		double z = ((XaeroFullscreenMapAccessor) screen).create$getCameraZ();
 		double mapScale = ((XaeroFullscreenMapAccessor) screen).create$getScale();
@@ -81,12 +82,12 @@ public class XaeroTrainMap {
 		double interfaceScale = (double) window.getWidth() / window.getScreenWidth();
 		double scale = mapScale / guiScale / interfaceScale;
 
-		PoseStack pose = graphics.pose();
-		pose.pushPose();
+		Matrix3x2fStack pose = graphics.pose();
+		pose.pushMatrix();
 
-		pose.translate(screen.width / 2.0f, screen.height / 2.0f, 0);
-		pose.scale((float) scale, (float) scale, 1);
-		pose.translate(-x, -z, 0);
+		pose.translate(screen.width / 2.0f, screen.height / 2.0f);
+		pose.scale((float) scale, (float) scale);
+		pose.translate(-x, -z);
 
 		float mouseX = mX - screen.width / 2.0f;
 		float mouseY = mY - screen.height / 2.0f;
@@ -102,13 +103,13 @@ public class XaeroTrainMap {
 		List<FormattedText> tooltip =
 			TrainMapManager.renderAndPick(graphics, Mth.floor(mouseX), Mth.floor(mouseY), false, bounds);
 
-		pose.popPose();
+		pose.popMatrix();
 
 		if (!renderToggleWidgetAndTooltip(graphics, screen, mX, mY) && tooltip != null)
 			RemovedGuiUtils.drawHoveringText(graphics, tooltip, mX, mY, screen.width, screen.height, 256, mc.font);
 	}
 
-	private static boolean renderToggleWidgetAndTooltip(GuiGraphics graphics, GuiMap screen, int mouseX,
+	private static boolean renderToggleWidgetAndTooltip(GuiGraphicsExtractor graphics, GuiMap screen, int mouseX,
 														int mouseY) {
 		TrainMapManager.renderToggleWidget(graphics, 3, 30);
 		if (!TrainMapManager.isToggleWidgetHovered(mouseX, mouseY, 3, 30))

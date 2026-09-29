@@ -59,14 +59,14 @@ import com.tterrag.registrate.util.DataIngredient;
 import com.tterrag.registrate.util.nullness.NonNullSupplier;
 import com.tterrag.registrate.util.nullness.NonNullUnaryOperator;
 
-import net.createmod.catnip.registry.RegisteredObjectsHelper;
-import net.minecraft.client.renderer.RenderType;
+import net.createmod.catnip.api.registry.RegisteredObjectsHelper;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.core.Direction.Axis;
 import net.minecraft.core.Direction.AxisDirection;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.recipes.RecipeCategory;
 import net.minecraft.data.recipes.ShapelessRecipeBuilder;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagKey;
@@ -90,8 +90,8 @@ import net.minecraft.world.level.storage.loot.predicates.ExplosionCondition;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
 
-import net.neoforged.neoforge.client.model.generators.ConfiguredModel;
-import net.neoforged.neoforge.client.model.generators.ModelFile;
+import com.tterrag.registrate.providers.generators.ConfiguredModel;
+import com.tterrag.registrate.providers.generators.ModelFile;
 import net.neoforged.neoforge.common.Tags;
 
 @SuppressWarnings("removal") // addLayer is staying... for now
@@ -129,9 +129,6 @@ public class BuilderTransformers {
 			.properties(p -> p.noOcclusion()
 				.mapColor(MapColor.NONE)
 				.isValidSpawn((state, level, pos, type) -> false))
-			.addLayer(() -> RenderType::solid)
-			.addLayer(() -> RenderType::cutout)
-			.addLayer(() -> RenderType::cutoutMipped)
 			.addLayer(() -> RenderType::translucent)
 			.color(() -> CopycatBlock::wrappedColor)
 			.transform(TagGen.axeOrPickaxe());
@@ -165,7 +162,6 @@ public class BuilderTransformers {
 				ModelFile top = AssetLookup.partialBaseModel(c, p, "top");
 				p.doorBlock(c.get(), bottom, bottom, bottom, bottom, top, top, top, top);
 			})
-			.addLayer(() -> RenderType::cutoutMipped)
 			.transform(pickaxeOnly())
 			.onRegister(interactionBehaviour(new DoorMovingInteraction()))
 			.onRegister(movementBehaviour(new SlidingDoorMovementBehaviour()))
@@ -197,7 +193,7 @@ public class BuilderTransformers {
 		String blockFolder = large ? "encased_large_cogwheel" : "encased_cogwheel";
 		String wood = casing.equals("brass") ? "dark_oak" : "spruce";
 		String gearbox = casing.equals("brass") ? "brass_gearbox" : "gearbox";
-		return encasedBase(b, drop).addLayer(() -> RenderType::cutoutMipped)
+		return encasedBase(b, drop)
 			.onRegister(CreateRegistrate.casingConnectivity((block, cc) -> cc.make(block, casingShift.get(),
 				(s, f) -> f.getAxis() == s.getValue(EncasedCogwheelBlock.AXIS)
 					&& !s.getValue(f.getAxisDirection() == AxisDirection.POSITIVE ? EncasedCogwheelBlock.TOP_SHAFT
@@ -211,14 +207,14 @@ public class BuilderTransformers {
 					.texture("casing", Create.asResource("block/" + casing + "_casing"))
 					.texture("particle", Create.asResource("block/" + casing + "_casing"))
 					.texture("4", Create.asResource("block/" + gearbox))
-					.texture("1", ResourceLocation.withDefaultNamespace("block/stripped_" + wood + "_log_top"))
+					.texture("1", Identifier.withDefaultNamespace("block/stripped_" + wood + "_log_top"))
 					.texture("side", Create.asResource("block/" + casing + encasedSuffix));
 			}, false))
 			.item()
 			.model((c, p) -> p.withExistingParent(c.getName(), p.modLoc("block/" + blockFolder + "/item"))
 				.texture("casing", Create.asResource("block/" + casing + "_casing"))
 				.texture("particle", Create.asResource("block/" + casing + "_casing"))
-				.texture("1", ResourceLocation.withDefaultNamespace("block/stripped_" + wood + "_log_top"))
+				.texture("1", Identifier.withDefaultNamespace("block/stripped_" + wood + "_log_top"))
 				.texture("side", Create.asResource("block/" + casing + encasedSuffix)))
 			.build();
 	}
@@ -235,7 +231,6 @@ public class BuilderTransformers {
 		return b -> b.initialProperties(SharedProperties::wooden)
 			.blockstate((c, p) -> p.horizontalBlock(c.get(), p.models()
 				.getExistingFile(p.modLoc("block/cuckoo_clock/block"))))
-			.addLayer(() -> RenderType::cutoutMipped)
 			.transform(CStress.setImpact(1))
 			.item()
 			.transform(ModelGen.customItemModel("cuckoo_clock", "item"));
@@ -245,7 +240,6 @@ public class BuilderTransformers {
 																					   Supplier<DataIngredient> ingredient, MapColor color) {
 		return b -> b.initialProperties(() -> Blocks.LADDER)
 			.properties(p -> p.mapColor(color))
-			.addLayer(() -> RenderType::cutout)
 			.blockstate((c, p) -> p.horizontalBlock(c.get(), p.models()
 				.withExistingParent(c.getName(), p.modLoc("block/ladder"))
 				.texture("0", p.modLoc("block/ladder_" + name + "_hoop"))
@@ -266,7 +260,6 @@ public class BuilderTransformers {
 		return b -> b.initialProperties(() -> Blocks.SCAFFOLDING)
 			.properties(p -> p.sound(SoundType.COPPER)
 				.mapColor(color))
-			.addLayer(() -> RenderType::cutout)
 			.blockstate((c, p) -> p.getVariantBuilder(c.get())
 				.forAllStatesExcept(s -> {
 					String suffix = s.getValue(MetalScaffoldingBlock.BOTTOM) ? "_horizontal" : "";
@@ -339,11 +332,10 @@ public class BuilderTransformers {
 	}
 
 	public static <B extends BeltTunnelBlock> NonNullUnaryOperator<BlockBuilder<B, CreateRegistrate>> beltTunnel(
-		String type, ResourceLocation particleTexture) {
+		String type, Identifier particleTexture) {
 		String prefix = "block/tunnel/" + type + "_tunnel";
 		String funnel_prefix = "block/funnel/" + type + "_funnel";
 		return b -> b.initialProperties(SharedProperties::stone)
-			.addLayer(() -> RenderType::cutoutMipped)
 			.properties(BlockBehaviour.Properties::noOcclusion)
 			.transform(pickaxeOnly())
 			.blockstate((c, p) -> p.getVariantBuilder(c.get())
@@ -380,7 +372,6 @@ public class BuilderTransformers {
 		return b -> b.initialProperties(SharedProperties::stone)
 			.properties(p -> p.noOcclusion())
 			.blockstate(new MechanicalPistonGenerator(type)::generate)
-			.addLayer(() -> RenderType::cutoutMipped)
 			.transform(CStress.setImpact(4.0))
 			.item()
 			.transform(ModelGen.customItemModel("mechanical_piston", type.getSerializedName(), "item"));
@@ -388,11 +379,11 @@ public class BuilderTransformers {
 
 	public static <B extends Block, P> NonNullUnaryOperator<BlockBuilder<B, P>> bearing(String prefix,
 																						String backTexture) {
-		ResourceLocation baseBlockModelLocation = Create.asResource("block/bearing/block");
-		ResourceLocation baseItemModelLocation = Create.asResource("block/bearing/item");
-		ResourceLocation topTextureLocation = Create.asResource("block/bearing_top");
-		ResourceLocation sideTextureLocation = Create.asResource("block/" + prefix + "_bearing_side");
-		ResourceLocation backTextureLocation = Create.asResource("block/" + backTexture);
+		Identifier baseBlockModelLocation = Create.asResource("block/bearing/block");
+		Identifier baseItemModelLocation = Create.asResource("block/bearing/item");
+		Identifier topTextureLocation = Create.asResource("block/bearing_top");
+		Identifier sideTextureLocation = Create.asResource("block/" + prefix + "_bearing_side");
+		Identifier backTextureLocation = Create.asResource("block/" + backTexture);
 		return b -> b.initialProperties(SharedProperties::stone)
 			.properties(p -> p.noOcclusion())
 			.blockstate((c, p) -> p.directionalBlock(c.get(), p.models()
@@ -414,9 +405,9 @@ public class BuilderTransformers {
 				String[] variants = {"single", "top", "bottom", "left", "right"};
 				Map<String, ModelFile> models = new HashMap<>();
 
-				ResourceLocation crate = p.modLoc("block/crate_" + type);
-				ResourceLocation side = p.modLoc("block/crate_" + type + "_side");
-				ResourceLocation casing = p.modLoc("block/" + type + "_casing");
+				Identifier crate = p.modLoc("block/crate_" + type);
+				Identifier side = p.modLoc("block/crate_" + type + "_side");
+				Identifier casing = p.modLoc("block/" + type + "_casing");
 
 				for (String variant : variants)
 					models.put(variant, p.models()
@@ -441,7 +432,6 @@ public class BuilderTransformers {
 	public static <B extends Block, P> NonNullUnaryOperator<BlockBuilder<B, P>> backtank(Supplier<ItemLike> drop) {
 		return b -> b.blockstate((c, p) -> p.horizontalBlock(c.getEntry(), AssetLookup.partialBaseModel(c, p)))
 			.transform(pickaxeOnly())
-			.addLayer(() -> RenderType::cutoutMipped)
 			.transform(CStress.setImpact(4.0))
 			.loot((lt, block) -> {
 				Builder builder = LootTable.lootTable();
@@ -460,7 +450,6 @@ public class BuilderTransformers {
 			.properties(p -> p.noOcclusion()
 				.sound(SoundType.ANVIL))
 			.transform(pickaxeOnly())
-			.addLayer(() -> RenderType::cutoutMipped)
 			.tag(AllBlockTags.BRITTLE.tag)
 			.blockstate((c, p) -> p.horizontalBlock(c.getEntry(), state -> {
 				String variant = state.getValue(BlockStateProperties.BELL_ATTACHMENT)
@@ -502,7 +491,6 @@ public class BuilderTransformers {
 			TagKey<Block> soundTag = dyed ? BlockTags.COMBINATION_STEP_SOUND_BLOCKS : BlockTags.INSIDE_STEP_SOUND_BLOCKS;
 
 			ItemBuilder<TableClothBlockItem, BlockBuilder<B, P>> item = b.initialProperties(initialProps)
-				.addLayer(() -> RenderType::cutoutMipped)
 				.blockstate((c, p) -> p.simpleBlock(c.get(), p.models()
 					.withExistingParent(name + "_table_cloth", p.modLoc("block/table_cloth/block"))
 					.texture("0", p.modLoc("block/table_cloth/" + name))))
@@ -532,7 +520,6 @@ public class BuilderTransformers {
 			.properties(p -> p.mapColor(MapColor.TERRACOTTA_BLUE)
 				.sound(SoundType.NETHERITE_BLOCK))
 			.transform(pickaxeOnly())
-			.addLayer(() -> RenderType::cutoutMipped)
 			.blockstate(new PackagerGenerator()::generate)
 			.item()
 			.model(AssetLookup::customItemModel)

@@ -1,149 +1,157 @@
 package com.simibubi.create.content.trains.display;
 
+import java.util.ArrayList;
 import java.util.List;
 
-import net.createmod.catnip.animation.AnimationTickHolder;
-import org.joml.Matrix4f;
-
-import com.mojang.blaze3d.font.GlyphInfo;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.PoseStack.Pose;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.simibubi.create.AllPartialModels;
+import com.simibubi.create.content.kinetics.base.KineticBlockEntityRenderState;
 import com.simibubi.create.content.kinetics.base.KineticBlockEntityRenderer;
+import com.simibubi.create.foundation.animation.AnimationTime;
+import com.simibubi.create.foundation.render.CachedBuffers;
 
 import dev.engine_room.flywheel.lib.transform.TransformStack;
-import net.createmod.catnip.render.CachedBuffers;
-import net.createmod.catnip.render.SuperByteBuffer;
-import net.createmod.catnip.math.AngleHelper;
+import net.createmod.catnip.api.client.render.SuperByteBuffer;
+import net.createmod.catnip.api.math.AngleHelper;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.font.FontSet;
+import net.minecraft.client.gui.GlyphSource;
+import net.minecraft.client.gui.font.TextRenderable;
 import net.minecraft.client.gui.font.glyphs.BakedGlyph;
-import net.minecraft.client.gui.font.glyphs.EmptyGlyph;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.MultiBufferSource.BufferSource;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
-import net.minecraft.core.Vec3i;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
+import net.minecraft.core.Direction;
+import net.minecraft.network.chat.FontDescription;
 import net.minecraft.network.chat.Style;
-import net.minecraft.network.chat.TextColor;
+import net.minecraft.util.ARGB;
 import net.minecraft.util.FormattedCharSink;
 import net.minecraft.util.StringDecomposer;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.phys.AABB;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
+import net.minecraft.world.phys.Vec3;
 
-public class FlapDisplayRenderer extends KineticBlockEntityRenderer<FlapDisplayBlockEntity> {
+/**
+ * Flap displays are not static text: every character can independently be mid-spin, substituting a
+ * different glyph each frame while it settles (font used both for final world-space drawing and for
+ * glyph-layout that drives the animation itself). That substitution logic reads
+ * {@link AnimationTime} and the block entity's live layout ({@code FlapDisplaySection}), so it runs
+ * in {@link #extractSafe}; everything it produces is values (codepoints, positions, colours), never a
+ * retained {@code BakedGlyph} or {@code FontSet} - those are looked up fresh in {@link #submitSafe},
+ * the same lifecycle vanilla's own {@code Font} uses every frame for the same objects.
+ */
+public class FlapDisplayRenderer extends KineticBlockEntityRenderer<FlapDisplayBlockEntity, FlapDisplayRenderer.State> {
 
 	public FlapDisplayRenderer(BlockEntityRendererProvider.Context context) {
 		super(context);
 	}
 
 	@Override
-	protected void renderSafe(FlapDisplayBlockEntity be, float partialTicks, PoseStack ms, MultiBufferSource buffer,
-		int light, int overlay) {
-		super.renderSafe(be, partialTicks, ms, buffer, light, overlay);
+	public State createRenderState() {
+		return new State();
+	}
 
-		Font fontRenderer = Minecraft.getInstance().font;
-		FontSet fontSet = fontRenderer.getFontSet(Style.DEFAULT_FONT);
+	/** One resolved character: which codepoint, where (line-local x, y is fixed per line), and colour. */
+	record GlyphDraw(int codepoint, float x, int color) {}
 
-		float scale = 1 / 32f;
+	record LineDraw(List<GlyphDraw> glyphs) {}
 
+	public static class State extends KineticBlockEntityRenderState {
+		boolean isController;
+		Direction facing = Direction.NORTH;
+		List<LineDraw> lines = List.of();
+	}
+
+	@Override
+	protected void extractSafe(FlapDisplayBlockEntity be, State state, float partialTicks, Vec3 cameraPosition) {
+		super.extractSafe(be, state, partialTicks, cameraPosition);
+
+		state.isController = be.isController;
 		if (!be.isController)
 			return;
 
+		state.facing = be.getBlockState()
+			.getValue(FlapDisplayBlock.HORIZONTAL_FACING);
+
 		List<FlapDisplayLayout> lines = be.getLines();
-
-		ms.pushPose();
-		TransformStack.of(ms)
-			.center()
-			.rotateYDegrees(AngleHelper.horizontalAngle(be.getBlockState()
-				.getValue(FlapDisplayBlock.HORIZONTAL_FACING)))
-			.uncenter()
-			.translate(0, 0, -3 / 16f);
-
-		ms.translate(0, 1, 1);
-		ms.scale(scale, scale, scale);
-		ms.scale(1, -1, 1);
-		ms.translate(0, 0, 1 / 2f);
-
+		List<LineDraw> lineDraws = new ArrayList<>(lines.size());
 		for (int j = 0; j < lines.size(); j++) {
-			List<FlapDisplaySection> line = lines.get(j)
+			List<FlapDisplaySection> sections = lines.get(j)
 				.getSections();
 			int color = be.getLineColor(j);
-			ms.pushPose();
-
-			float w = 0;
-			for (FlapDisplaySection section : line)
-				w += section.getSize() + (section.hasGap ? 8 : 1);
-			ms.translate(be.xSize * 16 - w / 2 + 1, 4.5f, 0);
-
-			Pose transform = ms.last();
-			FlapDisplayRenderOutput renderOutput = new FlapDisplayRenderOutput(buffer, color, transform.pose(), light,
-				j, !be.isSpeedRequirementFulfilled(), be.getLevel(), be.isLineGlowing(j));
-
-			for (int i = 0; i < line.size(); i++) {
-				FlapDisplaySection section = line.get(i);
-				renderOutput.nextSection(section);
-				int ticks = AnimationTickHolder.getTicks(be.getLevel());
-				String text = section.renderCharsIndividually() || !section.spinning[0] ? section.text
-					: section.cyclingOptions[((ticks / 3) + i * 13) % section.cyclingOptions.length];
-				StringDecomposer.iterateFormatted(text, Style.EMPTY, renderOutput);
-				ms.translate(section.size + (section.hasGap ? 8 : 1), 0, 0);
-			}
-
-			if (buffer instanceof BufferSource bs) {
-				BakedGlyph texturedglyph = fontSet.whiteGlyph();
-				bs.endBatch(texturedglyph.renderType(Font.DisplayMode.NORMAL));
-			}
-
-			ms.popPose();
-			ms.translate(0, 16, 0);
+			boolean paused = !be.isSpeedRequirementFulfilled();
+			boolean glowing = be.isLineGlowing(j);
+			lineDraws.add(extractLine(be, sections, color, paused, glowing, j));
 		}
-
-		ms.popPose();
+		state.lines = lineDraws;
 	}
 
-	@OnlyIn(Dist.CLIENT)
-	static class FlapDisplayRenderOutput implements FormattedCharSink {
+	/**
+	 * One line's worth of glyphs, in line-local coordinates. Mirrors the section loop's old matrix
+	 * bookkeeping ({@code ms.translate(section.size + gap, 0, 0)} between sections, an {@code x}
+	 * float local to each section in between) as a single running float accumulator instead - both
+	 * were always a pure X-axis shift, so nothing is lost collapsing them into one number per glyph.
+	 */
+	private static LineDraw extractLine(FlapDisplayBlockEntity be, List<FlapDisplaySection> sections, int color,
+		boolean paused, boolean glowing, int lineIndex) {
+		float a = glowing ? .975f : .85f;
+		float r = (color >> 16 & 255) / 255f;
+		float g = (color >> 8 & 255) / 255f;
+		float b = (color & 255) / 255f;
 
-		final MultiBufferSource bufferSource;
+		Level level = be.getLevel();
+		int ticks = paused ? 0 : AnimationTime.getTicks(level);
+		float time = paused ? 0 : AnimationTime.getRenderTime(level);
+
+		List<GlyphDraw> glyphs = new ArrayList<>();
+		float sectionStartX = 0;
+
+		for (int i = 0; i < sections.size(); i++) {
+			FlapDisplaySection section = sections.get(i);
+			String text = section.renderCharsIndividually() || !section.spinning[0] ? section.text
+				: section.cyclingOptions[((ticks / 3) + i * 13) % section.cyclingOptions.length];
+
+			GlyphExtractor extractor =
+				new GlyphExtractor(section, r, g, b, a, ticks, time, paused, lineIndex, sectionStartX, glyphs);
+			StringDecomposer.iterateFormatted(text, Style.EMPTY, extractor);
+			sectionStartX += section.size + (section.hasGap ? 8 : 1);
+		}
+
+		return new LineDraw(glyphs);
+	}
+
+	/**
+	 * Extraction-time equivalent of the old {@code FlapDisplayRenderOutput}: same per-character
+	 * substitution logic (spinning glyphs cycling through {@code cyclingOptions}, the settling
+	 * {@code '_'}/{@code '-'} flaps), but it resolves a codepoint and a position instead of drawing -
+	 * the actual {@code BakedGlyph} lookup happens later, in {@link #submitSafe}.
+	 */
+	private static class GlyphExtractor implements FormattedCharSink {
+		final FlapDisplaySection section;
 		final float r, g, b, a;
-		final Matrix4f pose;
-		final int light;
+		final int ticks;
+		final float time;
 		final boolean paused;
-
-		FlapDisplaySection section;
+		final int lineIndex;
+		final List<GlyphDraw> glyphs;
 		float x;
-		private int lineIndex;
-		private Level level;
 
-		public FlapDisplayRenderOutput(MultiBufferSource buffer, int color, Matrix4f pose, int light, int lineIndex,
-			boolean paused, Level level, boolean glowing) {
-			this.bufferSource = buffer;
-			this.lineIndex = lineIndex;
-			this.level = level;
-			this.a = glowing ? .975f : .85f;
-			this.r = (color >> 16 & 255) / 255f;
-			this.g = (color >> 8 & 255) / 255f;
-			this.b = (color & 255) / 255f;
-			this.pose = pose;
-			this.light = glowing ? 0xf000f0 : light;
-			this.paused = paused;
-		}
-
-		public void nextSection(FlapDisplaySection section) {
+		GlyphExtractor(FlapDisplaySection section, float r, float g, float b, float a, int ticks, float time,
+			boolean paused, int lineIndex, float startX, List<GlyphDraw> glyphs) {
 			this.section = section;
-			x = 0;
+			this.r = r;
+			this.g = g;
+			this.b = b;
+			this.a = a;
+			this.ticks = ticks;
+			this.time = time;
+			this.paused = paused;
+			this.lineIndex = lineIndex;
+			this.x = startX;
+			this.glyphs = glyphs;
 		}
 
+		@Override
 		public boolean accept(int charIndex, Style style, int glyph) {
-			FontSet fontset = getFontSet();
-			int ticks = paused ? 0 : AnimationTickHolder.getTicks(level);
-			float time = paused ? 0 : AnimationTickHolder.getRenderTime(level);
 			float dim = 1;
 
 			if (section.renderCharsIndividually() && section.spinning[Math.min(charIndex, section.spinning.length)]) {
@@ -155,8 +163,14 @@ public class FlapDisplayRenderer extends KineticBlockEntityRenderer<FlapDisplayB
 				dim = 0.75f;
 			}
 
-			GlyphInfo glyphinfo = fontset.getGlyphInfo(glyph, false);
-			float glyphWidth = glyphinfo.getAdvance(false);
+			GlyphSource glyphSource = fontGlyphSource();
+			// Width is deliberately read once, from the pre-substitution glyph, and never refreshed
+			// below - the original did the same: the '-'/'_' placeholders are chosen by matching this
+			// same width (6 -> wide flap, 1 -> narrow), so cursor advancement stays keyed to the real
+			// character's width even while a different glyph is drawn in its place.
+			float glyphWidth = glyphSource.getGlyph(glyph)
+				.info()
+				.getAdvance(false);
 
 			if (!section.renderCharsIndividually() && section.spinning[0]) {
 				glyph = ticks % 3 == 0 ? glyphWidth == 6 ? '-' : glyphWidth == 1 ? '\'' : glyph : glyph;
@@ -165,30 +179,19 @@ public class FlapDisplayRenderer extends KineticBlockEntityRenderer<FlapDisplayB
 					dim = 0.75f;
 			}
 
-			BakedGlyph bakedglyph =
-				style.isObfuscated() && glyph != 32 ? fontset.getRandomGlyph(glyphinfo) : fontset.getGlyph(glyph);
-			TextColor textcolor = style.getColor();
-
 			float red = this.r * dim;
 			float green = this.g * dim;
 			float blue = this.b * dim;
-
-			if (textcolor != null) {
-				int i = textcolor.getValue();
-				red = (i >> 16 & 255) / 255f;
-				green = (i >> 8 & 255) / 255f;
-				blue = (i & 255) / 255f;
-			}
+			// style.getColor()/isObfuscated()/isItalic() are always default here - every caller of
+			// StringDecomposer.iterateFormatted in this file passes Style.EMPTY, never rich text.
 
 			float standardWidth = section.wideFlaps ? FlapDisplaySection.WIDE_MONOSPACE : FlapDisplaySection.MONOSPACE;
 
 			if (section.renderCharsIndividually())
 				x += (standardWidth - glyphWidth) / 2f;
 
-			if (isNotEmpty(bakedglyph)) {
-				VertexConsumer vertexconsumer = bufferSource.getBuffer(renderTypeOf(bakedglyph));
-				bakedglyph.render(style.isItalic(), x, 0, pose, vertexconsumer, red, green, blue, a, light);
-			}
+			int packedColor = ARGB.colorFromFloat(a, red, green, blue);
+			glyphs.add(new GlyphDraw(glyph, x, packedColor));
 
 			if (section.renderCharsIndividually())
 				x += standardWidth - (standardWidth - glyphWidth) / 2f;
@@ -197,47 +200,78 @@ public class FlapDisplayRenderer extends KineticBlockEntityRenderer<FlapDisplayB
 
 			return true;
 		}
+	}
 
-		public float finish(int bgColor) {
-			if (bgColor == 0)
-				return x;
-
-			float a = (bgColor >> 24 & 255) / 255f;
-			float r = (bgColor >> 16 & 255) / 255f;
-			float g = (bgColor >> 8 & 255) / 255f;
-			float b = (bgColor & 255) / 255f;
-
-			BakedGlyph bakedglyph = getFontSet().whiteGlyph();
-			VertexConsumer vertexconsumer = bufferSource.getBuffer(renderTypeOf(bakedglyph));
-			bakedglyph.renderEffect(new BakedGlyph.Effect(-1f, 9f, section.size, -2f, 0.01f, r, g, b, a), this.pose,
-				vertexconsumer, light);
-
-			return x;
-		}
-
-		private FontSet getFontSet() {
-			return Minecraft.getInstance().font.getFontSet(Style.DEFAULT_FONT);
-		}
-
-		private RenderType renderTypeOf(BakedGlyph bakedglyph) {
-			return bakedglyph.renderType(Font.DisplayMode.NORMAL);
-		}
-
-		private boolean isNotEmpty(BakedGlyph bakedglyph) {
-			return !(bakedglyph instanceof EmptyGlyph);
-		}
-
+	private static GlyphSource fontGlyphSource() {
+		return Minecraft.getInstance().font.provider.glyphs(FontDescription.DEFAULT);
 	}
 
 	@Override
-	protected SuperByteBuffer getRotatedModel(FlapDisplayBlockEntity be, BlockState state) {
-		return CachedBuffers.partialFacingVertical(AllPartialModels.SHAFTLESS_COGWHEEL, state,
-			state.getValue(FlapDisplayBlock.HORIZONTAL_FACING));
+	protected void submitSafe(State state, PoseStack ms, SubmitNodeCollector collector, CameraRenderState camera) {
+		super.submitSafe(state, ms, collector, camera);
+
+		if (!state.isController)
+			return;
+
+		float scale = 1 / 32f;
+
+		ms.pushPose();
+		TransformStack.of(ms)
+			.center()
+			.rotateYDegrees(AngleHelper.horizontalAngle(state.facing))
+			.uncenter()
+			.translate(0, 0, -3 / 16f);
+
+		ms.translate(0, 1, 1);
+		ms.scale(scale, scale, scale);
+		ms.scale(1, -1, 1);
+		ms.translate(0, 0, 1 / 2f);
+
+		GlyphSource glyphSource = fontGlyphSource();
+
+		for (LineDraw line : state.lines) {
+			ms.pushPose();
+
+			for (GlyphDraw glyphDraw : line.glyphs()) {
+				BakedGlyph bakedglyph = glyphSource.getGlyph(glyphDraw.codepoint());
+				TextRenderable.Styled renderable = bakedglyph.createGlyph(glyphDraw.x(), 0, glyphDraw.color(), 0,
+					Style.EMPTY, 0, 0);
+				if (renderable == null)
+					continue;
+				submitGlyph(ms, collector, renderable, state.lightCoords);
+			}
+
+			ms.popPose();
+			ms.translate(0, 16, 0);
+		}
+
+		ms.popPose();
+	}
+
+	/** Every glyph/effect is its own deferred draw - see {@code StandardBogeyRenderer} for why. */
+	private static void submitGlyph(PoseStack ms, SubmitNodeCollector collector, TextRenderable renderable,
+		int light) {
+		collector.submitCustomGeometry(ms, renderable.renderType(Font.DisplayMode.NORMAL),
+			(pose, vertexConsumer) -> renderable.render(pose.pose(), vertexConsumer, light, false));
 	}
 
 	@Override
-	public boolean shouldRenderOffScreen(FlapDisplayBlockEntity be) {
-		return be.isController;
+	protected SuperByteBuffer getRotatedModel(State state) {
+		return CachedBuffers.partialFacingVertical(AllPartialModels.SHAFTLESS_COGWHEEL, state.renderedBlockState,
+			state.renderedBlockState.getValue(FlapDisplayBlock.HORIZONTAL_FACING));
+	}
+
+	/**
+	 * Was {@code shouldRenderOffScreen(FlapDisplayBlockEntity be) { return be.isController; }} - a
+	 * per-instance answer the modern, parameterless {@code shouldRenderOffScreen()} cannot express
+	 * (it's a per-renderer-class constant now). {@code true} is the conservative direction: only the
+	 * controller actually draws text past the block's own bounds ({@link #submitSafe} already returns
+	 * early for the rest), so this costs a culling check on non-controller instances, never makes a
+	 * controller's text disappear.
+	 */
+	@Override
+	public boolean shouldRenderOffScreen() {
+		return true;
 	}
 
 }

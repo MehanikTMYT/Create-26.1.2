@@ -9,8 +9,8 @@ import com.simibubi.create.AllSoundEvents;
 import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
 import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
 
-import net.createmod.catnip.codecs.CatnipCodecUtils;
-import net.createmod.catnip.platform.CatnipServices;
+import net.createmod.catnip.api.data.codec.CatnipCodecUtils;
+import net.createmod.catnip.api.platform.CatnipServices;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -51,7 +51,7 @@ public class LecternControllerBlockEntity extends SmartBlockEntity {
 		super.write(compound, registries, clientPacket);
 		compound.put("ControllerData", CatnipCodecUtils.encode(ItemContainerContents.CODEC, registries, controllerData).orElseThrow());
 		if (user != null)
-			compound.putUUID("User", user);
+			compound.store("User", net.minecraft.core.UUIDUtil.CODEC, user);
 	}
 
 	@Override
@@ -66,7 +66,7 @@ public class LecternControllerBlockEntity extends SmartBlockEntity {
 
 		controllerData = CatnipCodecUtils.decode(ItemContainerContents.CODEC, registries, compound.get("ControllerData"))
 			.orElse(ItemContainerContents.EMPTY);
-		user = compound.hasUUID("User") ? compound.getUUID("User") : null;
+		user = compound.contains("User") ? compound.read("User", net.minecraft.core.UUIDUtil.CODEC).orElseThrow(() -> new IllegalStateException("missing uuid: " + "User")) : null;
 	}
 
 	public ItemStack getController() {
@@ -113,12 +113,12 @@ public class LecternControllerBlockEntity extends SmartBlockEntity {
 	public void tick() {
 		super.tick();
 
-		if (level.isClientSide) {
+		if (level.isClientSide()) {
 			CatnipServices.PLATFORM.executeOnClientOnly(() -> this::tryToggleActive);
 			prevUser = user;
 		}
 
-		if (!level.isClientSide) {
+		if (!level.isClientSide()) {
 			deactivatedThisTick = false;
 
 			if (!(level instanceof ServerLevel))
@@ -189,5 +189,12 @@ public class LecternControllerBlockEntity extends SmartBlockEntity {
 		ItemStack stack = AllItems.LINKED_CONTROLLER.asStack();
 		stack.set(AllDataComponents.LINKED_CONTROLLER_ITEMS, controllerData);
 		return stack;
+	}
+
+	@Override
+	public void destroy() {
+		super.destroy();
+		// Проверка стороны удалена: LevelChunk вызывает preRemoveSideEffects только на сервере.
+		dropController(getBlockState());
 	}
 }

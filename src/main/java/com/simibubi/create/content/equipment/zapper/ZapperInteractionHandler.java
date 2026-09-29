@@ -12,8 +12,8 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ClipContext;
-import net.minecraft.world.level.ClipContext.Block;
-import net.minecraft.world.level.ClipContext.Fluid;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -29,7 +29,7 @@ public class ZapperInteractionHandler {
 
 	@SubscribeEvent
 	public static void leftClickingBlocksWithTheZapperSelectsTheBlock(PlayerInteractEvent.LeftClickBlock event) {
-		if (event.getLevel().isClientSide)
+		if (event.getLevel().isClientSide())
 			return;
 		ItemStack heldItem = event.getEntity()
 			.getMainHandItem();
@@ -47,7 +47,7 @@ public class ZapperInteractionHandler {
 		Vec3 range = player.getLookAngle()
 			.scale(getRange(stack));
 		BlockHitResult raytrace = player.level()
-			.clip(new ClipContext(start, start.add(range), Block.OUTLINE, Fluid.NONE, player));
+			.clip(new ClipContext(start, start.add(range), ClipContext.Block.OUTLINE, ClipContext.Fluid.NONE, player));
 		BlockPos pos = raytrace.getBlockPos();
 		if (pos == null)
 			return false;

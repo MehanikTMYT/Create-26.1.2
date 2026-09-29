@@ -27,9 +27,9 @@ public class BasinMovementBehaviour implements MovementBehaviour {
 	public void tick(MovementContext context) {
 		MovementBehaviour.super.tick(context);
 		if (context.temporaryData == null || (boolean) context.temporaryData) {
-			Vec3 facingVec = context.rotation.apply(Vec3.atLowerCornerOf(Direction.UP.getNormal()));
+			Vec3 facingVec = context.rotation.apply(Vec3.atLowerCornerOf(Direction.UP.getUnitVec3i()));
 			facingVec.normalize();
-			if (Direction.getNearest(facingVec.x, facingVec.y, facingVec.z) == Direction.DOWN)
+			if (Direction.getApproximateNearest(facingVec.x, facingVec.y, facingVec.z) == Direction.DOWN)
 				dump(context, facingVec);
 		}
 	}
@@ -49,7 +49,7 @@ public class BasinMovementBehaviour implements MovementBehaviour {
 			context.blockEntityData.put(key, itemStackHandler.serializeNBT(context.world.registryAccess()));
 		});
 		// FIXME: Why are we setting client-side data here?
-		if (context.contraption.entity.level().isClientSide) {
+		if (context.contraption.entity.level().isClientSide()) {
 			BlockEntity blockEntity = context.contraption.getBlockEntityClientSide(context.localPos);
 			if (blockEntity instanceof BasinBlockEntity)
 				((BasinBlockEntity) blockEntity).readOnlyItems(context.blockEntityData, context.world.registryAccess());

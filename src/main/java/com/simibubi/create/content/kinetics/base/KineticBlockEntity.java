@@ -29,9 +29,9 @@ import com.simibubi.create.foundation.utility.CreateLang;
 import com.simibubi.create.infrastructure.config.AllConfigs;
 
 import dev.engine_room.flywheel.lib.visualization.VisualizationHelper;
-import net.createmod.catnip.lang.FontHelper.Palette;
-import net.createmod.catnip.nbt.NBTHelper;
-import net.createmod.catnip.platform.CatnipServices;
+import net.createmod.catnip.api.client.lang.FontHelper.Palette;
+import net.createmod.catnip.api.nbt.NBTHelper;
+import net.createmod.catnip.api.platform.CatnipServices;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.core.BlockPos;
@@ -84,7 +84,7 @@ public class KineticBlockEntity extends SmartBlockEntity implements IHaveGoggleI
 
 	@Override
 	public void initialize() {
-		if (hasNetwork() && !level.isClientSide) {
+		if (hasNetwork() && !level.isClientSide()) {
 			KineticNetwork network = getOrCreateNetwork();
 			if (!network.initialized)
 				network.initFromTE(capacity, stress, networkSize);
@@ -95,12 +95,12 @@ public class KineticBlockEntity extends SmartBlockEntity implements IHaveGoggleI
 
 	@Override
 	public void tick() {
-		if (!level.isClientSide && needsSpeedUpdate())
+		if (!level.isClientSide() && needsSpeedUpdate())
 			attachKinetics();
 		super.tick();
 		effects.tick();
 		preventSpeedUpdate = 0;
-		if (level.isClientSide) {
+		if (level.isClientSide()) {
 			CatnipServices.PLATFORM.executeOnClientOnly(() -> () -> this.tickAudio());
 			return;
 		}
@@ -183,7 +183,7 @@ public class KineticBlockEntity extends SmartBlockEntity implements IHaveGoggleI
 
 	@Override
 	public void remove() {
-		if (!level.isClientSide) {
+		if (!level.isClientSide()) {
 			if (hasNetwork())
 				getOrCreateNetwork().remove(this);
 			detachKinetics();
@@ -199,7 +199,7 @@ public class KineticBlockEntity extends SmartBlockEntity implements IHaveGoggleI
 		if (needsSpeedUpdate())
 			compound.putBoolean("NeedsSpeedUpdate", true);
 		if (hasSource())
-			compound.put("Source", NbtUtils.writeBlockPos(source));
+			compound.store("Source", net.minecraft.core.BlockPos.CODEC, source);
 		if (hasNetwork()) {
 			CompoundTag networkTag = new CompoundTag();
 			networkTag.putLong("Id", this.network);
@@ -277,7 +277,7 @@ public class KineticBlockEntity extends SmartBlockEntity implements IHaveGoggleI
 
 	public void setSource(BlockPos source) {
 		this.source = source;
-		if (level == null || level.isClientSide)
+		if (level == null || level.isClientSide())
 			return;
 		BlockEntity blockEntity = level.getBlockEntity(source);
 		if (!(blockEntity instanceof KineticBlockEntity sourceBE)) {
@@ -343,7 +343,7 @@ public class KineticBlockEntity extends SmartBlockEntity implements IHaveGoggleI
 	}
 
 	public static void switchToBlockState(Level world, BlockPos pos, BlockState state) {
-		if (world.isClientSide)
+		if (world.isClientSide())
 			return;
 		BlockEntity blockEntity = world.getBlockEntity(pos);
 		BlockState currentState = world.getBlockState(pos);

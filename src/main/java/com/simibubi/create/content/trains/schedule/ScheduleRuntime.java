@@ -18,7 +18,7 @@ import com.simibubi.create.content.trains.schedule.destination.DestinationInstru
 import com.simibubi.create.content.trains.schedule.destination.ScheduleInstruction;
 import com.simibubi.create.content.trains.station.GlobalStation;
 
-import net.createmod.catnip.nbt.NBTHelper;
+import net.createmod.catnip.api.nbt.NBTHelper;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
@@ -28,6 +28,7 @@ import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import com.simibubi.create.foundation.utility.CreateNbt;
 
 public class ScheduleRuntime {
 
@@ -174,7 +175,7 @@ public class ScheduleRuntime {
 
 			CompoundTag tag = conditionContext.get(i);
 			ScheduleWaitCondition condition = list.get(progress);
-			int prevVersion = tag.getInt("StatusVersion");
+			int prevVersion = tag.getIntOr("StatusVersion", 0);
 
 			if (condition.tickCompletion(level, train, tag)) {
 				conditionContext.set(i, new CompoundTag());
@@ -388,7 +389,7 @@ public class ScheduleRuntime {
 		tag.putBoolean("Completed", completed);
 		if (schedule != null)
 			tag.put("Schedule", schedule.write(registries));
-		NBTHelper.writeEnum(tag, "State", state);
+		CreateNbt.writeEnum(tag, "State", state);
 		tag.putIntArray("ConditionProgress", conditionProgress);
 		tag.put("ConditionContext", NBTHelper.writeCompoundList(conditionContext, CompoundTag::copy));
 		tag.putIntArray("TransitTimes", predictionTicks);
@@ -397,16 +398,16 @@ public class ScheduleRuntime {
 
 	public void read(HolderLookup.Provider registries, CompoundTag tag) {
 		reset();
-		paused = tag.getBoolean("Paused");
-		completed = tag.getBoolean("Completed");
-		isAutoSchedule = tag.getBoolean("AutoSchedule");
+		paused = tag.getBooleanOr("Paused", false);
+		completed = tag.getBooleanOr("Completed", false);
+		isAutoSchedule = tag.getBooleanOr("AutoSchedule", false);
 		currentEntry = Math.max(0, tag.getInt("CurrentEntry"));
 		if (tag.contains("Schedule"))
-			schedule = Schedule.fromTag(registries, tag.getCompound("Schedule"));
-		state = NBTHelper.readEnum(tag, "State", State.class);
+			schedule = Schedule.fromTag(registries, tag.getCompoundOrEmpty("Schedule"));
+		state = CreateNbt.readEnum(tag, "State", State.class);
 		for (int i : tag.getIntArray("ConditionProgress"))
 			conditionProgress.add(i);
-		NBTHelper.iterateCompoundList(tag.getList("ConditionContext", Tag.TAG_COMPOUND), conditionContext::add);
+		NBTHelper.iterateCompoundList(tag.getListOrEmpty("ConditionContext"), conditionContext::add);
 
 		int[] readTransits = tag.getIntArray("TransitTimes");
 		if (schedule != null) {

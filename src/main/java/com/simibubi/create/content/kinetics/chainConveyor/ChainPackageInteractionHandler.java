@@ -6,12 +6,13 @@ import org.apache.commons.lang3.mutable.MutableBoolean;
 
 import com.simibubi.create.foundation.utility.RaycastHelper;
 
-import net.createmod.catnip.platform.CatnipServices;
+import net.createmod.catnip.api.platform.CatnipServices;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import com.simibubi.create.foundation.networking.CreateNetwork;
 
 public class ChainPackageInteractionHandler {
 
@@ -44,7 +45,7 @@ public class ChainPackageInteractionHandler {
 
 				for (ChainConveyorPackage pckg : ccbe.getLoopingPackages()) {
 					if (pckg.netId == i) {
-						CatnipServices.NETWORK.sendToServer(
+						CreateNetwork.sendToServer(
 								new ChainPackageInteractionPacket(ccbe.getBlockPos(), null, pckg.chainPosition, true));
 						success.setTrue();
 						return;
@@ -57,7 +58,7 @@ public class ChainPackageInteractionHandler {
 						continue;
 					for (ChainConveyorPackage pckg : list) {
 						if (pckg.netId == i) {
-							CatnipServices.NETWORK.sendToServer(new ChainPackageInteractionPacket(ccbe.getBlockPos(), connection,
+							CreateNetwork.sendToServer(new ChainPackageInteractionPacket(ccbe.getBlockPos(), connection,
 									pckg.chainPosition, true));
 							success.setTrue();
 							return;

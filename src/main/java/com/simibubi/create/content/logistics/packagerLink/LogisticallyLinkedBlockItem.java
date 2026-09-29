@@ -19,7 +19,6 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
@@ -48,9 +47,9 @@ public class LogisticallyLinkedBlockItem extends BlockItem {
 	@Nullable
 	public static UUID networkFromStack(ItemStack pStack) {
 		CompoundTag tag = pStack.getOrDefault(DataComponents.BLOCK_ENTITY_DATA, CustomData.EMPTY).copyTag();
-		if (!tag.hasUUID("Freq"))
+		if (!tag.contains("Freq"))
 			return null;
-		return tag.getUUID("Freq");
+		return tag.read("Freq", net.minecraft.core.UUIDUtil.CODEC).orElseThrow(() -> new IllegalStateException("missing uuid: " + "Freq"));
 	}
 
 	@Override
@@ -59,7 +58,7 @@ public class LogisticallyLinkedBlockItem extends BlockItem {
 		super.appendHoverText(stack, tooltipContext, tooltipComponents, tooltipFlag);
 
 		CompoundTag tag = stack.getOrDefault(DataComponents.BLOCK_ENTITY_DATA, CustomData.EMPTY).copyTag();
-		if (!tag.hasUUID("Freq"))
+		if (!tag.contains("Freq"))
 			return;
 
 		CreateLang.translate("logistically_linked.tooltip")
@@ -72,16 +71,16 @@ public class LogisticallyLinkedBlockItem extends BlockItem {
 	}
 
 	@Override
-	public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand usedHand) {
+	public InteractionResult use(Level level, Player player, InteractionHand usedHand) {
 		ItemStack stack = player.getItemInHand(usedHand);
 		if (isTuned(stack)) {
-			if (level.isClientSide) {
+			if (level.isClientSide()) {
 				level.playSound(player, player.blockPosition(), SoundEvents.ITEM_FRAME_REMOVE_ITEM, SoundSource.BLOCKS, 0.75f, 1.0f);
 			} else {
-				player.displayClientMessage(CreateLang.translateDirect("logistically_linked.cleared"), true);
+				player.sendOverlayMessage(CreateLang.translateDirect("logistically_linked.cleared"));
 				stack.remove(DataComponents.BLOCK_ENTITY_DATA);
 			}
-			return InteractionResultHolder.sidedSuccess(stack, level.isClientSide);
+			return InteractionResult.SUCCESS;
 		} else {
 			return super.use(level, player, usedHand);
 		}
@@ -104,7 +103,7 @@ public class LogisticallyLinkedBlockItem extends BlockItem {
 		boolean tuned = isTuned(stack);
 
 		if (link != null) {
-			if (level.isClientSide)
+			if (level.isClientSide())
 				return InteractionResult.SUCCESS;
 			if (!link.mayInteractMessage(player))
 				return InteractionResult.SUCCESS;
@@ -114,19 +113,19 @@ public class LogisticallyLinkedBlockItem extends BlockItem {
 		}
 
 		InteractionResult useOn = super.useOn(pContext);
-		if (level.isClientSide || useOn == InteractionResult.FAIL)
+		if (level.isClientSide() || useOn == InteractionResult.FAIL)
 			return useOn;
 
-		player.displayClientMessage(tuned ? CreateLang.translateDirect("logistically_linked.connected")
-			: CreateLang.translateDirect("logistically_linked.new_network_started"), true);
+		player.sendOverlayMessage(tuned ? CreateLang.translateDirect("logistically_linked.connected")
+			: CreateLang.translateDirect("logistically_linked.new_network_started"));
 		return useOn;
 	}
 
 	public static void assignFrequency(ItemStack stack, Player player, UUID frequency) {
 		CompoundTag tag = stack.getOrDefault(DataComponents.BLOCK_ENTITY_DATA, CustomData.EMPTY).copyTag();
-		tag.putUUID("Freq", frequency);
+		tag.store("Freq", net.minecraft.core.UUIDUtil.CODEC, frequency);
 
-		player.displayClientMessage(CreateLang.translateDirect("logistically_linked.tuned"), true);
+		player.sendOverlayMessage(CreateLang.translateDirect("logistically_linked.tuned"));
 
 		BlockEntity.addEntityType(tag, ((IBE<?>) ((BlockItem) stack.getItem()).getBlock()).getBlockEntityType());
 		stack.set(DataComponents.BLOCK_ENTITY_DATA, CustomData.of(tag));

@@ -7,11 +7,11 @@ import com.simibubi.create.foundation.advancement.AllAdvancements;
 import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
 import com.simibubi.create.foundation.damageTypes.CreateDamageSources;
 
-import net.createmod.catnip.animation.AnimationTickHolder;
-import net.createmod.catnip.animation.LerpedFloat;
-import net.createmod.catnip.animation.LerpedFloat.Chaser;
-import net.createmod.catnip.math.VecHelper;
-import net.createmod.catnip.nbt.NBTHelper;
+import net.createmod.catnip.api.client.animation.AnimationTickHolder;
+import net.createmod.catnip.api.animation.LerpedFloat;
+import net.createmod.catnip.api.animation.LerpedFloat.Chaser;
+import net.createmod.catnip.api.math.VecHelper;
+import net.createmod.catnip.api.nbt.NBTHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.particles.ParticleTypes;
@@ -25,6 +25,7 @@ import net.minecraft.world.level.Level.ExplosionInteraction;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
+import com.simibubi.create.foundation.utility.CreateNbt;
 
 public class CuckooClockBlockEntity extends KineticBlockEntity {
 
@@ -53,7 +54,7 @@ public class CuckooClockBlockEntity extends KineticBlockEntity {
 	protected void read(CompoundTag compound, HolderLookup.Provider registries, boolean clientPacket) {
 		super.read(compound, registries, clientPacket);
 		if (clientPacket && compound.contains("Animation")) {
-			animationType = NBTHelper.readEnum(compound, "Animation", Animation.class);
+			animationType = CreateNbt.readEnum(compound, "Animation", Animation.class);
 			animationProgress.startWithValue(0);
 		}
 	}
@@ -61,7 +62,7 @@ public class CuckooClockBlockEntity extends KineticBlockEntity {
 	@Override
 	public void write(CompoundTag compound, HolderLookup.Provider registries, boolean clientPacket) {
 		if (clientPacket && sendAnimationUpdate)
-			NBTHelper.writeEnum(compound, "Animation", animationType);
+			CreateNbt.writeEnum(compound, "Animation", animationType);
 		sendAnimationUpdate = false;
 		super.write(compound, registries, clientPacket);
 	}
@@ -79,7 +80,7 @@ public class CuckooClockBlockEntity extends KineticBlockEntity {
 		int minutes = (dayTime % 1000) * 60 / 1000;
 
 		if (!isNatural) {
-			if (level.isClientSide) {
+			if (level.isClientSide()) {
 				moveHands(hours, minutes);
 
 				if (AnimationTickHolder.getTicks() % 6 == 0)
@@ -90,7 +91,7 @@ public class CuckooClockBlockEntity extends KineticBlockEntity {
 			return;
 		}
 
-		if (!level.isClientSide) {
+		if (!level.isClientSide()) {
 			if (animationType == Animation.NONE) {
 				if (hours == 12 && minutes < 5)
 					startAnimation(Animation.PIG);
@@ -113,7 +114,7 @@ public class CuckooClockBlockEntity extends KineticBlockEntity {
 			}
 		}
 
-		if (level.isClientSide) {
+		if (level.isClientSide()) {
 			moveHands(hours, minutes);
 
 			if (animationType == Animation.NONE) {
@@ -137,7 +138,7 @@ public class CuckooClockBlockEntity extends KineticBlockEntity {
 					playSound(SoundEvents.NOTE_BLOCK_CHIME.value(), 2, 0.793701f);
 
 				if (value > 30 && isSurprise) {
-					Vec3 pos = VecHelper.offsetRandomly(VecHelper.getCenterOf(this.worldPosition), level.random, .5f);
+					Vec3 pos = VecHelper.offsetRandomly(VecHelper.getCenterOf(this.worldPosition), level.getRandom(), .5f);
 					level.addParticle(ParticleTypes.LARGE_SMOKE, pos.x, pos.y, pos.z, 0, 0, 0);
 				}
 				if (value == 40 && isSurprise)

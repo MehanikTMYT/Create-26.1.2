@@ -11,6 +11,7 @@ import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
+import net.minecraft.world.entity.player.Player;
 
 public record GlueEffectPacket(BlockPos pos, Direction direction, boolean fullBlock) implements ClientboundPacketPayload {
 	public static final StreamCodec<ByteBuf, GlueEffectPacket> STREAM_CODEC = StreamCodec.composite(
@@ -22,10 +23,11 @@ public record GlueEffectPacket(BlockPos pos, Direction direction, boolean fullBl
 
 	@Override
 	@OnlyIn(Dist.CLIENT)
-	public void handle(LocalPlayer player) {
+	public void handle(Player player) {
+		LocalPlayer localPlayer = (LocalPlayer) player;
 		if (!player.blockPosition().closerThan(pos, 100))
 			return;
-		SuperGlueItem.spawnParticles(player.clientLevel, pos, direction, fullBlock);
+		SuperGlueItem.spawnParticles(localPlayer.clientLevel, pos, direction, fullBlock);
 	}
 
 	@Override

@@ -9,7 +9,7 @@ import com.tterrag.registrate.util.nullness.NonNullFunction;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.client.model.generators.ModelFile;
+import com.tterrag.registrate.providers.generators.ModelFile;
 
 public class BracketGenerator extends DirectionalAxisBlockStateGen {
 

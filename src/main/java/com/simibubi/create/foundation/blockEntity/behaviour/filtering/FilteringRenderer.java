@@ -10,19 +10,21 @@ import com.simibubi.create.CreateClient;
 import com.simibubi.create.content.logistics.filter.FilterItem;
 import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
 import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
+import com.simibubi.create.foundation.blockEntity.behaviour.ValueBoxRenderState;
+import com.simibubi.create.foundation.blockEntity.behaviour.ValueBoxes;
+import net.minecraft.client.renderer.item.ItemModelResolver;
 import com.simibubi.create.foundation.blockEntity.behaviour.ValueBox;
 import com.simibubi.create.foundation.blockEntity.behaviour.ValueBox.ItemValueBox;
 import com.simibubi.create.foundation.blockEntity.behaviour.ValueBoxRenderer;
 import com.simibubi.create.foundation.blockEntity.behaviour.ValueBoxTransform;
 import com.simibubi.create.foundation.blockEntity.behaviour.ValueBoxTransform.Sided;
 
-import net.createmod.catnip.data.Iterate;
-import net.createmod.catnip.data.Pair;
-import net.createmod.catnip.math.VecHelper;
-import net.createmod.catnip.outliner.Outliner;
+import net.createmod.catnip.api.data.Iterate;
+import net.createmod.catnip.api.data.Pair;
+import net.createmod.catnip.api.math.VecHelper;
+import net.createmod.catnip.api.client.outliner.Outliner;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
@@ -106,21 +108,29 @@ public class FilteringRenderer {
 		}
 	}
 
-	public static void renderOnBlockEntity(SmartBlockEntity be, float partialTicks, PoseStack ms,
-										   MultiBufferSource buffer, int light, int overlay) {
+	/**
+	 * Collects every filter slot this block entity wants drawn.
+	 *
+	 * Straight transcription of the old render pass, with the draw calls replaced by slots parked on the
+	 * render state. The visibility rules - range, active behaviours, empty filters, per-side slots - are
+	 * unchanged; they simply run a phase earlier now, because they all read the block entity.
+	 */
+	public static void extractOnBlockEntity(SmartBlockEntity be, ValueBoxes boxes,
+											ItemModelResolver resolver) {
 
 		if (be == null || be.isRemoved())
 			return;
 
 		Level level = be.getLevel();
 		BlockPos blockPos = be.getBlockPos();
+		PoseStack scratch = new PoseStack();
 
 		for (BlockEntityBehaviour b : be.getAllBehaviours()) {
 			if (!(b instanceof FilteringBehaviour behaviour))
 				continue;
 
 			if (!be.isVirtual()) {
-				Entity cameraEntity = Minecraft.getInstance().cameraEntity;
+				Entity cameraEntity = Minecraft.getInstance().getCameraEntity();
 				if (cameraEntity != null && level == cameraEntity.level()) {
 					float max = behaviour.getRenderDistance();
 					if (cameraEntity.position()
@@ -149,20 +159,18 @@ public class FilteringRenderer {
 					if (!slotPositioning.shouldRender(level, blockPos, blockState))
 						continue;
 
-					ms.pushPose();
-					slotPositioning.transform(level, blockPos, blockState, ms);
+					ValueBoxRenderState box = boxes.next();
+					ValueBoxRenderer.captureTransform(slotPositioning, level, blockPos, blockState, scratch, box);
 					if (AllBlocks.CONTRAPTION_CONTROLS.has(blockState))
-						ValueBoxRenderer.renderFlatItemIntoValueBox(filter, ms, buffer, light, overlay);
+						ValueBoxRenderer.extractFlatItemIntoValueBox(resolver, filter, level, box);
 					else
-						ValueBoxRenderer.renderItemIntoValueBox(filter, ms, buffer, light, overlay);
-					ms.popPose();
+						ValueBoxRenderer.extractItemIntoValueBox(resolver, filter, level, box);
 				}
 				sided.fromSide(side);
 			} else if (slotPositioning.shouldRender(level, blockPos, blockState)) {
-				ms.pushPose();
-				slotPositioning.transform(level, blockPos, blockState, ms);
-				ValueBoxRenderer.renderItemIntoValueBox(behaviour.getFilter(), ms, buffer, light, overlay);
-				ms.popPose();
+				ValueBoxRenderState box = boxes.next();
+				ValueBoxRenderer.captureTransform(slotPositioning, level, blockPos, blockState, scratch, box);
+				ValueBoxRenderer.extractItemIntoValueBox(resolver, behaviour.getFilter(), level, box);
 			}
 		}
 	}

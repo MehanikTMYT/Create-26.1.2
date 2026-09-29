@@ -16,6 +16,8 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.ScheduledTickAccess;
 
 public class PeculiarBellBlock extends AbstractBellBlock<PeculiarBellBlockEntity> {
 
@@ -50,9 +52,10 @@ public class PeculiarBellBlock extends AbstractBellBlock<PeculiarBellBlockEntity
 	}
 
 	@Override
-	public BlockState updateShape(BlockState state, Direction facing, BlockState facingState, LevelAccessor world,
-										  BlockPos currentPos, BlockPos facingPos) {
-		BlockState newState = super.updateShape(state, facing, facingState, world, currentPos, facingPos);
+	public BlockState updateShape(BlockState state, LevelReader world,
+		ScheduledTickAccess createScheduledTicks, BlockPos currentPos, Direction facing,
+		BlockPos facingPos, BlockState facingState, RandomSource createRandom){
+		BlockState newState = super.updateShape(state, world, createScheduledTicks, currentPos, facing, facingPos, facingState, createRandom);
 		if (facing != Direction.DOWN)
 			return newState;
 

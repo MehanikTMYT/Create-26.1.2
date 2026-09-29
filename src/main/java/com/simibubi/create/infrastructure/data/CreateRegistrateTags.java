@@ -250,15 +250,13 @@ public class CreateRegistrateTags {
 
 	private static ArrayList<String> gsPalette(String material) {
 		ArrayList<String> toReturn = new ArrayList<>();
+		// upstream e0c538e: slabs are half a block, so they must not earn a full block's crushing reward
 		toReturn.add(material + "_block");
 		toReturn.add(material + "_stairs");
-		toReturn.add(material + "_slab");
 		toReturn.add("smooth_" + material);
 		toReturn.add("smooth_" + material + "_stairs");
-		toReturn.add("smooth_" + material + "_slab");
 		toReturn.add(material + "_bricks");
 		toReturn.add(material + "_brick_stairs");
-		toReturn.add(material + "_brick_slab");
 		toReturn.add("chiseled_" + material);
 		return toReturn;
 	}

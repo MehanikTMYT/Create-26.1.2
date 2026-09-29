@@ -6,14 +6,20 @@ import com.simibubi.create.AllSpriteShifts;
 import com.simibubi.create.content.contraptions.AbstractContraptionEntity;
 
 import dev.engine_room.flywheel.lib.model.baked.PartialModel;
-import net.createmod.catnip.render.CachedBuffers;
-import net.createmod.catnip.render.SpriteShiftEntry;
-import net.createmod.catnip.render.SuperByteBuffer;
+import com.simibubi.create.foundation.render.CachedBuffers;
+import net.createmod.catnip.api.client.render.SpriteShiftEntry;
+import net.createmod.catnip.api.client.render.SuperByteBuffer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.core.Direction.Axis;
 import net.minecraft.util.Mth;
 
-public class PulleyRenderer extends AbstractPulleyRenderer<PulleyBlockEntity> {
+public class PulleyRenderer extends AbstractPulleyRenderer<PulleyBlockEntity, AbstractPulleyRenderer.State> {
+
+	@Override
+	public AbstractPulleyRenderer.State createRenderState() {
+		return new AbstractPulleyRenderer.State();
+	}
+
 
 	public PulleyRenderer(BlockEntityRendererProvider.Context context) {
 		super(context, AllPartialModels.ROPE_HALF, AllPartialModels.ROPE_HALF_MAGNET);
@@ -31,12 +37,12 @@ public class PulleyRenderer extends AbstractPulleyRenderer<PulleyBlockEntity> {
 	}
 
 	@Override
-	protected SuperByteBuffer renderRope(PulleyBlockEntity be) {
+	protected SuperByteBuffer buildRope(AbstractPulleyRenderer.State state) {
 		return CachedBuffers.block(AllBlocks.ROPE.getDefaultState());
 	}
 
 	@Override
-	protected SuperByteBuffer renderMagnet(PulleyBlockEntity be) {
+	protected SuperByteBuffer buildMagnet(AbstractPulleyRenderer.State state) {
 		return CachedBuffers.block(AllBlocks.PULLEY_MAGNET.getDefaultState());
 	}
 

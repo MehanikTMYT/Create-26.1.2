@@ -16,10 +16,10 @@ import com.simibubi.create.foundation.gui.widget.IconButton;
 import com.simibubi.create.foundation.gui.widget.ScrollInput;
 import com.simibubi.create.foundation.utility.CreateLang;
 
-import net.createmod.catnip.gui.element.GuiGameElement;
-import net.createmod.catnip.platform.CatnipServices;
+import net.createmod.catnip.api.client.gui.element.GuiGameElement;
+import net.createmod.catnip.api.platform.CatnipServices;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.Rect2i;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
@@ -27,6 +27,8 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 
 import net.neoforged.neoforge.items.SlotItemHandler;
+import org.joml.Matrix3x2fStack;
+import com.simibubi.create.foundation.networking.CreateNetwork;
 
 public class RedstoneRequesterScreen extends AbstractSimiContainerScreen<RedstoneRequesterMenu> {
 
@@ -39,7 +41,8 @@ public class RedstoneRequesterScreen extends AbstractSimiContainerScreen<Redston
 	private IconButton allowPartial;
 
 	public RedstoneRequesterScreen(RedstoneRequesterMenu container, Inventory inv, Component title) {
-		super(container, inv, title);
+		super(container, inv, title, AllGuiTextures.REDSTONE_REQUESTER.getWidth(),
+			AllGuiTextures.REDSTONE_REQUESTER.getHeight() + AllGuiTextures.PLAYER_INVENTORY.getHeight());
 
 		for (int i = 0; i < 9; i++)
 			amounts.add(1);
@@ -63,7 +66,6 @@ public class RedstoneRequesterScreen extends AbstractSimiContainerScreen<Redston
 	protected void init() {
 		int bgHeight = AllGuiTextures.REDSTONE_REQUESTER.getHeight();
 		int bgWidth = AllGuiTextures.REDSTONE_REQUESTER.getWidth();
-		setWindowSize(bgWidth, bgHeight + AllGuiTextures.PLAYER_INVENTORY.getHeight());
 		super.init();
 		clearWidgets();
 		int x = getGuiLeft();
@@ -104,7 +106,8 @@ public class RedstoneRequesterScreen extends AbstractSimiContainerScreen<Redston
 	}
 
 	@Override
-	protected void renderBg(GuiGraphics pGuiGraphics, float pPartialTick, int pMouseX, int pMouseY) {
+	public void extractBackground(GuiGraphicsExtractor pGuiGraphics, int pMouseX, int pMouseY, float pPartialTick) {
+		super.extractBackground(pGuiGraphics, pMouseX, pMouseY, pPartialTick);
 		int x = getGuiLeft();
 		int y = getGuiTop();
 		AllGuiTextures.REDSTONE_REQUESTER.render(pGuiGraphics, x + 3, y);
@@ -114,7 +117,7 @@ public class RedstoneRequesterScreen extends AbstractSimiContainerScreen<Redston
 		Component title = CreateLang.text(stack.getHoverName()
 			.getString())
 			.component();
-		pGuiGraphics.drawString(font, title, x + 117 - font.width(title) / 2, y + 4, 0x3D3C48, false);
+		pGuiGraphics.text(font, title, x + 117 - font.width(title) / 2, y + 4, 0x3D3C48, false);
 
 		GuiGameElement.of(stack)
 			.scale(3)
@@ -122,7 +125,7 @@ public class RedstoneRequesterScreen extends AbstractSimiContainerScreen<Redston
 	}
 
 	@Override
-	protected void renderForeground(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
+	protected void renderForeground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
 		super.renderForeground(graphics, mouseX, mouseY, partialTicks);
 		int x = getGuiLeft();
 		int y = getGuiTop();
@@ -133,17 +136,17 @@ public class RedstoneRequesterScreen extends AbstractSimiContainerScreen<Redston
 			ItemStack itemStack = menu.ghostInventory.getStackInSlot(i);
 			if (itemStack.isEmpty())
 				continue;
-			PoseStack ms = graphics.pose();
-			ms.pushPose();
-			ms.translate(0, 0, 100);
-			graphics.renderItemDecorations(font, itemStack, inputX, inputY, "" + amounts.get(i));
-			ms.popPose();
+			Matrix3x2fStack ms = graphics.pose();
+			ms.pushMatrix();
+			ms.translate(0f, 0f);
+			graphics.itemDecorations(font, itemStack, inputX, inputY, "" + amounts.get(i));
+			ms.popMatrix();
 		}
 
 		if (addressBox.isHovered() && !addressBox.isFocused()) {
 			if (addressBox.getValue()
 				.isBlank())
-				graphics.renderComponentTooltip(font,
+				graphics.setComponentTooltipForNextFrame(font,
 					List.of(CreateLang.translate("gui.redstone_requester.requester_address")
 						.color(ScrollInput.HEADER_RGB)
 						.component(),
@@ -159,7 +162,7 @@ public class RedstoneRequesterScreen extends AbstractSimiContainerScreen<Redston
 							.component()),
 					mouseX, mouseY);
 			else
-				graphics.renderComponentTooltip(font,
+				graphics.setComponentTooltipForNextFrame(font,
 					List.of(CreateLang.translate("gui.redstone_requester.requester_address_given")
 						.color(ScrollInput.HEADER_RGB)
 						.component(),
@@ -186,7 +189,7 @@ public class RedstoneRequesterScreen extends AbstractSimiContainerScreen<Redston
 				if (itemStack.isEmpty())
 					return true;
 				amounts.set(i,
-					Mth.clamp((int) (amounts.get(i) + Math.signum(scrollY) * (hasShiftDown() ? 10 : 1)), 1, 256));
+					Mth.clamp((int) (amounts.get(i) + Math.signum(scrollY) * (minecraft.hasShiftDown() ? 10 : 1)), 1, 256));
 				return true;
 			}
 		}
@@ -225,7 +228,7 @@ public class RedstoneRequesterScreen extends AbstractSimiContainerScreen<Redston
 
 	@Override
 	public void removed() {
-		CatnipServices.NETWORK.sendToServer(new RedstoneRequesterConfigurationPacket(menu.contentHolder.getBlockPos(),
+		CreateNetwork.sendToServer(new RedstoneRequesterConfigurationPacket(menu.contentHolder.getBlockPos(),
 				addressBox.getValue(), allowPartial.green, amounts));
 		super.removed();
 	}

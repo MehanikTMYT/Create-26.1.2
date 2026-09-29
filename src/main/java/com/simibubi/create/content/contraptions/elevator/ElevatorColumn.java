@@ -11,16 +11,17 @@ import org.jetbrains.annotations.Nullable;
 import com.simibubi.create.AllBlocks;
 import com.simibubi.create.foundation.utility.BlockHelper;
 
-import net.createmod.catnip.data.Couple;
-import net.createmod.catnip.data.IntAttached;
-import net.createmod.catnip.data.WorldAttached;
-import net.createmod.catnip.nbt.NBTHelper;
+import net.createmod.catnip.api.data.Couple;
+import net.createmod.catnip.api.data.IntAttached;
+import net.createmod.catnip.api.data.WorldAttached;
+import net.createmod.catnip.api.nbt.NBTHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import com.simibubi.create.foundation.utility.CreateNbt;
 
 public class ElevatorColumn {
 
@@ -215,14 +216,14 @@ public class ElevatorColumn {
 			CompoundTag tag = new CompoundTag();
 			tag.putInt("X", x);
 			tag.putInt("Z", z);
-			NBTHelper.writeEnum(tag, "Side", side);
+			CreateNbt.writeEnum(tag, "Side", side);
 			return tag;
 		}
 
 		public static ColumnCoords read(CompoundTag tag) {
-			int x = tag.getInt("X");
-			int z = tag.getInt("Z");
-			Direction side = NBTHelper.readEnum(tag, "Side", Direction.class);
+			int x = tag.getIntOr("X", 0);
+			int z = tag.getIntOr("Z", 0);
+			Direction side = CreateNbt.readEnum(tag, "Side", Direction.class);
 			return new ColumnCoords(x, z, side);
 		}
 

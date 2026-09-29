@@ -10,6 +10,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
+import net.minecraft.world.entity.player.Player;
 
 public abstract class ShootGadgetPacket implements ClientboundPacketPayload {
 	protected final Vec3 location;
@@ -30,7 +31,7 @@ public abstract class ShootGadgetPacket implements ClientboundPacketPayload {
 
 	@Override
 	@OnlyIn(Dist.CLIENT)
-	public void handle(LocalPlayer player) {
+	public void handle(Player player) {
 		Entity renderViewEntity = Minecraft.getInstance()
 				.getCameraEntity();
 		if (renderViewEntity == null)

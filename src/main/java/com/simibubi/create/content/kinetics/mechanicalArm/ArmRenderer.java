@@ -1,167 +1,206 @@
 package com.simibubi.create.content.kinetics.mechanicalArm;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.simibubi.create.AllPartialModels;
+import com.simibubi.create.content.kinetics.base.KineticBlockEntityRenderState;
 import com.simibubi.create.content.kinetics.base.KineticBlockEntityRenderer;
 import com.simibubi.create.content.kinetics.mechanicalArm.ArmBlockEntity.Phase;
+import com.simibubi.create.foundation.animation.AnimationTime;
+import com.simibubi.create.foundation.blockEntity.renderer.RenderedItem;
+import com.simibubi.create.foundation.render.CachedBuffers;
+import com.simibubi.create.foundation.render.SuperBufferSubmit;
 
 import dev.engine_room.flywheel.api.visualization.VisualizationManager;
 import dev.engine_room.flywheel.lib.transform.TransformStack;
-import net.createmod.catnip.render.CachedBuffers;
-import net.createmod.catnip.render.SuperByteBuffer;
-import net.createmod.catnip.animation.AnimationTickHolder;
-import net.createmod.catnip.data.Iterate;
-import net.createmod.catnip.theme.Color;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
+import net.createmod.catnip.api.client.animation.AnimationTickHolder;
+import net.createmod.catnip.api.client.render.SuperByteBuffer;
+import net.createmod.catnip.api.data.Iterate;
+import net.createmod.catnip.api.theme.Color;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
-import net.minecraft.client.renderer.entity.ItemRenderer;
-import net.minecraft.client.resources.model.BakedModel;
+import net.minecraft.client.renderer.item.ItemModelResolver;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
 
-public class ArmRenderer extends KineticBlockEntityRenderer<ArmBlockEntity> {
+public class ArmRenderer extends KineticBlockEntityRenderer<ArmBlockEntity, ArmRenderer.State> {
+
+	/**
+	 * The arm's four joint angles, its tint, and whatever it is holding.
+	 *
+	 * The angles are interpolated from the block entity, and while the arm is dancing they come from the
+	 * world clock instead - either way they cannot be worked out during submission.
+	 */
+	public static class State extends KineticBlockEntityRenderState {
+		public boolean usingFlywheel;
+		public boolean inverted;
+		public boolean goggles;
+		public int color = 0xFFFFFF;
+		public float baseAngle;
+		public float lowerArmAngle;
+		public float upperArmAngle;
+		public float headAngle;
+
+		public final RenderedItem heldItem = new RenderedItem();
+		public boolean isBlockItem;
+	}
+
+	private final ItemModelResolver itemModelResolver;
 
 	public ArmRenderer(BlockEntityRendererProvider.Context context) {
 		super(context);
+		itemModelResolver = context.itemModelResolver();
 	}
 
 	@Override
-	protected void renderSafe(ArmBlockEntity be, float pt, PoseStack ms, MultiBufferSource buffer, int light,
-		int overlay) {
-		super.renderSafe(be, pt, ms, buffer, light, overlay);
+	public State createRenderState() {
+		return new State();
+	}
 
+	/**
+	 * Case A: the old override already answered a constant.
+	 *
+	 * The arm reaches several blocks out from its own, and what it carries goes with it.
+	 */
+	@Override
+	public boolean shouldRenderOffScreen() {
+		return true;
+	}
+
+	@Override
+	protected void extractSafe(ArmBlockEntity be, State state, float partialTicks, Vec3 cameraPosition) {
+		super.extractSafe(be, state, partialTicks, cameraPosition);
+
+		state.heldItem.clear();
 		ItemStack item = be.heldItem;
 		boolean hasItem = !item.isEmpty();
-		boolean usingFlywheel = VisualizationManager.supportsVisualization(be.getLevel());
+		state.usingFlywheel = VisualizationManager.supportsVisualization(be.getLevel());
 
-		if (usingFlywheel && !hasItem)
+		if (state.usingFlywheel && !hasItem)
 			return;
 
-		ItemRenderer itemRenderer = Minecraft.getInstance()
-			.getItemRenderer();
+		if (hasItem) {
+			state.heldItem.resolve(itemModelResolver, item, be.getLevel(), ItemDisplayContext.FIXED, 0);
+			state.isBlockItem = item.getItem() instanceof BlockItem && state.heldItem.blockItem;
+		}
 
-		BakedModel bakedModel = itemRenderer.getModel(item, be.getLevel(), null, 0);
-		boolean isBlockItem = hasItem && (item.getItem() instanceof BlockItem) && bakedModel.isGui3d();
-
-		VertexConsumer builder = buffer.getBuffer(be.goggles ? RenderType.cutout() : RenderType.solid());
 		BlockState blockState = be.getBlockState();
+		state.inverted = blockState.getValue(ArmBlock.CEILING);
+		state.goggles = be.goggles;
+
+		boolean rave = be.phase == Phase.DANCING && be.getSpeed() != 0;
+		if (rave) {
+			float renderTick = AnimationTime.getRenderTime(be.getLevel()) + (be.hashCode() % 64);
+			state.baseAngle = (renderTick * 10) % 360;
+			state.lowerArmAngle = Mth.lerp((Mth.sin(renderTick / 4) + 1) / 2, -45, 15);
+			state.upperArmAngle = Mth.lerp((Mth.sin(renderTick / 8) + 1) / 4, -45, 95);
+			state.headAngle = -state.lowerArmAngle;
+			state.color = Color.rainbowColor(AnimationTickHolder.getTicks() * 100)
+				.getRGB();
+		} else {
+			state.baseAngle = be.baseAngle.getValue(partialTicks);
+			state.lowerArmAngle = be.lowerArmAngle.getValue(partialTicks) - 135;
+			state.upperArmAngle = be.upperArmAngle.getValue(partialTicks) - 90;
+			state.headAngle = be.headAngle.getValue(partialTicks);
+			state.color = 0xFFFFFF;
+		}
+	}
+
+	@Override
+	protected void submitSafe(State state, PoseStack ms, SubmitNodeCollector collector, CameraRenderState camera) {
+		super.submitSafe(state, ms, collector, camera);
+
+		boolean hasItem = state.heldItem.present;
+		if (state.usingFlywheel && !hasItem)
+			return;
+
+		RenderType renderType = state.goggles ? RenderTypes.cutoutMovingBlock() : RenderTypes.solidMovingBlock();
 
 		PoseStack msLocal = new PoseStack();
 		var msr = TransformStack.of(msLocal);
 
-		float baseAngle;
-		float lowerArmAngle;
-		float upperArmAngle;
-		float headAngle;
-		int color;
-		boolean inverted = blockState.getValue(ArmBlock.CEILING);
-
-		boolean rave = be.phase == Phase.DANCING && be.getSpeed() != 0;
-		if (rave) {
-			float renderTick = AnimationTickHolder.getRenderTime(be.getLevel()) + (be.hashCode() % 64);
-			baseAngle = (renderTick * 10) % 360;
-			lowerArmAngle = Mth.lerp((Mth.sin(renderTick / 4) + 1) / 2, -45, 15);
-			upperArmAngle = Mth.lerp((Mth.sin(renderTick / 8) + 1) / 4, -45, 95);
-			headAngle = -lowerArmAngle;
-			color = Color.rainbowColor(AnimationTickHolder.getTicks() * 100)
-				.getRGB();
-		} else {
-			baseAngle = be.baseAngle.getValue(pt);
-			lowerArmAngle = be.lowerArmAngle.getValue(pt) - 135;
-			upperArmAngle = be.upperArmAngle.getValue(pt) - 90;
-			headAngle = be.headAngle.getValue(pt);
-			color = 0xFFFFFF;
-		}
-
 		msr.center();
-
-		if (inverted)
+		if (state.inverted)
 			msr.rotateXDegrees(180);
 
-		if (usingFlywheel)
-			doItemTransforms(msr, baseAngle, lowerArmAngle, upperArmAngle, headAngle);
+		if (state.usingFlywheel)
+			doItemTransforms(msr, state.baseAngle, state.lowerArmAngle, state.upperArmAngle, state.headAngle);
 		else
-			renderArm(builder, ms, msLocal, msr, blockState, color, baseAngle, lowerArmAngle, upperArmAngle, headAngle,
-				be.goggles, inverted && be.goggles, hasItem, isBlockItem, light);
+			submitArm(state, ms, msLocal, msr, collector, renderType, hasItem);
 
-		if (hasItem) {
-			ms.pushPose();
-			float itemScale = isBlockItem ? .5f : .625f;
-			msr.rotateXDegrees(90);
-			msLocal.translate(0, isBlockItem ? -9 / 16f : -10 / 16f, 0);
-			msLocal.scale(itemScale, itemScale, itemScale);
+		if (!hasItem)
+			return;
 
-			ms.last()
-				.pose()
-				.mul(msLocal.last()
-					.pose());
-
-			itemRenderer.render(item, ItemDisplayContext.FIXED, false, ms, buffer, light, overlay, bakedModel);
-			ms.popPose();
-		}
-
+		ms.pushPose();
+		float itemScale = state.isBlockItem ? .5f : .625f;
+		msr.rotateXDegrees(90);
+		msLocal.translate(0, state.isBlockItem ? -9 / 16f : -10 / 16f, 0);
+		msLocal.scale(itemScale, itemScale, itemScale);
+		ms.last()
+			.pose()
+			.mul(msLocal.last()
+				.pose());
+		state.heldItem.submit(ms, collector, state.lightCoords);
+		ms.popPose();
 	}
 
-	private void renderArm(VertexConsumer builder, PoseStack ms, PoseStack msLocal, TransformStack msr,
-		BlockState blockState, int color, float baseAngle, float lowerArmAngle, float upperArmAngle, float headAngle,
-		boolean goggles, boolean inverted, boolean hasItem, boolean isBlockItem, int light) {
-		SuperByteBuffer base = CachedBuffers.partial(AllPartialModels.ARM_BASE, blockState)
-			.light(light);
-		SuperByteBuffer lowerBody = CachedBuffers.partial(AllPartialModels.ARM_LOWER_BODY, blockState)
-			.light(light);
-		SuperByteBuffer upperBody = CachedBuffers.partial(AllPartialModels.ARM_UPPER_BODY, blockState)
-			.light(light);
-		SuperByteBuffer claw = CachedBuffers
-			.partial(goggles ? AllPartialModels.ARM_CLAW_BASE_GOGGLES : AllPartialModels.ARM_CLAW_BASE, blockState)
-			.light(light);
-		SuperByteBuffer upperClawGrip = CachedBuffers.partial(AllPartialModels.ARM_CLAW_GRIP_UPPER,
-			blockState)
-			.light(light);
-		SuperByteBuffer lowerClawGrip = CachedBuffers.partial(AllPartialModels.ARM_CLAW_GRIP_LOWER, blockState)
-			.light(light);
+	private void submitArm(State state, PoseStack ms, PoseStack msLocal, TransformStack msr,
+		SubmitNodeCollector collector, RenderType renderType, boolean hasItem) {
 
-		transformBase(msr, baseAngle);
-		base.transform(msLocal)
-			.renderInto(ms, builder);
+		BlockState blockState = state.blockState;
+		int light = state.lightCoords;
+		boolean invertedClaw = state.inverted && state.goggles;
 
-		transformLowerArm(msr, lowerArmAngle);
-		lowerBody.color(color)
-			.transform(msLocal)
-			.renderInto(ms, builder);
+		transformBase(msr, state.baseAngle);
+		submitPart(collector, ms, renderType, CachedBuffers.partial(AllPartialModels.ARM_BASE, blockState)
+			.light(light), msLocal);
 
-		transformUpperArm(msr, upperArmAngle);
-		upperBody.color(color)
-			.transform(msLocal)
-			.renderInto(ms, builder);
+		transformLowerArm(msr, state.lowerArmAngle);
+		submitPart(collector, ms, renderType, CachedBuffers.partial(AllPartialModels.ARM_LOWER_BODY, blockState)
+			.light(light)
+			.color(state.color), msLocal);
 
-		transformHead(msr, headAngle);
+		transformUpperArm(msr, state.upperArmAngle);
+		submitPart(collector, ms, renderType, CachedBuffers.partial(AllPartialModels.ARM_UPPER_BODY, blockState)
+			.light(light)
+			.color(state.color), msLocal);
 
-		if (inverted)
+		transformHead(msr, state.headAngle);
+		if (invertedClaw)
 			msr.rotateZDegrees(180);
-		claw.transform(msLocal)
-			.renderInto(ms, builder);
-
-		if (inverted)
+		submitPart(collector, ms, renderType, CachedBuffers
+			.partial(state.goggles ? AllPartialModels.ARM_CLAW_BASE_GOGGLES : AllPartialModels.ARM_CLAW_BASE,
+				blockState)
+			.light(light), msLocal);
+		if (invertedClaw)
 			msr.rotateZDegrees(180);
 
 		for (int flip : Iterate.positiveAndNegative) {
 			msLocal.pushPose();
-			transformClawHalf(msr, hasItem, isBlockItem, flip);
-			(flip > 0 ? lowerClawGrip : upperClawGrip).transform(msLocal)
-				.renderInto(ms, builder);
+			transformClawHalf(msr, hasItem, state.isBlockItem, flip);
+			// A fresh grip buffer per half: drawing one consumes its transforms.
+			submitPart(collector, ms, renderType, CachedBuffers
+				.partial(flip > 0 ? AllPartialModels.ARM_CLAW_GRIP_LOWER : AllPartialModels.ARM_CLAW_GRIP_UPPER,
+					blockState)
+				.light(light), msLocal);
 			msLocal.popPose();
 		}
 	}
 
+	private static void submitPart(SubmitNodeCollector collector, PoseStack ms, RenderType renderType,
+		SuperByteBuffer buffer, PoseStack msLocal) {
+		buffer.transform(msLocal);
+		SuperBufferSubmit.submit(collector, ms, renderType, buffer);
+	}
+
 	private void doItemTransforms(TransformStack msr, float baseAngle, float lowerArmAngle, float upperArmAngle,
 		float headAngle) {
-
 		transformBase(msr, baseAngle);
 		transformLowerArm(msr, lowerArmAngle);
 		transformUpperArm(msr, upperArmAngle);
@@ -193,13 +232,8 @@ public class ArmRenderer extends KineticBlockEntityRenderer<ArmBlockEntity> {
 	}
 
 	@Override
-	public boolean shouldRenderOffScreen(ArmBlockEntity be) {
-		return true;
-	}
-
-	@Override
-	protected SuperByteBuffer getRotatedModel(ArmBlockEntity be, BlockState state) {
-		return CachedBuffers.partial(AllPartialModels.ARM_COG, state);
+	protected SuperByteBuffer getRotatedModel(State state) {
+		return CachedBuffers.partial(AllPartialModels.ARM_COG, state.renderedBlockState);
 	}
 
 }

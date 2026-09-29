@@ -73,7 +73,7 @@ public abstract class BrassDiodeBlockEntity extends SmartBlockEntity implements 
 
 	@Override
 	protected void read(CompoundTag compound, HolderLookup.Provider registries, boolean clientPacket) {
-		state = compound.getInt("State");
+		state = compound.getIntOr("State", 0);
 		super.read(compound, registries, clientPacket);
 	}
 

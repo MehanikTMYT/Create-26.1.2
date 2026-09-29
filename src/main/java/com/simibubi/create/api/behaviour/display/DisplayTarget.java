@@ -21,7 +21,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -57,7 +57,7 @@ public abstract class DisplayTarget {
 			return;
 
 		CompoundTag tag = target.getPersistentData();
-		CompoundTag compound = tag.getCompound("DisplayLink");
+		CompoundTag compound = tag.getCompoundOrEmpty("DisplayLink");
 		compound.putLong("Line" + line, context.blockEntity()
 			.getBlockPos()
 			.asLong());
@@ -66,7 +66,7 @@ public abstract class DisplayTarget {
 
 	public boolean isReserved(int line, BlockEntity target, DisplayLinkContext context) {
 		CompoundTag tag = target.getPersistentData();
-		CompoundTag compound = tag.getCompound("DisplayLink");
+		CompoundTag compound = tag.getCompoundOrEmpty("DisplayLink");
 
 		if (!compound.contains("Line" + line))
 			return false;
@@ -101,7 +101,7 @@ public abstract class DisplayTarget {
 	 * Get the DisplayTarget with the given ID, accounting for legacy names.
 	 */
 	@Nullable
-	public static DisplayTarget get(@Nullable ResourceLocation id) {
+	public static DisplayTarget get(@Nullable Identifier id) {
 		if (id == null)
 			return null;
 

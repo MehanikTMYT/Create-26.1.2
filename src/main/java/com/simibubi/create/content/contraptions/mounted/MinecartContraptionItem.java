@@ -21,7 +21,7 @@ import com.simibubi.create.foundation.advancement.AllAdvancements;
 import com.simibubi.create.foundation.utility.CreateLang;
 import com.simibubi.create.infrastructure.config.AllConfigs;
 
-import net.createmod.catnip.nbt.NBTHelper;
+import net.createmod.catnip.api.nbt.NBTHelper;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -36,7 +36,7 @@ import net.minecraft.tags.BlockTags;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.vehicle.AbstractMinecart;
+import net.minecraft.world.entity.vehicle.minecart.AbstractMinecart;
 import net.minecraft.world.entity.vehicle.AbstractMinecart.Type;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -53,6 +53,7 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
+import com.simibubi.create.foundation.utility.CreateNbt;
 
 @EventBusSubscriber
 public class MinecartContraptionItem extends Item {
@@ -183,7 +184,7 @@ public class MinecartContraptionItem extends Item {
 		if (itemstack.has(AllDataComponents.MINECRAFT_CONTRAPTION_DATA)) {
 			CompoundTag contraptionTag = itemstack.get(AllDataComponents.MINECRAFT_CONTRAPTION_DATA);
 
-			Direction intialOrientation = NBTHelper.readEnum(contraptionTag, "InitialOrientation", Direction.class);
+			Direction intialOrientation = CreateNbt.readEnum(contraptionTag, "InitialOrientation", Direction.class);
 
 			Contraption mountedContraption = Contraption.fromNBT(world, contraptionTag, false);
 			OrientedContraptionEntity contraptionEntity =
@@ -232,12 +233,12 @@ public class MinecartContraptionItem extends Item {
 
 		if (ContraptionMovementSetting.isNoPickup(contraption.getBlocks()
 			.values())) {
-			player.displayClientMessage(CreateLang.translateDirect("contraption.minecart_contraption_illegal_pickup")
-				.withStyle(ChatFormatting.RED), true);
+			player.sendOverlayMessage(CreateLang.translateDirect("contraption.minecart_contraption_illegal_pickup")
+				.withStyle(ChatFormatting.RED));
 			return;
 		}
 
-		if (event.getLevel().isClientSide) {
+		if (event.getLevel().isClientSide()) {
 			event.setCancellationResult(InteractionResult.SUCCESS);
 			event.setCanceled(true);
 			return;
@@ -252,10 +253,10 @@ public class MinecartContraptionItem extends Item {
 		ItemStack generatedStack = create(type, oce);
 		generatedStack.set(DataComponents.CUSTOM_NAME, entity.getCustomName());
 
-		if (ContraptionPickupLimiting.isTooLargeForPickup(generatedStack.saveOptional(event.getLevel().registryAccess()))) {
+		if (com.simibubi.create.foundation.utility.NbtStacks.writeOptional(event.getLevel().registryAccess(), ContraptionPickupLimiting.isTooLargeForPickup(generatedStack))) {
 			MutableComponent message = CreateLang.translateDirect("contraption.minecart_contraption_too_big")
 				.withStyle(ChatFormatting.RED);
-			player.displayClientMessage(message, true);
+			player.sendOverlayMessage(message);
 			return;
 		}
 
@@ -297,7 +298,7 @@ public class MinecartContraptionItem extends Item {
 		tag.remove("Pos");
 		tag.remove("Motion");
 
-		NBTHelper.writeEnum(tag, "InitialOrientation", entity.getInitialOrientation());
+		CreateNbt.writeEnum(tag, "InitialOrientation", entity.getInitialOrientation());
 
 		stack.set(AllDataComponents.MINECRAFT_CONTRAPTION_DATA, tag);
 		return stack;

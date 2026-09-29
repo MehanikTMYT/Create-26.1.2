@@ -3,14 +3,12 @@ package com.simibubi.create.content.equipment.extendoGrip;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.simibubi.create.AllPartialModels;
 import com.simibubi.create.Create;
-import com.simibubi.create.foundation.item.render.CustomRenderedItemModel;
 import com.simibubi.create.foundation.item.render.CustomRenderedItemModelRenderer;
 import com.simibubi.create.foundation.item.render.PartialItemModelRenderer;
 
 import dev.engine_room.flywheel.lib.model.baked.PartialModel;
 import dev.engine_room.flywheel.lib.transform.TransformStack;
-import net.createmod.catnip.animation.AnimationTickHolder;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.createmod.catnip.api.client.animation.AnimationTickHolder;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
@@ -28,8 +26,8 @@ public class ExtendoGripItemRenderer extends CustomRenderedItemModelRenderer {
 	private static final Vec3 COG_ROTATION_OFFSET = new Vec3(0, 1 / 16f, 0);
 
 	@Override
-	protected void render(ItemStack stack, CustomRenderedItemModel model, PartialItemModelRenderer renderer, ItemDisplayContext transformType,
-		PoseStack ms, MultiBufferSource buffer, int light, int overlay) {
+	protected void render(ItemStack stack, ItemDisplayContext transformType, PartialItemModelRenderer renderer,
+		PoseStack ms, int light, int overlay) {
 		var stacker = TransformStack.of(ms);
 		float animation = 0.25f;
 		boolean leftHand = transformType == ItemDisplayContext.FIRST_PERSON_LEFT_HAND;
@@ -44,8 +42,7 @@ public class ExtendoGripItemRenderer extends CustomRenderedItemModelRenderer {
 		float halfAngle = extensionAngle / 2;
 		float oppositeAngle = 180 - extensionAngle;
 
-		// grip
-		renderer.renderSolid(model.getOriginalModel(), light);
+		// grip: submitted ahead of this layer by CustomRenderedItemModel.
 
 		// bits
 		ms.pushPose();
@@ -54,20 +51,20 @@ public class ExtendoGripItemRenderer extends CustomRenderedItemModelRenderer {
 		ms.pushPose();
 		stacker.rotateXDegrees(-halfAngle)
 			.translate(ROTATION_OFFSET);
-		renderer.renderSolid(THIN_SHORT.get(), light);
+		renderer.renderSolid(THIN_SHORT, light);
 		stacker.translateBack(ROTATION_OFFSET);
 
 		ms.translate(0, 5.5f / 16f, 0);
 		stacker.rotateXDegrees(-oppositeAngle)
 			.translate(ROTATION_OFFSET);
-		renderer.renderSolid(WIDE_LONG.get(), light);
+		renderer.renderSolid(WIDE_LONG, light);
 		stacker.translateBack(ROTATION_OFFSET);
 
 		ms.translate(0, 11 / 16f, 0);
 		stacker.rotateXDegrees(oppositeAngle)
 			.translate(ROTATION_OFFSET);
 		ms.translate(0, 0.5f / 16f, 0);
-		renderer.renderSolid(THIN_SHORT.get(), light);
+		renderer.renderSolid(THIN_SHORT, light);
 		stacker.translateBack(ROTATION_OFFSET);
 
 		ms.popPose();
@@ -75,20 +72,20 @@ public class ExtendoGripItemRenderer extends CustomRenderedItemModelRenderer {
 
 		stacker.rotateXDegrees(-180 + halfAngle)
 			.translate(ROTATION_OFFSET);
-		renderer.renderSolid(WIDE_SHORT.get(), light);
+		renderer.renderSolid(WIDE_SHORT, light);
 		stacker.translateBack(ROTATION_OFFSET);
 
 		ms.translate(0, 5.5f / 16f, 0);
 		stacker.rotateXDegrees(oppositeAngle)
 			.translate(ROTATION_OFFSET);
-		renderer.renderSolid(THIN_LONG.get(), light);
+		renderer.renderSolid(THIN_LONG, light);
 		stacker.translateBack(ROTATION_OFFSET);
 
 		ms.translate(0, 11 / 16f, 0);
 		stacker.rotateXDegrees(-oppositeAngle)
 			.translate(ROTATION_OFFSET);
 		ms.translate(0, 0.5f / 16f, 0);
-		renderer.renderSolid(WIDE_SHORT.get(), light);
+		renderer.renderSolid(WIDE_SHORT, light);
 		stacker.translateBack(ROTATION_OFFSET);
 
 		// hand
@@ -97,8 +94,8 @@ public class ExtendoGripItemRenderer extends CustomRenderedItemModelRenderer {
 			.rotateYDegrees(180);
 		ms.translate(0, 0, -4 / 16f);
 		ms.scale(1, 1, 1 / (1 + animation));
-		renderer.renderSolid((leftHand || rightHand) ? ExtendoGripRenderHandler.pose.get()
-			: AllPartialModels.DEPLOYER_HAND_POINTING.get(), light);
+		renderer.renderSolid((leftHand || rightHand) ? ExtendoGripRenderHandler.pose
+			: AllPartialModels.DEPLOYER_HAND_POINTING, light);
 		ms.popPose();
 
 		ms.popPose();
@@ -112,7 +109,7 @@ public class ExtendoGripItemRenderer extends CustomRenderedItemModelRenderer {
 		stacker.translate(COG_ROTATION_OFFSET)
 			.rotateZDegrees(angle)
 			.translateBack(COG_ROTATION_OFFSET);
-		renderer.renderSolid(COG.get(), light);
+		renderer.renderSolid(COG, light);
 		ms.popPose();
 	}
 

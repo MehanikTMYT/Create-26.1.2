@@ -12,24 +12,28 @@ import com.simibubi.create.content.contraptions.ControlledContraptionEntity;
 import com.simibubi.create.content.contraptions.OrientedContraptionEntity;
 import com.simibubi.create.content.contraptions.behaviour.MovementContext;
 import com.simibubi.create.content.contraptions.render.ActorVisual;
-import com.simibubi.create.content.contraptions.render.ContraptionMatrices;
+import com.simibubi.create.content.contraptions.render.ActorRenderState;
+import com.simibubi.create.content.contraptions.render.ContraptionRenderFrame;
+import com.simibubi.create.foundation.render.SuperBufferSubmit;
 import com.simibubi.create.foundation.virtualWorld.VirtualRenderWorld;
 
 import dev.engine_room.flywheel.api.visualization.VisualizationContext;
 import dev.engine_room.flywheel.api.visualization.VisualizationManager;
 import dev.engine_room.flywheel.lib.model.baked.PartialModel;
-import net.createmod.catnip.animation.AnimationTickHolder;
-import net.createmod.catnip.render.CachedBuffers;
-import net.createmod.catnip.render.SuperByteBuffer;
+import net.createmod.catnip.api.client.animation.AnimationTickHolder;
+import com.simibubi.create.foundation.render.CachedBuffers;
+import net.createmod.catnip.api.client.render.SuperByteBuffer;
 import net.minecraft.client.renderer.LevelRenderer;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
+import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 
 public class StabilizedBearingMovementBehaviour implements MovementBehaviour {
 
@@ -45,37 +49,47 @@ public class StabilizedBearingMovementBehaviour implements MovementBehaviour {
 
 	@Override
 	@OnlyIn(Dist.CLIENT)
-	public void renderInContraption(MovementContext context, VirtualRenderWorld renderWorld,
-									ContraptionMatrices matrices, MultiBufferSource buffer) {
+	public ActorRenderState extractRenderState(MovementContext context, VirtualRenderWorld renderWorld,
+		ContraptionRenderFrame frame) {
+		// Flywheel owns this top when visualisation is on.
 		if (VisualizationManager.supportsVisualization(context.world))
-			return;
+			return null;
+
+		StabilizedBearingActorState state = new StabilizedBearingActorState();
+		state.frame = frame;
+		state.blockState = context.state;
+		state.lightCoords = LevelRenderer.getLightCoords(renderWorld, context.localPos);
 
 		Direction facing = context.state.getValue(BlockStateProperties.FACING);
-		PartialModel top = AllPartialModels.BEARING_TOP;
-		SuperByteBuffer superBuffer = CachedBuffers.partial(top, context.state);
-		float renderPartialTicks = AnimationTickHolder.getPartialTicks();
-
-		// rotate to match blockstate
-		Quaternionf orientation = BearingVisual.getBlockStateOrientation(facing);
-
-		// rotate against parent
-		float angle = getCounterRotationAngle(context, facing, renderPartialTicks) * facing.getAxisDirection()
+		float angle = getCounterRotationAngle(context, facing, frame.partialTicks()) * facing.getAxisDirection()
 			.getStep();
 
+		// The orientation is resolved to a single quaternion here, never left to be recomputed later:
+		// the counter-rotation angle is read off the parent bearing, which is still turning.
 		Quaternionf rotation = Axis.of(facing.step())
 			.rotationDegrees(angle);
+		rotation.mul(BearingVisual.getBlockStateOrientation(facing));
+		state.orientation = rotation;
+		return state;
+	}
 
-		rotation.mul(orientation);
+	@Override
+	@OnlyIn(Dist.CLIENT)
+	public void submitInContraption(ActorRenderState state, PoseStack ms, SubmitNodeCollector collector) {
+		if (!(state instanceof StabilizedBearingActorState bearing))
+			return;
+		SuperByteBuffer superBuffer = CachedBuffers.deferredPartial(AllPartialModels.BEARING_TOP, bearing.blockState);
+		superBuffer.transform(bearing.frame.model());
+		superBuffer.rotateCentered(bearing.orientation);
+		superBuffer.light(bearing.lightCoords)
+			.useLevelLight(bearing.frame.levelLight(), bearing.frame.lightTransform());
+		SuperBufferSubmit.submit(collector, ms, RenderTypes.solidMovingBlock(), superBuffer);
+	}
 
-		orientation = rotation;
-
-		superBuffer.transform(matrices.getModel());
-		superBuffer.rotateCentered(orientation);
-
-		// render
-		superBuffer.light(LevelRenderer.getLightColor(renderWorld, context.localPos))
-			.useLevelLight(context.world, matrices.getWorld())
-			.renderInto(matrices.getViewProjection(), buffer.getBuffer(RenderType.solid()));
+	/** @see #extractRenderState */
+	public static class StabilizedBearingActorState extends ActorRenderState {
+		/** Never null on a drawn path: it is built during extraction, identity-free. */
+		public Quaternionf orientation = new Quaternionf();
 	}
 
 	@Nullable

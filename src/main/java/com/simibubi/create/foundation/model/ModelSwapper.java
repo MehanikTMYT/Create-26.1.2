@@ -1,7 +1,5 @@
 package com.simibubi.create.foundation.model;
 
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
 
@@ -10,17 +8,29 @@ import com.simibubi.create.foundation.item.render.CustomItemModels;
 import com.simibubi.create.foundation.item.render.CustomRenderedItemModel;
 import com.simibubi.create.foundation.item.render.CustomRenderedItems;
 
-import net.createmod.catnip.registry.RegisteredObjectsHelper;
-import net.minecraft.client.renderer.block.BlockModelShaper;
-import net.minecraft.client.resources.model.BakedModel;
-import net.minecraft.client.resources.model.ModelResourceLocation;
-import net.minecraft.resources.ResourceLocation;
+import net.createmod.catnip.api.registry.RegisteredObjectsHelper;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
+import net.minecraft.client.renderer.item.ItemModel;
+import net.minecraft.client.resources.model.ModelBakery;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
 
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.client.event.ModelEvent;
 
+/**
+ * Replaces baked models with Create's own wrappers, once per resource reload.
+ *
+ * <p>The hook is the same event as before, but what it hands over changed shape completely. 26.1's
+ * {@link ModelBakery.BakingResult} holds {@code Map<BlockState, BlockStateModel>} and
+ * {@code Map<Identifier, ItemModel>}: block models are keyed by the state itself and item models by
+ * the item's id. The {@code ModelResourceLocation} that used to address both, and
+ * {@code BlockModelShaper.stateToModelLocation} which built it, are gone - and with them the reason
+ * this class had to enumerate model locations at all. It enumerates block states instead, which is
+ * what it was really after.
+ */
 public class ModelSwapper {
 
 	protected CustomBlockModels customBlockModels = new CustomBlockModels();
@@ -35,41 +45,42 @@ public class ModelSwapper {
 	}
 
 	public void onModelBake(ModelEvent.ModifyBakingResult event) {
-		Map<ModelResourceLocation, BakedModel> modelRegistry = event.getModels();
-		customBlockModels.forEach((block, modelFunc) -> swapModels(modelRegistry, getAllBlockStateModelLocations(block), modelFunc));
-		customItemModels.forEach((item, modelFunc) -> swapModels(modelRegistry, getItemModelLocation(item), modelFunc));
-		CustomRenderedItems.forEach(item -> swapModels(modelRegistry, getItemModelLocation(item), CustomRenderedItemModel::new));
+		ModelBakery.BakingResult result = event.getBakingResult();
+		Map<BlockState, BlockStateModel> blockStateModels = result.blockStateModels();
+		Map<Identifier, ItemModel> itemModels = result.itemStackModels();
+
+		customBlockModels.forEach((block, modelFunc) -> swapBlockModels(blockStateModels, block, modelFunc));
+		customItemModels.forEach((item, modelFunc) -> swapItemModel(itemModels, item, modelFunc));
+		CustomRenderedItems.forEach((item, renderer) -> swapItemModel(itemModels, item,
+			original -> new CustomRenderedItemModel(original, renderer)));
 	}
 
 	public void registerListeners(IEventBus modEventBus) {
 		modEventBus.addListener(this::onModelBake);
 	}
 
-	public static <T extends BakedModel> void swapModels(Map<ModelResourceLocation, BakedModel> modelRegistry,
-		List<ModelResourceLocation> locations, Function<BakedModel, T> factory) {
-		locations.forEach(location -> {
-			swapModels(modelRegistry, location, factory);
-		});
+	/**
+	 * Wraps the model of every state this block can take. The states are the keys of the baking
+	 * result, so a state with no baked model is left alone rather than given a wrapper around null.
+	 */
+	public static <T extends BlockStateModel> void swapBlockModels(Map<BlockState, BlockStateModel> models, Block block,
+		Function<BlockStateModel, T> factory) {
+		for (BlockState state : block.getStateDefinition()
+			.getPossibleStates()) {
+			BlockStateModel original = models.get(state);
+			if (original == null)
+				continue;
+			models.put(state, factory.apply(original));
+		}
 	}
 
-	public static <T extends BakedModel> void swapModels(Map<ModelResourceLocation, BakedModel> modelRegistry,
-		ModelResourceLocation location, Function<BakedModel, T> factory) {
-		modelRegistry.put(location, factory.apply(modelRegistry.get(location)));
-	}
-
-	public static List<ModelResourceLocation> getAllBlockStateModelLocations(Block block) {
-		List<ModelResourceLocation> models = new ArrayList<>();
-		ResourceLocation blockRl = RegisteredObjectsHelper.getKeyOrThrow(block);
-		block.getStateDefinition()
-			.getPossibleStates()
-			.forEach(state -> {
-				models.add(BlockModelShaper.stateToModelLocation(blockRl, state));
-			});
-		return models;
-	}
-
-	public static ModelResourceLocation getItemModelLocation(Item item) {
-		return new ModelResourceLocation(RegisteredObjectsHelper.getKeyOrThrow(item), "inventory");
+	public static <T extends ItemModel> void swapItemModel(Map<Identifier, ItemModel> models, Item item,
+		Function<ItemModel, T> factory) {
+		Identifier id = RegisteredObjectsHelper.getKeyOrThrow(item);
+		ItemModel original = models.get(id);
+		if (original == null)
+			return;
+		models.put(id, factory.apply(original));
 	}
 
 }

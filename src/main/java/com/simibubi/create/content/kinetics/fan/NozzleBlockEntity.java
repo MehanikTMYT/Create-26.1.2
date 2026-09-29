@@ -8,7 +8,7 @@ import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
 import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
 import com.simibubi.create.infrastructure.config.AllConfigs;
 
-import net.createmod.catnip.math.VecHelper;
+import net.createmod.catnip.api.math.VecHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.particles.ParticleTypes;
@@ -18,8 +18,8 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.ClipContext;
-import net.minecraft.world.level.ClipContext.Block;
-import net.minecraft.world.level.ClipContext.Fluid;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.Level.ExplosionInteraction;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -57,8 +57,8 @@ public class NozzleBlockEntity extends SmartBlockEntity {
 		super.read(compound, registries, clientPacket);
 		if (!clientPacket)
 			return;
-		range = compound.getFloat("Range");
-		pushing = compound.getBoolean("Pushing");
+		range = compound.getFloatOr("Range", 0.0F);
+		pushing = compound.getBooleanOr("Pushing", false);
 	}
 
 	@Override
@@ -77,10 +77,10 @@ public class NozzleBlockEntity extends SmartBlockEntity {
 			setRange(range);
 
 		Vec3 center = VecHelper.getCenterOf(worldPosition);
-		if (level.isClientSide && range != 0) {
-			if (level.random.nextInt(
+		if (level.isClientSide() && range != 0) {
+			if (level.getRandom().nextInt(
 				Mth.clamp((AllConfigs.server().kinetics.fanPushDistance.get() - (int) range), 1, 10)) == 0) {
-				Vec3 start = VecHelper.offsetRandomly(center, level.random, pushing ? 1 : range / 2);
+				Vec3 start = VecHelper.offsetRandomly(center, level.getRandom(), pushing ? 1 : range / 2);
 				Vec3 motion = center.subtract(start)
 					.normalize()
 					.scale(Mth.clamp(range * (pushing ? .025f : 1f), 0, .5f) * (pushing ? -1 : 1));
@@ -93,7 +93,7 @@ public class NozzleBlockEntity extends SmartBlockEntity {
 			Vec3 diff = entity.position()
 				.subtract(center);
 
-			if (!(entity instanceof Player) && level.isClientSide)
+			if (!(entity instanceof Player) && level.isClientSide())
 				continue;
 
 			double distance = diff.length();
@@ -171,7 +171,7 @@ public class NozzleBlockEntity extends SmartBlockEntity {
 			iterator.remove();
 		}
 
-		if (!pushing && pushingEntities.size() > 256 && !level.isClientSide) {
+		if (!pushing && pushingEntities.size() > 256 && !level.isClientSide()) {
 			level.explode(null, center.x, center.y, center.z, 2, ExplosionInteraction.NONE);
 			for (Iterator<Entity> iterator = pushingEntities.iterator(); iterator.hasNext(); ) {
 				Entity entity = iterator.next();
@@ -184,7 +184,7 @@ public class NozzleBlockEntity extends SmartBlockEntity {
 
 	private boolean canSee(Entity entity) {
 		ClipContext context = new ClipContext(entity.position(), VecHelper.getCenterOf(worldPosition),
-			Block.COLLIDER, Fluid.NONE, entity);
+			ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, entity);
 		return worldPosition.equals(level.clip(context)
 			.getBlockPos());
 	}

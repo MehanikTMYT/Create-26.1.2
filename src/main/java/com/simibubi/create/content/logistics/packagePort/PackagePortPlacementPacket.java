@@ -14,6 +14,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.entity.player.Player;
 
 public record PackagePortPlacementPacket(PackagePortTarget target, BlockPos pos) implements ServerboundPacketPayload {
 	public static final StreamCodec<RegistryFriendlyByteBuf, PackagePortPlacementPacket> STREAM_CODEC = StreamCodec.composite(
@@ -61,7 +62,7 @@ public record PackagePortPlacementPacket(PackagePortTarget target, BlockPos pos)
 		}
 
 		@Override
-		public void handle(LocalPlayer player) {
+		public void handle(Player player) {
 			PackagePortTargetSelectionHandler.flushSettings(pos);
 		}
 	}

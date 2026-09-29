@@ -14,22 +14,20 @@ import org.jetbrains.annotations.Nullable;
 import com.google.common.collect.Maps;
 import com.simibubi.create.Create;
 
-import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.advancements.CriterionTrigger;
-import net.minecraft.advancements.critereon.SimpleCriterionTrigger;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.advancements.criterion.SimpleCriterionTrigger;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.PlayerAdvancements;
 import net.minecraft.server.level.ServerPlayer;
 
 @ParametersAreNonnullByDefault
-@MethodsReturnNonnullByDefault
 public abstract class CriterionTriggerBase<T extends CriterionTriggerBase.Instance> implements CriterionTrigger<T> {
 
 	public CriterionTriggerBase(String id) {
 		this.id = Create.asResource(id);
 	}
 
-	private final ResourceLocation id;
+	private final Identifier id;
 	protected final Map<PlayerAdvancements, Set<Listener<T>>> listeners = Maps.newHashMap();
 
 	@Override
@@ -55,7 +53,7 @@ public abstract class CriterionTriggerBase<T extends CriterionTriggerBase.Instan
 		this.listeners.remove(playerAdvancementsIn);
 	}
 
-	public ResourceLocation getId() {
+	public Identifier getId() {
 		return id;
 	}
 

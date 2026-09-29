@@ -19,13 +19,14 @@ import journeymap.api.v2.client.util.UIState;
 import journeymap.api.v2.common.event.FullscreenEventRegistry;
 import journeymap.client.ui.fullscreen.Fullscreen;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.renderer.Rect2i;
 import net.minecraft.network.chat.FormattedText;
 import net.minecraft.util.Mth;
 
 import net.neoforged.neoforge.client.event.InputEvent.MouseButton.Pre;
+import org.joml.Matrix3x2fStack;
 
 @JourneyMapPlugin(apiVersion = "2.0.0")
 public class JourneyTrainMap implements IClientPlugin {
@@ -70,9 +71,9 @@ public class JourneyTrainMap implements IClientPlugin {
 			event.setCanceled(true);
 	}
 
-	// GuiGraphics graphics, Fullscreen screen, double x, double z, int mX, int mY, float pt
+	// GuiGraphicsExtractor graphics, Fullscreen screen, double x, double z, int mX, int mY, float pt
 	public static void onRender(FullscreenRenderEvent event) {
-		GuiGraphics graphics = event.getGraphics();
+		GuiGraphicsExtractor graphics = event.getGraphics();
 		IFullscreen fullscreen = event.getFullscreen();
 		Screen screen = fullscreen.getScreen();
 		double x = fullscreen.getCenterBlockX(true);
@@ -99,12 +100,12 @@ public class JourneyTrainMap implements IClientPlugin {
 		double guiScale = (double) window.getScreenWidth() / window.getGuiScaledWidth();
 		double scale = state.blockSize / guiScale;
 
-		PoseStack pose = graphics.pose();
-		pose.pushPose();
+		Matrix3x2fStack pose = graphics.pose();
+		pose.pushMatrix();
 
-		pose.translate(screen.width / 2.0f, screen.height / 2.0f, 0);
-		pose.scale((float) scale, (float) scale, 1);
-		pose.translate(-x, -z, 0);
+		pose.translate(screen.width / 2.0f, screen.height / 2.0f);
+		pose.scale((float) scale, (float) scale);
+		pose.translate(-x, -z);
 
 		float mouseX = mX - screen.width / 2.0f;
 		float mouseY = mY - screen.height / 2.0f;
@@ -118,13 +119,13 @@ public class JourneyTrainMap implements IClientPlugin {
 		List<FormattedText> tooltip =
 			TrainMapManager.renderAndPick(graphics, Mth.floor(mouseX), Mth.floor(mouseY), false, bounds);
 
-		pose.popPose();
+		pose.popMatrix();
 
 		if (!renderToggleWidgetAndTooltip(graphics, screen, mX, mY) && tooltip != null)
 			RemovedGuiUtils.drawHoveringText(graphics, tooltip, mX, mY, screen.width, screen.height, 256, mc.font);
 	}
 
-	private static boolean renderToggleWidgetAndTooltip(GuiGraphics graphics, Screen screen, int mouseX,
+	private static boolean renderToggleWidgetAndTooltip(GuiGraphicsExtractor graphics, Screen screen, int mouseX,
 		int mouseY) {
 		TrainMapManager.renderToggleWidget(graphics, 3, 30);
 		if (!TrainMapManager.isToggleWidgetHovered(mouseX, mouseY, 3, 30))

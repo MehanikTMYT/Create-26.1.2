@@ -1,6 +1,6 @@
 package com.simibubi.create.content.contraptions;
 
-import static net.createmod.catnip.math.AngleHelper.angleLerp;
+import static net.createmod.catnip.api.math.AngleHelper.angleLerp;
 
 import java.util.Optional;
 import java.util.UUID;
@@ -21,10 +21,10 @@ import com.simibubi.create.foundation.item.ItemHelper;
 import com.simibubi.create.foundation.mixin.accessor.MinecartFurnaceAccessor;
 
 import dev.engine_room.flywheel.lib.transform.TransformStack;
-import net.createmod.catnip.data.Couple;
-import net.createmod.catnip.math.AngleHelper;
-import net.createmod.catnip.math.VecHelper;
-import net.createmod.catnip.nbt.NBTHelper;
+import net.createmod.catnip.api.data.Couple;
+import net.createmod.catnip.api.math.AngleHelper;
+import net.createmod.catnip.api.math.VecHelper;
+import net.createmod.catnip.api.nbt.NBTHelper;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -39,8 +39,8 @@ import net.minecraft.tags.BlockTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.vehicle.AbstractMinecart;
-import net.minecraft.world.entity.vehicle.MinecartFurnace;
+import net.minecraft.world.entity.vehicle.minecart.AbstractMinecart;
+import net.minecraft.world.entity.vehicle.minecart.MinecartFurnace;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
@@ -51,6 +51,7 @@ import net.minecraft.world.level.block.state.properties.RailShape;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
+import com.simibubi.create.foundation.utility.CreateNbt;
 
 /**
  * Ex: Minecarts, Couplings <br>
@@ -146,7 +147,7 @@ public class OrientedContraptionEntity extends AbstractContraptionEntity {
 
 	@Override
 	public void stopRiding() {
-		if (!level().isClientSide && isAlive())
+		if (!level().isClientSide() && isAlive())
 			disassemble();
 		super.stopRiding();
 	}
@@ -156,16 +157,16 @@ public class OrientedContraptionEntity extends AbstractContraptionEntity {
 		super.readAdditional(compound, spawnPacket);
 
 		if (compound.contains("InitialOrientation"))
-			setInitialOrientation(NBTHelper.readEnum(compound, "InitialOrientation", Direction.class));
+			setInitialOrientation(CreateNbt.readEnum(compound, "InitialOrientation", Direction.class));
 
-		yaw = compound.getFloat("Yaw");
-		pitch = compound.getFloat("Pitch");
-		manuallyPlaced = compound.getBoolean("Placed");
+		yaw = compound.getFloatOr("Yaw", 0.0F);
+		pitch = compound.getFloatOr("Pitch", 0.0F);
+		manuallyPlaced = compound.getBooleanOr("Placed", false);
 
 		if (compound.contains("ForceYaw"))
-			startAtYaw(compound.getFloat("ForceYaw"));
+			startAtYaw(compound.getFloatOr("ForceYaw", 0.0F));
 
-		ListTag vecNBT = compound.getList("CachedMotion", 6);
+		ListTag vecNBT = compound.getListOrEmpty("CachedMotion");
 		if (!vecNBT.isEmpty()) {
 			motionBeforeStall = new Vec3(vecNBT.getDouble(0), vecNBT.getDouble(1), vecNBT.getDouble(2));
 			if (!motionBeforeStall.equals(Vec3.ZERO))
@@ -173,7 +174,7 @@ public class OrientedContraptionEntity extends AbstractContraptionEntity {
 			setDeltaMovement(Vec3.ZERO);
 		}
 
-		setCouplingId(compound.contains("OnCoupling") ? compound.getUUID("OnCoupling") : null);
+		setCouplingId(compound.contains("OnCoupling") ? compound.read("OnCoupling", net.minecraft.core.UUIDUtil.CODEC).orElseThrow(() -> new IllegalStateException("missing uuid: " + "OnCoupling")) : null);
 	}
 
 	@Override
@@ -186,7 +187,7 @@ public class OrientedContraptionEntity extends AbstractContraptionEntity {
 		Direction optional = entityData.get(INITIAL_ORIENTATION);
 		if (optional.getAxis()
 			.isHorizontal())
-			NBTHelper.writeEnum(compound, "InitialOrientation", optional);
+			CreateNbt.writeEnum(compound, "InitialOrientation", optional);
 		if (forceAngle) {
 			compound.putFloat("ForceYaw", yaw);
 			forceAngle = false;
@@ -197,7 +198,7 @@ public class OrientedContraptionEntity extends AbstractContraptionEntity {
 		compound.putFloat("Pitch", pitch);
 
 		if (getCouplingId() != null)
-			compound.putUUID("OnCoupling", getCouplingId());
+			compound.store("OnCoupling", net.minecraft.core.UUIDUtil.CODEC, getCouplingId());
 	}
 
 	@Override
@@ -296,7 +297,7 @@ public class OrientedContraptionEntity extends AbstractContraptionEntity {
 			}
 		}
 
-		if (level().isClientSide)
+		if (level().isClientSide())
 			return;
 
 		if (!isStalled()) {

@@ -1,47 +1,69 @@
 package com.simibubi.create.content.logistics.tunnel;
 
+import java.util.EnumMap;
+import java.util.Map;
+
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.simibubi.create.AllPartialModels;
 import com.simibubi.create.content.logistics.FlapStuffs;
 import com.simibubi.create.foundation.blockEntity.renderer.SmartBlockEntityRenderer;
+import com.simibubi.create.foundation.blockEntity.renderer.SmartBlockEntityRenderState;
+import com.simibubi.create.foundation.render.CachedBuffers;
 
 import dev.engine_room.flywheel.api.visualization.VisualizationManager;
-import net.createmod.catnip.render.CachedBuffers;
-import net.createmod.catnip.render.SuperByteBuffer;
-import net.createmod.catnip.data.Iterate;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
+import net.createmod.catnip.api.data.Iterate;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.core.Direction;
+import net.minecraft.world.phys.Vec3;
 
-public class BeltTunnelRenderer extends SmartBlockEntityRenderer<BeltTunnelBlockEntity> {
+public class BeltTunnelRenderer extends SmartBlockEntityRenderer<BeltTunnelBlockEntity, BeltTunnelRenderer.State> {
+
+	/** One flap per open side, each at its own point in its swing. */
+	public static class State extends SmartBlockEntityRenderState {
+		public boolean drawFlaps;
+		public final Map<Direction, Float> flaps = new EnumMap<>(Direction.class);
+	}
 
 	public BeltTunnelRenderer(BlockEntityRendererProvider.Context context) {
 		super(context);
 	}
 
 	@Override
-	protected void renderSafe(BeltTunnelBlockEntity be, float partialTicks, PoseStack ms, MultiBufferSource buffer,
-		int light, int overlay) {
-		super.renderSafe(be, partialTicks, ms, buffer, light, overlay);
+	public State createRenderState() {
+		return new State();
+	}
 
-		if (VisualizationManager.supportsVisualization(be.getLevel()))
+	@Override
+	protected void extractSafe(BeltTunnelBlockEntity be, State state, float partialTicks, Vec3 cameraPosition) {
+		super.extractSafe(be, state, partialTicks, cameraPosition);
+
+		state.flaps.clear();
+		state.drawFlaps = !VisualizationManager.supportsVisualization(be.getLevel());
+		if (!state.drawFlaps)
 			return;
-
-		SuperByteBuffer flapBuffer = CachedBuffers.partial(AllPartialModels.BELT_TUNNEL_FLAP, be.getBlockState());
-		VertexConsumer vb = buffer.getBuffer(RenderType.solid());
 
 		for (Direction direction : Iterate.directions) {
 			if (!be.flaps.containsKey(direction))
 				continue;
-
-			float f = be.flaps.get(direction)
-				.getValue(partialTicks);
-
-			FlapStuffs.renderFlaps(ms, vb, flapBuffer, FlapStuffs.TUNNEL_PIVOT, direction, f, 0, light);
+			state.flaps.put(direction, be.flaps.get(direction)
+				.getValue(partialTicks));
 		}
+	}
 
+	@Override
+	protected void submitSafe(State state, PoseStack ms, SubmitNodeCollector collector, CameraRenderState camera) {
+		super.submitSafe(state, ms, collector, camera);
+
+		if (!state.drawFlaps)
+			return;
+
+		for (Map.Entry<Direction, Float> entry : state.flaps.entrySet())
+			FlapStuffs.submitFlaps(ms, collector, RenderTypes.solidMovingBlock(),
+				() -> CachedBuffers.partial(AllPartialModels.BELT_TUNNEL_FLAP, state.blockState),
+				FlapStuffs.TUNNEL_PIVOT, entry.getKey(), entry.getValue(), 0, state.lightCoords);
 	}
 
 }

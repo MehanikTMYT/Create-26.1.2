@@ -17,20 +17,20 @@ import com.simibubi.create.foundation.gui.widget.IconButton;
 import com.simibubi.create.foundation.gui.widget.Label;
 import com.simibubi.create.foundation.gui.widget.ScrollInput;
 import com.simibubi.create.foundation.gui.widget.SelectionScrollInput;
-import net.createmod.catnip.platform.CatnipServices;
+import net.createmod.catnip.api.platform.CatnipServices;
 import com.simibubi.create.foundation.utility.CreateLang;
 import com.simibubi.create.infrastructure.ponder.AllCreatePonderTags;
 
 import dev.engine_room.flywheel.lib.transform.TransformStack;
-import net.createmod.catnip.data.Couple;
-import net.createmod.catnip.gui.AbstractSimiScreen;
-import net.createmod.catnip.gui.ScreenOpener;
-import net.createmod.catnip.gui.element.GuiGameElement;
-import net.createmod.catnip.gui.widget.AbstractSimiWidget;
-import net.createmod.catnip.gui.widget.ElementWidget;
-import net.createmod.ponder.foundation.ui.PonderTagScreen;
+import net.createmod.catnip.api.data.Couple;
+import com.simibubi.create.foundation.gui.AbstractSimiWindowScreen;
+import net.createmod.catnip.api.client.gui.ScreenOpener;
+import net.createmod.catnip.api.client.gui.element.GuiGameElement;
+import net.createmod.catnip.api.client.gui.widget.AbstractSimiWidget;
+import net.createmod.catnip.api.client.gui.widget.ElementWidget;
+import net.createmod.ponder.impl.client.gui.PonderTagScreen;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.Direction;
@@ -38,14 +38,16 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
+import org.joml.Matrix3x2fStack;
+import com.simibubi.create.foundation.networking.CreateNetwork;
 
 
-public class DisplayLinkScreen extends AbstractSimiScreen {
+public class DisplayLinkScreen extends AbstractSimiWindowScreen {
 
 	private static final ItemStack FALLBACK = new ItemStack(Items.BARRIER);
 
@@ -243,42 +245,42 @@ public class DisplayLinkScreen extends AbstractSimiScreen {
 
 		if (!sources.isEmpty()) {
 			DisplaySource source = sources.get(sourceTypeSelector == null ? 0 : sourceTypeSelector.getState());
-			ResourceLocation id = CreateBuiltInRegistries.DISPLAY_SOURCE.getKey(source);
+			Identifier id = CreateBuiltInRegistries.DISPLAY_SOURCE.getKey(source);
 			if (id != null) {
 				sourceData.putString("Id", id.toString());
 			}
 			configWidgets.forEach(s -> s.saveValues(sourceData));
 		}
 
-		CatnipServices.NETWORK.sendToServer(new DisplayLinkConfigurationPacket(blockEntity.getBlockPos(), sourceData,
+		CreateNetwork.sendToServer(new DisplayLinkConfigurationPacket(blockEntity.getBlockPos(), sourceData,
 			targetLineSelector == null ? 0 : targetLineSelector.getState()));
 	}
 
 	@Override
-	protected void renderWindow(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
+	protected void renderWindow(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
 		int x = guiLeft;
 		int y = guiTop;
 
 		background.render(graphics, x, y);
 		MutableComponent header = CreateLang.translateDirect("display_link.title");
-		graphics.drawString(font, header, x + background.getWidth() / 2 - font.width(header) / 2, y + 4, 0x592424, false);
+		graphics.text(font, header, x + background.getWidth() / 2 - font.width(header) / 2, y + 4, 0x592424, false);
 
 		if (sources.isEmpty())
-			graphics.drawString(font, CreateLang.translateDirect("display_link.no_source"), x + 65, y + 30, 0xD3D3D3);
+			graphics.text(font, CreateLang.translateDirect("display_link.no_source"), x + 65, y + 30, 0xD3D3D3);
 		if (target == null)
-			graphics.drawString(font, CreateLang.translateDirect("display_link.no_target"), x + 65, y + 109, 0xD3D3D3);
+			graphics.text(font, CreateLang.translateDirect("display_link.no_target"), x + 65, y + 109, 0xD3D3D3);
 
-		PoseStack ms = graphics.pose();
-		ms.pushPose();
-		ms.translate(0, guiTop + 46, 0);
+		Matrix3x2fStack ms = graphics.pose();
+		ms.pushMatrix();
+		ms.translate(0, guiTop + 46);
 		configWidgets.getFirst()
 			.renderWidgetBG(guiLeft, graphics);
-		ms.translate(0, 21, 0);
+		ms.translate(0f, 21f);
 		configWidgets.getSecond()
 			.renderWidgetBG(guiLeft, graphics);
-		ms.popPose();
+		ms.popMatrix();
 
-		ms.pushPose();
+		ms.pushMatrix();
 		TransformStack.of(ms)
 			.pushPose()
 			.translate(x + background.getWidth() + 4, y + background.getHeight() + 4, 100)
@@ -287,8 +289,8 @@ public class DisplayLinkScreen extends AbstractSimiScreen {
 			.rotateYDegrees(63);
 		GuiGameElement.of(blockEntity.getBlockState()
 				.setValue(DisplayLinkBlock.FACING, Direction.UP))
-			.render(graphics);
-		ms.popPose();
+			.submit(graphics);
+		ms.popMatrix();
 	}
 
 	@Override

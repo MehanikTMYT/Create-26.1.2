@@ -6,11 +6,12 @@ import java.util.Vector;
 import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
 
 import io.netty.buffer.ByteBuf;
-import net.createmod.catnip.nbt.NBTHelper;
+import net.createmod.catnip.api.nbt.NBTHelper;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
+import com.simibubi.create.foundation.utility.CreateNbt;
 
 public class Instruction {
 	public static final StreamCodec<ByteBuf, Instruction> STREAM_CODEC = StreamCodec.composite(
@@ -131,16 +132,16 @@ public class Instruction {
 
 	CompoundTag serialize() {
 		CompoundTag tag = new CompoundTag();
-		NBTHelper.writeEnum(tag, "Type", instruction);
-		NBTHelper.writeEnum(tag, "Modifier", speedModifier);
+		CreateNbt.writeEnum(tag, "Type", instruction);
+		CreateNbt.writeEnum(tag, "Modifier", speedModifier);
 		tag.putInt("Value", value);
 		return tag;
 	}
 
 	static Instruction deserialize(CompoundTag tag) {
-		Instruction instruction = new Instruction(NBTHelper.readEnum(tag, "Type", SequencerInstructions.class));
-		instruction.speedModifier = NBTHelper.readEnum(tag, "Modifier", InstructionSpeedModifiers.class);
-		instruction.value = tag.getInt("Value");
+		Instruction instruction = new Instruction(CreateNbt.readEnum(tag, "Type", SequencerInstructions.class));
+		instruction.speedModifier = CreateNbt.readEnum(tag, "Modifier", InstructionSpeedModifiers.class);
+		instruction.value = tag.getIntOr("Value", 0);
 		return instruction;
 	}
 

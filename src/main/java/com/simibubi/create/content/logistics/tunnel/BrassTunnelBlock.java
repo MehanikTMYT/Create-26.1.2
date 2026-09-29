@@ -17,6 +17,9 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.ScheduledTickAccess;
+import net.minecraft.util.RandomSource;
 
 public class BrassTunnelBlock extends BeltTunnelBlock {
 
@@ -29,10 +32,10 @@ public class BrassTunnelBlock extends BeltTunnelBlock {
 		return onBlockEntityUse(level, pos, be -> {
 			if (!(be instanceof BrassTunnelBlockEntity bte))
 				return InteractionResult.PASS;
-			List<ItemStack> stacksOfGroup = bte.grabAllStacksOfGroup(level.isClientSide);
+			List<ItemStack> stacksOfGroup = bte.grabAllStacksOfGroup(level.isClientSide());
 			if (stacksOfGroup.isEmpty())
 				return InteractionResult.PASS;
-			if (level.isClientSide)
+			if (level.isClientSide())
 				return InteractionResult.SUCCESS;
 			for (ItemStack itemStack : stacksOfGroup)
 				player.getInventory().placeItemBackInInventory(itemStack.copy());
@@ -48,9 +51,10 @@ public class BrassTunnelBlock extends BeltTunnelBlock {
 	}
 
 	@Override
-	public BlockState updateShape(BlockState state, Direction facing, BlockState facingState, LevelAccessor worldIn,
-								  BlockPos currentPos, BlockPos facingPos) {
-		return super.updateShape(state, facing, facingState, worldIn, currentPos, facingPos);
+	public BlockState updateShape(BlockState state, LevelReader worldIn,
+		ScheduledTickAccess createScheduledTicks, BlockPos currentPos, Direction facing,
+		BlockPos facingPos, BlockState facingState, RandomSource createRandom){
+		return super.updateShape(state, worldIn, createScheduledTicks, currentPos, facing, facingPos, facingState, createRandom);
 	}
 
 }

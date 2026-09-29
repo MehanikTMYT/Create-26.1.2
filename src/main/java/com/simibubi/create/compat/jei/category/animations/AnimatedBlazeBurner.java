@@ -8,15 +8,17 @@ import com.simibubi.create.AllSpriteShifts;
 import com.simibubi.create.content.processing.burner.BlazeBurnerBlock.HeatLevel;
 
 import dev.engine_room.flywheel.lib.model.baked.PartialModel;
-import net.createmod.catnip.animation.AnimationTickHolder;
-import net.createmod.catnip.render.CachedBuffers;
-import net.createmod.catnip.render.SpriteShiftEntry;
+import com.simibubi.create.foundation.animation.AnimationTime;
+import net.createmod.catnip.api.client.animation.AnimationTickHolder;
+import com.simibubi.create.foundation.render.CachedBuffers;
+import net.createmod.catnip.api.client.render.SpriteShiftEntry;
+import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.renderer.LightTexture;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.Blocks;
+import org.joml.Matrix3x2fStack;
 
 public class AnimatedBlazeBurner extends AnimatedKinetics {
 
@@ -27,10 +29,10 @@ public class AnimatedBlazeBurner extends AnimatedKinetics {
 		return this;
 	}
 
-	public void draw(GuiGraphics graphics, int xOffset, int yOffset) {
-		PoseStack matrixStack = graphics.pose();
-		matrixStack.pushPose();
-		matrixStack.translate(xOffset, yOffset, 200);
+	public void draw(GuiGraphicsExtractor graphics, int xOffset, int yOffset) {
+		Matrix3x2fStack matrixStack = graphics.pose();
+		matrixStack.pushMatrix();
+		matrixStack.translate(xOffset, yOffset);
 		matrixStack.mulPose(Axis.XP.rotationDegrees(-15.5f));
 		matrixStack.mulPose(Axis.YP.rotationDegrees(22.5f));
 		int scale = 23;
@@ -39,7 +41,7 @@ public class AnimatedBlazeBurner extends AnimatedKinetics {
 
 		blockElement(AllBlocks.BLAZE_BURNER.getDefaultState()).atLocal(0, 1.65, 0)
 			.scale(scale)
-			.render(graphics);
+			.submit(graphics);
 
 		PartialModel blaze =
 			heatLevel == HeatLevel.SEETHING ? AllPartialModels.BLAZE_SUPER : AllPartialModels.BLAZE_ACTIVE;
@@ -49,14 +51,14 @@ public class AnimatedBlazeBurner extends AnimatedKinetics {
 		blockElement(blaze).atLocal(1, 1.8, 1)
 			.rotate(0, 180, 0)
 			.scale(scale)
-			.render(graphics);
+			.submit(graphics);
 		blockElement(rods2).atLocal(1, 1.7 + offset, 1)
 			.rotate(0, 180, 0)
 			.scale(scale)
-			.render(graphics);
+			.submit(graphics);
 
-		matrixStack.scale(scale, -scale, scale);
-		matrixStack.translate(0, -1.8, 0);
+		matrixStack.scale(scale, -scale);
+		matrixStack.translate(0, -1.8);
 
 		SpriteShiftEntry spriteShift =
 			heatLevel == HeatLevel.SEETHING ? AllSpriteShifts.SUPER_BURNER_FLAME : AllSpriteShifts.BURNER_FLAME;
@@ -71,7 +73,7 @@ public class AnimatedBlazeBurner extends AnimatedKinetics {
 			- spriteShift.getTarget()
 				.getV0();
 
-		float time = AnimationTickHolder.getRenderTime(Minecraft.getInstance().level);
+		float time = AnimationTime.getRenderTime(Minecraft.getInstance().level);
 		float speed = 1 / 32f + 1 / 64f * heatLevel.ordinal();
 
 		double vScroll = speed * time;
@@ -84,9 +86,9 @@ public class AnimatedBlazeBurner extends AnimatedKinetics {
 
 		CachedBuffers.partial(AllPartialModels.BLAZE_BURNER_FLAME, Blocks.AIR.defaultBlockState())
 		.shiftUVScrolling(spriteShift, (float) uScroll, (float) vScroll)
-		.light(LightTexture.FULL_BRIGHT)
+		.light(LightCoordsUtil.FULL_BRIGHT)
 			.renderInto(matrixStack, graphics.bufferSource().getBuffer(RenderType.cutoutMipped()));
-		matrixStack.popPose();
+		matrixStack.popMatrix();
 	}
 
 }

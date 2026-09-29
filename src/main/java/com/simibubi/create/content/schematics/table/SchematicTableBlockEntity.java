@@ -22,6 +22,7 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 
 import net.neoforged.neoforge.items.ItemStackHandler;
+import com.simibubi.create.foundation.item.ItemHelper;
 
 public class SchematicTableBlockEntity extends SmartBlockEntity implements MenuProvider, Clearable {
 	public SchematicTableInventory inventory;
@@ -57,8 +58,8 @@ public class SchematicTableBlockEntity extends SmartBlockEntity implements MenuP
 			return;
 		if (compound.contains("Uploading")) {
 			isUploading = true;
-			uploadingSchematic = compound.getString("Schematic");
-			uploadingProgress = compound.getFloat("Progress");
+			uploadingSchematic = compound.getStringOr("Schematic", "");
+			uploadingProgress = compound.getFloatOr("Progress", 0.0F);
 		} else {
 			isUploading = false;
 			uploadingSchematic = null;
@@ -118,4 +119,11 @@ public class SchematicTableBlockEntity extends SmartBlockEntity implements MenuP
 
 	@Override
 	public void addBehaviours(List<BlockEntityBehaviour> behaviours) {}
+
+	@Override
+	public void destroy() {
+		super.destroy();
+		if (level != null)
+			ItemHelper.dropContents(level, worldPosition, inventory);
+	}
 }

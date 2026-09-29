@@ -28,6 +28,7 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.pathfinder.PathComputationType;
+import net.minecraft.world.level.ScheduledTickAccess;
 
 public abstract class AbstractFunnelBlock extends Block
 	implements IBE<FunnelBlockEntity>, IWrenchable, ProperWaterloggedBlock {
@@ -52,8 +53,9 @@ public abstract class AbstractFunnelBlock extends Block
 	}
 
 	@Override
-	public BlockState updateShape(BlockState pState, Direction pDirection, BlockState pNeighborState,
-								  LevelAccessor pLevel, BlockPos pCurrentPos, BlockPos pNeighborPos) {
+	public BlockState updateShape(BlockState pState, LevelReader pLevel,
+		ScheduledTickAccess createScheduledTicks, BlockPos pCurrentPos, Direction pDirection,
+		BlockPos pNeighborPos, BlockState pNeighborState, RandomSource createRandom){
 		updateWater(pLevel, pState, pCurrentPos);
 		return pState;
 	}
@@ -71,7 +73,7 @@ public abstract class AbstractFunnelBlock extends Block
 	@Override
 	public void neighborChanged(BlockState state, Level level, BlockPos pos, Block block, BlockPos fromPos,
 								boolean isMoving) {
-		if (level.isClientSide)
+		if (level.isClientSide())
 			return;
 		InvManipulationBehaviour behaviour = BlockEntityBehaviour.get(level, pos, InvManipulationBehaviour.TYPE);
 		if (behaviour != null)
@@ -132,9 +134,12 @@ public abstract class AbstractFunnelBlock extends Block
 	protected abstract Direction getFacing(BlockState state);
 
 	@Override
-	public void onRemove(BlockState state, Level world, BlockPos pos, BlockState newState, boolean isMoving) {
-		if (state.getBlock() != newState.getBlock() && !isFunnel(newState) || !newState.hasBlockEntity())
-			IBE.onRemove(state, world, pos, newState);
+	protected boolean shouldChangedStateKeepBlockEntity(BlockState oldState) {
+		// Прежний код выражал это условием внутри onRemove:
+		//   state.getBlock() != newState.getBlock() && !isFunnel(newState) || !newState.hasBlockEntity()
+		// то есть «уничтожать, если новый блок — не воронка с блок-сущностью». 26.1.2 спрашивает об этом сам,
+		// на новом состоянии, и здесь понятие выражено прямо, а не через отрицание в чужом хуке.
+		return isFunnel(oldState);
 	}
 
 	@Override

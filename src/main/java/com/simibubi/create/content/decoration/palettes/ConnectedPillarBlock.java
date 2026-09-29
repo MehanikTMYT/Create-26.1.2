@@ -1,6 +1,6 @@
 package com.simibubi.create.content.decoration.palettes;
 
-import net.createmod.catnip.data.Iterate;
+import net.createmod.catnip.api.data.Iterate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.BlockPos.MutableBlockPos;
 import net.minecraft.core.Direction;
@@ -16,6 +16,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition.Builder;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.ticks.LevelTickAccess;
+import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.ScheduledTickAccess;
 
 public class ConnectedPillarBlock extends LayeredBlock {
 
@@ -99,8 +101,9 @@ public class ConnectedPillarBlock extends LayeredBlock {
 	}
 
 	@Override
-	public BlockState updateShape(BlockState state, Direction pDirection, BlockState pNeighborState,
-		LevelAccessor pLevel, BlockPos pCurrentPos, BlockPos pNeighborPos) {
+	public BlockState updateShape(BlockState state, LevelReader pLevel,
+		ScheduledTickAccess createScheduledTicks, BlockPos pCurrentPos, Direction pDirection,
+		BlockPos pNeighborPos, BlockState pNeighborState, RandomSource createRandom){
 		if (!canConnect(state, pNeighborState))
 			return setConnection(state, pDirection, false);
 		if (pDirection.getAxis() == state.getValue(AXIS))
@@ -113,17 +116,20 @@ public class ConnectedPillarBlock extends LayeredBlock {
 		return other.getBlock() == this && state.getValue(AXIS) == other.getValue(AXIS);
 	}
 
+
 	@Override
-	public void onRemove(BlockState pState, Level pLevel, BlockPos pPos, BlockState pNewState, boolean pIsMoving) {
-		if (pIsMoving || pNewState.getBlock() == this)
+	protected void affectNeighborsAfterRemoval(BlockState state, ServerLevel level, BlockPos pos, boolean movedByPiston) {
+		// Условие «новый блок — тот же» больше не нужно: хук вызывается только при смене блока.
+		if (movedByPiston)
 			return;
-		for (Direction d : Iterate.directionsInAxis(pState.getValue(AXIS))) {
-			BlockPos relative = pPos.relative(d);
-			BlockState adjacent = pLevel.getBlockState(relative);
-			if (canConnect(pState, adjacent))
-				pLevel.setBlock(relative, updateColumn(pLevel, relative, adjacent, false), Block.UPDATE_ALL);
+		for (Direction d : Iterate.directionsInAxis(state.getValue(AXIS))) {
+			BlockPos relative = pos.relative(d);
+			BlockState adjacent = level.getBlockState(relative);
+			if (canConnect(state, adjacent))
+				level.setBlock(relative, updateColumn(level, relative, adjacent, false), Block.UPDATE_ALL);
 		}
 	}
+
 
 	public static boolean getConnection(BlockState state, Direction side) {
 		BooleanProperty property = connection(state.getValue(AXIS), side);

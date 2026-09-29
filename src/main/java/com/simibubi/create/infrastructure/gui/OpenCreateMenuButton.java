@@ -9,10 +9,9 @@ import org.apache.commons.lang3.mutable.MutableObject;
 import com.simibubi.create.AllItems;
 import com.simibubi.create.infrastructure.config.AllConfigs;
 
-import net.createmod.catnip.gui.ScreenOpener;
+import net.createmod.catnip.api.client.gui.ScreenOpener;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.events.GuiEventListener;
@@ -20,7 +19,6 @@ import net.minecraft.client.gui.screens.PauseScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.resources.language.I18n;
-import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.world.item.ItemStack;
 
@@ -35,16 +33,15 @@ public class OpenCreateMenuButton extends Button {
 		super(x, y, 20, 20, CommonComponents.EMPTY, OpenCreateMenuButton::click, DEFAULT_NARRATION);
 	}
 
+	/**
+	 * Draws the button frame and then the goggles item in place of a label. 26.1 renamed the
+	 * AbstractButton hook; the baked-model lookup this used to do only fed a null check that the
+	 * draw below never consulted, and there is no resolved-item state that can be absent.
+	 */
 	@Override
-	public void renderString(GuiGraphics graphics, Font pFont, int pColor) {
-		ItemStack icon = AllItems.GOGGLES.asStack();
-		BakedModel bakedmodel = Minecraft.getInstance()
-			.getItemRenderer()
-			.getModel(icon, Minecraft.getInstance().level, Minecraft.getInstance().player, 0);
-		if (bakedmodel == null)
-			return;
-		
-		graphics.renderItem(icon, getX() + 2, getY() + 2);
+	protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
+		extractDefaultSprite(graphics);
+		graphics.item(AllItems.GOGGLES.asStack(), getX() + 2, getY() + 2);
 	}
 
 	public static void click(Button b) {

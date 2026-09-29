@@ -17,8 +17,8 @@ import com.simibubi.create.AllBlocks;
 import com.simibubi.create.AllRecipeTypes;
 import com.simibubi.create.infrastructure.config.AllConfigs;
 
-import net.createmod.catnip.data.Iterate;
-import net.createmod.catnip.math.Pointing;
+import net.createmod.catnip.api.data.Iterate;
+import net.createmod.catnip.api.math.Pointing;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
@@ -197,7 +197,7 @@ public class RecipeGridHandler {
 					CompoundTag entry = new CompoundTag();
 					entry.putInt("x", pair.getKey());
 					entry.putInt("y", pair.getValue());
-					entry.put("item", stack.saveOptional(registries));
+					entry.put("item", com.simibubi.create.foundation.utility.NbtStacks.writeOptional(registries, stack));
 					gridNBT.add(entry);
 				});
 			nbt.put("Grid", gridNBT);
@@ -210,7 +210,7 @@ public class RecipeGridHandler {
 				CompoundTag entry = (CompoundTag) inbt;
 				int x = entry.getIntOr("x", 0);
 				int y = entry.getIntOr("y", 0);
-				ItemStack stack = ItemStack.parseOptional(registries, entry.getCompoundOrEmpty("item"));
+				ItemStack stack = com.simibubi.create.foundation.utility.NbtStacks.readOptional(registries, entry.getCompoundOrEmpty("item"));
 				items.grid.put(Pair.of(x, y), stack);
 			});
 			return items;

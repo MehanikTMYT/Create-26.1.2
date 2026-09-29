@@ -14,7 +14,8 @@ import com.simibubi.create.AllTags.AllBlockTags;
 import com.simibubi.create.api.behaviour.movement.MovementBehaviour;
 import com.simibubi.create.content.contraptions.behaviour.MovementContext;
 import com.simibubi.create.content.contraptions.render.ActorVisual;
-import com.simibubi.create.content.contraptions.render.ContraptionMatrices;
+import com.simibubi.create.content.contraptions.render.ActorRenderState;
+import com.simibubi.create.content.contraptions.render.ContraptionRenderFrame;
 import com.simibubi.create.foundation.item.ItemHelper;
 import com.simibubi.create.foundation.mixin.accessor.CropBlockAccessor;
 import com.simibubi.create.foundation.utility.BlockHelper;
@@ -23,8 +24,9 @@ import com.simibubi.create.infrastructure.config.AllConfigs;
 
 import dev.engine_room.flywheel.api.visualization.VisualizationContext;
 import dev.engine_room.flywheel.api.visualization.VisualizationManager;
-import net.createmod.catnip.math.VecHelper;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.createmod.catnip.api.math.VecHelper;
+import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.core.BlockPos;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.item.ItemStack;
@@ -57,14 +59,14 @@ public class HarvesterMovementBehaviour implements MovementBehaviour {
 	@Override
 	public Vec3 getActiveAreaOffset(MovementContext context) {
 		return Vec3.atLowerCornerOf(context.state.getValue(HarvesterBlock.FACING)
-				.getNormal())
+				.getUnitVec3i())
 			.scale(.45);
 	}
 
 	@Override
 	public void visitNewPosition(MovementContext context, BlockPos pos) {
 		Level world = context.world;
-		if (world.isClientSide)
+		if (world.isClientSide())
 			return;
 
 		BlockState stateVisited = world.getBlockState(pos);
@@ -225,10 +227,18 @@ public class HarvesterMovementBehaviour implements MovementBehaviour {
 	}
 
 	@Override
-	public void renderInContraption(MovementContext context, VirtualRenderWorld renderWorld,
-									ContraptionMatrices matrices, MultiBufferSource buffers) {
-		if (!VisualizationManager.supportsVisualization(context.world))
-			HarvesterRenderer.renderInContraption(context, renderWorld, matrices, buffers);
+	public ActorRenderState extractRenderState(MovementContext context, VirtualRenderWorld renderWorld,
+		ContraptionRenderFrame frame) {
+		// Flywheel owns this geometry when visualisation is on.
+		if (VisualizationManager.supportsVisualization(context.world))
+			return null;
+		return HarvesterRenderer.extractInContraption(context, renderWorld, frame);
+	}
+
+	@Override
+	public void submitInContraption(ActorRenderState state, PoseStack ms, SubmitNodeCollector collector) {
+		if (state instanceof HarvesterRenderer.HarvesterActorState actor)
+			HarvesterRenderer.submitInContraption(actor, ms, collector);
 	}
 
 	@Nullable

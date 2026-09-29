@@ -8,18 +8,20 @@ import com.mojang.datafixers.util.Pair;
 import com.simibubi.create.CreateClient;
 import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
 import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
+import com.simibubi.create.foundation.blockEntity.behaviour.ValueBoxRenderState;
+import com.simibubi.create.foundation.blockEntity.behaviour.ValueBoxes;
+import net.minecraft.client.renderer.item.ItemModelResolver;
 import com.simibubi.create.foundation.blockEntity.behaviour.ValueBox;
 import com.simibubi.create.foundation.blockEntity.behaviour.ValueBoxRenderer;
 import com.simibubi.create.foundation.blockEntity.behaviour.ValueBoxTransform;
 import com.simibubi.create.foundation.utility.CreateLang;
 import com.simibubi.create.infrastructure.config.AllConfigs;
 
-import net.createmod.catnip.data.Iterate;
-import net.createmod.catnip.math.VecHelper;
-import net.createmod.catnip.outliner.Outliner;
+import net.createmod.catnip.api.data.Iterate;
+import net.createmod.catnip.api.math.VecHelper;
+import net.createmod.catnip.api.client.outliner.Outliner;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -77,13 +79,20 @@ public class LinkRenderer {
 		}
 	}
 
-	public static void renderOnBlockEntity(SmartBlockEntity be, float partialTicks, PoseStack ms,
-										   MultiBufferSource buffer, int light, int overlay) {
+	/**
+	 * Collects the two frequency slots of a redstone link.
+	 *
+	 * Same shape as the old render pass: bail out beyond the configured distance, then place the first
+	 * and second slot. Both the distance test and the behaviour lookup read the block entity, so the
+	 * whole thing belongs to extraction now.
+	 */
+	public static void extractOnBlockEntity(SmartBlockEntity be, ValueBoxes boxes,
+											ItemModelResolver resolver) {
 
 		if (be == null || be.isRemoved())
 			return;
 
-		Entity cameraEntity = Minecraft.getInstance().cameraEntity;
+		Entity cameraEntity = Minecraft.getInstance().getCameraEntity();
 		float max = AllConfigs.client().filterItemRenderDistance.getF();
 		if (!be.isVirtual() && cameraEntity != null && cameraEntity.position()
 			.distanceToSqr(VecHelper.getCenterOf(be.getBlockPos())) > (max * max))
@@ -93,16 +102,16 @@ public class LinkRenderer {
 		if (behaviour == null)
 			return;
 
+		PoseStack scratch = new PoseStack();
+
 		for (boolean first : Iterate.trueAndFalse) {
 			ValueBoxTransform transform = first ? behaviour.firstSlot : behaviour.secondSlot;
 			ItemStack stack = first ? behaviour.frequencyFirst.getStack() : behaviour.frequencyLast.getStack();
 
-			ms.pushPose();
-			transform.transform(be.getLevel(), be.getBlockPos(), be.getBlockState(), ms);
-			ValueBoxRenderer.renderItemIntoValueBox(stack, ms, buffer, light, overlay);
-			ms.popPose();
+			ValueBoxRenderState box = boxes.next();
+			ValueBoxRenderer.captureTransform(transform, be.getLevel(), be.getBlockPos(), be.getBlockState(),
+				scratch, box);
+			ValueBoxRenderer.extractItemIntoValueBox(resolver, stack, be.getLevel(), box);
 		}
-
 	}
-
 }

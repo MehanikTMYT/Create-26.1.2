@@ -1,5 +1,6 @@
 package com.simibubi.create.content.redstone.thresholdSwitch;
 
+import net.minecraft.client.input.MouseButtonEvent;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -10,28 +11,30 @@ import com.simibubi.create.foundation.gui.AllGuiTextures;
 import com.simibubi.create.foundation.gui.AllIcons;
 import com.simibubi.create.foundation.gui.widget.IconButton;
 import com.simibubi.create.foundation.gui.widget.ScrollInput;
-import net.createmod.catnip.platform.CatnipServices;
+import net.createmod.catnip.api.platform.CatnipServices;
 import com.simibubi.create.foundation.gui.widget.SelectionScrollInput;
 import com.simibubi.create.foundation.utility.CreateLang;
 import com.simibubi.create.infrastructure.ponder.AllCreatePonderTags;
 
 import dev.engine_room.flywheel.lib.transform.TransformStack;
-import net.createmod.catnip.data.Iterate;
-import net.createmod.catnip.gui.AbstractSimiScreen;
-import net.createmod.catnip.gui.ScreenOpener;
-import net.createmod.catnip.gui.element.GuiGameElement;
-import net.createmod.catnip.gui.widget.AbstractSimiWidget;
-import net.createmod.ponder.foundation.ui.PonderTagScreen;
+import net.createmod.catnip.api.data.Iterate;
+import com.simibubi.create.foundation.gui.AbstractSimiWindowScreen;
+import net.createmod.catnip.api.client.gui.ScreenOpener;
+import net.createmod.catnip.api.client.gui.element.GuiGameElement;
+import net.createmod.catnip.api.client.gui.widget.AbstractSimiWidget;
+import net.createmod.ponder.impl.client.gui.PonderTagScreen;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.RedstoneTorchBlock;
+import org.joml.Matrix3x2fStack;
+import com.simibubi.create.foundation.networking.CreateNetwork;
 
-public class ThresholdSwitchScreen extends AbstractSimiScreen {
+public class ThresholdSwitchScreen extends AbstractSimiWindowScreen {
 
 	private ScrollInput offBelow;
 	private ScrollInput onAbove;
@@ -126,23 +129,23 @@ public class ThresholdSwitchScreen extends AbstractSimiScreen {
 	}
 
 	@Override
-	public boolean mouseClicked(double mouseX, double mouseY, int pButton) {
+	public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
 		int itemX = guiLeft + 13;
 		int itemY = guiTop + 80;
-		if (mouseX >= itemX && mouseX < itemX + 16 && mouseY >= itemY && mouseY < itemY + 16) {
+		if (event.x() >= itemX && event.x() < itemX + 16 && event.y() >= itemY && event.y() < itemY + 16) {
 			ScreenOpener.open(new PonderTagScreen(AllCreatePonderTags.THRESHOLD_SWITCH_TARGETS));
 			return true;
 		}
-		return super.mouseClicked(mouseX, mouseY, pButton);
+		return super.mouseClicked(event, doubleClick);
 	}
 
 	@Override
-	protected void renderWindow(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
+	protected void renderWindow(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
 		int x = guiLeft;
 		int y = guiTop;
 
 		background.render(graphics, x, y);
-		graphics.drawString(font, title, x + background.getWidth() / 2 - font.width(title) / 2, y + 4, 0x592424, false);
+		graphics.text(font, title, x + background.getWidth() / 2 - font.width(title) / 2, y + 4, 0x592424, false);
 
 		ThresholdType typeOfCurrentTarget = blockEntity.getTypeOfCurrentTarget();
 		boolean forItems = typeOfCurrentTarget == ThresholdType.ITEM;
@@ -162,18 +165,18 @@ public class ThresholdSwitchScreen extends AbstractSimiScreen {
 				inStacks.getState() == 0 ? CreateLang.translateDirect("schedule.condition.threshold.items")
 					: CreateLang.translateDirect("schedule.condition.threshold.stacks");
 			valueStep = inStacks.getState() == 0 ? 1 : 64;
-			graphics.drawString(font, suffix, x + 105, y + 28, 0xFFFFFFFF, true);
-			graphics.drawString(font, suffix, x + 105, y + 28 + 24, 0xFFFFFFFF, true);
+			graphics.text(font, suffix, x + 105, y + 28, 0xFFFFFFFF, true);
+			graphics.text(font, suffix, x + 105, y + 28 + 24, 0xFFFFFFFF, true);
 
 		}
 
-		graphics.drawString(font,
+		graphics.text(font,
 			Component.literal("\u2265 " + (typeOfCurrentTarget == ThresholdType.UNSUPPORTED ? ""
 				: forItems ? onAbove.getState() / valueStep
 				: blockEntity.format(onAbove.getState() / valueStep, stacks)
 				.getString())),
 			x + 53, y + 28, 0xFFFFFFFF, true);
-		graphics.drawString(font,
+		graphics.text(font,
 			Component.literal("\u2264 " + (typeOfCurrentTarget == ThresholdType.UNSUPPORTED ? ""
 				: forItems ? offBelow.getState() / valueStep
 				: blockEntity.format(offBelow.getState() / valueStep, stacks)
@@ -183,7 +186,7 @@ public class ThresholdSwitchScreen extends AbstractSimiScreen {
 		GuiGameElement.of(renderedItem).<GuiGameElement
 				.GuiRenderBuilder>at(x + background.getWidth() + 6, y + background.getHeight() - 56, -200)
 			.scale(5)
-			.render(graphics);
+			.submit(graphics);
 
 		int itemX = x + 13;
 		int itemY = y + 80;
@@ -191,7 +194,7 @@ public class ThresholdSwitchScreen extends AbstractSimiScreen {
 		ItemStack displayItem = blockEntity.getDisplayItemForScreen();
 		GuiGameElement.of(displayItem.isEmpty() ? new ItemStack(Items.BARRIER) : displayItem).<GuiGameElement
 				.GuiRenderBuilder>at(itemX, itemY, 0)
-			.render(graphics);
+			.submit(graphics);
 
 		int torchX = x + 23;
 		int torchY = y + 24;
@@ -200,9 +203,9 @@ public class ThresholdSwitchScreen extends AbstractSimiScreen {
 		AllGuiTextures.THRESHOLD_SWITCH_CURRENT_STATE.render(graphics, torchX - 3,
 			torchY - 4 + (highlightTopRow ? 0 : 24));
 
-		PoseStack ms = graphics.pose();
-		ms.pushPose();
-		ms.translate(torchX - 5, torchY + 14, 200);
+		Matrix3x2fStack ms = graphics.pose();
+		ms.pushMatrix();
+		ms.translate(torchX - 5, torchY + 14);
 		TransformStack.of(ms)
 			.rotateXDegrees(-22.5f)
 			.rotateYDegrees(45);
@@ -211,11 +214,11 @@ public class ThresholdSwitchScreen extends AbstractSimiScreen {
 			GuiGameElement.of(Blocks.REDSTONE_TORCH.defaultBlockState()
 					.setValue(RedstoneTorchBlock.LIT, blockEntity.isInverted() ^ power))
 				.scale(20)
-				.render(graphics);
-			ms.translate(0, 26, 0);
+				.submit(graphics);
+			ms.translate(0f, 26f);
 		}
 
-		ms.popPose();
+		ms.popMatrix();
 
 		if (mouseX >= itemX && mouseX < itemX + 16 && mouseY >= itemY && mouseY < itemY + 16) {
 			ArrayList<Component> list = new ArrayList<>();
@@ -223,7 +226,7 @@ public class ThresholdSwitchScreen extends AbstractSimiScreen {
 				list.add(CreateLang.translateDirect("gui.threshold_switch.not_attached"));
 				list.add(CreateLang.translateDirect("display_link.view_compatible")
 					.withStyle(ChatFormatting.DARK_GRAY));
-				graphics.renderComponentTooltip(font, list, mouseX, mouseY);
+				graphics.setComponentTooltipForNextFrame(font, list, mouseX, mouseY);
 				return;
 			}
 
@@ -233,7 +236,7 @@ public class ThresholdSwitchScreen extends AbstractSimiScreen {
 					.withStyle(ChatFormatting.GRAY));
 				list.add(CreateLang.translateDirect("display_link.view_compatible")
 					.withStyle(ChatFormatting.DARK_GRAY));
-				graphics.renderComponentTooltip(font, list, mouseX, mouseY);
+				graphics.setComponentTooltipForNextFrame(font, list, mouseX, mouseY);
 				return;
 			}
 
@@ -259,14 +262,14 @@ public class ThresholdSwitchScreen extends AbstractSimiScreen {
 			list.add(CreateLang.translateDirect("display_link.view_compatible")
 				.withStyle(ChatFormatting.DARK_GRAY));
 
-			graphics.renderComponentTooltip(font, list, mouseX, mouseY);
+			graphics.setComponentTooltipForNextFrame(font, list, mouseX, mouseY);
 			return;
 		}
 
 		for (boolean power : Iterate.trueAndFalse) {
 			int thisTorchY = power ? torchY : torchY + 26;
 			if (mouseX >= torchX && mouseX < torchX + 16 && mouseY >= thisTorchY && mouseY < thisTorchY + 16) {
-				graphics.renderComponentTooltip(font,
+				graphics.setComponentTooltipForNextFrame(font,
 					List.of(CreateLang
 						.translate(power ^ blockEntity.isInverted() ? "gui.threshold_switch.power_on_when"
 							: "gui.threshold_switch.power_off_when")
@@ -342,7 +345,7 @@ public class ThresholdSwitchScreen extends AbstractSimiScreen {
 	}
 
 	protected void send(boolean invert) {
-		CatnipServices.NETWORK.sendToServer(new ConfigureThresholdSwitchPacket(blockEntity.getBlockPos(), offBelow.getState(),
+		CreateNetwork.sendToServer(new ConfigureThresholdSwitchPacket(blockEntity.getBlockPos(), offBelow.getState(),
 				onAbove.getState(), invert, inStacks.getState() == 1));
 	}
 

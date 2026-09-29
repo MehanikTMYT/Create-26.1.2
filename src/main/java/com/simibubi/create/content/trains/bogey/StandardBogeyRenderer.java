@@ -1,61 +1,69 @@
 package com.simibubi.create.content.trains.bogey;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.simibubi.create.AllBlocks;
 import com.simibubi.create.AllPartialModels;
 import com.simibubi.create.AllSpriteShifts;
 import com.simibubi.create.content.kinetics.simpleRelays.ShaftBlock;
 
-import net.createmod.catnip.render.CachedBuffers;
-import net.createmod.catnip.render.SuperByteBuffer;
-import net.createmod.catnip.data.Iterate;
-import net.createmod.catnip.math.AngleHelper;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
+import com.simibubi.create.foundation.render.CachedBuffers;
+import com.simibubi.create.foundation.render.SuperBufferSubmit;
+import net.createmod.catnip.api.client.render.SuperByteBuffer;
+import net.createmod.catnip.api.data.Iterate;
+import net.createmod.catnip.api.math.AngleHelper;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 
+/**
+ * Every buffer here comes from {@code deferredPartial}/{@code deferredBlock}, not the cached
+ * {@code partial}/{@code block} entry points - the same model gets drawn multiple times per bogey
+ * (two shaft ends, two wheels), and each of those is its own deferred submission with its own
+ * transform. Sharing one mutable buffer across them would let the last transform win for all of
+ * them, since submission now runs after every call in this method has already mutated it.
+ */
 public class StandardBogeyRenderer implements BogeyRenderer {
 	@Override
-	public void render(CompoundTag bogeyData, float wheelAngle, float partialTick, PoseStack poseStack, MultiBufferSource bufferSource, int light, int overlay, boolean inContraption) {
-		VertexConsumer buffer = bufferSource.getBuffer(RenderType.cutoutMipped());
+	public void render(CompoundTag bogeyData, float wheelAngle, float partialTick, PoseStack poseStack, SubmitNodeCollector collector, int light, int overlay, boolean inContraption) {
+		RenderType renderType = RenderTypes.cutoutMovingBlock();
 
-		SuperByteBuffer shaft = CachedBuffers.block(AllBlocks.SHAFT.getDefaultState()
-				.setValue(ShaftBlock.AXIS, Direction.Axis.Z));
 		for (int i : Iterate.zeroAndOne) {
+			SuperByteBuffer shaft = CachedBuffers.deferredBlock(AllBlocks.SHAFT.getDefaultState()
+					.setValue(ShaftBlock.AXIS, Direction.Axis.Z));
 			shaft.translate(-.5f, .25f, i * -1)
 					.center()
 					.rotateZDegrees(wheelAngle)
 					.uncenter()
 					.light(light)
-					.overlay(overlay)
-					.renderInto(poseStack, buffer);
+					.overlay(overlay);
+			SuperBufferSubmit.submit(collector, poseStack, renderType, shaft);
 		}
 	}
 
 	public static class Small extends StandardBogeyRenderer {
 		@Override
-		public void render(CompoundTag bogeyData, float wheelAngle, float partialTick, PoseStack poseStack, MultiBufferSource bufferSource, int light, int overlay, boolean inContraption) {
-			super.render(bogeyData, wheelAngle, partialTick, poseStack, bufferSource, light, overlay, inContraption);
+		public void render(CompoundTag bogeyData, float wheelAngle, float partialTick, PoseStack poseStack, SubmitNodeCollector collector, int light, int overlay, boolean inContraption) {
+			super.render(bogeyData, wheelAngle, partialTick, poseStack, collector, light, overlay, inContraption);
 
-			VertexConsumer buffer = bufferSource.getBuffer(RenderType.cutoutMipped());
+			RenderType renderType = RenderTypes.cutoutMovingBlock();
 
-			CachedBuffers.partial(AllPartialModels.BOGEY_FRAME, Blocks.AIR.defaultBlockState())
+			SuperByteBuffer frame = CachedBuffers.deferredPartial(AllPartialModels.BOGEY_FRAME, Blocks.AIR.defaultBlockState())
 					.scale(1 - 1 / 512f)
 					.light(light)
-					.overlay(overlay)
-					.renderInto(poseStack, buffer);
+					.overlay(overlay);
+			SuperBufferSubmit.submit(collector, poseStack, renderType, frame);
 
-			SuperByteBuffer wheels = CachedBuffers.partial(AllPartialModels.SMALL_BOGEY_WHEELS, Blocks.AIR.defaultBlockState());
 			for (int side : Iterate.positiveAndNegative) {
+				SuperByteBuffer wheels = CachedBuffers.deferredPartial(AllPartialModels.SMALL_BOGEY_WHEELS, Blocks.AIR.defaultBlockState());
 				wheels.translate(0, 12 / 16f, side)
 					.rotateXDegrees(wheelAngle)
 					.light(light)
-					.overlay(overlay)
-					.renderInto(poseStack, buffer);
+					.overlay(overlay);
+				SuperBufferSubmit.submit(collector, poseStack, renderType, wheels);
 			}
 		}
 	}
@@ -65,28 +73,28 @@ public class StandardBogeyRenderer implements BogeyRenderer {
 		public static final float BELT_RADIUS_IN_UV_SPACE = BELT_RADIUS_PX / 16f;
 
 		@Override
-		public void render(CompoundTag bogeyData, float wheelAngle, float partialTick, PoseStack poseStack, MultiBufferSource bufferSource, int light, int overlay, boolean inContraption) {
-			super.render(bogeyData, wheelAngle, partialTick, poseStack, bufferSource, light, overlay, inContraption);
+		public void render(CompoundTag bogeyData, float wheelAngle, float partialTick, PoseStack poseStack, SubmitNodeCollector collector, int light, int overlay, boolean inContraption) {
+			super.render(bogeyData, wheelAngle, partialTick, poseStack, collector, light, overlay, inContraption);
 
-			VertexConsumer buffer = bufferSource.getBuffer(RenderType.cutoutMipped());
+			RenderType renderType = RenderTypes.cutoutMovingBlock();
 
-			SuperByteBuffer secondaryShaft = CachedBuffers.block(AllBlocks.SHAFT.getDefaultState()
-					.setValue(ShaftBlock.AXIS, Direction.Axis.X));
 			for (int i : Iterate.zeroAndOne) {
+				SuperByteBuffer secondaryShaft = CachedBuffers.deferredBlock(AllBlocks.SHAFT.getDefaultState()
+						.setValue(ShaftBlock.AXIS, Direction.Axis.X));
 				secondaryShaft.translate(-.5f, .25f, .5f + i * -2)
 						.center()
 						.rotateXDegrees(wheelAngle)
 						.uncenter()
 						.light(light)
-						.overlay(overlay)
-						.renderInto(poseStack, buffer);
+						.overlay(overlay);
+				SuperBufferSubmit.submit(collector, poseStack, renderType, secondaryShaft);
 			}
 
-			CachedBuffers.partial(AllPartialModels.BOGEY_DRIVE, Blocks.AIR.defaultBlockState())
+			SuperByteBuffer drive = CachedBuffers.deferredPartial(AllPartialModels.BOGEY_DRIVE, Blocks.AIR.defaultBlockState())
 					.scale(1 - 1 / 512f)
 					.light(light)
-					.overlay(overlay)
-					.renderInto(poseStack, buffer);
+					.overlay(overlay);
+			SuperBufferSubmit.submit(collector, poseStack, renderType, drive);
 
 			float spriteSize = AllSpriteShifts.BOGEY_BELT.getTarget()
 				.getV1()
@@ -97,34 +105,34 @@ public class StandardBogeyRenderer implements BogeyRenderer {
 			scroll = scroll - Mth.floor(scroll);
 			scroll = scroll * spriteSize * 0.5f;
 
-			CachedBuffers.partial(AllPartialModels.BOGEY_DRIVE_BELT, Blocks.AIR.defaultBlockState())
+			SuperByteBuffer belt = CachedBuffers.deferredPartial(AllPartialModels.BOGEY_DRIVE_BELT, Blocks.AIR.defaultBlockState())
 					.scale(1 - 1 / 512f)
 					.light(light)
 					.overlay(overlay)
-					.shiftUVScrolling(AllSpriteShifts.BOGEY_BELT, scroll)
-					.renderInto(poseStack, buffer);
+					.shiftUVScrolling(AllSpriteShifts.BOGEY_BELT, scroll);
+			SuperBufferSubmit.submit(collector, poseStack, renderType, belt);
 
-			CachedBuffers.partial(AllPartialModels.BOGEY_PISTON, Blocks.AIR.defaultBlockState())
+			SuperByteBuffer piston = CachedBuffers.deferredPartial(AllPartialModels.BOGEY_PISTON, Blocks.AIR.defaultBlockState())
 					.translate(0, 0, 1 / 4f * Math.sin(AngleHelper.rad(wheelAngle)))
 					.light(light)
-					.overlay(overlay)
-					.renderInto(poseStack, buffer);
+					.overlay(overlay);
+			SuperBufferSubmit.submit(collector, poseStack, renderType, piston);
 
-			CachedBuffers.partial(AllPartialModels.LARGE_BOGEY_WHEELS, Blocks.AIR.defaultBlockState())
+			SuperByteBuffer wheels = CachedBuffers.deferredPartial(AllPartialModels.LARGE_BOGEY_WHEELS, Blocks.AIR.defaultBlockState())
 					.translate(0, 1, 0)
 					.rotateXDegrees(wheelAngle)
 					.light(light)
-					.overlay(overlay)
-					.renderInto(poseStack, buffer);
+					.overlay(overlay);
+			SuperBufferSubmit.submit(collector, poseStack, renderType, wheels);
 
-			CachedBuffers.partial(AllPartialModels.BOGEY_PIN, Blocks.AIR.defaultBlockState())
+			SuperByteBuffer pin = CachedBuffers.deferredPartial(AllPartialModels.BOGEY_PIN, Blocks.AIR.defaultBlockState())
 					.translate(0, 1, 0)
 					.rotateXDegrees(wheelAngle)
 					.translate(0, 1 / 4f, 0)
 					.rotateXDegrees(-wheelAngle)
 					.light(light)
-					.overlay(overlay)
-					.renderInto(poseStack, buffer);
+					.overlay(overlay);
+			SuperBufferSubmit.submit(collector, poseStack, renderType, pin);
 		}
 	}
 }

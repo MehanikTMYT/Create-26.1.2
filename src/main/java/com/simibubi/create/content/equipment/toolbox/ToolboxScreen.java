@@ -12,21 +12,26 @@ import com.simibubi.create.foundation.gui.AllGuiTextures;
 import com.simibubi.create.foundation.gui.AllIcons;
 import com.simibubi.create.foundation.gui.menu.AbstractSimiContainerScreen;
 import com.simibubi.create.foundation.gui.widget.IconButton;
-import net.createmod.catnip.platform.CatnipServices;
+import net.createmod.catnip.api.platform.CatnipServices;
 import com.simibubi.create.foundation.utility.CreateLang;
 
 import dev.engine_room.flywheel.lib.transform.TransformStack;
-import net.createmod.catnip.gui.element.GuiGameElement;
-import net.createmod.catnip.data.Iterate;
-import net.minecraft.client.gui.GuiGraphics;
+import net.createmod.catnip.api.client.gui.element.GuiGameElement;
+import net.createmod.catnip.api.data.Iterate;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.Rect2i;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
+import org.joml.Matrix3x2fStack;
+import com.simibubi.create.foundation.networking.CreateNetwork;
 
 public class ToolboxScreen extends AbstractSimiContainerScreen<ToolboxMenu> {
+
+	/** NeoForge's historical AbstractContainerScreen#getSlotColor default. */
+	private static final int SLOT_HIGHLIGHT_COLOR = 0x80_FFFFFF;
 
 	protected static final AllGuiTextures BG = AllGuiTextures.TOOLBOX;
 	protected static final AllGuiTextures PLAYER = AllGuiTextures.PLAYER_INVENTORY;
@@ -39,13 +44,12 @@ public class ToolboxScreen extends AbstractSimiContainerScreen<ToolboxMenu> {
 	private List<Rect2i> extraAreas = Collections.emptyList();
 
 	public ToolboxScreen(ToolboxMenu menu, Inventory inv, Component title) {
-		super(menu, inv, title);
+		super(menu, inv, title, 30 + BG.getWidth(), BG.getHeight() + PLAYER.getHeight() - 24);
 		init();
 	}
 
 	@Override
 	protected void init() {
-		setWindowSize(30 + BG.getWidth(), BG.getHeight() + PLAYER.getHeight() - 24);
 		setWindowOffset(-11, 0);
 		super.init();
 		clearWidgets();
@@ -60,7 +64,7 @@ public class ToolboxScreen extends AbstractSimiContainerScreen<ToolboxMenu> {
 
 		disposeButton = new IconButton(leftPos + 30 + 81, topPos + 69, AllIcons.I_TOOLBOX);
 		disposeButton.withCallback(() -> {
-			CatnipServices.NETWORK.sendToServer(new ToolboxDisposeAllPacket(menu.contentHolder.getBlockPos()));
+			CreateNetwork.sendToServer(new ToolboxDisposeAllPacket(menu.contentHolder.getBlockPos()));
 		});
 		disposeButton.setToolTip(CreateLang.translateDirect("toolbox.depositBox"));
 		addRenderableWidget(disposeButton);
@@ -71,19 +75,20 @@ public class ToolboxScreen extends AbstractSimiContainerScreen<ToolboxMenu> {
 	}
 
 	@Override
-	public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
+	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
 		menu.renderPass = true;
-		super.render(graphics, mouseX, mouseY, partialTicks);
+		super.extractRenderState(graphics, mouseX, mouseY, partialTicks);
 		menu.renderPass = false;
 	}
 
 	@Override
-	protected void renderBg(GuiGraphics graphics, float partialTicks, int mouseX, int mouseY) {
+	public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
+		super.extractBackground(graphics, mouseX, mouseY, partialTicks);
 		int x = leftPos + imageWidth - BG.getWidth();
 		int y = topPos;
 
 		BG.render(graphics, x, y);
-		graphics.drawString(font, title, x + 15, y + 4, 0x592424, false);
+		graphics.text(font, title, x + 15, y + 4, 0x592424, false);
 
 		int invX = leftPos;
 		int invY = topPos + imageHeight - PLAYER.getHeight();
@@ -91,7 +96,7 @@ public class ToolboxScreen extends AbstractSimiContainerScreen<ToolboxMenu> {
 
 		renderToolbox(graphics, x + BG.getWidth() + 50, y + BG.getHeight() + 12, partialTicks);
 
-		PoseStack ms = graphics.pose();
+		Matrix3x2fStack ms = graphics.pose();
 
 		hoveredToolboxSlot = null;
 		for (int compartment = 0; compartment < 8; compartment++) {
@@ -107,28 +112,26 @@ public class ToolboxScreen extends AbstractSimiContainerScreen<ToolboxMenu> {
 			if (!itemstack.isEmpty()) {
 				int count = menu.totalCountInCompartment(compartment);
 				String s = String.valueOf(count);
-				ms.pushPose();
-				ms.translate(0, 0, 100);
-				RenderSystem.enableDepthTest();
-				graphics.renderItem(minecraft.player, itemstack, i, j, 0);
-				graphics.renderItemDecorations(font, itemstack, i, j, s);
-				ms.popPose();
+				// The depth-test toggles are gone with the immediate pipeline; GUI ordering is by
+				// stratum and submission order now, and the item is already drawn after the slot.
+				graphics.item(minecraft.player, itemstack, i, j, 0);
+				graphics.itemDecorations(font, itemstack, i, j, s);
 			}
 
 			if (isHovering(slot.x, slot.y, 16, 16, mouseX, mouseY)) {
 				hoveredToolboxSlot = slot;
-				RenderSystem.disableDepthTest();
-				RenderSystem.colorMask(true, true, true, false);
-				int slotColor = this.getSlotColor(baseIndex);
-				graphics.fillGradient(i, j, i + 16, j + 16, slotColor, slotColor);
-				RenderSystem.colorMask(true, true, true, true);
-				RenderSystem.enableDepthTest();
+				// NeoForge's getSlotColor hook is gone in 26.1 - vanilla highlights slots with the
+				// container/slot_highlight_* sprites, which are private to AbstractContainerScreen.
+				// This keeps the highlight the hook's own default colour, drawn as a plain fill;
+				// the colour mask that used to keep the alpha channel untouched has no counterpart
+				// and no visible effect on the GUI pipeline.
+				graphics.fillGradient(i, j, i + 16, j + 16, SLOT_HIGHLIGHT_COLOR, SLOT_HIGHLIGHT_COLOR);
 			}
 		}
 	}
 
-	private void renderToolbox(GuiGraphics graphics, int x, int y, float partialTicks) {
-        PoseStack ms = graphics.pose();
+	private void renderToolbox(GuiGraphicsExtractor graphics, int x, int y, float partialTicks) {
+        Matrix3x2fStack ms = graphics.pose();
 		TransformStack.of(ms)
 			.pushPose()
 			.translate(x, y, 100)
@@ -138,7 +141,7 @@ public class ToolboxScreen extends AbstractSimiContainerScreen<ToolboxMenu> {
 
 		GuiGameElement.of(AllBlocks.TOOLBOXES.get(color)
 			.getDefaultState())
-			.render(graphics);
+			.submit(graphics);
 
         TransformStack.of(ms)
 			.pushPose()
@@ -146,22 +149,21 @@ public class ToolboxScreen extends AbstractSimiContainerScreen<ToolboxMenu> {
 			.rotateXDegrees(-105 * menu.contentHolder.lid.getValue(partialTicks))
 			.translate(0, 6 / 16f, -12 / 16f);
 		GuiGameElement.of(AllPartialModels.TOOLBOX_LIDS.get(color))
-			.render(graphics);
-		ms.popPose();
+			.submit(graphics);
+		ms.popMatrix();
 
 		for (int offset : Iterate.zeroAndOne) {
-			ms.pushPose();
-			ms.translate(0, -offset * 1 / 8f,
-				menu.contentHolder.drawers.getValue(partialTicks) * -.175f * (2 - offset));
+			ms.pushMatrix();
+			ms.translate(0, -offset * 1 / 8f);
 			GuiGameElement.of(AllPartialModels.TOOLBOX_DRAWER)
-				.render(graphics);
-			ms.popPose();
+				.submit(graphics);
+			ms.popMatrix();
 		}
-		ms.popPose();
+		ms.popMatrix();
 	}
 
 	@Override
-	protected void renderForeground(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
+	protected void renderForeground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
 		if (hoveredToolboxSlot != null)
 			hoveredSlot = hoveredToolboxSlot;
 		super.renderForeground(graphics, mouseX, mouseY, partialTicks);

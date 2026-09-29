@@ -1,53 +1,68 @@
 package com.simibubi.create.content.trains.observer;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.simibubi.create.content.trains.track.ITrackBlock;
+import com.simibubi.create.content.trains.track.TrackOverlayRenderState;
+import com.simibubi.create.content.trains.track.TrackOverlayRenderer;
 import com.simibubi.create.content.trains.track.TrackTargetingBehaviour;
 import com.simibubi.create.content.trains.track.TrackTargetingBehaviour.RenderedTrackOverlayType;
+import com.simibubi.create.foundation.blockEntity.renderer.SmartBlockEntityRenderState;
 import com.simibubi.create.foundation.blockEntity.renderer.SmartBlockEntityRenderer;
 
 import dev.engine_room.flywheel.api.visualization.VisualizationManager;
 import dev.engine_room.flywheel.lib.transform.TransformStack;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider.Context;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.core.BlockPos;
-import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.core.Vec3i;
+import net.minecraft.world.phys.Vec3;
 
-public class TrackObserverRenderer extends SmartBlockEntityRenderer<TrackObserverBlockEntity> {
+public class TrackObserverRenderer
+	extends SmartBlockEntityRenderer<TrackObserverBlockEntity, TrackObserverRenderer.State> {
+
+	/** Behaviour slots from the smart base, plus the marker on the observed track. */
+	public static class State extends SmartBlockEntityRenderState {
+		public Vec3i overlayOffset = Vec3i.ZERO;
+		public final TrackOverlayRenderState overlay = new TrackOverlayRenderState();
+	}
 
 	public TrackObserverRenderer(Context context) {
 		super(context);
 	}
 
 	@Override
-	protected void renderSafe(TrackObserverBlockEntity be, float partialTicks, PoseStack ms, MultiBufferSource buffer,
-							  int light, int overlay) {
-		super.renderSafe(be, partialTicks, ms, buffer, light, overlay);
+	public State createRenderState() {
+		return new State();
+	}
 
+	@Override
+	protected void extractSafe(TrackObserverBlockEntity be, State state, float partialTicks, Vec3 cameraPosition) {
+		super.extractSafe(be, state, partialTicks, cameraPosition);
+
+		state.overlay.clear();
 		if (VisualizationManager.supportsVisualization(be.getLevel()))
 			return;
 
-		BlockPos pos = be.getBlockPos();
-
 		TrackTargetingBehaviour<TrackObserver> target = be.edgePoint;
 		BlockPos targetPosition = target.getGlobalPosition();
-		Level level = be.getLevel();
-		BlockState trackState = level.getBlockState(targetPosition);
-		Block block = trackState.getBlock();
+		state.overlayOffset = targetPosition.subtract(be.getBlockPos());
 
-		if (!(block instanceof ITrackBlock))
+		TrackOverlayRenderer.extract(be.getLevel(), targetPosition, target.getTargetDirection(),
+			target.getTargetBezier(), RenderedTrackOverlayType.OBSERVER, 1, state.overlay);
+	}
+
+	@Override
+	protected void submitSafe(State state, PoseStack ms, SubmitNodeCollector collector, CameraRenderState camera) {
+		super.submitSafe(state, ms, collector, camera);
+
+		if (!state.overlay.present)
 			return;
 
 		ms.pushPose();
 		TransformStack.of(ms)
-			.translate(targetPosition.subtract(pos));
-		RenderedTrackOverlayType type = RenderedTrackOverlayType.OBSERVER;
-		TrackTargetingBehaviour.render(level, targetPosition, target.getTargetDirection(), target.getTargetBezier(), ms,
-			buffer, light, overlay, type, 1);
+			.translate(state.overlayOffset);
+		TrackOverlayRenderer.submit(state.overlay, ms, collector);
 		ms.popPose();
-
 	}
 
 }

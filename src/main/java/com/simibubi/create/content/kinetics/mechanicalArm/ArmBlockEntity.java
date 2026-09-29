@@ -24,12 +24,12 @@ import com.simibubi.create.foundation.utility.CreateLang;
 import com.simibubi.create.infrastructure.config.AllConfigs;
 
 import dev.engine_room.flywheel.lib.visualization.VisualizationHelper;
-import net.createmod.catnip.animation.LerpedFloat;
-import net.createmod.catnip.lang.Lang;
-import net.createmod.catnip.math.AngleHelper;
-import net.createmod.catnip.math.VecHelper;
-import net.createmod.catnip.nbt.NBTHelper;
-import net.createmod.catnip.platform.CatnipServices;
+import net.createmod.catnip.api.animation.LerpedFloat;
+import net.createmod.catnip.api.lang.Lang;
+import net.createmod.catnip.api.math.AngleHelper;
+import net.createmod.catnip.api.math.VecHelper;
+import net.createmod.catnip.api.nbt.NBTHelper;
+import net.createmod.catnip.api.platform.CatnipServices;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
@@ -52,6 +52,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkSource;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import com.simibubi.create.foundation.utility.CreateNbt;
 
 public class ArmBlockEntity extends KineticBlockEntity implements TransformableBlockEntity, Clearable {
 
@@ -140,7 +141,7 @@ public class ArmBlockEntity extends KineticBlockEntity implements TransformableB
 			}
 			return;
 		}
-		if (level.isClientSide)
+		if (level.isClientSide())
 			return;
 
 		if (phase == Phase.MOVE_TO_INPUT)
@@ -158,7 +159,7 @@ public class ArmBlockEntity extends KineticBlockEntity implements TransformableB
 	public void lazyTick() {
 		super.lazyTick();
 
-		if (level.isClientSide)
+		if (level.isClientSide())
 			return;
 		if (chasedPointProgress < .5f)
 			return;
@@ -199,7 +200,7 @@ public class ArmBlockEntity extends KineticBlockEntity implements TransformableB
 		chasedPointProgress += Math.min(256, Math.abs(getSpeed())) / 1024f;
 		if (chasedPointProgress > 1)
 			chasedPointProgress = 1;
-		if (!level.isClientSide)
+		if (!level.isClientSide())
 			return !targetReachedPreviously && chasedPointProgress >= 1;
 
 		ArmInteractionPoint targetedInteractionPoint = getTargetedInteractionPoint();
@@ -377,7 +378,7 @@ public class ArmBlockEntity extends KineticBlockEntity implements TransformableB
 		sendData();
 		setChanged();
 
-		if (!level.isClientSide)
+		if (!level.isClientSide())
 			award(AllAdvancements.MECHANICAL_ARM);
 	}
 
@@ -411,7 +412,7 @@ public class ArmBlockEntity extends KineticBlockEntity implements TransformableB
 	}
 
 	public void redstoneUpdate() {
-		if (level.isClientSide)
+		if (level.isClientSide())
 			return;
 		boolean blockPowered = level.hasNeighborSignal(worldPosition);
 		if (blockPowered == redstoneLocked)
@@ -440,7 +441,7 @@ public class ArmBlockEntity extends KineticBlockEntity implements TransformableB
 		if (!level.isAreaLoaded(center, range)) {
 			return false;
 		}
-		if (level.isClientSide) {
+		if (level.isClientSide()) {
 			int minY = center.getY() - range;
 			int maxY = center.getY() + range;
 			if (maxY < level.getMinBuildHeight() || minY >= level.getMaxBuildHeight()) {
@@ -489,7 +490,7 @@ public class ArmBlockEntity extends KineticBlockEntity implements TransformableB
 			hasBlazeBurner |= point instanceof AllArmInteractionPointTypes.BlazeBurnerPoint;
 		}
 
-		if (!level.isClientSide) {
+		if (!level.isClientSide()) {
 			if (outputs.size() >= 10)
 				award(AllAdvancements.ARM_MANY_TARGETS);
 			if (hasBlazeBurner)
@@ -522,10 +523,10 @@ public class ArmBlockEntity extends KineticBlockEntity implements TransformableB
 
 		writeInteractionPoints(compound);
 
-		NBTHelper.writeEnum(compound, "Phase", phase);
+		CreateNbt.writeEnum(compound, "Phase", phase);
 		compound.putBoolean("Powered", redstoneLocked);
 		compound.putBoolean("Goggles", goggles);
-		compound.put("HeldItem", heldItem.saveOptional(registries));
+		compound.put("HeldItem", com.simibubi.create.foundation.utility.NbtStacks.writeOptional(registries, heldItem));
 		compound.putInt("TargetPointIndex", chasedPointIndex);
 		compound.putFloat("MovementProgress", chasedPointProgress);
 	}
@@ -544,15 +545,15 @@ public class ArmBlockEntity extends KineticBlockEntity implements TransformableB
 		ListTag interactionPointTagBefore = interactionPointTag;
 
 		super.read(tag, registries, clientPacket);
-		heldItem = ItemStack.parseOptional(registries, tag.getCompound("HeldItem"));
-		phase = NBTHelper.readEnum(tag, "Phase", Phase.class);
-		chasedPointIndex = tag.getInt("TargetPointIndex");
-		chasedPointProgress = tag.getFloat("MovementProgress");
-		interactionPointTag = tag.getList("InteractionPoints", Tag.TAG_COMPOUND);
-		redstoneLocked = tag.getBoolean("Powered");
+		heldItem = com.simibubi.create.foundation.utility.NbtStacks.readOptional(registries, tag.getCompound("HeldItem"));
+		phase = CreateNbt.readEnum(tag, "Phase", Phase.class);
+		chasedPointIndex = tag.getIntOr("TargetPointIndex", 0);
+		chasedPointProgress = tag.getFloatOr("MovementProgress", 0.0F);
+		interactionPointTag = tag.getListOrEmpty("InteractionPoints");
+		redstoneLocked = tag.getBooleanOr("Powered", false);
 
 		boolean hadGoggles = goggles;
-		goggles = tag.getBoolean("Goggles");
+		goggles = tag.getBooleanOr("Goggles", false);
 
 		if (!clientPacket)
 			return;

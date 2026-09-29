@@ -5,15 +5,17 @@ import org.jetbrains.annotations.Nullable;
 import com.simibubi.create.AllTags;
 import com.simibubi.create.content.contraptions.behaviour.MovementContext;
 import com.simibubi.create.content.contraptions.render.ActorVisual;
-import com.simibubi.create.content.contraptions.render.ContraptionMatrices;
+import com.simibubi.create.content.contraptions.render.ActorRenderState;
+import com.simibubi.create.content.contraptions.render.ContraptionRenderFrame;
 import com.simibubi.create.content.kinetics.base.BlockBreakingMovementBehaviour;
 import com.simibubi.create.foundation.damageTypes.CreateDamageSources;
 import com.simibubi.create.foundation.virtualWorld.VirtualRenderWorld;
 
 import dev.engine_room.flywheel.api.visualization.VisualizationContext;
 import dev.engine_room.flywheel.api.visualization.VisualizationManager;
-import net.createmod.catnip.math.VecHelper;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.createmod.catnip.api.math.VecHelper;
+import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.level.Level;
@@ -34,7 +36,7 @@ public class DrillMovementBehaviour extends BlockBreakingMovementBehaviour {
 	@Override
 	public Vec3 getActiveAreaOffset(MovementContext context) {
 		return Vec3.atLowerCornerOf(context.state.getValue(DrillBlock.FACING)
-			.getNormal()).scale(.65f);
+			.getUnitVec3i()).scale(.65f);
 	}
 
 	@Override
@@ -44,10 +46,20 @@ public class DrillMovementBehaviour extends BlockBreakingMovementBehaviour {
 
 	@Override
 	@OnlyIn(value = Dist.CLIENT)
-	public void renderInContraption(MovementContext context, VirtualRenderWorld renderWorld,
-		ContraptionMatrices matrices, MultiBufferSource buffer) {
-        if (!VisualizationManager.supportsVisualization(context.world))
-			DrillRenderer.renderInContraption(context, renderWorld, matrices, buffer);
+	@Nullable
+	public ActorRenderState extractRenderState(MovementContext context, VirtualRenderWorld renderWorld,
+		ContraptionRenderFrame frame) {
+		// Flywheel already draws this head when visualisation is on; drawing it again would double it.
+		if (VisualizationManager.supportsVisualization(context.world))
+			return null;
+		return DrillRenderer.extractInContraption(context, renderWorld, frame);
+	}
+
+	@Override
+	@OnlyIn(value = Dist.CLIENT)
+	public void submitInContraption(ActorRenderState state, PoseStack ms, SubmitNodeCollector collector) {
+		if (state instanceof DrillRenderer.DrillActorState drill)
+			DrillRenderer.submitInContraption(drill, ms, collector);
 	}
 
 	@Nullable

@@ -20,9 +20,9 @@ import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
 import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
 
 import dev.engine_room.flywheel.lib.visualization.VisualizationHelper;
-import net.createmod.catnip.data.Pair;
-import net.createmod.catnip.nbt.NBTHelper;
-import net.createmod.catnip.platform.CatnipServices;
+import net.createmod.catnip.api.data.Pair;
+import net.createmod.catnip.api.nbt.NBTHelper;
+import net.createmod.catnip.api.platform.CatnipServices;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction.Axis;
 import net.minecraft.core.HolderLookup;
@@ -32,7 +32,7 @@ import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.nbt.Tag;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.ChunkPos;
@@ -48,7 +48,7 @@ import net.minecraft.world.phys.Vec3;
 
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
-import net.neoforged.neoforge.client.model.data.ModelData;
+import net.neoforged.neoforge.model.data.ModelData;
 
 public class TrackBlockEntity extends SmartBlockEntity implements TransformableBlockEntity, IMergeableBE {
 
@@ -72,7 +72,7 @@ public class TrackBlockEntity extends SmartBlockEntity implements TransformableB
 	@Override
 	public void initialize() {
 		super.initialize();
-		if (!level.isClientSide && hasInteractableConnections())
+		if (!level.isClientSide() && hasInteractableConnections())
 			registerToCurveInteraction();
 	}
 
@@ -197,9 +197,9 @@ public class TrackBlockEntity extends SmartBlockEntity implements TransformableB
 			tag.putDouble("Smoothing", tilt.smoothingAngle.get());
 		if (boundLocation == null)
 			return;
-		tag.put("BoundLocation", NbtUtils.writeBlockPos(boundLocation.getSecond()));
+		tag.store("BoundLocation", net.minecraft.core.BlockPos.CODEC, boundLocation.getSecond());
 		tag.putString("BoundDimension", boundLocation.getFirst()
-			.location()
+			.identifier()
 			.toString());
 	}
 
@@ -215,7 +215,7 @@ public class TrackBlockEntity extends SmartBlockEntity implements TransformableB
 	protected void read(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
 		super.read(tag, registries, clientPacket);
 		connections.clear();
-		for (Tag t : tag.getList("Connections", Tag.TAG_COMPOUND)) {
+		for (Tag t : tag.getListOrEmpty("Connections")) {
 			if (!(t instanceof CompoundTag))
 				return;
 			BezierConnection connection = new BezierConnection((CompoundTag) t, worldPosition);
@@ -238,7 +238,7 @@ public class TrackBlockEntity extends SmartBlockEntity implements TransformableB
 
 		if (tag.contains("BoundLocation"))
 			boundLocation = Pair.of(
-				ResourceKey.create(Registries.DIMENSION, ResourceLocation.parse(tag.getString("BoundDimension"))),
+				ResourceKey.create(Registries.DIMENSION, Identifier.parse(tag.getStringOr("BoundDimension", ""))),
 				NBTHelper.readBlockPos(tag, "BoundLocation"));
 	}
 
@@ -316,7 +316,7 @@ public class TrackBlockEntity extends SmartBlockEntity implements TransformableB
 	@Override
 	public void invalidate() {
 		super.invalidate();
-		if (level.isClientSide)
+		if (level.isClientSide())
 			removeFromCurveInteraction();
 	}
 
@@ -399,4 +399,15 @@ public class TrackBlockEntity extends SmartBlockEntity implements TransformableB
 		}
 	}
 
+
+	@Override
+	public void destroy() {
+		super.destroy();
+		if (level == null || level.isClientSide())
+			return;
+		// Новое состояние уже записано в секцию, поэтому «на месте снова рельс» читается из мира.
+		cancelDrops |= level.getBlockState(worldPosition)
+			.getBlock() == getBlockState().getBlock();
+		removeInboundConnections(true);
+	}
 }

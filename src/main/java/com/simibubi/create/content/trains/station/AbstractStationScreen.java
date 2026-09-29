@@ -15,13 +15,14 @@ import com.simibubi.create.foundation.gui.widget.IconButton;
 
 import dev.engine_room.flywheel.lib.model.baked.PartialModel;
 import dev.engine_room.flywheel.lib.transform.TransformStack;
-import net.createmod.catnip.gui.AbstractSimiScreen;
-import net.createmod.catnip.gui.element.GuiGameElement;
-import net.minecraft.client.gui.GuiGraphics;
+import com.simibubi.create.foundation.gui.AbstractSimiWindowScreen;
+import net.createmod.catnip.api.client.gui.element.GuiGameElement;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import org.joml.Matrix3x2fStack;
 
-public abstract class AbstractStationScreen extends AbstractSimiScreen {
+public abstract class AbstractStationScreen extends AbstractSimiWindowScreen {
 
 	protected AllGuiTextures background;
 	protected StationBlockEntity blockEntity;
@@ -90,7 +91,7 @@ public abstract class AbstractStationScreen extends AbstractSimiScreen {
 	}
 
 	@Override
-	protected void renderWindow(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
+	protected void renderWindow(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
 		int x = guiLeft;
 		int y = guiTop;
 
@@ -98,9 +99,9 @@ public abstract class AbstractStationScreen extends AbstractSimiScreen {
 		renderAdditional(graphics, mouseX, mouseY, partialTicks, x, y, background);
 	}
 
-	private void renderAdditional(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks, int guiLeft, int guiTop, AllGuiTextures background) {
-		PoseStack ms = graphics.pose();
-		ms.pushPose();
+	private void renderAdditional(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks, int guiLeft, int guiTop, AllGuiTextures background) {
+		Matrix3x2fStack ms = graphics.pose();
+		ms.pushMatrix();
 		var msr = TransformStack.of(ms);
 		msr.pushPose()
 			.translate(guiLeft + background.getWidth() + 4, guiTop + background.getHeight() + 4, 100)
@@ -109,16 +110,16 @@ public abstract class AbstractStationScreen extends AbstractSimiScreen {
 			.rotateYDegrees(63);
 		GuiGameElement.of(blockEntity.getBlockState()
 			.setValue(BlockStateProperties.WATERLOGGED, false))
-			.render(graphics);
+			.submit(graphics);
 
 		if (blockEntity.resolveFlagAngle()) {
 			msr.translate(1 / 16f, -19 / 16f, -12 / 16f);
 			StationRenderer.transformFlag(msr, blockEntity, partialTicks, 180, false);
 			GuiGameElement.of(getFlag(partialTicks))
-				.render(graphics);
+				.submit(graphics);
 		}
 
-		ms.popPose();
+		ms.popMatrix();
 	}
 
 	protected abstract PartialModel getFlag(float partialTicks);

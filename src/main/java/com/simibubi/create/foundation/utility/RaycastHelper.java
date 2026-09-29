@@ -8,8 +8,8 @@ import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.ClipContext;
-import net.minecraft.world.level.ClipContext.Block;
-import net.minecraft.world.level.ClipContext.Fluid;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
@@ -18,7 +18,7 @@ public class RaycastHelper {
 	public static BlockHitResult rayTraceRange(Level level, Player player, double range) {
 		Vec3 origin = player.getEyePosition();
 		Vec3 target = getTraceTarget(player, range, origin);
-		ClipContext context = new ClipContext(origin, target, Block.COLLIDER, Fluid.NONE, player);
+		ClipContext context = new ClipContext(origin, target, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player);
 		return level.clip(context);
 	}
 
@@ -56,7 +56,7 @@ public class RaycastHelper {
 		MutableBlockPos currentPos = new BlockPos(x, y, z).mutable();
 
 		if (predicate.test(currentPos))
-			return new PredicateTraceResult(currentPos.immutable(), Direction.getNearest(dx - x, dy - y, dz - z));
+			return new PredicateTraceResult(currentPos.immutable(), Direction.getApproximateNearest(dx - x, dy - y, dz - z));
 
 		int remainingDistance = 200;
 

@@ -27,7 +27,7 @@ import com.simibubi.create.foundation.mixin.accessor.GameTestHelperAccessor;
 
 import it.unimi.dsi.fastutil.objects.Object2LongArrayMap;
 import it.unimi.dsi.fastutil.objects.Object2LongMap;
-import net.createmod.catnip.registry.RegisteredObjectsHelper;
+import net.createmod.catnip.api.registry.RegisteredObjectsHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -56,6 +56,7 @@ import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction;
 import net.neoforged.neoforge.items.IItemHandler;
+import com.simibubi.create.foundation.capability.CreateCapabilities;
 
 /**
  * A helper class expanding the functionality of {@link GameTestHelper}.
@@ -166,7 +167,9 @@ public class CreateGameTestHelper extends GameTestHelper {
 	 * Get the block entity of the expected type. If the type does not match, this fails the test.
 	 */
 	public <T extends BlockEntity> T getBlockEntity(BlockEntityType<T> type, BlockPos pos) {
-		BlockEntity be = getBlockEntity(pos);
+		// 26.1.2 removed the nullable one-argument helper; its replacement throws on a missing block
+		// entity, and the checks below rely on seeing null so they can report Create's own message.
+		BlockEntity be = getLevel().getBlockEntity(absolutePos(pos));
 		BlockEntityType<?> actualType = be == null ? null : be.getType();
 		if (actualType != type) {
 			String actualId = actualType == null ? "null" : RegisteredObjectsHelper.getKeyOrThrow(actualType).toString();
@@ -247,10 +250,12 @@ public class CreateGameTestHelper extends GameTestHelper {
 	// transfer - fluids
 
 	public IFluidHandler fluidStorageAt(BlockPos pos) {
-		BlockEntity be = getBlockEntity(pos);
+		// 26.1.2 removed the nullable one-argument helper; its replacement throws on a missing block
+		// entity, and the checks below rely on seeing null so they can report Create's own message.
+		BlockEntity be = getLevel().getBlockEntity(absolutePos(pos));
 		if (be == null)
 			fail("BlockEntity not present");
-		IFluidHandler handler = be.getLevel().getCapability(Capabilities.FluidHandler.BLOCK, be.getBlockPos(), null);
+		IFluidHandler handler = CreateCapabilities.fluidHandler(be.getLevel(), be.getBlockPos(), null);
 		if (handler == null)
 			fail("handler not present");
 		return handler;
@@ -315,10 +320,12 @@ public class CreateGameTestHelper extends GameTestHelper {
 	// transfer - items
 
 	public IItemHandler itemStorageAt(BlockPos pos) {
-		BlockEntity be = getBlockEntity(pos);
+		// 26.1.2 removed the nullable one-argument helper; its replacement throws on a missing block
+		// entity, and the checks below rely on seeing null so they can report Create's own message.
+		BlockEntity be = getLevel().getBlockEntity(absolutePos(pos));
 		if (be == null)
 			fail("BlockEntity not present");
-		IItemHandler handler = be.getLevel().getCapability(Capabilities.ItemHandler.BLOCK, be.getBlockPos(), null);
+		IItemHandler handler = CreateCapabilities.itemHandler(be.getLevel(), be.getBlockPos(), null);
 		if (handler == null)
 			fail("handler not present");
 		return handler;

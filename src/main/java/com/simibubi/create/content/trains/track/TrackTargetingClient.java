@@ -11,11 +11,10 @@ import com.simibubi.create.content.trains.track.TrackTargetingBehaviour.Rendered
 import com.simibubi.create.content.trains.track.TrackTargetingBlockItem.OverlapResult;
 
 import dev.engine_room.flywheel.lib.transform.TransformStack;
-import net.createmod.catnip.render.SuperRenderTypeBuffer;
+import net.createmod.catnip.api.client.render.SuperRenderTypeBuffer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.LevelRenderer;
-import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction.AxisDirection;
 import net.minecraft.world.item.ItemStack;
@@ -116,7 +115,7 @@ public class TrackTargetingClient {
 
 		Minecraft mc = Minecraft.getInstance();
 		BlockPos pos = lastHovered;
-		int light = LevelRenderer.getLightColor(mc.level, pos);
+		int light = LevelRenderer.getLightCoords(mc.level, pos);
 		AxisDirection direction = lastDirection ? AxisDirection.POSITIVE : AxisDirection.NEGATIVE;
 
 		RenderedTrackOverlayType type = lastType == EdgePointType.SIGNAL ? RenderedTrackOverlayType.SIGNAL
@@ -126,8 +125,12 @@ public class TrackTargetingClient {
 		TransformStack.of(ms)
 			.translate(Vec3.atLowerCornerOf(pos)
 				.subtract(camera));
-		TrackTargetingBehaviour.render(mc.level, pos, direction, lastHoveredBezierSegment, ms, buffer, light,
-			OverlayTexture.NO_OVERLAY, type, 1 + 1 / 16f);
+		// The hover preview draws inside a level-render pass, which still owns a buffer source; only the
+		// block-entity renderers go through the collector. Both share this extraction.
+		TrackOverlayRenderState overlay = new TrackOverlayRenderState();
+		TrackOverlayRenderer.extract(mc.level, pos, direction, lastHoveredBezierSegment, type, 1 + 1 / 16f, overlay);
+		overlay.light = light;
+		TrackOverlayRenderer.renderImmediate(overlay, ms, buffer);
 		ms.popPose();
 	}
 

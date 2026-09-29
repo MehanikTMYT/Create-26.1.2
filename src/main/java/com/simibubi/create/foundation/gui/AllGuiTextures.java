@@ -2,12 +2,13 @@ package com.simibubi.create.foundation.gui;
 
 import com.simibubi.create.Create;
 
-import net.createmod.catnip.gui.TextureSheetSegment;
-import net.createmod.catnip.gui.UIRenderHelper;
-import net.createmod.catnip.gui.element.ScreenElement;
-import net.createmod.catnip.theme.Color;
-import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.resources.ResourceLocation;
+import net.createmod.catnip.api.client.gui.TextureSheetSegment;
+import net.createmod.catnip.api.client.gui.UIRenderHelper;
+import net.createmod.catnip.api.client.gui.element.ScreenElement;
+import net.createmod.catnip.api.theme.Color;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.resources.Identifier;
 
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
@@ -269,7 +270,7 @@ public enum AllGuiTextures implements ScreenElement, TextureSheetSegment {
 
 	public static final int FONT_COLOR = 0x575F7A;
 
-	public final ResourceLocation location;
+	public final Identifier location;
 	private final int width;
 	private final int height;
 	private final int startX;
@@ -279,12 +280,15 @@ public enum AllGuiTextures implements ScreenElement, TextureSheetSegment {
 		this(location, 0, 0, width, height);
 	}
 
+	/** Every sheet in this enum is addressed as 256x256, as the removed blit overload did. */
+	private static final int SHEET_SIZE = 256;
+
 	AllGuiTextures(String location, int startX, int startY, int width, int height) {
 		this(Create.ID, location, startX, startY, width, height);
 	}
 
 	AllGuiTextures(String namespace, String location, int startX, int startY, int width, int height) {
-		this.location = ResourceLocation.fromNamespaceAndPath(namespace, "textures/gui/" + location + ".png");
+		this.location = Identifier.fromNamespaceAndPath(namespace, "textures/gui/" + location + ".png");
 		this.width = width;
 		this.height = height;
 		this.startX = startX;
@@ -292,19 +296,31 @@ public enum AllGuiTextures implements ScreenElement, TextureSheetSegment {
 	}
 
 	@Override
-	public ResourceLocation getLocation() {
+	public Identifier getId() {
 		return location;
 	}
 
 	@OnlyIn(Dist.CLIENT)
-	public void render(GuiGraphics graphics, int x, int y) {
-		graphics.blit(location, x, y, startX, startY, width, height);
+	@Override
+	public void render(GuiGraphicsExtractor graphics, int x, int y) {
+		// The old blit(Identifier, x, y, u, v, w, h) overload assumed a 256x256 sheet and the
+		// GUI_TEXTURED pipeline; both are spelled out now.
+		graphics.blit(RenderPipelines.GUI_TEXTURED, location, x, y, startX, startY, width, height, SHEET_SIZE, SHEET_SIZE);
+	}
+
+	/**
+	 * Tinted draw. Replaces the removed global {@code RenderSystem.setShaderColor}: the tint is a
+	 * property of the draw now, not of a shader state that later draws would inherit.
+	 */
+	@OnlyIn(Dist.CLIENT)
+	public void render(GuiGraphicsExtractor graphics, int x, int y, int argb) {
+		graphics.blit(RenderPipelines.GUI_TEXTURED, location, x, y, startX, startY, width, height, SHEET_SIZE,
+			SHEET_SIZE, argb);
 	}
 
 	@OnlyIn(Dist.CLIENT)
-	public void render(GuiGraphics graphics, int x, int y, Color c) {
-		bind();
-		UIRenderHelper.drawColoredTexture(graphics, c, x, y, startX, startY, width, height);
+	public void render(GuiGraphicsExtractor graphics, int x, int y, Color c) {
+		UIRenderHelper.drawColoredTexture(graphics, bind(), c, x, y, startX, startY, width, height);
 	}
 
 	@Override

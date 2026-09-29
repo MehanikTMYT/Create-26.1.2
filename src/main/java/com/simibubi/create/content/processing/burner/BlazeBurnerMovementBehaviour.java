@@ -3,19 +3,21 @@ package com.simibubi.create.content.processing.burner;
 import com.simibubi.create.api.behaviour.movement.MovementBehaviour;
 import com.simibubi.create.content.contraptions.Contraption;
 import com.simibubi.create.content.contraptions.behaviour.MovementContext;
-import com.simibubi.create.content.contraptions.render.ContraptionMatrices;
+import com.simibubi.create.content.contraptions.render.ActorRenderState;
+import com.simibubi.create.content.contraptions.render.ContraptionRenderFrame;
 import com.simibubi.create.content.processing.burner.BlazeBurnerBlock.HeatLevel;
 import com.simibubi.create.content.trains.entity.CarriageContraption;
 import com.simibubi.create.content.trains.entity.CarriageContraptionEntity;
 import com.simibubi.create.foundation.virtualWorld.VirtualRenderWorld;
 
-import net.createmod.catnip.animation.LerpedFloat;
-import net.createmod.catnip.animation.LerpedFloat.Chaser;
-import net.createmod.catnip.data.Iterate;
-import net.createmod.catnip.math.AngleHelper;
-import net.createmod.catnip.math.VecHelper;
+import net.createmod.catnip.api.animation.LerpedFloat;
+import net.createmod.catnip.api.animation.LerpedFloat.Chaser;
+import net.createmod.catnip.api.data.Iterate;
+import net.createmod.catnip.api.math.AngleHelper;
+import net.createmod.catnip.api.math.VecHelper;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.MultiBufferSource;
+import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Direction.Axis;
 import net.minecraft.core.particles.ParticleTypes;
@@ -120,12 +122,19 @@ public class BlazeBurnerMovementBehaviour implements MovementBehaviour {
 
 	@Override
 	@OnlyIn(Dist.CLIENT)
-	public void renderInContraption(MovementContext context, VirtualRenderWorld renderWorld,
-		ContraptionMatrices matrices, MultiBufferSource buffer) {
+	public ActorRenderState extractRenderState(MovementContext context, VirtualRenderWorld renderWorld,
+		ContraptionRenderFrame frame) {
 		if (!shouldRender(context))
-			return;
-		BlazeBurnerRenderer.renderInContraption(context, renderWorld, matrices, buffer, getHeadAngle(context),
+			return null;
+		return BlazeBurnerRenderer.extractInContraption(context, renderWorld, frame, getHeadAngle(context),
 			shouldRenderHat(context));
+	}
+
+	@Override
+	@OnlyIn(Dist.CLIENT)
+	public void submitInContraption(ActorRenderState state, PoseStack ms, SubmitNodeCollector collector) {
+		if (state instanceof BlazeBurnerRenderer.BurnerActorState burner)
+			BlazeBurnerRenderer.submitInContraption(burner, ms, collector);
 	}
 
 }

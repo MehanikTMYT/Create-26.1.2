@@ -6,7 +6,7 @@ import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
 import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
 
 import dev.engine_room.flywheel.lib.model.baked.PartialModel;
-import net.createmod.catnip.nbt.NBTHelper;
+import net.createmod.catnip.api.nbt.NBTHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
@@ -17,6 +17,7 @@ import net.minecraft.world.level.block.state.BlockState;
 
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
+import com.simibubi.create.foundation.utility.CreateNbt;
 
 public abstract class AbstractBellBlockEntity extends SmartBlockEntity {
 
@@ -60,7 +61,7 @@ public abstract class AbstractBellBlockEntity extends SmartBlockEntity {
 		super.write(tag, registries, clientPacket);
 		if (!clientPacket || ringingTicks != 0 || !isRinging)
 			return;
-		NBTHelper.writeEnum(tag, "Ringing", ringDirection);
+		CreateNbt.writeEnum(tag, "Ringing", ringDirection);
 	}
 
 	@Override
@@ -68,7 +69,7 @@ public abstract class AbstractBellBlockEntity extends SmartBlockEntity {
 		super.read(tag, registries, clientPacket);
 		if (!clientPacket || !tag.contains("Ringing"))
 			return;
-		ringDirection = NBTHelper.readEnum(tag, "Ringing", Direction.class);
+		ringDirection = CreateNbt.readEnum(tag, "Ringing", Direction.class);
 		ringingTicks = 0;
 		isRinging = true;
 	}

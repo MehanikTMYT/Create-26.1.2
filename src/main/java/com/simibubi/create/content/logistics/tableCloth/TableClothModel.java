@@ -6,38 +6,43 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import com.simibubi.create.AllPartialModels;
-import com.simibubi.create.foundation.model.BakedModelWrapperWithData;
 import com.simibubi.create.foundation.model.BakedQuadHelper;
 
 import dev.engine_room.flywheel.lib.model.baked.PartialModel;
-import net.createmod.catnip.render.SpriteShiftEntry;
-import net.createmod.catnip.data.Iterate;
-import net.minecraft.client.renderer.RenderType;
-import net.minecraft.client.renderer.block.model.BakedQuad;
+import net.createmod.catnip.api.client.render.SpriteShiftEntry;
+import net.createmod.catnip.api.data.Iterate;
+import net.minecraft.client.renderer.block.BlockAndTintGetter;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
-import net.minecraft.client.resources.model.BakedModel;
+import net.minecraft.client.resources.model.geometry.BakedQuad;
+import net.minecraft.client.resources.model.sprite.Material;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Direction.Axis;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.level.BlockAndTintGetter;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.client.model.data.ModelData;
-import net.neoforged.neoforge.client.model.data.ModelData.Builder;
-import net.neoforged.neoforge.client.model.data.ModelProperty;
 
-public class TableClothModel extends BakedModelWrapperWithData {
+import net.neoforged.neoforge.client.model.DelegateBlockStateModel;
 
-	private static final ModelProperty<CullData> CULL_PROPERTY = new ModelProperty<>();
+/**
+ * A table cloth, with a draped corner added on each side that is not hidden by a neighbour.
+ *
+ * <p>The corner geometry is a partial model re-textured onto the cloth's own sprite, and is cached
+ * per block as it always was - the cache is cleared on reload through {@link #reload()}. The
+ * occlusion test moved out of {@code gatherModelData} into {@code collectParts}, which now sees the
+ * level; ambient occlusion, which the model used to switch off for itself, is a property of a part
+ * in 26.1 and is switched off there.
+ */
+public class TableClothModel extends DelegateBlockStateModel {
 
 	private static final Map<TableClothBlock, List<List<BakedQuad>>> CORNERS = new HashMap<>();
 
-	public TableClothModel(BakedModel originalModel) {
+	public TableClothModel(BlockStateModel originalModel) {
 		super(originalModel);
 	}
 
@@ -46,81 +51,89 @@ public class TableClothModel extends BakedModelWrapperWithData {
 	}
 
 	@Override
-	public boolean useAmbientOcclusion() {
-		return false;
+	public void collectParts(BlockAndTintGetter level, BlockPos pos, BlockState state, RandomSource random,
+		List<BlockStateModelPart> parts) {
+		List<BlockStateModelPart> collected = new ArrayList<>();
+		delegate.collectParts(level, pos, state, random, collected);
+
+		EnumSet<Direction> culled = EnumSet.noneOf(Direction.class);
+		for (Direction side : Iterate.horizontalDirections)
+			if (!Block.shouldRenderFace(level, pos, state, level.getBlockState(pos.relative(side)), side))
+				culled.add(side);
+
+		List<List<BakedQuad>> corners = null;
+		if (state.getBlock() instanceof TableClothBlock cloth)
+			corners = getCorners(cloth, level, pos, state, random);
+
+		for (BlockStateModelPart part : collected)
+			parts.add(new ClothPart(part, corners, culled));
 	}
 
-	private List<BakedQuad> getCorner(TableClothBlock block, int corner, @NotNull RandomSource rand,
-		@Nullable RenderType renderType) {
-		if (!CORNERS.containsKey(block)) {
-			TextureAtlasSprite targetSprite = getParticleIcon(ModelData.EMPTY);
-			List<List<BakedQuad>> list = new ArrayList<>();
+	private List<List<BakedQuad>> getCorners(TableClothBlock block, BlockAndTintGetter level, BlockPos pos,
+		BlockState state, RandomSource random) {
+		List<List<BakedQuad>> cached = CORNERS.get(block);
+		if (cached != null)
+			return cached;
 
-			for (PartialModel pm : List.of(AllPartialModels.TABLE_CLOTH_SW, AllPartialModels.TABLE_CLOTH_NW,
-				AllPartialModels.TABLE_CLOTH_NE, AllPartialModels.TABLE_CLOTH_SE))
-				list.add(getCornerQuads(rand, renderType, targetSprite, pm));
+		TextureAtlasSprite targetSprite = particleMaterial(level, pos, state).sprite();
+		List<List<BakedQuad>> list = new ArrayList<>();
+		for (PartialModel pm : List.of(AllPartialModels.TABLE_CLOTH_SW, AllPartialModels.TABLE_CLOTH_NW,
+			AllPartialModels.TABLE_CLOTH_NE, AllPartialModels.TABLE_CLOTH_SE))
+			list.add(getCornerQuads(pm, targetSprite, level, pos, state, random));
 
-			CORNERS.put(block, list);
-		}
-
-		return CORNERS.get(block)
-			.get(corner);
+		CORNERS.put(block, list);
+		return list;
 	}
 
-	private List<BakedQuad> getCornerQuads(RandomSource rand, RenderType renderType, TextureAtlasSprite targetSprite,
-		PartialModel pm) {
+	private static List<BakedQuad> getCornerQuads(PartialModel pm, TextureAtlasSprite targetSprite,
+		BlockAndTintGetter level, BlockPos pos, BlockState state, RandomSource random) {
+		List<BlockStateModelPart> cornerParts = new ArrayList<>();
+		pm.get()
+			.collectParts(level, pos, state, random, cornerParts);
+
 		List<BakedQuad> quads = new ArrayList<>();
-
-		for (BakedQuad quad : pm.get()
-			.getQuads(null, null, rand, ModelData.EMPTY, renderType)) {
-			TextureAtlasSprite original = quad.getSprite();
-			BakedQuad newQuad = BakedQuadHelper.clone(quad);
-			int[] vertexData = newQuad.getVertices();
-			for (int vertex = 0; vertex < 4; vertex++) {
-				BakedQuadHelper.setU(vertexData, vertex, targetSprite
-					.getU(SpriteShiftEntry.getUnInterpolatedU(original, BakedQuadHelper.getU(vertexData, vertex))));
-				BakedQuadHelper.setV(vertexData, vertex, targetSprite
-					.getV(SpriteShiftEntry.getUnInterpolatedV(original, BakedQuadHelper.getV(vertexData, vertex))));
+		for (BlockStateModelPart part : cornerParts)
+			for (BakedQuad quad : part.getQuads(null)) {
+				TextureAtlasSprite original = BakedQuadHelper.getSprite(quad);
+				quads.add(BakedQuadHelper.mapUv(quad, (vertex, u, v) -> BakedQuadHelper.packUv(
+					targetSprite.getU(SpriteShiftEntry.getUnInterpolatedU(original, u)),
+					targetSprite.getV(SpriteShiftEntry.getUnInterpolatedV(original, v)))));
 			}
-			quads.add(newQuad);
-		}
-
 		return quads;
 	}
 
-	@Override
-	protected Builder gatherModelData(Builder builder, BlockAndTintGetter world, BlockPos pos, BlockState state,
-									  ModelData blockEntityData) {
-		List<Direction> culledSides = new ArrayList<>();
-		for (Direction side : Iterate.horizontalDirections)
-			if (!Block.shouldRenderFace(state, world, pos, side, pos.relative(side)))
-				culledSides.add(side);
-		if (culledSides.isEmpty())
-			return builder;
-		return builder.with(CULL_PROPERTY, new CullData(EnumSet.copyOf(culledSides)));
-	}
+	/** The cloth's own quads, with a draped corner appended to each visible horizontal face. */
+	private record ClothPart(BlockStateModelPart delegate, @Nullable List<List<BakedQuad>> corners,
+		EnumSet<Direction> culled) implements BlockStateModelPart {
 
-	@Override
-	public @NotNull List<BakedQuad> getQuads(@Nullable BlockState state, @Nullable Direction side,
-											 @NotNull RandomSource rand, @NotNull ModelData extraData, @Nullable RenderType renderType) {
-		@NotNull
-		List<BakedQuad> mainQuads = super.getQuads(state, side, rand, extraData, renderType);
-		if (side == null || side.getAxis() == Axis.Y)
-			return mainQuads;
+		@Override
+		public List<BakedQuad> getQuads(@Nullable Direction direction) {
+			List<BakedQuad> main = delegate.getQuads(direction);
+			if (corners == null || direction == null || direction.getAxis() == Axis.Y)
+				return main;
+			if (culled.contains(direction.getClockWise()))
+				return main;
 
-		CullData cullData = extraData.get(CULL_PROPERTY);
-		if (cullData != null && cullData.culled()
-			.contains(side.getClockWise()))
-			return mainQuads;
-		if (state == null || !(state.getBlock() instanceof TableClothBlock dcb))
-			return mainQuads;
+			List<BakedQuad> quads = new ArrayList<>(main);
+			quads.addAll(corners.get(direction.get2DDataValue()));
+			return quads;
+		}
 
-		List<BakedQuad> copyOf = new ArrayList<>(mainQuads);
-		copyOf.addAll(getCorner(dcb, side.get2DDataValue(), rand, renderType));
-		return copyOf;
-	}
+		@Override
+		@SuppressWarnings("deprecation")
+		public boolean useAmbientOcclusion() {
+			return false;
+		}
 
-	private static record CullData(EnumSet<Direction> culled) {
+		@Override
+		public Material.Baked particleMaterial() {
+			return delegate.particleMaterial();
+		}
+
+		@Override
+		public int materialFlags() {
+			return delegate.materialFlags();
+		}
 	}
 
 }

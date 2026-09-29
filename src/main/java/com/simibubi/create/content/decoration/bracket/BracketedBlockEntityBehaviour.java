@@ -10,7 +10,7 @@ import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
 import com.simibubi.create.foundation.blockEntity.behaviour.BehaviourType;
 import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
 
-import net.createmod.catnip.nbt.NBTHelper;
+import net.createmod.catnip.api.nbt.NBTHelper;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtUtils;
@@ -18,6 +18,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.LevelEvent;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.item.ItemStack;
 
 public class BracketedBlockEntityBehaviour extends BlockEntityBehaviour {
 
@@ -47,7 +48,7 @@ public class BracketedBlockEntityBehaviour extends BlockEntityBehaviour {
 		reRender = true;
 		blockEntity.notifyUpdate();
 		Level world = getWorld();
-		if (world.isClientSide)
+		if (world.isClientSide())
 			return;
 		blockEntity.getBlockState()
 			.updateNeighbourShapes(world, getPos(), 3);
@@ -68,7 +69,7 @@ public class BracketedBlockEntityBehaviour extends BlockEntityBehaviour {
 
 		BlockState removed = this.bracket;
 		Level world = getWorld();
-		if (!world.isClientSide)
+		if (!world.isClientSide())
 			world.levelEvent(LevelEvent.PARTICLES_DESTROY_BLOCK, getPos(), Block.getId(bracket));
 		this.bracket = null;
 		reRender = true;
@@ -77,7 +78,7 @@ public class BracketedBlockEntityBehaviour extends BlockEntityBehaviour {
 			return removed;
 		}
 		blockEntity.notifyUpdate();
-		if (world.isClientSide)
+		if (world.isClientSide())
 			return removed;
 		blockEntity.getBlockState()
 			.updateNeighbourShapes(world, getPos(), 3);
@@ -130,7 +131,7 @@ public class BracketedBlockEntityBehaviour extends BlockEntityBehaviour {
 	public void read(CompoundTag nbt, HolderLookup.Provider registries, boolean clientPacket) {
 		if (nbt.contains("Bracket")) {
 			bracket = null;
-			BlockState readBlockState = NbtUtils.readBlockState(blockEntity.blockHolderGetter(), nbt.getCompound("Bracket"));
+			BlockState readBlockState = NbtUtils.readBlockState(blockEntity.blockHolderGetter(), nbt.getCompoundOrEmpty("Bracket"));
 			if (isBracketValid(readBlockState))
 				bracket = readBlockState;
 		}
@@ -139,4 +140,19 @@ public class BracketedBlockEntityBehaviour extends BlockEntityBehaviour {
 		super.read(nbt, registries, clientPacket);
 	}
 
+
+	@Override
+	public void destroy() {
+		super.destroy();
+		// Кронштейн хранится здесь, значит и выдаётся отсюда. Прежде это повторялось в трёх блоках
+		// (AxisPipeBlock, FluidPipeBlock, AbstractSimpleShaftBlock) с условием state != newState: оно
+		// включало и смену свойств. Смену свойств уже обслуживает IWrenchableWithBracket.onWrenched,
+		// а этот хук вызывается только при смене блока — прежняя оговорка про waterlogged стала излишней.
+		BlockState removed = removeBracket(true);
+		if (removed == null)
+			return;
+		Level world = getWorld();
+		if (world != null && !world.isClientSide())
+			Block.popResource(world, getPos(), new ItemStack(removed.getBlock()));
+	}
 }

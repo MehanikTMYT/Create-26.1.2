@@ -8,7 +8,7 @@ import com.simibubi.create.AllShapes;
 import com.simibubi.create.content.kinetics.base.RotatedPillarKineticBlock;
 import com.simibubi.create.foundation.block.IBE;
 
-import net.createmod.catnip.data.Iterate;
+import net.createmod.catnip.api.data.Iterate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Direction.Axis;
@@ -23,6 +23,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import net.minecraft.server.level.ServerLevel;
 
 public class CrushingWheelBlock extends RotatedPillarKineticBlock implements IBE<CrushingWheelBlockEntity> {
 
@@ -45,17 +46,17 @@ public class CrushingWheelBlock extends RotatedPillarKineticBlock implements IBE
 		return AllShapes.CRUSHING_WHEEL_COLLISION_SHAPE;
 	}
 
+
 	@Override
-	public void onRemove(BlockState state, Level worldIn, BlockPos pos, BlockState newState, boolean isMoving) {
+	protected void affectNeighborsAfterRemoval(BlockState state, ServerLevel level, BlockPos pos, boolean movedByPiston) {
 		for (Direction d : Iterate.directions) {
 			if (d.getAxis() == state.getValue(AXIS))
 				continue;
-			if (AllBlocks.CRUSHING_WHEEL_CONTROLLER.has(worldIn.getBlockState(pos.relative(d))))
-				worldIn.removeBlock(pos.relative(d), isMoving);
+			if (AllBlocks.CRUSHING_WHEEL_CONTROLLER.has(level.getBlockState(pos.relative(d))))
+				level.removeBlock(pos.relative(d), movedByPiston);
 		}
-
-		super.onRemove(state, worldIn, pos, newState, isMoving);
 	}
+
 
 	public void updateControllers(BlockState state, Level world, BlockPos pos, Direction side) {
 		if (side.getAxis() == state.getValue(AXIS))
@@ -93,7 +94,7 @@ public class CrushingWheelBlock extends RotatedPillarKineticBlock implements IBE
 					wheelAxis == Axis.Z ? 1 : 0).cross(
 						new Vec3(sideAxis == Axis.X ? 1 : 0, sideAxis == Axis.Y ? 1 : 0, sideAxis == Axis.Z ? 1 : 0));
 
-				controllerNewDirection = Direction.getNearest(controllerDirVec.x * controllerADO,
+				controllerNewDirection = Direction.getApproximateNearest(controllerDirVec.x * controllerADO,
 					controllerDirVec.y * controllerADO, controllerDirVec.z * controllerADO);
 
 				controllerShouldBeValid = true;

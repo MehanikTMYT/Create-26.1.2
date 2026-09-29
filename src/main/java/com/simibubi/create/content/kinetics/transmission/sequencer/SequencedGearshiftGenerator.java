@@ -2,12 +2,13 @@ package com.simibubi.create.content.kinetics.transmission.sequencer;
 
 import com.simibubi.create.foundation.data.SpecialBlockStateGen;
 import com.tterrag.registrate.providers.DataGenContext;
-import com.tterrag.registrate.providers.RegistrateBlockstateProvider;
+import com.tterrag.registrate.providers.generators.RegistrateBlockModelGenerator;
 
 import net.minecraft.core.Direction.Axis;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.client.model.generators.ModelFile;
+import net.minecraft.client.data.models.MultiVariant;
+import com.simibubi.create.foundation.data.CreateBlockStateModels;
 
 public class SequencedGearshiftGenerator extends SpecialBlockStateGen {
 
@@ -22,14 +23,13 @@ public class SequencedGearshiftGenerator extends SpecialBlockStateGen {
 	}
 
 	@Override
-	public <T extends Block> ModelFile getModel(DataGenContext<Block, T> ctx, RegistrateBlockstateProvider prov,
+	public <T extends Block> MultiVariant getModel(DataGenContext<Block, T> ctx, RegistrateBlockModelGenerator prov,
 		BlockState state) {
 		String variant = "idle";
 		int seq = state.getValue(SequencedGearshiftBlock.STATE);
 		if (seq > 0)
 			variant = "seq_" + seq;
-		return prov.models()
-			.getExistingFile(prov.modLoc("block/" + ctx.getName() + "/" + variant));
+		return CreateBlockStateModels.model(prov.modLoc("block/" + ctx.getName() + "/" + variant));
 	}
 
 }

@@ -22,6 +22,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.items.ItemHandlerHelper;
+import com.simibubi.create.foundation.capability.CreateCapabilities;
 
 /**
  * Behaviour for BlockEntities to which belts can transfer items directly in a
@@ -70,7 +71,7 @@ public class DirectBeltInputBehaviour extends BlockEntityBehaviour {
 	}
 
 	private ItemStack defaultInsertionCallback(TransportedItemStack inserted, Direction side, boolean simulate) {
-		IItemHandler lazy = blockEntity.getLevel().getCapability(Capabilities.ItemHandler.BLOCK, blockEntity.getBlockPos(), side);
+		IItemHandler lazy = CreateCapabilities.itemHandler(blockEntity.getLevel(), blockEntity.getBlockPos(), side);
 		if (lazy == null)
 			return inserted.stack;
 		return ItemHandlerHelper.insertItemStacked(lazy, inserted.stack.copy(), simulate);

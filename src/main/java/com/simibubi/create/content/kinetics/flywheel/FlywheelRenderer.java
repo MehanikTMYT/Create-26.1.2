@@ -1,46 +1,56 @@
 package com.simibubi.create.content.kinetics.flywheel;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.simibubi.create.content.kinetics.base.KineticBlockEntityRenderer;
+import com.simibubi.create.content.kinetics.base.KineticBlockEntityRenderState;
+import com.simibubi.create.foundation.render.CachedBuffers;
+import com.simibubi.create.foundation.render.SuperBufferSubmit;
 
-import dev.engine_room.flywheel.api.visualization.VisualizationManager;
-import net.createmod.catnip.render.CachedBuffers;
-import net.createmod.catnip.render.SuperByteBuffer;
-import net.createmod.catnip.math.AngleHelper;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
+import net.createmod.catnip.api.client.render.SuperByteBuffer;
+import net.createmod.catnip.api.math.AngleHelper;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
 
-public class FlywheelRenderer extends KineticBlockEntityRenderer<FlywheelBlockEntity> {
+public class FlywheelRenderer extends KineticBlockEntityRenderer<FlywheelBlockEntity, FlywheelRenderer.State> {
+
+	/** The wheel spins at its own visual speed, which lags the network's for weight. */
+	public static class State extends KineticBlockEntityRenderState {
+		public float wheelAngle;
+	}
 
 	public FlywheelRenderer(BlockEntityRendererProvider.Context context) {
 		super(context);
 	}
 
 	@Override
-	protected void renderSafe(FlywheelBlockEntity be, float partialTicks, PoseStack ms, MultiBufferSource buffer,
-		int light, int overlay) {
-		super.renderSafe(be, partialTicks, ms, buffer, light, overlay);
-
-		if (VisualizationManager.supportsVisualization(be.getLevel()))
-			return;
-
-		BlockState blockState = be.getBlockState();
-
-		float speed = be.visualSpeed.getValue(partialTicks) * 3 / 10f;
-		float angle = be.angle + speed * partialTicks;
-
-		VertexConsumer vb = buffer.getBuffer(RenderType.solid());
-		renderFlywheel(be, ms, light, blockState, angle, vb);
+	public State createRenderState() {
+		return new State();
 	}
 
-	private void renderFlywheel(FlywheelBlockEntity be, PoseStack ms, int light, BlockState blockState, float angle,
-		VertexConsumer vb) {
-		SuperByteBuffer wheel = CachedBuffers.block(blockState);
-		kineticRotationTransform(wheel, be, getRotationAxisOf(be), AngleHelper.rad(angle), light);
-		wheel.renderInto(ms, vb);
+	@Override
+	protected void extractSafe(FlywheelBlockEntity be, State state, float partialTicks, Vec3 cameraPosition) {
+		super.extractSafe(be, state, partialTicks, cameraPosition);
+		if (state.visualized)
+			return;
+
+		float speed = be.visualSpeed.getValue(partialTicks) * 3 / 10f;
+		state.wheelAngle = AngleHelper.rad(be.angle + speed * partialTicks);
+	}
+
+	@Override
+	protected void submitSafe(State state, PoseStack ms, SubmitNodeCollector collector, CameraRenderState camera) {
+		super.submitSafe(state, ms, collector, camera);
+
+		if (state.visualized)
+			return;
+
+		SuperByteBuffer wheel = CachedBuffers.block(state.blockState);
+		kineticRotationTransform(wheel, state.rotationAxis, state.wheelAngle, state.color, state.lightCoords);
+		SuperBufferSubmit.submit(collector, ms, RenderTypes.solidMovingBlock(), wheel);
 	}
 
 	@Override

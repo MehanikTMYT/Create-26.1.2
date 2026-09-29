@@ -2,6 +2,8 @@ package com.simibubi.create.content.legacy;
 
 import com.simibubi.create.AllDataComponents;
 
+import net.minecraft.core.component.DataComponentMap;
+
 import org.apache.commons.lang3.mutable.MutableBoolean;
 
 import com.simibubi.create.AllItems;
@@ -12,8 +14,8 @@ import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour
 import com.simibubi.create.infrastructure.config.AllConfigs;
 import com.simibubi.create.infrastructure.config.CRecipes;
 
-import net.createmod.catnip.math.VecHelper;
-import net.createmod.catnip.theme.Color;
+import net.createmod.catnip.api.math.VecHelper;
+import net.createmod.catnip.api.theme.Color;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
@@ -25,8 +27,8 @@ import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ClipContext;
-import net.minecraft.world.level.ClipContext.Block;
-import net.minecraft.world.level.ClipContext.Fluid;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BeaconBlockEntity;
@@ -43,6 +45,11 @@ public class ChromaticCompoundItem extends Item {
 
 	public int getLight(ItemStack stack) {
 		return stack.getOrDefault(AllDataComponents.CHROMATIC_COMPOUND_COLLECTING_LIGHT, 0);
+	}
+
+	/** upstream 32c60a5: read the donor's components before the split clears them. */
+	public int getLight(DataComponentMap components) {
+		return components.getOrDefault(AllDataComponents.CHROMATIC_COMPOUND_COLLECTING_LIGHT, 0);
 	}
 
 	@Override
@@ -73,10 +80,10 @@ public class ChromaticCompoundItem extends Item {
 		Vec3 positionVec = entity.position();
 		CRecipes config = AllConfigs.server().recipes;
 
-		if (world.isClientSide) {
+		if (world.isClientSide()) {
 			int light = getLight(itemStack);
-			if (world.random.nextInt(config.lightSourceCountForRefinedRadiance.get() + 20) < light) {
-				Vec3 start = VecHelper.offsetRandomly(positionVec, world.random, 3);
+			if (world.getRandom().nextInt(config.lightSourceCountForRefinedRadiance.get() + 20) < light) {
+				Vec3 start = VecHelper.offsetRandomly(positionVec, world.getRandom(), 3);
 				Vec3 motion = positionVec.subtract(start)
 					.normalize()
 					.scale(.2f);
@@ -154,7 +161,7 @@ public class ChromaticCompoundItem extends Item {
 		}
 
 		// Find a light source and eat it.
-		RandomSource r = world.random;
+		RandomSource r = world.getRandom();
 		int range = 3;
 		float rate = 1 / 2f;
 		if (r.nextFloat() > rate)
@@ -213,13 +220,14 @@ public class ChromaticCompoundItem extends Item {
 			return false;
 
 		ClipContext context = new ClipContext(positionVec.add(new Vec3(0, 0.5, 0)), VecHelper.getCenterOf(randomOffset),
-			Block.COLLIDER, Fluid.NONE, entity);
+			ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, entity);
 		if (!randomOffset.equals(world.clip(context)
 			.getBlockPos()))
 			return false;
 
+		DataComponentMap components = itemStack.getComponents();
 		ItemStack newStack = stack.split(1);
-		newStack.set(AllDataComponents.CHROMATIC_COMPOUND_COLLECTING_LIGHT, getLight(itemStack) + 1);
+		newStack.set(AllDataComponents.CHROMATIC_COMPOUND_COLLECTING_LIGHT, getLight(components) + 1);
 		ItemEntity newEntity = new ItemEntity(world, entity.getX(), entity.getY(), entity.getZ(), newStack);
 		newEntity.setDeltaMovement(entity.getDeltaMovement());
 		newEntity.setDefaultPickUpDelay();

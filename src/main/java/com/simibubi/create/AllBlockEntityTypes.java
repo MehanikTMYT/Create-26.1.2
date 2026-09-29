@@ -277,7 +277,7 @@ public class AllBlockEntityTypes {
 		.visual(() -> SingleAxisRotatingVisual::shaft, false)
 		.validBlocks(AllBlocks.ANDESITE_ENCASED_SHAFT, AllBlocks.BRASS_ENCASED_SHAFT, AllBlocks.ENCASED_CHAIN_DRIVE,
 			AllBlocks.METAL_GIRDER_ENCASED_SHAFT)
-		.renderer(() -> ShaftRenderer::new)
+		.renderer(() -> ShaftRenderer.Plain::new)
 		.register();
 
 	public static final BlockEntityEntry<SimpleKineticBlockEntity> ENCASED_COGWHEEL = REGISTRATE
@@ -298,7 +298,7 @@ public class AllBlockEntityTypes {
 		.blockEntity("adjustable_chain_gearshift", ChainGearshiftBlockEntity::new)
 		.visual(() -> SingleAxisRotatingVisual::shaft, false)
 		.validBlocks(AllBlocks.ADJUSTABLE_CHAIN_GEARSHIFT)
-		.renderer(() -> ShaftRenderer::new)
+		.renderer(() -> ShaftRenderer.Plain::new)
 		.register();
 
 	public static final BlockEntityEntry<EncasedFanBlockEntity> ENCASED_FAN = REGISTRATE
@@ -332,7 +332,7 @@ public class AllBlockEntityTypes {
 		.blockEntity("turntable", TurntableBlockEntity::new)
 		.visual(() -> SingleAxisRotatingVisual.of(AllPartialModels.TURNTABLE), false)
 		.validBlocks(AllBlocks.TURNTABLE)
-		.renderer(() -> KineticBlockEntityRenderer::new)
+		.renderer(() -> KineticBlockEntityRenderer.Plain::new)
 		.register();
 
 	public static final BlockEntityEntry<HandCrankBlockEntity> HAND_CRANK = REGISTRATE
@@ -361,7 +361,7 @@ public class AllBlockEntityTypes {
 		.blockEntity("gantry_shaft", GantryShaftBlockEntity::new)
 		.visual(() -> OrientedRotatingVisual::gantryShaft, false)
 		.validBlocks(AllBlocks.GANTRY_SHAFT)
-		.renderer(() -> KineticBlockEntityRenderer::new)
+		.renderer(() -> KineticBlockEntityRenderer.Plain::new)
 		.register();
 
 	public static final BlockEntityEntry<GantryCarriageBlockEntity> GANTRY_PINION = REGISTRATE
@@ -388,7 +388,7 @@ public class AllBlockEntityTypes {
 	public static final BlockEntityEntry<SmartFluidPipeBlockEntity> SMART_FLUID_PIPE = REGISTRATE
 		.blockEntity("smart_fluid_pipe", SmartFluidPipeBlockEntity::new)
 		.validBlocks(AllBlocks.SMART_FLUID_PIPE)
-		.renderer(() -> SmartBlockEntityRenderer::new)
+		.renderer(() -> SmartBlockEntityRenderer.Plain::new)
 		.register();
 
 	public static final BlockEntityEntry<FluidPipeBlockEntity> FLUID_PIPE = REGISTRATE
@@ -494,7 +494,7 @@ public class AllBlockEntityTypes {
 	public static final BlockEntityEntry<ItemHatchBlockEntity> ITEM_HATCH = REGISTRATE
 		.blockEntity("item_hatch", ItemHatchBlockEntity::new)
 		.validBlocks(AllBlocks.ITEM_HATCH)
-		.renderer(() -> SmartBlockEntityRenderer::new)
+		.renderer(() -> SmartBlockEntityRenderer.Plain::new)
 		.register();
 
 	public static final BlockEntityEntry<PackagerBlockEntity> PACKAGER = REGISTRATE
@@ -674,7 +674,7 @@ public class AllBlockEntityTypes {
 		.blockEntity("powered_shaft", PoweredShaftBlockEntity::new)
 		.visual(() -> SingleAxisRotatingVisual.of(AllPartialModels.POWERED_SHAFT), false)
 		.validBlocks(AllBlocks.POWERED_SHAFT)
-		.renderer(() -> KineticBlockEntityRenderer::new)
+		.renderer(() -> KineticBlockEntityRenderer.Plain::new)
 		.register();
 
 	public static final BlockEntityEntry<FlywheelBlockEntity> FLYWHEEL = REGISTRATE
@@ -695,7 +695,7 @@ public class AllBlockEntityTypes {
 		.blockEntity("crushing_wheel", CrushingWheelBlockEntity::new)
 		.visual(() -> SingleAxisRotatingVisual.of(AllPartialModels.CRUSHING_WHEEL), false)
 		.validBlocks(AllBlocks.CRUSHING_WHEEL)
-		.renderer(() -> KineticBlockEntityRenderer::new)
+		.renderer(() -> KineticBlockEntityRenderer.Plain::new)
 		.register();
 
 	public static final BlockEntityEntry<CrushingWheelControllerBlockEntity> CRUSHING_WHEEL_CONTROLLER =
@@ -817,7 +817,7 @@ public class AllBlockEntityTypes {
 	public static final BlockEntityEntry<RedstoneLinkBlockEntity> REDSTONE_LINK = REGISTRATE
 		.blockEntity("redstone_link", RedstoneLinkBlockEntity::new)
 		.validBlocks(AllBlocks.REDSTONE_LINK)
-		.renderer(() -> SmartBlockEntityRenderer::new)
+		.renderer(() -> SmartBlockEntityRenderer.Plain::new)
 		.register();
 
 	public static final BlockEntityEntry<NixieTubeBlockEntity> NIXIE_TUBE = REGISTRATE
@@ -838,13 +838,13 @@ public class AllBlockEntityTypes {
 	public static final BlockEntityEntry<ThresholdSwitchBlockEntity> THRESHOLD_SWITCH = REGISTRATE
 		.blockEntity("stockpile_switch", ThresholdSwitchBlockEntity::new)
 		.validBlocks(AllBlocks.THRESHOLD_SWITCH)
-		.renderer(() -> SmartBlockEntityRenderer::new)
+		.renderer(() -> SmartBlockEntityRenderer.Plain::new)
 		.register();
 
 	public static final BlockEntityEntry<CreativeCrateBlockEntity> CREATIVE_CRATE = REGISTRATE
 		.blockEntity("creative_crate", CreativeCrateBlockEntity::new)
 		.validBlocks(AllBlocks.CREATIVE_CRATE)
-		.renderer(() -> SmartBlockEntityRenderer::new)
+		.renderer(() -> SmartBlockEntityRenderer.Plain::new)
 		.register();
 
 	public static final BlockEntityEntry<DepotBlockEntity> DEPOT = REGISTRATE
@@ -871,7 +871,7 @@ public class AllBlockEntityTypes {
 	public static final BlockEntityEntry<SmartObserverBlockEntity> SMART_OBSERVER = REGISTRATE
 		.blockEntity("content_observer", SmartObserverBlockEntity::new)
 		.validBlocks(AllBlocks.SMART_OBSERVER)
-		.renderer(() -> SmartBlockEntityRenderer::new)
+		.renderer(() -> SmartBlockEntityRenderer.Plain::new)
 		.register();
 
 	public static final BlockEntityEntry<PulseExtenderBlockEntity> PULSE_EXTENDER = REGISTRATE

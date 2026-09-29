@@ -5,14 +5,17 @@ import org.joml.Matrix4f;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.simibubi.create.content.contraptions.AbstractContraptionEntity;
 
-import net.createmod.catnip.animation.AnimationTickHolder;
+import net.createmod.catnip.api.client.animation.AnimationTickHolder;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 
 /**
- * <p>
- * ContraptionMatrices must be cleared and setup per-contraption per-frame
- * </p>
+ * Builds a contraption's moving frame, once per contraption per frame.
+ *
+ * <p>Every member here is mutable and is reused across contraptions, which is exactly why nothing
+ * downstream may hold onto this object: see {@link ContraptionRenderFrame}, which copies the frame
+ * out for the deferred half of rendering. This class keeps its original job - assembling the
+ * transforms - and loses only the job of surviving into the draw.
  */
 public class ContraptionMatrices {
 
@@ -87,8 +90,15 @@ public class ContraptionMatrices {
 		matrix.setTranslation((float) x, (float) y, (float) z);
 	}
 
+	/**
+	 * Unwinds a stack completely.
+	 *
+	 * <p>{@code PoseStack.clear()} is gone in 26.1; {@code isEmpty()} answers the same question - the
+	 * old method was a predicate named as if it were a command, and popping until empty is what the
+	 * loop always did.
+	 */
 	public static void clearStack(PoseStack ms) {
-		while (!ms.clear()) {
+		while (!ms.isEmpty()) {
 			ms.popPose();
 		}
 	}

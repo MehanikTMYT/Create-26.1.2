@@ -6,15 +6,10 @@ import java.util.List;
 
 import javax.annotation.ParametersAreNonnullByDefault;
 
-import org.lwjgl.glfw.GLFW;
-
 import com.simibubi.create.foundation.gui.AllGuiTextures;
 
-import net.createmod.catnip.animation.AnimationTickHolder;
-import net.createmod.catnip.gui.TickableGuiEventListener;
-import net.createmod.catnip.gui.widget.AbstractSimiWidget;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.createmod.catnip.api.client.animation.AnimationTickHolder;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.Renderable;
@@ -22,6 +17,8 @@ import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.narration.NarratableEntry;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.ContainerScreen;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.renderer.Rect2i;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
@@ -38,16 +35,22 @@ public abstract class AbstractSimiContainerScreen<T extends AbstractContainerMen
 
 	protected int windowXOffset, windowYOffset;
 
+	/**
+	 * Uses vanilla's default window size of 176x166.
+	 */
 	public AbstractSimiContainerScreen(T container, Inventory inv, Component title) {
 		super(container, inv, title);
 	}
 
 	/**
-	 * This method must be called before {@code super.init()}!
+	 * 26.1 made {@code imageWidth}/{@code imageHeight} final and moved them into the constructor,
+	 * which is where a window size is declared now - the old {@code setWindowSize} had to be called
+	 * before {@code super.init()} precisely because it was writing those two fields early. The
+	 * offset stays a setter: it is Create's own, it is applied in {@link #init()}, and screens that
+	 * use it change it after construction.
 	 */
-	protected void setWindowSize(int width, int height) {
-		imageWidth = width;
-		imageHeight = height;
+	public AbstractSimiContainerScreen(T container, Inventory inv, Component title, int windowWidth, int windowHeight) {
+		super(container, inv, title, windowWidth, windowHeight);
 	}
 
 	/**
@@ -65,14 +68,9 @@ public abstract class AbstractSimiContainerScreen<T extends AbstractContainerMen
 		topPos += windowYOffset;
 	}
 
-	@Override
-	protected void containerTick() {
-		for (GuiEventListener listener : children()) {
-			if (listener instanceof TickableGuiEventListener tickable) {
-				tickable.tick();
-			}
-		}
-	}
+	// No containerTick override: since 26.1 Catnip ticks every screen's TickableGuiEventListener
+	// children from a Minecraft#tick mixin ("supported automatically on all screens"), so walking
+	// children() here as well would tick each widget twice per game tick.
 
 	@SuppressWarnings("unchecked")
 	protected <W extends GuiEventListener & Renderable & NarratableEntry> void addRenderableWidgets(W... widgets) {
@@ -99,64 +97,61 @@ public abstract class AbstractSimiContainerScreen<T extends AbstractContainerMen
 		}
 	}
 
-	/*@Override
-	public void renderBackground(GuiGraphics pGuiGraphics, int pMouseX, int pMouseY, float pPartialTick) {
-		NeoForge.EVENT_BUS.post(new ContainerScreenEvent.Render.Background(this, pGuiGraphics, pMouseX, pMouseY));
-		renderBg(pGuiGraphics, pPartialTick, pMouseX, pMouseY);
-	}*/
-
 	@Override
-	public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
-		partialTicks = AnimationTickHolder.getPartialTicksUI();
+	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
+		// Screens are handed a frame delta rather than an accumulated tick fraction; see the
+		// javadoc on getGuiPartialTicks.
+		partialTicks = AnimationTickHolder.getGuiPartialTicks();
 
-		super.render(graphics, mouseX, mouseY, partialTicks);
+		super.extractRenderState(graphics, mouseX, mouseY, partialTicks);
 
 		renderForeground(graphics, mouseX, mouseY, partialTicks);
 	}
 
 	@Override
-	protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
+	protected void extractLabels(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
 		// no-op to prevent screen- and inventory-title from being rendered at incorrect
 		// location
 		// could also set this.titleX/Y and this.playerInventoryTitleX/Y to the proper
 		// values instead
 	}
 
-	protected void renderForeground(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
-		renderTooltip(graphics, mouseX, mouseY);
-		for (Renderable widget : renderables) {
-			if (widget instanceof AbstractSimiWidget simiWidget && simiWidget.isMouseOver(mouseX, mouseY)) {
-				List<Component> tooltip = simiWidget.getToolTip();
-				if (tooltip.isEmpty())
-					continue;
-				int ttx = simiWidget.lockedTooltipX == -1 ? mouseX : simiWidget.lockedTooltipX + simiWidget.getX();
-				int tty = simiWidget.lockedTooltipY == -1 ? mouseY : simiWidget.lockedTooltipY + simiWidget.getY();
-				graphics.renderComponentTooltip(font, tooltip, ttx, tty);
-			}
-		}
+	/**
+	 * Drawn on top of the window, its widgets and the carried item.
+	 *
+	 * <p>The slot tooltip is no longer requested here: 26.1's
+	 * {@code AbstractContainerScreen#extractRenderState} already calls {@code extractTooltip}, and
+	 * {@code AbstractSimiWidget} submits its own tooltip during extraction, gated on the widget's
+	 * hover state rather than on a raw {@code isMouseOver} test. That is a real - and deliberate -
+	 * behaviour change in one case: a widget whose tooltip region is clipped away by an enclosing
+	 * scissor no longer shows a tooltip, because 26.1 computes {@code isHovered} as
+	 * {@code containsPointInScissor(..) && areCoordinatesInRectangle(..)}. Create's scrolling lists
+	 * are the screens that notice.
+	 */
+	protected void renderForeground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
 	}
 
 	public int getLeftOfCentered(int textureWidth) {
 		return leftPos - windowXOffset + (imageWidth - textureWidth) / 2;
 	}
 
-	public void renderPlayerInventory(GuiGraphics graphics, int x, int y) {
+	public void renderPlayerInventory(GuiGraphicsExtractor graphics, int x, int y) {
 		AllGuiTextures.PLAYER_INVENTORY.render(graphics, x, y);
-		graphics.drawString(font, playerInventoryTitle, x + 8, y + 6, 0x404040, false);
+		graphics.text(font, playerInventoryTitle, x + 8, y + 6, 0x404040, false);
 	}
 
 	@Override
-	public boolean keyPressed(int pKeyCode, int pScanCode, int pModifiers) {
-		if (getFocused() instanceof EditBox && pKeyCode != GLFW.GLFW_KEY_ESCAPE)
-			return getFocused().keyPressed(pKeyCode, pScanCode, pModifiers);
-		return super.keyPressed(pKeyCode, pScanCode, pModifiers);
+	public boolean keyPressed(KeyEvent event) {
+		if (getFocused() instanceof EditBox && !event.isEscape())
+			return getFocused().keyPressed(event);
+		return super.keyPressed(event);
 	}
 
 	@Override
-	public boolean mouseClicked(double pMouseX, double pMouseY, int pButton) {
-		if (getFocused() != null && !getFocused().isMouseOver(pMouseX, pMouseY))
+	public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+		if (getFocused() != null && !getFocused().isMouseOver(event.x(), event.y()))
 			setFocused(null);
-		return super.mouseClicked(pMouseX, pMouseY, pButton);
+		return super.mouseClicked(event, doubleClick);
 	}
 
 	@Override
@@ -179,12 +174,12 @@ public abstract class AbstractSimiContainerScreen<T extends AbstractContainerMen
 	}
 
 	@Deprecated
-	protected void debugWindowArea(GuiGraphics graphics) {
+	protected void debugWindowArea(GuiGraphicsExtractor graphics) {
 		graphics.fill(leftPos + imageWidth, topPos + imageHeight, leftPos, topPos, 0xD3D3D3D3);
 	}
 
 	@Deprecated
-	protected void debugExtraAreas(GuiGraphics graphics) {
+	protected void debugExtraAreas(GuiGraphicsExtractor graphics) {
 		for (Rect2i area : getExtraAreas()) {
 			graphics.fill(area.getX() + area.getWidth(), area.getY() + area.getHeight(), area.getX(), area.getY(),
 				0xD3D3D3D3);
@@ -192,7 +187,7 @@ public abstract class AbstractSimiContainerScreen<T extends AbstractContainerMen
 	}
 
 	protected void playUiSound(SoundEvent sound, float volume, float pitch) {
-		Minecraft.getInstance()
+		net.minecraft.client.Minecraft.getInstance()
 			.getSoundManager()
 			.play(SimpleSoundInstance.forUI(sound, pitch, volume * 0.25f));
 	}

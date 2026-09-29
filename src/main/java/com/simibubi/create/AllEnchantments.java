@@ -1,6 +1,6 @@
 package com.simibubi.create;
 
-import net.minecraft.advancements.critereon.ItemPredicate;
+import net.minecraft.advancements.criterion.ItemPredicate;
 import net.minecraft.core.HolderGetter;
 import net.minecraft.core.HolderSet;
 import net.minecraft.core.registries.Registries;
@@ -66,7 +66,7 @@ public class AllEnchantments {
 	}
 
 	private static void register(BootstrapContext<Enchantment> context, ResourceKey<Enchantment> key, Enchantment.Builder builder) {
-		context.register(key, builder.build(key.location()));
+		context.register(key, builder.build(key.identifier()));
 	}
 
 }

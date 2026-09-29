@@ -32,11 +32,11 @@ public abstract class ScheduleDataEntry implements IScheduleInput {
 	}
 
 	protected String textData(String key) {
-		return data.getString(key);
+		return data.getStringOr(key, "");
 	}
 
 	protected int intData(String key) {
-		return data.getInt(key);
+		return data.getIntOr(key, 0);
 	}
 
 }

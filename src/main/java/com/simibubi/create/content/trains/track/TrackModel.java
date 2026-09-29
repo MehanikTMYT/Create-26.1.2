@@ -4,41 +4,48 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.UnaryOperator;
 
-import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
-
 import com.simibubi.create.foundation.model.BakedQuadHelper;
+import com.simibubi.create.foundation.model.QuadMappingPart;
 
-import net.createmod.catnip.math.VecHelper;
-import net.minecraft.client.renderer.RenderType;
-import net.minecraft.client.renderer.block.model.BakedQuad;
-import net.minecraft.client.resources.model.BakedModel;
-import net.minecraft.core.Direction;
+import net.createmod.catnip.api.math.VecHelper;
+import net.minecraft.client.renderer.block.BlockAndTintGetter;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
+import net.minecraft.client.resources.model.geometry.BakedQuad;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction.Axis;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
-import net.neoforged.neoforge.client.model.BakedModelWrapper;
-import net.neoforged.neoforge.client.model.data.ModelData;
+import net.neoforged.neoforge.client.model.DelegateBlockStateModel;
+import net.neoforged.neoforge.model.data.ModelData;
 
-public class TrackModel extends BakedModelWrapper<BakedModel> {
+/**
+ * Tilts a track segment to the slope its block entity reports.
+ *
+ * <p>The transform itself is untouched - the same offsets, the same rotation order, the same
+ * diagonal pivot. Only the plumbing moved: the tilt arrives through {@link ModelData} read from the
+ * level rather than through a {@code getQuads} parameter, and a tilted quad is a new record rather
+ * than a cloned vertex array.
+ */
+public class TrackModel extends DelegateBlockStateModel {
 
-	public TrackModel(BakedModel originalModel) {
+	public TrackModel(BlockStateModel originalModel) {
 		super(originalModel);
 	}
 
 	@Override
-	public @NotNull List<BakedQuad> getQuads(@Nullable BlockState state, @Nullable Direction side,
-											 @NotNull RandomSource rand, @NotNull ModelData extraData, @Nullable RenderType renderType) {
-		List<BakedQuad> templateQuads = super.getQuads(state, side, rand, extraData, renderType);
-		if (templateQuads.isEmpty())
-			return templateQuads;
-		if (!extraData.has(TrackBlockEntityTilt.ASCENDING_PROPERTY))
-			return templateQuads;
+	public void collectParts(BlockAndTintGetter level, BlockPos pos, BlockState state, RandomSource random,
+		List<BlockStateModelPart> parts) {
+		ModelData data = level.getModelData(pos);
+		if (!data.has(TrackBlockEntityTilt.ASCENDING_PROPERTY)) {
+			delegate.collectParts(level, pos, state, random, parts);
+			return;
+		}
 
-		double angleIn = extraData.get(TrackBlockEntityTilt.ASCENDING_PROPERTY);
+		double angleIn = data.get(TrackBlockEntityTilt.ASCENDING_PROPERTY);
 		double angle = Math.abs(angleIn);
 		boolean flip = angleIn < 0;
 
@@ -67,17 +74,19 @@ public class TrackModel extends BakedModelWrapper<BakedModel> {
 			return v;
 		};
 
-		int size = templateQuads.size();
-		List<BakedQuad> quads = new ArrayList<>();
-		for (BakedQuad templateQuad : templateQuads) {
-			BakedQuad quad = BakedQuadHelper.clone(templateQuad);
-			int[] vertexData = quad.getVertices();
-			for (int j = 0; j < 4; j++)
-				BakedQuadHelper.setXYZ(vertexData, j, transform.apply(BakedQuadHelper.getXYZ(vertexData, j)));
-			quads.add(quad);
-		}
+		List<BlockStateModelPart> collected = new ArrayList<>();
+		delegate.collectParts(level, pos, state, random, collected);
+		for (BlockStateModelPart part : collected)
+			parts.add(QuadMappingPart.of(part, quad -> tilt(quad, transform)));
+	}
 
-		return quads;
+	private static BakedQuad tilt(BakedQuad quad, UnaryOperator<Vec3> transform) {
+		return BakedQuadHelper.withGeometry(quad,
+			BakedQuadHelper.vec(transform.apply(BakedQuadHelper.getXYZ(quad, 0))),
+			BakedQuadHelper.vec(transform.apply(BakedQuadHelper.getXYZ(quad, 1))),
+			BakedQuadHelper.vec(transform.apply(BakedQuadHelper.getXYZ(quad, 2))),
+			BakedQuadHelper.vec(transform.apply(BakedQuadHelper.getXYZ(quad, 3))),
+			quad.packedUV0(), quad.packedUV1(), quad.packedUV2(), quad.packedUV3());
 	}
 
 }

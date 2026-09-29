@@ -3,15 +3,9 @@ package com.simibubi.create.content.equipment.zapper;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.simibubi.create.AllDataComponents;
 import com.simibubi.create.CreateClient;
-import com.simibubi.create.foundation.item.render.CustomRenderedItemModel;
 import com.simibubi.create.foundation.item.render.CustomRenderedItemModelRenderer;
 import com.simibubi.create.foundation.item.render.PartialItemModelRenderer;
 
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.resources.model.BakedModel;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.nbt.NbtUtils;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
@@ -21,33 +15,37 @@ import net.minecraft.world.level.block.state.BlockState;
 public abstract class ZapperItemRenderer extends CustomRenderedItemModelRenderer {
 
 	@Override
-	protected void render(ItemStack stack, CustomRenderedItemModel model, PartialItemModelRenderer renderer, ItemDisplayContext transformType,
-		PoseStack ms, MultiBufferSource buffer, int light, int overlay) {
+	protected void render(ItemStack stack, ItemDisplayContext displayContext, PartialItemModelRenderer renderer,
+		PoseStack ms, int light, int overlay) {
 		// Block indicator
-		if (transformType == ItemDisplayContext.GUI && stack.has(AllDataComponents.SHAPER_BLOCK_USED))
-			renderBlockUsed(stack, ms, buffer, light, overlay);
+		if (displayContext == ItemDisplayContext.GUI && stack.has(AllDataComponents.SHAPER_BLOCK_USED))
+			renderBlockUsed(stack, renderer, ms);
 	}
 
-	@SuppressWarnings("deprecation")
-	private void renderBlockUsed(ItemStack stack, PoseStack ms, MultiBufferSource buffer, int light, int overlay) {
+	/**
+	 * The little preview of the block the zapper will place.
+	 *
+	 * <p>It used to be drawn by handing the item renderer a {@code BakedModel} fetched from
+	 * {@code BlockRenderDispatcher#getBlockModel}. Both are gone: there is no block render dispatcher
+	 * in 26.1, and no overload that takes a model to draw an item with. The two cases the old code
+	 * distinguished survive as the two things it was really asking for - the state's own shape, or the
+	 * block's inventory icon - and each now has a direct route.
+	 *
+	 * <p>The fence case is the reason the distinction exists at all: a {@link CrossCollisionBlock}
+	 * state with no connections is a bare post, so the icon is the honest preview.
+	 */
+	private void renderBlockUsed(ItemStack stack, PartialItemModelRenderer renderer, PoseStack ms) {
 		BlockState state = stack.get(AllDataComponents.SHAPER_BLOCK_USED);
 
 		ms.pushPose();
 		ms.translate(-0.3F, -0.45F, -0.0F);
 		ms.scale(0.25F, 0.25F, 0.25F);
-		BakedModel modelForState = Minecraft.getInstance()
-			.getBlockRenderer()
-			.getBlockModel(state);
 
 		if (state.getBlock() instanceof CrossCollisionBlock)
-			modelForState = Minecraft.getInstance()
-				.getItemRenderer()
-				.getModel(new ItemStack(state.getBlock()), null, null, 0);
+			renderer.renderItem(new ItemStack(state.getBlock()), ItemDisplayContext.NONE);
+		else
+			renderer.renderBlock(state);
 
-		Minecraft.getInstance()
-			.getItemRenderer()
-			.render(new ItemStack(state.getBlock()), ItemDisplayContext.NONE, false, ms, buffer, light, overlay,
-				modelForState);
 		ms.popPose();
 	}
 

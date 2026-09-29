@@ -1,60 +1,75 @@
 package com.simibubi.create.content.kinetics.mixer;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.simibubi.create.AllPartialModels;
 import com.simibubi.create.content.kinetics.base.KineticBlockEntityRenderer;
+import com.simibubi.create.content.kinetics.base.KineticBlockEntityRenderState;
+import com.simibubi.create.foundation.animation.AnimationTime;
+import com.simibubi.create.foundation.render.CachedBuffers;
+import com.simibubi.create.foundation.render.SuperBufferSubmit;
 
-import dev.engine_room.flywheel.api.visualization.VisualizationManager;
-import net.createmod.catnip.animation.AnimationTickHolder;
-import net.createmod.catnip.render.CachedBuffers;
-import net.createmod.catnip.render.SuperByteBuffer;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
+import net.createmod.catnip.api.client.render.SuperByteBuffer;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.core.Direction;
-import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
 
-public class MechanicalMixerRenderer extends KineticBlockEntityRenderer<MechanicalMixerBlockEntity> {
+public class MechanicalMixerRenderer
+	extends KineticBlockEntityRenderer<MechanicalMixerBlockEntity, MechanicalMixerRenderer.State> {
+
+	/** The head travels down and spins at a speed of its own, independent of the cogwheel above it. */
+	public static class State extends KineticBlockEntityRenderState {
+		public float headOffset;
+		public float headAngle;
+	}
 
 	public MechanicalMixerRenderer(BlockEntityRendererProvider.Context context) {
 		super(context);
 	}
 
 	@Override
-	public boolean shouldRenderOffScreen(MechanicalMixerBlockEntity be) {
+	public State createRenderState() {
+		return new State();
+	}
+
+	@Override
+	public boolean shouldRenderOffScreen() {
 		return true;
 	}
 
 	@Override
-	protected void renderSafe(MechanicalMixerBlockEntity be, float partialTicks, PoseStack ms, MultiBufferSource buffer,
-		int light, int overlay) {
+	protected void extractSafe(MechanicalMixerBlockEntity be, State state, float partialTicks, Vec3 cameraPosition) {
+		super.extractSafe(be, state, partialTicks, cameraPosition);
+		if (state.visualized)
+			return;
 
-		if (VisualizationManager.supportsVisualization(be.getLevel())) return;
-
-		BlockState blockState = be.getBlockState();
-
-		VertexConsumer vb = buffer.getBuffer(RenderType.solid());
-
-		SuperByteBuffer superBuffer = CachedBuffers.partial(AllPartialModels.SHAFTLESS_COGWHEEL, blockState);
-		standardKineticRotationTransform(superBuffer, be, light).renderInto(ms, vb);
-
-		float renderedHeadOffset = be.getRenderedHeadOffset(partialTicks);
+		state.headOffset = be.getRenderedHeadOffset(partialTicks);
 		float speed = be.getRenderedHeadRotationSpeed(partialTicks);
-		float time = AnimationTickHolder.getRenderTime(be.getLevel());
-		float angle = ((time * speed * 6 / 10f) % 360) / 180 * (float) Math.PI;
+		float time = AnimationTime.getRenderTime(be.getLevel());
+		state.headAngle = ((time * speed * 6 / 10f) % 360) / 180 * (float) Math.PI;
+	}
 
-		SuperByteBuffer poleRender = CachedBuffers.partial(AllPartialModels.MECHANICAL_MIXER_POLE, blockState);
-		poleRender.translate(0, -renderedHeadOffset, 0)
-				.light(light)
-				.renderInto(ms, vb);
+	@Override
+	protected void submitSafe(State state, PoseStack ms, SubmitNodeCollector collector, CameraRenderState camera) {
+		if (state.visualized)
+			return;
 
-		VertexConsumer vbCutout = buffer.getBuffer(RenderType.cutoutMipped());
-		SuperByteBuffer headRender = CachedBuffers.partial(AllPartialModels.MECHANICAL_MIXER_HEAD, blockState);
-		headRender.rotateCentered(angle, Direction.UP)
-				.translate(0, -renderedHeadOffset, 0)
-				.light(light)
-				.renderInto(ms, vbCutout);
+		SuperByteBuffer superBuffer = CachedBuffers.partial(AllPartialModels.SHAFTLESS_COGWHEEL, state.blockState);
+		SuperBufferSubmit.submit(collector, ms, RenderTypes.solidMovingBlock(),
+			kineticRotationTransform(superBuffer, state, state.lightCoords));
+
+		SuperByteBuffer poleRender = CachedBuffers.partial(AllPartialModels.MECHANICAL_MIXER_POLE, state.blockState);
+		poleRender.translate(0, -state.headOffset, 0)
+			.light(state.lightCoords);
+		SuperBufferSubmit.submit(collector, ms, RenderTypes.solidMovingBlock(), poleRender);
+
+		SuperByteBuffer headRender = CachedBuffers.partial(AllPartialModels.MECHANICAL_MIXER_HEAD, state.blockState);
+		headRender.rotateCentered(state.headAngle, Direction.UP)
+			.translate(0, -state.headOffset, 0)
+			.light(state.lightCoords);
+		SuperBufferSubmit.submit(collector, ms, RenderTypes.cutoutMovingBlock(), headRender);
 	}
 
 }

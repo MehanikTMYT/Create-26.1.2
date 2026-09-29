@@ -80,6 +80,8 @@ neoForge {
 }
 
 repositories {
+    mavenLocal() // Round 33: Registrate / Flywheel / Ponder / Catnip built from their own 26.1.x sources
+    maven { url = "https://maven.gegy.dev/releases" } // upstream a5a3ad8..8073b96: released Registrate 26.1
     maven { url = "https://maven.createmod.net" }
     maven { url = "https://maven.ithundxr.dev/snapshots" }
     maven { url = "https://maven.blamejared.com" }
@@ -110,22 +112,26 @@ configurations {
 dependencies {
     jarJar(api("com.tterrag.registrate:Registrate:$registrate_version"))
 
-    compileOnlyApi("dev.engine-room.flywheel:flywheel-neoforge-api-$minecraft_version:$flywheel_version")
-    jarJar(runtimeOnly("dev.engine-room.flywheel:flywheel-neoforge-$minecraft_version:$flywheel_version") {
+    compileOnlyApi("dev.engine-room.flywheel:flywheel-neoforge:$flywheel_version:api")
+    jarJar(runtimeOnly("dev.engine-room.flywheel:flywheel-neoforge:$flywheel_version") {
         version {
             strictly "[${flywheel_version},2.0)"
             prefer flywheel_version
         }
     })
 
-    jarJar(api("net.createmod.ponder:ponder-neoforge:$ponder_version+mc$minecraft_version") {
+    // Round 33: Catnip reached Create transitively through Ponder on 1.21.1. The 26.1 Ponder publication does not
+    // re-export it, so Create must name it. Same version train as Ponder - they are built from one repository.
+    api("net.createmod.catnip:neoforge:$ponder_version+mc$minecraft_version")
+
+    jarJar(api("net.createmod.ponder:neoforge:$ponder_version+mc$minecraft_version") {
         version {
             strictly "[$ponder_version+mc$minecraft_version,)"
             prefer "$ponder_version+mc$minecraft_version"
         }
     })
 
-    localRuntimeOnly("dev.engine-room.vanillin:vanillin-neoforge-$minecraft_version:$vanillin_version")
+    localRuntimeOnly("dev.engine-room.vanillin:vanillin-neoforge:$vanillin_version")
 
     localImplementation("mezz.jei:jei-$minecraft_version-neoforge:$jei_version")
     compileOnly("top.theillusivec4.curios:curios-neoforge:$curios_version+$minecraft_version:api")
@@ -186,6 +192,10 @@ tasks.withType(Jar).configureEach {
 
 tasks.withType(JavaCompile).configureEach {
     options.encoding = "UTF-8"
+    // Diagnostics only: javac's own -Xmaxerrs/-Xmaxwarns default to 100, which silently truncates
+    // the error/warning census this port's round reports depend on. Round tooling, not semantics.
+    options.compilerArgs << "-Xmaxerrs" << "1000000"
+    options.compilerArgs << "-Xmaxwarns" << "1000000"
 }
 
 var generateModMetadata = tasks.register("generateModMetadata", ProcessResources) {
@@ -282,4 +292,61 @@ boolean hasUnstaged() {
     } catch (Throwable ignored) {
         return false
     }
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// Round 39: a serialization test source set that does not depend on `main`.
+//
+// Create's main source set does not compile yet, and waiting for it would mean never testing the serialization
+// migration - which is exactly what happened in Round 38. This set compiles only the test classes plus the two
+// self-contained helpers they exercise, against the same Minecraft/NeoForge classpath `main` uses. It therefore
+// tests real platform behaviour with the real NBT classes, and it can run today.
+//
+// It is deliberately not called `test`: it makes no claim to be Create's general test suite, and adding one is a
+// separate piece of work with its own design.
+// ---------------------------------------------------------------------------------------------------------------
+sourceSets {
+    serializationTest {
+        java {
+            srcDirs = ["src/serializationTest/java", "src/main/java"]
+            include "com/simibubi/create/serialization/**"
+            // Round 57: the GUI window placement is plain arithmetic and is frozen by
+            // WindowLayoutTest; the class deliberately has no Minecraft imports.
+            // Round 58: the block model layer reduction. BlockModelLayers itself needs the
+            // client model manager, so only its pure ranking is exercised here.
+            include "com/simibubi/create/foundation/model/BlockModelLayers.java"
+            include "com/simibubi/create/foundation/gui/WindowLayout.java"
+            include "com/simibubi/create/foundation/utility/NbtStacks.java"
+            include "com/simibubi/create/foundation/utility/ValueIo.java"
+            // Round 45: слой datagen-семантики компилируется и проверяется здесь, пока main не собирается.
+            include "com/simibubi/create/foundation/data/CreateOrientation.java"
+            include "com/simibubi/create/foundation/data/CreateBlockStateModels.java"
+        }
+        // Round 44: замороженный корпус эталонных ресурсов. Читается из classpath, а не из src/generated:
+        // runData перезапишет src/generated, и сравнивать результат было бы не с чем.
+        resources {
+            srcDirs = ["src/serializationTest/resources"]
+        }
+        compileClasspath += sourceSets.main.compileClasspath
+        runtimeClasspath += sourceSets.main.compileClasspath + output
+    }
+}
+
+configurations {
+    serializationTestImplementation.extendsFrom implementation
+}
+
+dependencies {
+    serializationTestImplementation platform("org.junit:junit-bom:5.11.3")
+    serializationTestImplementation "org.junit.jupiter:junit-jupiter"
+    serializationTestRuntimeOnly "org.junit.platform:junit-platform-launcher"
+}
+
+tasks.register("serializationTest", Test) {
+    description = "Round 39: NBT and ValueIO serialization semantics, without requiring Create to compile."
+    group = "verification"
+    testClassesDirs = sourceSets.serializationTest.output.classesDirs
+    classpath = sourceSets.serializationTest.runtimeClasspath
+    useJUnitPlatform()
+    testLogging { events "passed", "failed", "skipped" }
 }

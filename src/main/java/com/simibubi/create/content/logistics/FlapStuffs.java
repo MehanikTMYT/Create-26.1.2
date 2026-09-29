@@ -1,12 +1,15 @@
 package com.simibubi.create.content.logistics;
 
 import java.util.function.Consumer;
+import java.util.function.Supplier;
 
 import org.joml.Matrix4f;
 import org.joml.Matrix4fc;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+
+import com.simibubi.create.foundation.render.SuperBufferSubmit;
 
 import dev.engine_room.flywheel.api.instance.Instance;
 import dev.engine_room.flywheel.api.instance.InstancerProvider;
@@ -15,9 +18,11 @@ import dev.engine_room.flywheel.lib.instance.InstanceTypes;
 import dev.engine_room.flywheel.lib.instance.TransformedInstance;
 import dev.engine_room.flywheel.lib.transform.TransformStack;
 import dev.engine_room.flywheel.lib.transform.Translate;
-import net.createmod.catnip.render.SuperByteBuffer;
-import net.createmod.catnip.math.VecHelper;
-import net.createmod.catnip.math.AngleHelper;
+import net.createmod.catnip.api.client.render.SuperByteBuffer;
+import net.createmod.catnip.api.math.VecHelper;
+import net.createmod.catnip.api.math.AngleHelper;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
@@ -49,6 +54,42 @@ public class FlapStuffs {
 
 			flapBuffer.light(light)
 				.renderInto(ms, vb);
+
+			ms.popPose();
+			ms.translate(SEGMENT_STEP, 0, 0);
+		}
+		ms.popPose();
+	}
+
+	/**
+	 * Places one set of flaps.
+	 *
+	 * Takes a supplier rather than a buffer because each of the four segments is a separate deferred
+	 * draw, and a {@link SuperByteBuffer} resets itself once it has been drawn - handing the same one
+	 * out four times would leave three of them empty by the time the callbacks run.
+	 */
+	public static void submitFlaps(PoseStack ms, SubmitNodeCollector collector, RenderType renderType,
+		Supplier<SuperByteBuffer> flapBuffer, Vec3 pivot, Direction funnelFacing, float flapness, float zOffset,
+		int light) {
+		float horizontalAngle = AngleHelper.horizontalAngle(funnelFacing.getOpposite());
+
+		var msr = TransformStack.of(ms);
+		ms.pushPose();
+		msr.center()
+			.rotateYDegrees(horizontalAngle)
+			.uncenter();
+		ms.translate(X_OFFSET, 0, zOffset);
+
+		for (int segment = 0; segment < FLAP_COUNT; segment++) {
+			ms.pushPose();
+
+			msr.translate(pivot)
+				.rotateXDegrees(flapAngle(flapness, segment))
+				.translateBack(pivot);
+
+			SuperByteBuffer flap = flapBuffer.get();
+			flap.light(light);
+			SuperBufferSubmit.submit(collector, ms, renderType, flap);
 
 			ms.popPose();
 			ms.translate(SEGMENT_STEP, 0, 0);

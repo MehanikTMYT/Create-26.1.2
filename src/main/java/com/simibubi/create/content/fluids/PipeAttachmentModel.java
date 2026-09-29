@@ -4,54 +4,84 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
-import org.jetbrains.annotations.NotNull;
-
 import com.simibubi.create.AllPartialModels;
 import com.simibubi.create.content.decoration.bracket.BracketedBlockEntityBehaviour;
 import com.simibubi.create.content.fluids.FluidTransportBehaviour.AttachmentTypes;
 import com.simibubi.create.content.fluids.FluidTransportBehaviour.AttachmentTypes.ComponentPartials;
 import com.simibubi.create.content.fluids.pipes.FluidPipeBlock;
 import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
-import com.simibubi.create.foundation.model.BakedModelWrapperWithData;
+import com.simibubi.create.foundation.model.BlockModelLayers;
+import com.simibubi.create.foundation.model.QuadMappingPart;
 
-import net.createmod.catnip.data.Iterate;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.RenderType;
-import net.minecraft.client.renderer.block.model.BakedQuad;
-import net.minecraft.client.resources.model.BakedModel;
+import net.createmod.catnip.api.data.Iterate;
+import net.minecraft.client.renderer.block.BlockAndTintGetter;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.level.BlockAndTintGetter;
 import net.minecraft.world.level.block.state.BlockState;
 
-import net.neoforged.neoforge.client.ChunkRenderTypeSet;
-import net.neoforged.neoforge.client.model.data.ModelData;
-import net.neoforged.neoforge.client.model.data.ModelData.Builder;
-import net.neoforged.neoforge.client.model.data.ModelProperty;
-import net.neoforged.neoforge.common.util.TriState;
+import net.neoforged.neoforge.client.model.DelegateBlockStateModel;
 
-public class PipeAttachmentModel extends BakedModelWrapperWithData {
+/**
+ * A fluid pipe, plus the rims, bracket and casing its neighbours give it.
+ *
+ * <p>Three things left with 26.1. The attachment data no longer has to be staged through a
+ * {@code ModelProperty}, because {@code collectParts} sees the level. The attachments are added as
+ * model parts rather than as quads appended per face. And {@code getRenderTypes} is gone entirely:
+ * it existed to announce which chunk passes this model's own geometry <em>and every attachment's</em>
+ * would need, and 26.1 reads that off each quad's material instead, so the union has nothing left to
+ * compute.
+ */
+public class PipeAttachmentModel extends DelegateBlockStateModel {
 
-	private static final ModelProperty<PipeModelData> PIPE_PROPERTY = new ModelProperty<>();
-	private boolean ao;
+	private final boolean ao;
 
-	public static PipeAttachmentModel withAO(BakedModel template) {
+	public static PipeAttachmentModel withAO(BlockStateModel template) {
 		return new PipeAttachmentModel(template, true);
 	}
 
-	public static PipeAttachmentModel withoutAO(BakedModel template) {
+	public static PipeAttachmentModel withoutAO(BlockStateModel template) {
 		return new PipeAttachmentModel(template, false);
 	}
 
-	public PipeAttachmentModel(BakedModel template, boolean ao) {
+	public PipeAttachmentModel(BlockStateModel template, boolean ao) {
 		super(template);
 		this.ao = ao;
 	}
 
 	@Override
-	protected ModelData.Builder gatherModelData(Builder builder, BlockAndTintGetter world, BlockPos pos, BlockState state,
-												ModelData blockEntityData) {
+	public void collectParts(BlockAndTintGetter level, BlockPos pos, BlockState state, RandomSource random,
+		List<BlockStateModelPart> parts) {
+		List<BlockStateModelPart> collected = new ArrayList<>();
+		delegate.collectParts(level, pos, state, random, collected);
+
+		PipeModelData data = gather(level, pos, state);
+
+		BlockStateModel bracket = data.getBracket();
+		if (bracket != null)
+			bracket.collectParts(level, pos, state, random, collected);
+
+		for (Direction d : Iterate.directions) {
+			AttachmentTypes type = data.getAttachment(d);
+			for (ComponentPartials partial : type.partials)
+				AllPartialModels.PIPE_ATTACHMENTS.get(partial)
+					.get(d)
+					.get()
+					.collectParts(level, pos, state, random, collected);
+		}
+
+		if (data.isEncased())
+			AllPartialModels.FLUID_PIPE_CASING.get()
+				.collectParts(level, pos, state, random, collected);
+
+		// Ambient occlusion is a property of a part now, and this model forces it either way.
+		for (BlockStateModelPart part : collected)
+			parts.add(QuadMappingPart.of(part, quad -> quad, ao));
+	}
+
+	private PipeModelData gather(BlockAndTintGetter world, BlockPos pos, BlockState state) {
 		PipeModelData data = new PipeModelData();
 		FluidTransportBehaviour transport = BlockEntityBehaviour.get(world, pos, FluidTransportBehaviour.TYPE);
 		BracketedBlockEntityBehaviour bracket = BlockEntityBehaviour.get(world, pos, BracketedBlockEntityBehaviour.TYPE);
@@ -63,79 +93,13 @@ public class PipeAttachmentModel extends BakedModelWrapperWithData {
 			data.putBracket(bracket.getBracket());
 
 		data.setEncased(FluidPipeBlock.shouldDrawCasing(world, pos, state));
-		return builder.with(PIPE_PROPERTY, data);
-	}
-
-	@Override
-	public ChunkRenderTypeSet getRenderTypes(@NotNull BlockState state, @NotNull RandomSource rand, @NotNull ModelData data) {
-		List<ChunkRenderTypeSet> set = new ArrayList<>();
-
-		set.add(super.getRenderTypes(state, rand, data));
-		set.add(AllPartialModels.FLUID_PIPE_CASING.get().getRenderTypes(state, rand, data));
-
-		if (data.has(PIPE_PROPERTY)) {
-			PipeModelData pipeData = data.get(PIPE_PROPERTY);
-			for (Direction d : Iterate.directions) {
-				AttachmentTypes type = pipeData.getAttachment(d);
-				for (ComponentPartials partial : type.partials) {
-					ChunkRenderTypeSet attachmentRenderTypeSet = AllPartialModels.PIPE_ATTACHMENTS.get(partial).get(d)
-						.get().getRenderTypes(state, rand, data);
-					set.add(attachmentRenderTypeSet);
-				}
-			}
-		}
-
-		return ChunkRenderTypeSet.union(set);
-	}
-
-	@Override
-	public List<BakedQuad> getQuads(BlockState state, Direction side, RandomSource rand, ModelData data, RenderType renderType) {
-		List<BakedQuad> quads = super.getQuads(state, side, rand, data, renderType);
-		if (data.has(PIPE_PROPERTY)) {
-			PipeModelData pipeData = data.get(PIPE_PROPERTY);
-			quads = new ArrayList<>(quads);
-			addQuads(quads, state, side, rand, data, pipeData, renderType);
-		}
-		return quads;
-	}
-
-	@Override
-	public TriState useAmbientOcclusion(BlockState state, ModelData data, RenderType renderType) {
-		if (ao) {
-			return TriState.TRUE;
-		} else {
-			return TriState.FALSE;
-		}
-	}
-
-	@Override
-	public boolean useAmbientOcclusion() {
-		return ao;
-	}
-
-	private void addQuads(List<BakedQuad> quads, BlockState state, Direction side, RandomSource rand, ModelData data,
-						  PipeModelData pipeData, RenderType renderType) {
-		BakedModel bracket = pipeData.getBracket();
-		if (bracket != null)
-			quads.addAll(bracket.getQuads(state, side, rand, data, renderType));
-		for (Direction d : Iterate.directions) {
-			AttachmentTypes type = pipeData.getAttachment(d);
-			for (ComponentPartials partial : type.partials) {
-				quads.addAll(AllPartialModels.PIPE_ATTACHMENTS.get(partial)
-					.get(d)
-					.get()
-					.getQuads(state, side, rand, data, renderType));
-			}
-		}
-		if (pipeData.isEncased())
-			quads.addAll(AllPartialModels.FLUID_PIPE_CASING.get()
-				.getQuads(state, side, rand, data, renderType));
+		return data;
 	}
 
 	private static class PipeModelData {
-		private AttachmentTypes[] attachments;
+		private final AttachmentTypes[] attachments;
 		private boolean encased;
-		private BakedModel bracket;
+		private BlockStateModel bracket;
 
 		public PipeModelData() {
 			attachments = new AttachmentTypes[6];
@@ -143,14 +107,11 @@ public class PipeAttachmentModel extends BakedModelWrapperWithData {
 		}
 
 		public void putBracket(BlockState state) {
-			if (state != null) {
-				this.bracket = Minecraft.getInstance()
-					.getBlockRenderer()
-					.getBlockModel(state);
-			}
+			if (state != null)
+				this.bracket = BlockModelLayers.modelOf(state);
 		}
 
-		public BakedModel getBracket() {
+		public BlockStateModel getBracket() {
 			return bracket;
 		}
 

@@ -5,14 +5,16 @@ import java.util.Collection;
 import com.simibubi.create.api.behaviour.movement.MovementBehaviour;
 import com.simibubi.create.content.contraptions.AbstractContraptionEntity;
 import com.simibubi.create.content.contraptions.behaviour.MovementContext;
-import com.simibubi.create.content.contraptions.render.ContraptionMatrices;
+import com.simibubi.create.content.contraptions.render.ActorRenderState;
+import com.simibubi.create.content.contraptions.render.ContraptionRenderFrame;
 import com.simibubi.create.content.trains.entity.CarriageContraptionEntity;
 import com.simibubi.create.foundation.virtualWorld.VirtualRenderWorld;
 
-import net.createmod.catnip.animation.AnimationTickHolder;
-import net.createmod.catnip.animation.LerpedFloat;
-import net.createmod.catnip.animation.LerpedFloat.Chaser;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.createmod.catnip.api.client.animation.AnimationTickHolder;
+import net.createmod.catnip.api.animation.LerpedFloat;
+import net.createmod.catnip.api.animation.LerpedFloat.Chaser;
+import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate.StructureBlockInfo;
@@ -43,7 +45,7 @@ public class ControlsMovementBehaviour implements MovementBehaviour {
 	@Override
 	public void tick(MovementContext context) {
 		MovementBehaviour.super.tick(context);
-		if (!context.world.isClientSide)
+		if (!context.world.isClientSide())
 			return;
 		if (!(context.temporaryData instanceof LeverAngles))
 			context.temporaryData = new LeverAngles();
@@ -55,14 +57,14 @@ public class ControlsMovementBehaviour implements MovementBehaviour {
 
 	@Override
 	@OnlyIn(Dist.CLIENT)
-	public void renderInContraption(MovementContext context, VirtualRenderWorld renderWorld,
-		ContraptionMatrices matrices, MultiBufferSource buffer) {
+	public ActorRenderState extractRenderState(MovementContext context, VirtualRenderWorld renderWorld,
+		ContraptionRenderFrame frame) {
 		if (!(context.temporaryData instanceof LeverAngles angles))
-			return;
+			return null;
 
 		AbstractContraptionEntity entity = context.contraption.entity;
 		if (!(entity instanceof CarriageContraptionEntity cce))
-			return;
+			return null;
 
 		StructureBlockInfo info = context.contraption.getBlocks()
 			.get(context.localPos);
@@ -87,9 +89,18 @@ public class ControlsMovementBehaviour implements MovementBehaviour {
 			angles.speed.chase(0, 0, Chaser.EXP);
 		}
 
-		float pt = AnimationTickHolder.getPartialTicks(context.world);
-		ControlsRenderer.render(context, renderWorld, matrices, buffer, angles.equipAnimation.getValue(pt),
+		// The chasers above are stepped here, against live input, and then sampled once. Sampling them
+		// again during submission would read a value that has already moved on.
+		float pt = frame.partialTicks();
+		return ControlsRenderer.extract(context, renderWorld, frame, angles.equipAnimation.getValue(pt),
 			angles.speed.getValue(pt), angles.steering.getValue(pt));
+	}
+
+	@Override
+	@OnlyIn(Dist.CLIENT)
+	public void submitInContraption(ActorRenderState state, PoseStack ms, SubmitNodeCollector collector) {
+		if (state instanceof ControlsRenderer.ControlsActorState controls)
+			ControlsRenderer.submit(controls, ms, collector);
 	}
 
 }

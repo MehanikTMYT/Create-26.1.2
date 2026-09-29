@@ -13,7 +13,7 @@ import com.simibubi.create.content.schematics.requirement.ItemRequirement.ItemUs
 import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
 import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
 
-import net.createmod.catnip.data.Iterate;
+import net.createmod.catnip.api.data.Iterate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
@@ -28,8 +28,9 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 
-import net.neoforged.neoforge.client.model.data.ModelData;
+import net.neoforged.neoforge.model.data.ModelData;
 import net.neoforged.neoforge.common.world.AuxiliaryLightManager;
+import net.minecraft.world.level.block.Block;
 
 public class CopycatBlockEntity extends SmartBlockEntity
 	implements SpecialBlockEntityItemRequirement, TransformableBlockEntity, PartialSafeNBT, Clearable {
@@ -152,7 +153,7 @@ public class CopycatBlockEntity extends SmartBlockEntity
 	protected void read(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
 		super.read(tag, registries, clientPacket);
 
-		consumedItem = ItemStack.parseOptional(registries, tag.getCompound("Item"));
+		consumedItem = com.simibubi.create.foundation.utility.NbtStacks.readOptional(registries, tag.getCompound("Item"));
 
 		BlockState prevMaterial = material;
 		if (!tag.contains("Material")) {
@@ -160,7 +161,7 @@ public class CopycatBlockEntity extends SmartBlockEntity
 			return;
 		}
 
-		material = NbtUtils.readBlockState(blockHolderGetter(), tag.getCompound("Material"));
+		material = NbtUtils.readBlockState(blockHolderGetter(), tag.getCompoundOrEmpty("Material"));
 
 		// Validate Material
 		if (material != null && !clientPacket) {
@@ -196,7 +197,7 @@ public class CopycatBlockEntity extends SmartBlockEntity
 	}
 
 	protected void write(CompoundTag tag, HolderLookup.Provider registries, ItemStack stack, BlockState material) {
-		tag.put("Item", stack.saveOptional(registries));
+		tag.put("Item", com.simibubi.create.foundation.utility.NbtStacks.writeOptional(registries, stack));
 		tag.put("Material", NbtUtils.writeBlockState(material));
 	}
 
@@ -211,5 +212,14 @@ public class CopycatBlockEntity extends SmartBlockEntity
 	public void clearContent() {
 		material = AllBlocks.COPYCAT_BASE.getDefaultState();
 		consumedItem = ItemStack.EMPTY;
+	}
+
+	@Override
+	public void destroy() {
+		super.destroy();
+		// Прежде это делал CopycatBlock.onRemove. Материал принадлежит блок-сущности, а не блоку, и
+		// preRemoveSideEffects вызывает destroy() пока она ещё жива — позже её уже нет, и предмет был бы потерян.
+		if (level != null)
+			Block.popResource(level, worldPosition, getConsumedItem());
 	}
 }

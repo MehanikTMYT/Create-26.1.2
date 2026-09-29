@@ -1,5 +1,10 @@
 package com.simibubi.create.content.contraptions.wrench;
 
+import com.simibubi.create.foundation.gui.render.RadialPointerRenderState;
+import org.joml.Matrix3x2f;
+import net.createmod.catnip.api.client.gui.texture.CatnipGuiTextures;
+import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.input.KeyEvent;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -9,16 +14,10 @@ import java.util.Optional;
 import java.util.Set;
 
 import org.jetbrains.annotations.Nullable;
-import org.joml.Matrix4f;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.BufferBuilder;
-import com.mojang.blaze3d.vertex.BufferUploader;
-import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.Tesselator;
-import com.mojang.blaze3d.vertex.VertexFormat.Mode;
 import com.simibubi.create.AllBlocks;
 import com.simibubi.create.AllKeys;
 import com.simibubi.create.Create;
@@ -31,30 +30,31 @@ import com.simibubi.create.content.redstone.DirectedDirectionalBlock;
 import com.simibubi.create.foundation.gui.AllIcons;
 
 import dev.engine_room.flywheel.lib.transform.TransformStack;
-import net.createmod.catnip.animation.AnimationTickHolder;
-import net.createmod.catnip.gui.AbstractSimiScreen;
-import net.createmod.catnip.gui.UIRenderHelper;
-import net.createmod.catnip.gui.element.GuiGameElement;
-import net.createmod.catnip.gui.element.RenderElement;
-import net.createmod.catnip.math.AngleHelper;
-import net.createmod.catnip.platform.CatnipServices;
-import net.createmod.catnip.registry.RegisteredObjectsHelper;
-import net.createmod.catnip.theme.Color;
-import net.createmod.ponder.enums.PonderGuiTextures;
+import net.createmod.catnip.api.client.animation.AnimationTickHolder;
+import com.simibubi.create.foundation.gui.AbstractSimiWindowScreen;
+import net.createmod.catnip.api.client.gui.UIRenderHelper;
+import net.createmod.catnip.api.client.gui.element.GuiGameElement;
+import net.createmod.catnip.api.client.gui.element.RenderElement;
+import net.createmod.catnip.api.math.AngleHelper;
+import net.createmod.catnip.api.platform.CatnipServices;
+import net.createmod.catnip.api.registry.RegisteredObjectsHelper;
+import net.createmod.catnip.api.theme.Color;
+import net.createmod.ponder.impl.client.gui.element.PonderGuiTextures;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.core.BlockPos;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.HopperBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.Property;
+import org.joml.Matrix3x2fStack;
+import com.simibubi.create.foundation.networking.CreateNetwork;
 
-public class RadialWrenchMenu extends AbstractSimiScreen {
+public class RadialWrenchMenu extends AbstractSimiWindowScreen {
 
 	public static final Map<Property<?>, String> VALID_PROPERTIES = new HashMap<>();
 
@@ -69,7 +69,7 @@ public class RadialWrenchMenu extends AbstractSimiScreen {
 		registerRotationProperty(SequencedGearshiftBlock.VERTICAL, "Vertical");
 	}
 
-	public static final Set<ResourceLocation> BLOCK_BLACKLIST = new HashSet<>();
+	public static final Set<Identifier> BLOCK_BLACKLIST = new HashSet<>();
 
 	static {
 		registerBlacklistedBlock(AllBlocks.LARGE_WATER_WHEEL.getId());
@@ -83,7 +83,7 @@ public class RadialWrenchMenu extends AbstractSimiScreen {
 		VALID_PROPERTIES.put(property, label);
 	}
 
-	public static void registerBlacklistedBlock(ResourceLocation location) {
+	public static void registerBlacklistedBlock(Identifier location) {
 		if (BLOCK_BLACKLIST.contains(location))
 			return;
 
@@ -106,7 +106,7 @@ public class RadialWrenchMenu extends AbstractSimiScreen {
 	private int ticksOpen;
 	private int selectedStateIndex = 0;
 
-	private final RenderElement iconScroll = RenderElement.of(PonderGuiTextures.ICON_SCROLL);
+	private final RenderElement iconScroll = RenderElement.of(CatnipGuiTextures.ICON_SCROLL);
 	private final RenderElement iconUp = RenderElement.of(AllIcons.I_PRIORITY_HIGH);
 	private final RenderElement iconDown = RenderElement.of(AllIcons.I_PRIORITY_LOW);
 
@@ -182,17 +182,16 @@ public class RadialWrenchMenu extends AbstractSimiScreen {
 	}
 
 	@Override
-	protected void renderWindow(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
+	protected void renderWindow(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
 		int x = this.width / 2;
 		int y = this.height / 2;
 
-		PoseStack ms = graphics.pose();
+		Matrix3x2fStack ms = graphics.pose();
 
-		ms.pushPose();
-		ms.translate(x, y, 0);
+		ms.pushMatrix();
+		ms.translate(x, y);
 
-		RenderSystem.enableBlend();
-		RenderSystem.defaultBlendFunc();
+
 
 		int mouseOffsetX = mouseX - this.width / 2;
 		int mouseOffsetY = mouseY - this.height / 2;
@@ -216,31 +215,31 @@ public class RadialWrenchMenu extends AbstractSimiScreen {
 		UIRenderHelper.streak(graphics, 180, 0, 0, 32, 65, Color.BLACK.setAlpha(0.8f));
 
 		if (selectedPropertyIndex > 0) {
-			iconScroll.at(-14, -46).render(graphics);
-			iconUp.at(-1, -46).render(graphics);
-			graphics.drawCenteredString(font, propertiesForState.get(selectedPropertyIndex - 1).getValue(), 0, -30, UIRenderHelper.COLOR_TEXT.getFirst().getRGB());
+			iconScroll.at(-14, -46).submit(graphics);
+			iconUp.at(-1, -46).submit(graphics);
+			graphics.centeredText(font, propertiesForState.get(selectedPropertyIndex - 1).getValue(), 0, -30, UIRenderHelper.COLOR_TEXT.getFirst().getRGB());
 		}
 
 		if (selectedPropertyIndex < propertiesForState.size() - 1) {
-			iconScroll.at(-14, 30).render(graphics);
-			iconDown.at(-1, 30).render(graphics);
-			graphics.drawCenteredString(font, propertiesForState.get(selectedPropertyIndex + 1).getValue(), 0, 22, UIRenderHelper.COLOR_TEXT.getFirst().getRGB());
+			iconScroll.at(-14, 30).submit(graphics);
+			iconDown.at(-1, 30).submit(graphics);
+			graphics.centeredText(font, propertiesForState.get(selectedPropertyIndex + 1).getValue(), 0, 22, UIRenderHelper.COLOR_TEXT.getFirst().getRGB());
 		}
 
-		graphics.drawCenteredString(font, "Currently", 0, -13, UIRenderHelper.COLOR_TEXT.getFirst().getRGB());
-		graphics.drawCenteredString(font, "Changing:", 0, -3, UIRenderHelper.COLOR_TEXT.getFirst().getRGB());
-		graphics.drawCenteredString(font, propertyLabel, 0, 7, UIRenderHelper.COLOR_TEXT.getFirst().getRGB());
+		graphics.centeredText(font, "Currently", 0, -13, UIRenderHelper.COLOR_TEXT.getFirst().getRGB());
+		graphics.centeredText(font, "Changing:", 0, -3, UIRenderHelper.COLOR_TEXT.getFirst().getRGB());
+		graphics.centeredText(font, propertyLabel, 0, 7, UIRenderHelper.COLOR_TEXT.getFirst().getRGB());
 
-		ms.popPose();
+		ms.popMatrix();
 
 	}
 
-	private void renderRadialSectors(GuiGraphics graphics) {
+	private void renderRadialSectors(GuiGraphicsExtractor graphics) {
 		int sectors = allStates.size();
 		if (sectors < 2)
 			return;
 
-		PoseStack poseStack = graphics.pose();
+		Matrix3x2fStack poseStack = graphics.pose();
 		LocalPlayer player = Minecraft.getInstance().player;
 		if (player == null)
 			return;
@@ -248,7 +247,7 @@ public class RadialWrenchMenu extends AbstractSimiScreen {
 		float sectorAngle = 360f / sectors;
 		int sectorWidth = outerRadius - innerRadius;
 
-		poseStack.pushPose();
+		poseStack.pushMatrix();
 
 		for (int i = 0; i < sectors; i++) {
 			Color innerColor = Color.WHITE.setAlpha(0.05f);
@@ -256,7 +255,7 @@ public class RadialWrenchMenu extends AbstractSimiScreen {
 			BlockState blockState = allStates.get(i);
 			Property<?> property = propertiesForState.get(selectedPropertyIndex).getKey();
 
-			poseStack.pushPose();
+			poseStack.pushMatrix();
 
 			if (i == selectedStateIndex) {
 				innerColor.mixWith(new Color(0.8f, 0.8f, 0.2f, 0.2f), 0.5f);
@@ -269,11 +268,10 @@ public class RadialWrenchMenu extends AbstractSimiScreen {
 			Color c = innerColor.copy().setAlpha(0.5f);
 			UIRenderHelper.drawRadialSector(graphics, innerRadius - 3, innerRadius - 2, -(sectorAngle / 2 + 90), sectorAngle, c, c);
 
-			TransformStack.of(poseStack)
-				.translateY(-(sectorWidth / 2f + innerRadius))
-				.rotateZDegrees(-i * sectorAngle);
+			poseStack.translate(0, -(sectorWidth / 2f + innerRadius));
+			poseStack.rotate(-i * sectorAngle * Mth.DEG_TO_RAD);
 
-			poseStack.translate(0, 0, 100);
+			poseStack.translate(0, 0);
 
 			try {
 				withLevel(blockEntity, nonVisualizationLevel,
@@ -281,7 +279,7 @@ public class RadialWrenchMenu extends AbstractSimiScreen {
 						.rotateBlock(player.getXRot(), player.getYRot() + 180, 0f)
 						.scale(24)
 						.at(-12, 12)
-						.render(graphics)
+						.submit(graphics)
 				);
 			} catch (Exception e) {
 				Create.LOGGER.warn("Failed to render blockstate in RadialWrenchMenu", e);
@@ -290,70 +288,55 @@ public class RadialWrenchMenu extends AbstractSimiScreen {
 				return;
 			}
 
-			poseStack.translate(0, 0, 50);
+			poseStack.translate(0, 0);
 
 			if (i == selectedStateIndex) {
-				graphics.drawCenteredString(font, blockState.getValue(property).toString(), 0, 15, UIRenderHelper.COLOR_TEXT.getFirst().getRGB());
+				graphics.centeredText(font, blockState.getValue(property).toString(), 0, 15, UIRenderHelper.COLOR_TEXT.getFirst().getRGB());
 			}
 
-			poseStack.popPose();
+			poseStack.popMatrix();
 
-			poseStack.pushPose();
+			poseStack.pushMatrix();
 
-			TransformStack.of(poseStack)
-				.rotateZDegrees(sectorAngle / 2);
+			poseStack.rotate(sectorAngle / 2 * Mth.DEG_TO_RAD);
 
-			poseStack.translate(0, -innerRadius - 20, 10);
+			poseStack.translate(0, -innerRadius - 20);
 
 			UIRenderHelper.angledGradient(graphics, -90, 0, 0, 0.5f, sectorWidth - 10, Color.WHITE.setAlpha(0.5f), Color.WHITE.setAlpha(0.15f));
 			UIRenderHelper.angledGradient(graphics, 90, 0, 0, 0.5f, 25, Color.WHITE.setAlpha(0.5f), Color.WHITE.setAlpha(0.15f));
-			poseStack.popPose();
+			poseStack.popMatrix();
 
-			TransformStack.of(poseStack)
-				.rotateZDegrees(sectorAngle);
+			poseStack.rotate(sectorAngle * Mth.DEG_TO_RAD);
 		}
 
-		poseStack.popPose();
+		poseStack.popMatrix();
 
 	}
 
-	private void renderDirectionIndicator(GuiGraphics graphics, double theta) {
-		PoseStack poseStack = graphics.pose();
+	private void renderDirectionIndicator(GuiGraphicsExtractor graphics, double theta) {
+		Matrix3x2fStack poseStack = graphics.pose();
 
 		float r = 0.8f;
 		float g = 0.8f;
 		float b = 0.8f;
 
-		poseStack.pushPose();
-		TransformStack.of(poseStack)
-			.rotateZ((float) -theta)
-			.translateY(innerRadius + 3)
-			.translateZ(15);
+		poseStack.pushMatrix();
+		// The old chain ended in translateZ(15); the GUI transform is 2D now and layering is by
+		// stratum, so the depth offset has no counterpart and is dropped. Nothing was drawn
+		// between this and the pointer that it needed to sort against.
+		poseStack.rotate((float) -theta);
+		poseStack.translate(0, innerRadius + 3);
 
-		RenderSystem.setShader(GameRenderer::getPositionColorShader);
+		graphics.submitGuiElementRenderState(
+			new RadialPointerRenderState(new Matrix3x2f(poseStack), r, g, b, 0.75f, 0.4f));
 
-		Tesselator tesselator = Tesselator.getInstance();
-		BufferBuilder bufferbuilder = tesselator.begin(Mode.TRIANGLE_FAN, DefaultVertexFormat.POSITION_COLOR);
-
-		Matrix4f mat = poseStack.last().pose();
-
-		bufferbuilder.addVertex(mat, 0, 0, 0).setColor(r, g, b, 0.75f);
-
-		bufferbuilder.addVertex(mat, 5, -5, 0).setColor(r, g, b, 0.4f);
-		bufferbuilder.addVertex(mat, 3, -4.5f, 0).setColor(r, g, b, 0.4f);
-		bufferbuilder.addVertex(mat, 0, -4.2f, 0).setColor(r, g, b, 0.4f);
-		bufferbuilder.addVertex(mat, -3, -4.5f, 0).setColor(r, g, b, 0.4f);
-		bufferbuilder.addVertex(mat, -5, -5, 0).setColor(r, g, b, 0.4f);
-
-		BufferUploader.drawWithShader(bufferbuilder.buildOrThrow());
-
-		poseStack.popPose();
+		poseStack.popMatrix();
 	}
 
 	private void submitChange() {
 		BlockState selectedState = allStates.get(selectedStateIndex);
 		if (selectedState != state) {
-			CatnipServices.NETWORK.sendToServer(new RadialWrenchMenuSubmitPacket(pos, selectedState));
+			CreateNetwork.sendToServer(new RadialWrenchMenuSubmitPacket(pos, selectedState));
 		}
 
 		onClose();
@@ -379,7 +362,7 @@ public class RadialWrenchMenu extends AbstractSimiScreen {
 	}
 
 	@Override
-	public void renderBackground(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+	public void extractBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
 		Color color = BACKGROUND_COLOR
 			.scaleAlpha(Math.min(1, (ticksOpen + AnimationTickHolder.getPartialTicks()) / 20f));
 
@@ -387,26 +370,26 @@ public class RadialWrenchMenu extends AbstractSimiScreen {
 	}
 
 	@Override
-	public boolean keyReleased(int code, int scanCode, int modifiers) {
-		InputConstants.Key mouseKey = InputConstants.getKey(code, scanCode);
+	public boolean keyReleased(KeyEvent event) {
+		InputConstants.Key mouseKey = InputConstants.getKey(event);
 		if (AllKeys.ROTATE_MENU.getKeybind().isActiveAndMatches(mouseKey)) {
 			submitChange();
 			return true;
 		}
-		return super.keyReleased(code, scanCode, modifiers);
+		return super.keyReleased(event);
 	}
 
 	@Override
-	public boolean mouseClicked(double pMouseX, double pMouseY, int pButton) {
-		if (pButton == InputConstants.MOUSE_BUTTON_LEFT) {
+	public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+		if (event.button() == InputConstants.MOUSE_BUTTON_LEFT) {
 			submitChange();
 			return true;
-		} else if (pButton == InputConstants.MOUSE_BUTTON_RIGHT) {
+		} else if (event.button() == InputConstants.MOUSE_BUTTON_RIGHT) {
 			onClose();
 			return true;
 		}
 
-		return super.mouseClicked(pMouseX, pMouseY, pButton);
+		return super.mouseClicked(event, doubleClick);
 	}
 
 	@Override

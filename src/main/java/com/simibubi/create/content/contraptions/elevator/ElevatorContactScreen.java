@@ -1,5 +1,7 @@
 package com.simibubi.create.content.contraptions.elevator;
 
+import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.input.KeyEvent;
 import org.lwjgl.glfw.GLFW;
 
 import com.google.common.collect.ImmutableList;
@@ -11,21 +13,22 @@ import com.simibubi.create.foundation.gui.widget.IconButton;
 import com.simibubi.create.foundation.gui.widget.Label;
 import com.simibubi.create.foundation.gui.widget.ScrollInput;
 import com.simibubi.create.foundation.gui.widget.TooltipArea;
-import net.createmod.catnip.platform.CatnipServices;
+import net.createmod.catnip.api.platform.CatnipServices;
 import com.simibubi.create.foundation.utility.CreateLang;
 
-import net.createmod.catnip.data.Pair;
-import net.createmod.catnip.gui.AbstractSimiScreen;
-import net.createmod.catnip.gui.element.GuiGameElement;
+import net.createmod.catnip.api.data.Pair;
+import com.simibubi.create.foundation.gui.AbstractSimiWindowScreen;
+import net.createmod.catnip.api.client.gui.element.GuiGameElement;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.util.FormattedCharSequence;
+import com.simibubi.create.foundation.networking.CreateNetwork;
 
-public class ElevatorContactScreen extends AbstractSimiScreen {
+public class ElevatorContactScreen extends AbstractSimiWindowScreen {
 
 	private AllGuiTextures background;
 
@@ -113,33 +116,32 @@ public class ElevatorContactScreen extends AbstractSimiScreen {
 		editBox.setBordered(false);
 		editBox.setMaxLength(chars);
 		editBox.setFocused(false);
-		editBox.mouseClicked(0, 0, 0);
 		addRenderableWidget(editBox);
 		return editBox;
 	}
 
 	@Override
-	protected void renderWindow(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
+	protected void renderWindow(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
 		int x = guiLeft;
 		int y = guiTop;
 
 		background.render(graphics, x, y);
 
 		FormattedCharSequence formattedcharsequence = title.getVisualOrderText();
-		graphics.drawString(font, formattedcharsequence,
-			(float) (x + (background.getWidth() - 8) / 2 - font.width(formattedcharsequence) / 2), (float) y + 6, 0x2F3738, false);
+		graphics.text(font, formattedcharsequence,
+			x + (background.getWidth() - 8) / 2 - font.width(formattedcharsequence) / 2, y + 6, 0x2F3738, false);
 
 		GuiGameElement.of(AllBlocks.ELEVATOR_CONTACT.asStack()).<GuiGameElement
 				.GuiRenderBuilder>at(x + background.getWidth() + 6, y + background.getHeight() - 56, -200)
 			.scale(5)
-			.render(graphics);
+			.submit(graphics);
 
-		graphics.renderItem(AllBlocks.TRAIN_DOOR.asStack(), x + 37, y + 58);
+		graphics.item(AllBlocks.TRAIN_DOOR.asStack(), x + 37, y + 58);
 	}
 
 	@Override
-	public boolean mouseClicked(double pMouseX, double pMouseY, int pButton) {
-		boolean consumed = super.mouseClicked(pMouseX, pMouseY, pButton);
+	public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+		boolean consumed = super.mouseClicked(event, doubleClick);
 
 		if (!shortNameInput.isFocused()) {
 			int length = shortNameInput.getValue()
@@ -149,10 +151,10 @@ public class ElevatorContactScreen extends AbstractSimiScreen {
 		}
 
 		if (shortNameInput.isHoveredOrFocused())
-			longNameInput.mouseClicked(0, 0, 0);
+			longNameInput.mouseClicked(event, doubleClick);
 
-		if (!consumed && pMouseX > guiLeft + 22 && pMouseY > guiTop + 24 && pMouseX < guiLeft + 50
-			&& pMouseY < guiTop + 40) {
+		if (!consumed && event.x() > guiLeft + 22 && event.y() > guiTop + 24 && event.x() < guiLeft + 50
+			&& event.y() < guiTop + 40) {
 			setFocused(shortNameInput);
 			shortNameInput.setFocused(true);
 			return true;
@@ -162,14 +164,14 @@ public class ElevatorContactScreen extends AbstractSimiScreen {
 	}
 
 	@Override
-	public boolean keyPressed(int keyCode, int p_keyPressed_2_, int p_keyPressed_3_) {
-		if (super.keyPressed(keyCode, p_keyPressed_2_, p_keyPressed_3_))
+	public boolean keyPressed(KeyEvent event) {
+		if (super.keyPressed(event))
 			return true;
-		if (keyCode == GLFW.GLFW_KEY_ENTER) {
+		if (event.key() == GLFW.GLFW_KEY_ENTER) {
 			confirm();
 			return true;
 		}
-		if (keyCode == 256 && this.shouldCloseOnEsc()) {
+		if (event.key() == 256 && this.shouldCloseOnEsc()) {
 			this.onClose();
 			return true;
 		}
@@ -177,7 +179,7 @@ public class ElevatorContactScreen extends AbstractSimiScreen {
 	}
 
 	private void confirm() {
-		CatnipServices.NETWORK.sendToServer(new ElevatorContactEditPacket(pos, shortName, longName, doorControl));
+		CreateNetwork.sendToServer(new ElevatorContactEditPacket(pos, shortName, longName, doorControl));
 		onClose();
 	}
 

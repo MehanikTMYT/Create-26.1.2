@@ -12,7 +12,7 @@ import com.simibubi.create.foundation.fluid.SmartFluidTank;
 import com.simibubi.create.foundation.item.TooltipHelper;
 import com.simibubi.create.foundation.utility.ServerSpeedProvider;
 
-import net.createmod.catnip.animation.LerpedFloat;
+import net.createmod.catnip.api.animation.LerpedFloat;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -137,7 +137,7 @@ public class HosePulleyBlockEntity extends KineticBlockEntity {
 	@Override
 	public void lazyTick() {
 		super.lazyTick();
-		if (level.isClientSide)
+		if (level.isClientSide())
 			return;
 		if (isMoving)
 			return;
@@ -172,7 +172,7 @@ public class HosePulleyBlockEntity extends KineticBlockEntity {
 		internalTank.readFromNBT(registries, compound.getCompound("Tank"));
 		super.read(compound, registries, clientPacket);
 		if (clientPacket)
-			infinite = compound.getBoolean("Infinite");
+			infinite = compound.getBooleanOr("Infinite", false);
 	}
 
 	@Override
@@ -183,7 +183,7 @@ public class HosePulleyBlockEntity extends KineticBlockEntity {
 
 	public float getMovementSpeed() {
 		float movementSpeed = convertToLinear(getSpeed());
-		if (level.isClientSide)
+		if (level.isClientSide())
 			movementSpeed *= ServerSpeedProvider.get();
 		return movementSpeed;
 	}

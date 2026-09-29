@@ -1,93 +1,103 @@
 package com.simibubi.create.content.fluids.tank;
 
 import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Collections;
 import java.util.List;
+
+import org.jspecify.annotations.Nullable;
 
 import com.simibubi.create.AllSpriteShifts;
 import com.simibubi.create.api.connectivity.ConnectivityHandler;
 import com.simibubi.create.foundation.block.connected.CTModel;
 import com.simibubi.create.foundation.block.connected.CTSpriteShiftEntry;
 
-import net.createmod.catnip.data.Iterate;
-import net.minecraft.client.renderer.RenderType;
-import net.minecraft.client.renderer.block.model.BakedQuad;
-import net.minecraft.client.resources.model.BakedModel;
+import net.createmod.catnip.api.data.Iterate;
+import net.minecraft.client.renderer.block.BlockAndTintGetter;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
+import net.minecraft.client.resources.model.geometry.BakedQuad;
+import net.minecraft.client.resources.model.sprite.Material;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.level.BlockAndTintGetter;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.client.model.data.ModelData;
-import net.neoforged.neoforge.client.model.data.ModelData.Builder;
-import net.neoforged.neoforge.client.model.data.ModelProperty;
 
+/**
+ * Hides the walls between tanks that have merged into one multiblock.
+ *
+ * <p>The tank decides for itself which faces to drop, so the quads it keeps must survive vanilla's
+ * own face culling: they are moved into the direction-less bucket, exactly as the pre-26.1 override
+ * did by answering {@code getQuads(side != null)} with an empty list and returning everything for
+ * {@code side == null}. What changed is only that a model says this through its parts now.
+ */
 public class FluidTankModel extends CTModel {
 
-	protected static final ModelProperty<CullData> CULL_PROPERTY = new ModelProperty<>();
-
-	public static FluidTankModel standard(BakedModel originalModel) {
+	public static FluidTankModel standard(BlockStateModel originalModel) {
 		return new FluidTankModel(originalModel, AllSpriteShifts.FLUID_TANK, AllSpriteShifts.FLUID_TANK_TOP,
 			AllSpriteShifts.FLUID_TANK_INNER);
 	}
 
-	public static FluidTankModel creative(BakedModel originalModel) {
+	public static FluidTankModel creative(BlockStateModel originalModel) {
 		return new FluidTankModel(originalModel, AllSpriteShifts.CREATIVE_FLUID_TANK, AllSpriteShifts.CREATIVE_CASING,
 			AllSpriteShifts.CREATIVE_CASING);
 	}
 
-	private FluidTankModel(BakedModel originalModel, CTSpriteShiftEntry side, CTSpriteShiftEntry top,
+	private FluidTankModel(BlockStateModel originalModel, CTSpriteShiftEntry side, CTSpriteShiftEntry top,
 		CTSpriteShiftEntry inner) {
 		super(originalModel, new FluidTankCTBehaviour(side, top, inner));
 	}
 
 	@Override
-	protected ModelData.Builder gatherModelData(Builder builder, BlockAndTintGetter world, BlockPos pos, BlockState state,
-		ModelData blockEntityData) {
-		super.gatherModelData(builder, world, pos, state, blockEntityData);
-		CullData cullData = new CullData();
+	public void collectParts(BlockAndTintGetter level, BlockPos pos, BlockState state, RandomSource random,
+		List<BlockStateModelPart> parts) {
+		List<BlockStateModelPart> connected = new ArrayList<>();
+		super.collectParts(level, pos, state, random, connected);
+
+		boolean[] culled = new boolean[Direction.values().length];
 		for (Direction d : Iterate.horizontalDirections)
-			cullData.setCulled(d, ConnectivityHandler.isConnected(world, pos, pos.relative(d)));
-		return builder.with(CULL_PROPERTY, cullData);
+			culled[d.get3DDataValue()] = ConnectivityHandler.isConnected(level, pos, pos.relative(d));
+
+		for (BlockStateModelPart part : connected)
+			parts.add(new UncullableTankPart(part, culled));
 	}
 
-	@Override
-	public List<BakedQuad> getQuads(BlockState state, Direction side, RandomSource rand, ModelData extraData, RenderType renderType) {
-		if (side != null)
-			return Collections.emptyList();
+	/**
+	 * Every quad the tank still wants, reported as direction-less so vanilla does not cull it again.
+	 */
+	private record UncullableTankPart(BlockStateModelPart delegate, List<BakedQuad> quads)
+		implements BlockStateModelPart {
 
-		List<BakedQuad> quads = new ArrayList<>();
-		for (Direction d : Iterate.directions) {
-			if (extraData.has(CULL_PROPERTY) && extraData.get(CULL_PROPERTY)
-				.isCulled(d))
-				continue;
-			quads.addAll(super.getQuads(state, d, rand, extraData, renderType));
-		}
-		quads.addAll(super.getQuads(state, null, rand, extraData, renderType));
-		return quads;
-	}
-
-	private static class CullData {
-		boolean[] culledFaces;
-
-		public CullData() {
-			culledFaces = new boolean[4];
-			Arrays.fill(culledFaces, false);
+		UncullableTankPart(BlockStateModelPart delegate, boolean[] culled) {
+			this(delegate, collect(delegate, culled));
 		}
 
-		void setCulled(Direction face, boolean cull) {
-			if (face.getAxis()
-				.isVertical())
-				return;
-			culledFaces[face.get2DDataValue()] = cull;
+		private static List<BakedQuad> collect(BlockStateModelPart delegate, boolean[] culled) {
+			List<BakedQuad> quads = new ArrayList<>();
+			for (Direction d : Iterate.directions)
+				if (!culled[d.get3DDataValue()])
+					quads.addAll(delegate.getQuads(d));
+			quads.addAll(delegate.getQuads(null));
+			return quads;
 		}
 
-		boolean isCulled(Direction face) {
-			if (face.getAxis()
-				.isVertical())
-				return false;
-			return culledFaces[face.get2DDataValue()];
+		@Override
+		public List<BakedQuad> getQuads(@Nullable Direction direction) {
+			return direction == null ? quads : List.of();
+		}
+
+		@Override
+		@SuppressWarnings("deprecation")
+		public boolean useAmbientOcclusion() {
+			return delegate.useAmbientOcclusion();
+		}
+
+		@Override
+		public Material.Baked particleMaterial() {
+			return delegate.particleMaterial();
+		}
+
+		@Override
+		public int materialFlags() {
+			return delegate.materialFlags();
 		}
 	}
 

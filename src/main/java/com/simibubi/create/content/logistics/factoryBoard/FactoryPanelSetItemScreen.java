@@ -10,8 +10,8 @@ import com.simibubi.create.foundation.gui.menu.AbstractSimiContainerScreen;
 import com.simibubi.create.foundation.gui.widget.IconButton;
 import com.simibubi.create.foundation.utility.CreateLang;
 
-import net.createmod.catnip.gui.element.GuiGameElement;
-import net.minecraft.client.gui.GuiGraphics;
+import net.createmod.catnip.api.client.gui.element.GuiGameElement;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.Rect2i;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
@@ -23,14 +23,14 @@ public class FactoryPanelSetItemScreen extends AbstractSimiContainerScreen<Facto
 	private List<Rect2i> extraAreas = Collections.emptyList();
 
 	public FactoryPanelSetItemScreen(FactoryPanelSetItemMenu container, Inventory inv, Component title) {
-		super(container, inv, title);
+		super(container, inv, title, AllGuiTextures.FACTORY_GAUGE_SET_ITEM.getWidth(),
+			AllGuiTextures.FACTORY_GAUGE_SET_ITEM.getHeight() + AllGuiTextures.PLAYER_INVENTORY.getHeight());
 	}
 
 	@Override
 	protected void init() {
 		int bgHeight = AllGuiTextures.FACTORY_GAUGE_SET_ITEM.getHeight();
 		int bgWidth = AllGuiTextures.FACTORY_GAUGE_SET_ITEM.getWidth();
-		setWindowSize(bgWidth, bgHeight + AllGuiTextures.PLAYER_INVENTORY.getHeight());
 		super.init();
 		clearWidgets();
 		int x = getGuiLeft();
@@ -45,7 +45,8 @@ public class FactoryPanelSetItemScreen extends AbstractSimiContainerScreen<Facto
 	}
 
 	@Override
-	protected void renderBg(GuiGraphics pGuiGraphics, float pPartialTick, int pMouseX, int pMouseY) {
+	public void extractBackground(GuiGraphicsExtractor pGuiGraphics, int pMouseX, int pMouseY, float pPartialTick) {
+		super.extractBackground(pGuiGraphics, pMouseX, pMouseY, pPartialTick);
 		int x = getGuiLeft();
 		int y = getGuiTop();
 		AllGuiTextures.FACTORY_GAUGE_SET_ITEM.render(pGuiGraphics, x - 5, y);
@@ -54,7 +55,7 @@ public class FactoryPanelSetItemScreen extends AbstractSimiContainerScreen<Facto
 		ItemStack stack = AllBlocks.FACTORY_GAUGE.asStack();
 		Component title = CreateLang.translate("gui.factory_panel.place_item_to_monitor")
 			.component();
-		pGuiGraphics.drawString(font, title, x + imageWidth / 2 - font.width(title) / 2 - 5, y + 4, 0x3D3C48, false);
+		pGuiGraphics.text(font, title, x + imageWidth / 2 - font.width(title) / 2 - 5, y + 4, 0x3D3C48, false);
 
 		GuiGameElement.of(stack)
 			.scale(3)

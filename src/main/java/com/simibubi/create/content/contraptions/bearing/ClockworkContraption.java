@@ -11,12 +11,13 @@ import com.simibubi.create.api.contraption.ContraptionType;
 import com.simibubi.create.content.contraptions.AssemblyException;
 import com.simibubi.create.content.contraptions.Contraption;
 
-import net.createmod.catnip.nbt.NBTHelper;
+import net.createmod.catnip.api.nbt.NBTHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.level.Level;
+import com.simibubi.create.foundation.utility.CreateNbt;
 
 public class ClockworkContraption extends Contraption {
 
@@ -108,15 +109,15 @@ public class ClockworkContraption extends Contraption {
 		CompoundTag tag = super.writeNBT(registries, spawnPacket);
 		tag.putInt("facing", facing.get3DDataValue());
 		tag.putInt("offset", offset);
-		NBTHelper.writeEnum(tag, "HandType", handType);
+		CreateNbt.writeEnum(tag, "HandType", handType);
 		return tag;
 	}
 
 	@Override
 	public void readNBT(Level world, CompoundTag tag, boolean spawnData) {
-		facing = Direction.from3DDataValue(tag.getInt("facing"));
-		handType = NBTHelper.readEnum(tag, "HandType", HandType.class);
-		offset = tag.getInt("offset");
+		facing = Direction.from3DDataValue(tag.getIntOr("facing", 0));
+		handType = CreateNbt.readEnum(tag, "HandType", HandType.class);
+		offset = tag.getIntOr("offset", 0);
 		super.readNBT(world, tag, spawnData);
 	}
 

@@ -1,46 +1,77 @@
 package com.simibubi.create.content.logistics.factoryBoard;
 
 import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Collections;
 import java.util.EnumMap;
 import java.util.List;
+
+import org.jspecify.annotations.Nullable;
 
 import com.simibubi.create.AllPartialModels;
 import com.simibubi.create.content.logistics.factoryBoard.FactoryPanelBlock.PanelSlot;
 import com.simibubi.create.content.logistics.factoryBoard.FactoryPanelBlock.PanelState;
 import com.simibubi.create.content.logistics.factoryBoard.FactoryPanelBlock.PanelType;
-import com.simibubi.create.foundation.model.BakedModelWrapperWithData;
 import com.simibubi.create.foundation.model.BakedQuadHelper;
 
 import dev.engine_room.flywheel.lib.model.baked.PartialModel;
-import net.createmod.catnip.math.VecHelper;
-import net.createmod.ponder.api.level.PonderLevel;
-import net.minecraft.client.renderer.RenderType;
-import net.minecraft.client.renderer.block.model.BakedQuad;
-import net.minecraft.client.resources.model.BakedModel;
+import net.createmod.catnip.api.math.VecHelper;
+import net.createmod.ponder.api.client.level.PonderLevel;
+import net.minecraft.client.renderer.block.BlockAndTintGetter;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
+import net.minecraft.client.resources.model.geometry.BakedQuad;
+import net.minecraft.client.resources.model.sprite.Material;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Direction.Axis;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.level.BlockAndTintGetter;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.client.model.data.ModelData;
-import net.neoforged.neoforge.client.model.data.ModelProperty;
 
-public class FactoryPanelModel extends BakedModelWrapperWithData {
+import net.neoforged.neoforge.client.model.DelegateBlockStateModel;
 
-	private static final ModelProperty<FactoryPanelModelData> PANEL_PROPERTY = new ModelProperty<>();
+/**
+ * A factory gauge board: the backing plate, plus one panel per occupied slot.
+ *
+ * <p>The panels are placed by transforming a partial model's quads, which is unchanged - same
+ * offsets, same rotation order, same recomputed facing. What changed is the shape of a quad: the
+ * facing and the shade flag used to be constructor arguments next to a vertex array, and are now a
+ * record component and a material property respectively.
+ *
+ * <p>The whole model is reported as direction-less, as it was before: the board hangs on a wall and
+ * must not be face-culled against it.
+ */
+public class FactoryPanelModel extends DelegateBlockStateModel {
 
-	public FactoryPanelModel(BakedModel originalModel) {
+	public FactoryPanelModel(BlockStateModel originalModel) {
 		super(originalModel);
 	}
 
 	@Override
-	protected ModelData.Builder gatherModelData(ModelData.Builder builder, BlockAndTintGetter world, BlockPos pos, BlockState state,
-		ModelData blockEntityData) {
+	public void collectParts(BlockAndTintGetter level, BlockPos pos, BlockState state, RandomSource random,
+		List<BlockStateModelPart> parts) {
+		FactoryPanelModelData data = gather(level, pos);
+		if (data == null)
+			return;
+
+		List<BlockStateModelPart> collected = new ArrayList<>();
+		delegate.collectParts(level, pos, state, random, collected);
+
+		List<BakedQuad> quads = new ArrayList<>();
+		for (BlockStateModelPart part : collected)
+			quads.addAll(part.getQuads(null));
+
+		for (PanelSlot panelSlot : PanelSlot.values())
+			if (data.states.containsKey(panelSlot))
+				addPanel(quads, state, panelSlot, data.type, data.states.get(panelSlot), level, pos, random,
+					data.ponder);
+
+		BlockStateModelPart template = collected.isEmpty() ? null : collected.get(0);
+		parts.add(new PanelPart(template, quads));
+	}
+
+	@Nullable
+	private FactoryPanelModelData gather(BlockAndTintGetter world, BlockPos pos) {
 		FactoryPanelModelData data = new FactoryPanelModelData();
 		for (PanelSlot slot : PanelSlot.values()) {
 			FactoryPanelBehaviour behaviour = FactoryPanelBehaviour.at(world, new FactoryPanelPosition(pos, slot));
@@ -50,69 +81,87 @@ public class FactoryPanelModel extends BakedModelWrapperWithData {
 			data.type = behaviour.panelBE().restocker ? PanelType.PACKAGER : PanelType.NETWORK;
 		}
 		data.ponder = world instanceof PonderLevel;
-		return builder.with(PANEL_PROPERTY, data);
-	}
-
-	@Override
-	public List<BakedQuad> getQuads(BlockState state, Direction side, RandomSource rand, ModelData data,
-		RenderType renderType) {
-		if (side != null || !data.has(PANEL_PROPERTY))
-			return Collections.emptyList();
-		FactoryPanelModelData modelData = data.get(PANEL_PROPERTY);
-		List<BakedQuad> quads = new ArrayList<>(super.getQuads(state, null, rand, data, renderType));
-		for (PanelSlot panelSlot : PanelSlot.values())
-			if (modelData.states.containsKey(panelSlot))
-				addPanel(quads, state, panelSlot, modelData.type, modelData.states.get(panelSlot), rand, data,
-					renderType, modelData.ponder);
-		return quads;
+		return data;
 	}
 
 	public void addPanel(List<BakedQuad> quads, BlockState state, PanelSlot slot, PanelType type, PanelState panelState,
-		RandomSource rand, ModelData data, RenderType renderType, boolean ponder) {
+		BlockAndTintGetter level, BlockPos pos, RandomSource random, boolean ponder) {
 		PartialModel factoryPanel = panelState == PanelState.PASSIVE
 			? type == PanelType.NETWORK ? AllPartialModels.FACTORY_PANEL : AllPartialModels.FACTORY_PANEL_RESTOCKER
 			: type == PanelType.NETWORK ? AllPartialModels.FACTORY_PANEL_WITH_BULB
 				: AllPartialModels.FACTORY_PANEL_RESTOCKER_WITH_BULB;
 
-		List<BakedQuad> quadsToAdd = factoryPanel.get()
-			.getQuads(state, null, rand, data, RenderType.solid());
+		List<BlockStateModelPart> panelParts = new ArrayList<>();
+		factoryPanel.get()
+			.collectParts(level, pos, state, random, panelParts);
 
 		float xRot = Mth.RAD_TO_DEG * FactoryPanelBlock.getXRot(state);
 		float yRot = Mth.RAD_TO_DEG * FactoryPanelBlock.getYRot(state);
 
-		for (BakedQuad bakedQuad : quadsToAdd) {
-			int[] vertices = bakedQuad.getVertices();
-			int[] transformedVertices = Arrays.copyOf(vertices, vertices.length);
+		for (BlockStateModelPart part : panelParts)
+			for (BakedQuad bakedQuad : part.getQuads(null))
+				quads.add(transform(bakedQuad, slot, xRot, yRot, ponder));
+	}
 
-			Vec3 quadNormal = Vec3.atLowerCornerOf(bakedQuad.getDirection()
-				.getNormal());
-			quadNormal = VecHelper.rotate(quadNormal, 180, Axis.Y);
-			quadNormal = VecHelper.rotate(quadNormal, xRot + 90, Axis.X);
-			quadNormal = VecHelper.rotate(quadNormal, yRot, Axis.Y);
+	private static BakedQuad transform(BakedQuad bakedQuad, PanelSlot slot, float xRot, float yRot, boolean ponder) {
+		Vec3 quadNormal = Vec3.atLowerCornerOf(bakedQuad.direction()
+			.getUnitVec3i());
+		quadNormal = VecHelper.rotate(quadNormal, 180, Axis.Y);
+		quadNormal = VecHelper.rotate(quadNormal, xRot + 90, Axis.X);
+		quadNormal = VecHelper.rotate(quadNormal, yRot, Axis.Y);
 
-			for (int i = 0; i < vertices.length / BakedQuadHelper.VERTEX_STRIDE; i++) {
-				Vec3 vertex = BakedQuadHelper.getXYZ(vertices, i);
-				Vec3 normal = BakedQuadHelper.getNormalXYZ(vertices, i);
+		BakedQuad moved = BakedQuadHelper.withGeometry(bakedQuad, place(bakedQuad, 0, slot, xRot, yRot),
+			place(bakedQuad, 1, slot, xRot, yRot), place(bakedQuad, 2, slot, xRot, yRot),
+			place(bakedQuad, 3, slot, xRot, yRot), bakedQuad.packedUV0(), bakedQuad.packedUV1(),
+			bakedQuad.packedUV2(), bakedQuad.packedUV3());
 
-				vertex = vertex.add(slot.xOffset * .5, 0, slot.yOffset * .5);
-				vertex = VecHelper.rotateCentered(vertex, 180, Axis.Y);
-				vertex = VecHelper.rotateCentered(vertex, xRot + 90, Axis.X);
-				vertex = VecHelper.rotateCentered(vertex, yRot, Axis.Y);
+		// The old code wrote a straight-up normal on every vertex before rebuilding the quad.
+		Vec3 up = new Vec3(0, 1, 0);
+		moved = BakedQuadHelper.withNormals(moved, up, up, up, up);
 
-				normal = VecHelper.rotate(normal, 180, Axis.Y);
-				normal = VecHelper.rotate(normal, xRot + 90, Axis.X);
-				normal = VecHelper.rotate(normal, yRot, Axis.Y);
+		// fromDelta is gone. getNearest performs the same test on an axis-aligned vector - exactly one
+		// component is non-zero here - and takes an explicit answer for the degenerate case, where
+		// fromDelta returned null. UP is what vanilla's own face bakery substitutes for a missing facing.
+		Direction newNormal = Direction.getNearest((int) Math.round(quadNormal.x), (int) Math.round(quadNormal.y),
+			(int) Math.round(quadNormal.z), Direction.UP);
+		return BakedQuadHelper.withDirectionAndShade(moved, newNormal,
+			!ponder && bakedQuad.materialInfo()
+				.shade());
+	}
 
-				BakedQuadHelper.setXYZ(transformedVertices, i, vertex);
-				BakedQuadHelper.setNormalXYZ(transformedVertices, i, new Vec3(0, 1, 0));
-			}
+	private static org.joml.Vector3fc place(BakedQuad quad, int vertex, PanelSlot slot, float xRot, float yRot) {
+		Vec3 v = BakedQuadHelper.getXYZ(quad, vertex);
+		v = v.add(slot.xOffset * .5, 0, slot.yOffset * .5);
+		v = VecHelper.rotateCentered(v, 180, Axis.Y);
+		v = VecHelper.rotateCentered(v, xRot + 90, Axis.X);
+		v = VecHelper.rotateCentered(v, yRot, Axis.Y);
+		return BakedQuadHelper.vec(v);
+	}
 
-			Direction newNormal = Direction.fromDelta((int) Math.round(quadNormal.x), (int) Math.round(quadNormal.y),
-				(int) Math.round(quadNormal.z));
-			quads.add(new BakedQuad(transformedVertices, bakedQuad.getTintIndex(), newNormal, bakedQuad.getSprite(),
-				!ponder && bakedQuad.isShade()));
+	/** Everything the board draws, in the direction-less bucket. */
+	private record PanelPart(@Nullable BlockStateModelPart template, List<BakedQuad> quads)
+		implements BlockStateModelPart {
+
+		@Override
+		public List<BakedQuad> getQuads(@Nullable Direction direction) {
+			return direction == null ? quads : List.of();
 		}
 
+		@Override
+		@SuppressWarnings("deprecation")
+		public boolean useAmbientOcclusion() {
+			return template == null || template.useAmbientOcclusion();
+		}
+
+		@Override
+		public Material.Baked particleMaterial() {
+			return template.particleMaterial();
+		}
+
+		@Override
+		public int materialFlags() {
+			return template == null ? 0 : template.materialFlags();
+		}
 	}
 
 	private static class FactoryPanelModelData {

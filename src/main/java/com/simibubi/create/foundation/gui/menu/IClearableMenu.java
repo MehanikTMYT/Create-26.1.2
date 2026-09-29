@@ -1,11 +1,12 @@
 package com.simibubi.create.foundation.gui.menu;
 
-import net.createmod.catnip.platform.CatnipServices;
+import net.createmod.catnip.api.platform.CatnipServices;
+import com.simibubi.create.foundation.networking.CreateNetwork;
 
 public interface IClearableMenu {
 
 	default void sendClearPacket() {
-		CatnipServices.NETWORK.sendToServer(ClearMenuPacket.INSTANCE);
+		CreateNetwork.sendToServer(ClearMenuPacket.INSTANCE);
 	}
 
 	void clearContents();

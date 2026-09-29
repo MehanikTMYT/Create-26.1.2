@@ -1,58 +1,76 @@
 package com.simibubi.create.content.equipment.toolbox;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.simibubi.create.AllPartialModels;
+import com.simibubi.create.foundation.blockEntity.renderer.SmartBlockEntityRenderState;
 import com.simibubi.create.foundation.blockEntity.renderer.SmartBlockEntityRenderer;
+import com.simibubi.create.foundation.render.CachedBuffers;
+import com.simibubi.create.foundation.render.SuperBufferSubmit;
 
-import net.createmod.catnip.render.CachedBuffers;
-import net.createmod.catnip.render.SuperByteBuffer;
-import net.createmod.catnip.data.Iterate;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
+import dev.engine_room.flywheel.lib.model.baked.PartialModel;
+import net.createmod.catnip.api.data.Iterate;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.core.Direction;
-import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
 
-public class ToolboxRenderer extends SmartBlockEntityRenderer<ToolboxBlockEntity> {
+public class ToolboxRenderer extends SmartBlockEntityRenderer<ToolboxBlockEntity, ToolboxRenderer.State> {
+
+	/** How far the lid has swung open and how far the drawers have slid out. */
+	public static class State extends SmartBlockEntityRenderState {
+		public PartialModel lidModel;
+		public float facingYRot;
+		public float lidAngle;
+		public float drawerOffset;
+	}
 
 	public ToolboxRenderer(BlockEntityRendererProvider.Context context) {
 		super(context);
 	}
 
 	@Override
-	protected void renderSafe(ToolboxBlockEntity blockEntity, float partialTicks, PoseStack ms,
-		MultiBufferSource buffer, int light, int overlay) {
+	public State createRenderState() {
+		return new State();
+	}
 
-		BlockState blockState = blockEntity.getBlockState();
-		Direction facing = blockState.getValue(ToolboxBlock.FACING)
+	@Override
+	protected void extractSafe(ToolboxBlockEntity be, State state, float partialTicks, Vec3 cameraPosition) {
+		super.extractSafe(be, state, partialTicks, cameraPosition);
+
+		Direction facing = be.getBlockState()
+			.getValue(ToolboxBlock.FACING)
 			.getOpposite();
-		SuperByteBuffer lid =
-			CachedBuffers.partial(AllPartialModels.TOOLBOX_LIDS.get(blockEntity.getColor()), blockState);
-		SuperByteBuffer drawer = CachedBuffers.partial(AllPartialModels.TOOLBOX_DRAWER, blockState);
+		state.facingYRot = -facing.toYRot();
+		state.lidModel = AllPartialModels.TOOLBOX_LIDS.get(be.getColor());
+		state.lidAngle = be.lid.getValue(partialTicks);
+		state.drawerOffset = be.drawers.getValue(partialTicks);
+	}
 
-		float lidAngle = blockEntity.lid.getValue(partialTicks);
-		float drawerOffset = blockEntity.drawers.getValue(partialTicks);
+	@Override
+	protected void submitSafe(State state, PoseStack ms, SubmitNodeCollector collector, CameraRenderState camera) {
+		super.submitSafe(state, ms, collector, camera);
 
-		VertexConsumer builder = buffer.getBuffer(RenderType.cutoutMipped());
-		lid.center()
-			.rotateYDegrees(-facing.toYRot())
-			.uncenter()
-			.translate(0, 6 / 16f, 12 / 16f)
-			.rotateXDegrees(135 * lidAngle)
-			.translate(0, -6 / 16f, -12 / 16f)
-			.light(light)
-			.renderInto(ms, builder);
+		SuperBufferSubmit.submit(collector, ms, RenderTypes.cutoutMovingBlock(),
+			CachedBuffers.partial(state.lidModel, state.blockState)
+				.center()
+				.rotateYDegrees(state.facingYRot)
+				.uncenter()
+				.translate(0, 6 / 16f, 12 / 16f)
+				.rotateXDegrees(135 * state.lidAngle)
+				.translate(0, -6 / 16f, -12 / 16f)
+				.light(state.lightCoords));
 
-		for (int offset : Iterate.zeroAndOne) {
-			drawer.center()
-					.rotateYDegrees(-facing.toYRot())
+		for (int offset : Iterate.zeroAndOne)
+			// A fresh drawer buffer per pass: drawing one consumes its transforms.
+			SuperBufferSubmit.submit(collector, ms, RenderTypes.cutoutMovingBlock(),
+				CachedBuffers.partial(AllPartialModels.TOOLBOX_DRAWER, state.blockState)
+					.center()
+					.rotateYDegrees(state.facingYRot)
 					.uncenter()
-					.translate(0, offset * 1 / 8f, -drawerOffset * .175f * (2 - offset))
-					.light(light)
-					.renderInto(ms, builder);
-		}
-
+					.translate(0, offset * 1 / 8f, -state.drawerOffset * .175f * (2 - offset))
+					.light(state.lightCoords));
 	}
 
 }

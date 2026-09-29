@@ -24,8 +24,8 @@ import com.simibubi.create.foundation.blockEntity.behaviour.scrollValue.ScrollVa
 import com.simibubi.create.foundation.utility.CreateLang;
 import com.simibubi.create.infrastructure.config.AllConfigs;
 
-import net.createmod.catnip.platform.CatnipServices;
-import net.createmod.catnip.data.Iterate;
+import net.createmod.catnip.api.platform.CatnipServices;
+import net.createmod.catnip.api.data.Iterate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Direction.Axis;
@@ -270,7 +270,7 @@ public class ChassisBlockEntity extends SmartBlockEntity {
 		@Override
 		@OnlyIn(Dist.CLIENT)
 		public void newSettingHovered(ValueSettings valueSetting) {
-			if (!level.isClientSide)
+			if (!level.isClientSide())
 				return;
 			if (!AllKeys.ctrlDown())
 				currentlySelectedRange = valueSetting.value() + 1;
