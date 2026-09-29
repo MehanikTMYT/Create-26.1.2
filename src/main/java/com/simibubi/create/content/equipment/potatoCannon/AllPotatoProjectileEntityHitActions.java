@@ -1,5 +1,11 @@
 package com.simibubi.create.content.equipment.potatoCannon;
 
+import net.minecraft.world.item.consume_effects.ConsumeEffect;
+import net.minecraft.world.item.consume_effects.ApplyStatusEffectsConsumeEffect;
+import net.minecraft.world.item.component.Consumables;
+import net.minecraft.world.item.component.Consumable;
+import java.util.List;
+import java.util.ArrayList;
 import java.util.UUID;
 
 import com.mojang.authlib.GameProfile;
@@ -31,7 +37,6 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.animal.fox.Fox;
 import net.minecraft.world.entity.monster.zombie.ZombieVillager;
 import net.minecraft.world.food.FoodProperties;
-import net.minecraft.world.food.FoodProperties.PossibleEffect;
 import net.minecraft.world.food.Foods;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -110,12 +115,42 @@ public class AllPotatoProjectileEntityHitActions {
 		}
 	}
 
-	public record FoodEffects(FoodProperties foodProperty,
+	/**
+	 * A status effect applied with a probability, as {@code FoodProperties.PossibleEffect} was.
+	 *
+	 * <p>PORT(26.1): food no longer carries effects; they are consume effects of the item's {@link Consumable}.
+	 */
+	public record ProbableEffect(MobEffectInstance effect, float probability) {
+		public static final Codec<ProbableEffect> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+			MobEffectInstance.CODEC.fieldOf("effect").forGetter(ProbableEffect::effect),
+			Codec.floatRange(0, 1).optionalFieldOf("probability", 1.0F).forGetter(ProbableEffect::probability)
+		).apply(instance, ProbableEffect::new));
+	}
+
+	/**
+	 * PORT(26.1): the effects of a food. The data keeps the old {@code food_property: {effects: [...]}} shape so
+	 * existing potato projectile types still load (other food fields there are ignored); the effects are taken from
+	 * the vanilla {@link Consumable} of the food.
+	 */
+	public record FoodEffects(List<ProbableEffect> effects,
 							  boolean recoverable) implements PotatoProjectileEntityHitAction {
+		private static final Codec<List<ProbableEffect>> FOOD_PROPERTY_CODEC = ProbableEffect.CODEC.listOf()
+			.optionalFieldOf("effects", List.of())
+			.codec();
+
 		public static final MapCodec<FoodEffects> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
-			FoodProperties.DIRECT_CODEC.fieldOf("food_property").forGetter(FoodEffects::foodProperty),
+			FOOD_PROPERTY_CODEC.fieldOf("food_property").forGetter(FoodEffects::effects),
 			Codec.BOOL.fieldOf("recoverable").forGetter(FoodEffects::recoverable)
 		).apply(instance, FoodEffects::new));
+
+		public static FoodEffects of(Consumable consumable, boolean recoverable) {
+			List<ProbableEffect> effects = new ArrayList<>();
+			for (ConsumeEffect consumeEffect : consumable.onConsumeEffects())
+				if (consumeEffect instanceof ApplyStatusEffectsConsumeEffect apply)
+					for (MobEffectInstance effect : apply.effects())
+						effects.add(new ProbableEffect(effect, apply.probability()));
+			return new FoodEffects(effects, recoverable);
+		}
 
 		@Override
 		public boolean execute(ItemStack projectile, EntityHitResult ray, Type type) {
@@ -124,7 +159,7 @@ public class AllPotatoProjectileEntityHitActions {
 				return true;
 
 			if (entity instanceof LivingEntity livingEntity) {
-				for (PossibleEffect effect : foodProperty.effects()) {
+				for (ProbableEffect effect : effects) {
 					if (livingEntity.getRandom().nextFloat() < effect.probability())
 						applyEffect(livingEntity, effect.effect());
 				}
@@ -164,8 +199,10 @@ public class AllPotatoProjectileEntityHitActions {
 				double teleportZ = entityZ + (livingEntity.getRandom()
 					.nextDouble() - 0.5D) * teleportDiameter;
 
-				EntityTeleportEvent.ChorusFruit event =
-					EventHooks.onChorusFruitTeleport(livingEntity, teleportX, teleportY, teleportZ);
+				// PORT(26.1): the chorus-fruit teleport event is the item-consumption teleport event, which carries the
+				// item; the projectile stack stands in for the eaten chorus fruit.
+				EntityTeleportEvent.ItemConsumption event =
+					EventHooks.onItemConsumptionTeleport(livingEntity, projectile, teleportX, teleportY, teleportZ);
 				if (event.isCanceled())
 					return false;
 				if (livingEntity.randomTeleport(event.getTargetX(), event.getTargetY(), event.getTargetZ(), true)) {
@@ -193,7 +230,7 @@ public class AllPotatoProjectileEntityHitActions {
 	public enum CureZombieVillager implements PotatoProjectileEntityHitAction {
 		INSTANCE;
 
-		private static final FoodEffects EFFECT = new FoodEffects(Foods.GOLDEN_APPLE, false);
+		private static final FoodEffects EFFECT = FoodEffects.of(Consumables.GOLDEN_APPLE, false);
 		private static final GameProfile ZOMBIE_CONVERTER_NAME =
 			new GameProfile(UUID.fromString("be12d3dc-27d3-4992-8c97-66be53fd49c5"), "Converter");
 		private static final WorldAttached<FakePlayer> ZOMBIE_CONVERTERS =
@@ -247,8 +284,11 @@ public class AllPotatoProjectileEntityHitActions {
 
 	private static void applyEffect(LivingEntity entity, MobEffectInstance effect) {
 		if (effect.getEffect().value().isInstantenous()) {
-			effect.getEffect().value()
-				.applyInstantenousEffect(null, null, entity, effect.getDuration(), 1.0);
+			// PORT(26.1): instant effects now need the server level. The duration is passed as the amplifier, as the
+			// upstream call already did; unchanged here.
+			if (entity.level() instanceof ServerLevel serverLevel)
+				effect.getEffect().value()
+					.applyInstantenousEffect(serverLevel, null, null, entity, effect.getDuration(), 1.0);
 		} else {
 			entity.addEffect(effect);
 		}

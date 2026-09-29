@@ -11,14 +11,16 @@ import com.simibubi.create.AllItems;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.ArmorItem;
-import net.minecraft.world.item.Equipable;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.DispenserBlock;
 
-public class GogglesItem extends Item implements Equipable {
+/**
+ * PORT(26.1): {@code Equipable} is the EQUIPPABLE component (set in AllItems); vanilla's {@code Item#use} swaps it
+ * into the head slot and dispensers equip it, so the old swap/dispense code is gone.
+ */
+public class GogglesItem extends Item {
 	private static final List<Predicate<Player>> IS_WEARING_PREDICATES = new ArrayList<>();
 
 	static {
@@ -27,16 +29,6 @@ public class GogglesItem extends Item implements Equipable {
 
 	public GogglesItem(Properties properties) {
 		super(properties);
-		DispenserBlock.registerBehavior(this, ArmorItem.DISPENSE_ITEM_BEHAVIOR);
-	}
-
-	@Override
-	public EquipmentSlot getEquipmentSlot() {
-		return EquipmentSlot.HEAD;
-	}
-
-	public InteractionResult use(Level worldIn, Player playerIn, InteractionHand handIn) {
-		return swapWithEquipmentSlot(this, worldIn, playerIn, handIn);
 	}
 
 	public static boolean isWearingGoggles(Player player) {

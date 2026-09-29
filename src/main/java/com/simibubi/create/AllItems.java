@@ -1,5 +1,6 @@
 package com.simibubi.create;
 
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.consume_effects.ApplyStatusEffectsConsumeEffect;
 import net.minecraft.world.item.component.Consumables;
 import com.simibubi.create.foundation.data.CreateItemModelProvider;
@@ -261,7 +262,8 @@ public class AllItems {
 			.register();
 
 	public static final ItemEntry<GogglesItem> GOGGLES = REGISTRATE.item("goggles", GogglesItem::new)
-		.properties(p -> p.stacksTo(1))
+		.properties(p -> p.stacksTo(1)
+			.equippable(EquipmentSlot.HEAD))
 		.onRegister(CreateRegistrate.itemModel(() -> GogglesModel::new))
 		.lang("Engineer's Goggles")
 		.register();
