@@ -1,5 +1,6 @@
 package com.simibubi.create.content.equipment.toolbox;
 
+import net.minecraft.core.component.DataComponentGetter;
 import com.simibubi.create.foundation.utility.ComponentJson;
 import com.simibubi.create.foundation.capability.CreateCapabilities;
 import java.util.ArrayList;
@@ -151,7 +152,7 @@ public class ToolboxBlockEntity extends SmartBlockEntity implements MenuProvider
 					&& !ToolboxInventory.canItemsShareCompartment(playerStack, referenceItem)) {
 					player.getPersistentData()
 						.getCompound("CreateToolboxData")
-						.remove(String.valueOf(hotbarSlot));
+						.ifPresent(data -> data.remove(String.valueOf(hotbarSlot)));
 					playerEntries.remove();
 					if (player instanceof ServerPlayer)
 						ToolboxHandler.syncData(player);
@@ -386,7 +387,7 @@ public class ToolboxBlockEntity extends SmartBlockEntity implements MenuProvider
 	}
 
 	@Override
-	protected void applyImplicitComponents(DataComponentInput componentInput) {
+	protected void applyImplicitComponents(DataComponentGetter componentInput) {
 		setUniqueId(componentInput.get(AllDataComponents.TOOLBOX_UUID));
 		readInventory(componentInput.get(AllDataComponents.TOOLBOX_INVENTORY));
 	}

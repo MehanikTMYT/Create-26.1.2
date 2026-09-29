@@ -783,7 +783,7 @@ public abstract class Contraption {
 
 		seatMapping.clear();
 		NBTHelper.iterateCompoundList(nbt.getListOrEmpty("Passengers"),
-			c -> seatMapping.put(c.read("Id", UUIDUtil.CODEC).orElseThrow(), c.getInt("Seat")));
+			c -> seatMapping.put(c.read("Id", UUIDUtil.CODEC).orElseThrow(), c.getIntOr("Seat", 0)));
 
 		stabilizedSubContraptions.clear();
 		NBTHelper.iterateCompoundList(nbt.getListOrEmpty("SubContraptions"),

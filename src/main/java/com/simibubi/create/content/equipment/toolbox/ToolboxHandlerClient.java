@@ -136,8 +136,8 @@ public class ToolboxHandlerClient {
 				if (blockEntity instanceof ToolboxBlockEntity) {
 					RadialToolboxMenu screen = new RadialToolboxMenu(toolboxes,
 						RadialToolboxMenu.State.SELECT_ITEM_UNEQUIP, (ToolboxBlockEntity) blockEntity);
-					screen.prevSlot(compound.getCompound(slotKey)
-						.getInt("Slot"));
+					screen.prevSlot(compound.getCompoundOrEmpty(slotKey)
+						.getIntOr("Slot", 0));
 					ScreenOpener.open(screen);
 					return;
 				}

@@ -1,5 +1,6 @@
 package com.simibubi.create.content.equipment.blueprint;
 
+import net.minecraft.world.item.component.TypedEntityData;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Stream;
@@ -50,10 +51,11 @@ public class BlueprintItem extends Item {
 		Level world = ctx.getLevel();
 		HangingEntity hangingentity = new BlueprintEntity(world, pos, face, face.getAxis()
 			.isHorizontal() ? Direction.DOWN : ctx.getHorizontalDirection());
-		CustomData customData = stack.get(DataComponents.CUSTOM_DATA);
+		// PORT(26.1): entity data for spawned entities is the typed ENTITY_DATA component, as vanilla hanging items use.
+		TypedEntityData<EntityType<?>> entityData = stack.get(DataComponents.ENTITY_DATA);
 
-		if (customData != null)
-			EntityType.updateCustomEntityTag(world, player, hangingentity, customData);
+		if (entityData != null)
+			EntityType.updateCustomEntityTag(world, player, hangingentity, entityData);
 		if (!hangingentity.survives())
 			return InteractionResult.CONSUME;
 		if (!world.isClientSide()) {

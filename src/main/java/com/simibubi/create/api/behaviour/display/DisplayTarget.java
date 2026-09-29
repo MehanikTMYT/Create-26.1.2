@@ -71,7 +71,7 @@ public abstract class DisplayTarget {
 		if (!compound.contains("Line" + line))
 			return false;
 
-		long l = compound.getLong("Line" + line);
+		long l = compound.getLongOr("Line" + line, 0);
 		BlockPos reserved = BlockPos.of(l);
 
 		if (!reserved.equals(context.blockEntity()
@@ -109,7 +109,7 @@ public abstract class DisplayTarget {
 			return AllDisplayTargets.LEGACY_NAMES.get(id.getPath()).get();
 		}
 
-		return CreateBuiltInRegistries.DISPLAY_TARGET.get(id);
+		return CreateBuiltInRegistries.DISPLAY_TARGET.getValue(id);
 	}
 
 	/**
