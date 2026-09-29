@@ -1,5 +1,6 @@
 package com.simibubi.create.content.logistics.stockTicker;
 
+import com.simibubi.create.foundation.utility.CreateNBTHelper;
 import com.simibubi.create.foundation.capability.CreateCapabilities;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -166,7 +167,7 @@ public class StockTickerBlockEntity extends StockCheckingBlockEntity implements 
 		super.write(tag, registries, clientPacket);
 		tag.putString("PreviousAddress", previouslyUsedAddress);
 		tag.put("ReceivedPayments", receivedPayments.serializeNBT(registries));
-		tag.put("Categories", NBTHelper.writeItemList(categories, registries));
+		tag.put("Categories", CreateNBTHelper.writeItemList(categories, registries));
 		tag.put("HiddenCategories", NBTHelper.writeCompoundList(hiddenCategoriesByPlayer.entrySet(), e -> {
 			CompoundTag c = new CompoundTag();
 			c.store("Id", net.minecraft.core.UUIDUtil.CODEC, e.getKey());
@@ -183,7 +184,7 @@ public class StockTickerBlockEntity extends StockCheckingBlockEntity implements 
 		super.read(tag, registries, clientPacket);
 		previouslyUsedAddress = tag.getStringOr("PreviousAddress", "");
 		receivedPayments.deserializeNBT(registries, tag.getCompoundOrEmpty("ReceivedPayments"));
-		categories = NBTHelper.readItemList(tag.getListOrEmpty("Categories"), registries);
+		categories = CreateNBTHelper.readItemList(tag.getListOrEmpty("Categories"), registries);
 		categories.removeIf(stack -> !stack.isEmpty() && !(stack.getItem() instanceof FilterItem));
 		hiddenCategoriesByPlayer.clear();
 

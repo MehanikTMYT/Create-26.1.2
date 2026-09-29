@@ -24,7 +24,7 @@ public abstract class BlockEntityDataPacket<BE extends SyncedBlockEntity> implem
 	@OnlyIn(Dist.CLIENT)
 	public void handle(Player player) {
 		LocalPlayer localPlayer = (LocalPlayer) player;
-		BlockEntity blockEntity = localPlayer.clientLevel.getBlockEntity(pos);
+		BlockEntity blockEntity = localPlayer.level().getBlockEntity(pos);
 
 		if (blockEntity instanceof SyncedBlockEntity) {
 			handlePacket((BE) blockEntity);

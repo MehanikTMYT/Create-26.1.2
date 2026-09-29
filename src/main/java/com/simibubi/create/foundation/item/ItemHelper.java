@@ -42,6 +42,17 @@ public class ItemHelper {
 		return remainder == null ? ItemStack.EMPTY : remainder.create();
 	}
 
+	/**
+	 * PORT(26.1): {@code Ingredient#getItems()} became {@code items()}, a stream of item holders. The stacks are
+	 * the plain items (count 1, default components), which is what every Create caller used them for; component
+	 * requirements of custom ingredients are not represented in this view.
+	 */
+	public static ItemStack[] stacks(Ingredient ingredient) {
+		return ingredient.items()
+			.map(ItemStack::new)
+			.toArray(ItemStack[]::new);
+	}
+
 	public static boolean hasCraftingRemainder(ItemStack stack) {
 		return stack.getItem().getCraftingRemainder(stack) != null;
 	}
@@ -145,9 +156,8 @@ public class ItemHelper {
 		Ingredients:
 		for (Ingredient igd : recipeIngredients) {
 			for (Pair<Ingredient, MutableInt> pair : actualIngredients) {
-				ItemStack[] stacks1 = pair.getFirst()
-					.getItems();
-				ItemStack[] stacks2 = igd.getItems();
+				ItemStack[] stacks1 = stacks(pair.getFirst());
+				ItemStack[] stacks2 = stacks(igd);
 				if (stacks1.length != stacks2.length)
 					continue;
 				for (int i = 0; i <= stacks1.length; i++) {
@@ -168,8 +178,8 @@ public class ItemHelper {
 	public static boolean matchIngredients(Ingredient i1, Ingredient i2) {
 		if (i1 == i2)
 			return true;
-		ItemStack[] stacks1 = i1.getItems();
-		ItemStack[] stacks2 = i2.getItems();
+		ItemStack[] stacks1 = stacks(i1);
+		ItemStack[] stacks2 = stacks(i2);
 		if (stacks1 == stacks2)
 			return true;
 		if (stacks1.length == stacks2.length) {

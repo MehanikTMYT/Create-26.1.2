@@ -1,5 +1,6 @@
 package com.simibubi.create.content.logistics.vault;
 
+import com.simibubi.create.foundation.utility.ValueIo;
 import org.jetbrains.annotations.Nullable;
 
 import com.mojang.serialization.MapCodec;
@@ -53,7 +54,7 @@ public class ItemVaultMountedStorage extends WrapperMountedItemStorage<ItemStack
 
 	public static ItemVaultMountedStorage fromLegacy(HolderLookup.Provider registries,  CompoundTag nbt) {
 		ItemStackHandler handler = new ItemStackHandler();
-		handler.deserializeNBT(registries, nbt);
+		ValueIo.read(handler, registries, nbt);
 		return new ItemVaultMountedStorage(handler);
 	}
 }

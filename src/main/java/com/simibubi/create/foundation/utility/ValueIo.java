@@ -3,6 +3,7 @@ package com.simibubi.create.foundation.utility;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.Entity;
+import net.neoforged.neoforge.common.util.ValueIOSerializable;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.world.level.storage.TagValueOutput;
@@ -108,5 +109,22 @@ public final class ValueIo {
 	/** {@code entity.load(tag)}. */
 	public static void load(Entity entity, CompoundTag tag) {
 		entity.load(input(entity.registryAccess(), tag));
+	}
+
+	// ---- ValueIOSerializable (NeoForge's legacy ItemStackHandler & co.) -------------------------------------
+	//
+	// NeoForge 26.1 moved these from INBTSerializable (serializeNBT/deserializeNBT) to ValueIOSerializable. The tag
+	// layout written through a TagValueOutput is the same one serializeNBT produced, so saved data stays readable.
+
+	/** The old {@code serializable.serializeNBT(registries)}. */
+	public static CompoundTag write(ValueIOSerializable serializable, HolderLookup.Provider registries) {
+		TagValueOutput output = output(registries);
+		serializable.serialize(output);
+		return finish(output);
+	}
+
+	/** The old {@code serializable.deserializeNBT(registries, tag)}. */
+	public static void read(ValueIOSerializable serializable, HolderLookup.Provider registries, CompoundTag tag) {
+		serializable.deserialize(input(registries, tag));
 	}
 }

@@ -1,5 +1,6 @@
 package com.simibubi.create.content.kinetics.deployer;
 
+import com.simibubi.create.foundation.utility.CreateNBTHelper;
 import com.simibubi.create.foundation.capability.CreateCapabilities;
 import static com.simibubi.create.content.kinetics.base.DirectionalKineticBlock.FACING;
 
@@ -382,7 +383,7 @@ public class DeployerBlockEntity extends KineticBlockEntity implements Clearable
 			owner = compound.read("Owner", net.minecraft.core.UUIDUtil.CODEC).orElseThrow(() -> new IllegalStateException("missing uuid: " + "Owner"));
 
 		deferredInventoryList = compound.getListOrEmpty("Inventory");
-		overflowItems = NBTHelper.readItemList(compound.getListOrEmpty("Overflow"), registries);
+		overflowItems = CreateNBTHelper.readItemList(compound.getListOrEmpty("Overflow"), registries);
 		if (compound.contains("HeldItem")) {
 			heldItem = com.simibubi.create.foundation.utility.NbtStacks.readOptional(registries, compound.getCompound("HeldItem"));
 		}
@@ -414,7 +415,7 @@ public class DeployerBlockEntity extends KineticBlockEntity implements Clearable
 				.save(invNBT);
 			compound.put("Inventory", invNBT);
 			compound.put("HeldItem", com.simibubi.create.foundation.utility.NbtStacks.writeOptional(registries, player.getMainHandItem()));
-			compound.put("Overflow", NBTHelper.writeItemList(overflowItems, registries));
+			compound.put("Overflow", CreateNBTHelper.writeItemList(overflowItems, registries));
 		} else if (deferredInventoryList != null) {
 			compound.put("Inventory", deferredInventoryList);
 		}

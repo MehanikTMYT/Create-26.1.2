@@ -1,5 +1,6 @@
 package com.simibubi.create.content.logistics.factoryBoard;
 
+import com.simibubi.create.foundation.utility.CreateNBTHelper;
 import java.lang.ref.WeakReference;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -846,7 +847,7 @@ public class FactoryPanelBehaviour extends FilteringBehaviour implements MenuPro
 		panelTag.putInt("RecipeOutput", recipeOutput);
 		panelTag.putInt("PromiseClearingInterval", promiseClearingInterval);
 		panelTag.store("Freq", net.minecraft.core.UUIDUtil.CODEC, network);
-		panelTag.put("Craft", NBTHelper.writeItemList(activeCraftingArrangement, registries));
+		panelTag.put("Craft", CreateNBTHelper.writeItemList(activeCraftingArrangement, registries));
 
 		if (panelBE().restocker && !clientPacket)
 			panelTag.put("Promises", restockerPromises.write(registries));
@@ -889,7 +890,7 @@ public class FactoryPanelBehaviour extends FilteringBehaviour implements MenuPro
 		CatnipCodecUtils.decode(Codec.list(FactoryPanelConnection.CODEC), registries, panelTag.get("TargetedByLinks")).orElse(List.of())
 			.forEach(c -> targetedByLinks.put(c.from.pos(), c));
 
-		activeCraftingArrangement = NBTHelper.readItemList(panelTag.getListOrEmpty("Craft"), registries);
+		activeCraftingArrangement = CreateNBTHelper.readItemList(panelTag.getListOrEmpty("Craft"), registries);
 		recipeAddress = panelTag.getStringOr("RecipeAddress", "");
 		recipeOutput = panelTag.getIntOr("RecipeOutput", 0);
 

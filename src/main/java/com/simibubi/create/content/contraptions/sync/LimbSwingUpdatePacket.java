@@ -28,7 +28,7 @@ public record LimbSwingUpdatePacket(int entityId, Vec3 position, float limbSwing
 	@OnlyIn(Dist.CLIENT)
 	public void handle(Player player) {
 		LocalPlayer localPlayer = (LocalPlayer) player;
-		Entity entity = localPlayer.clientLevel.getEntity(entityId);
+		Entity entity = localPlayer.level().getEntity(entityId);
 		if (entity == null)
 			return;
 		CompoundTag data = entity.getPersistentData();

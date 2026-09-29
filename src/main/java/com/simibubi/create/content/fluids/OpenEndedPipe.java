@@ -1,5 +1,6 @@
 package com.simibubi.create.content.fluids;
 
+import com.simibubi.create.foundation.utility.CreateNBTHelper;
 import static net.minecraft.world.level.block.state.properties.BlockStateProperties.WATERLOGGED;
 
 import org.jetbrains.annotations.Nullable;
@@ -95,12 +96,12 @@ public class OpenEndedPipe extends FlowSource {
 		CompoundTag compound = new CompoundTag();
 		fluidHandler.writeToNBT(registries, compound);
 		compound.putBoolean("Pulling", wasPulling);
-		compound.put("Location", location.serializeNBT());
+		compound.put("Location", CreateNBTHelper.writeBlockFace(location));
 		return compound;
 	}
 
 	public static OpenEndedPipe fromNBT(CompoundTag compound, HolderLookup.Provider registries, BlockPos blockEntityPos) {
-		BlockFace fromNBT = BlockFace.fromNBT(compound.getCompound("Location"));
+		BlockFace fromNBT = CreateNBTHelper.readBlockFace(compound.getCompoundOrEmpty("Location"));
 		OpenEndedPipe oep = new OpenEndedPipe(new BlockFace(blockEntityPos, fromNBT.getFace()));
 
 		oep.fluidHandler.readFromNBT(registries, compound);

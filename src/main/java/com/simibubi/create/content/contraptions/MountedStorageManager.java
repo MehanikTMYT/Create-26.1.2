@@ -1,5 +1,6 @@
 package com.simibubi.create.content.contraptions;
 
+import com.simibubi.create.foundation.utility.ValueIo;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -455,7 +456,7 @@ public class MountedStorageManager {
 			} else {
 				// we can create a fallback storage safely, it will be validated before unmounting
 				ItemStackHandler handler = new ItemStackHandler();
-				handler.deserializeNBT(registries, data);
+				ValueIo.read(handler, registries, data);
 				this.addStorage(new FallbackMountedStorage(handler), pos);
 			}
 		});

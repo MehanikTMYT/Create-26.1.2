@@ -1,5 +1,6 @@
 package com.simibubi.create.content.redstone.displayLink;
 
+import com.simibubi.create.foundation.utility.CreateNBTHelper;
 import com.simibubi.create.foundation.item.BlockEntityItemData;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -126,7 +127,7 @@ public abstract class ClickToLinkBlockItem extends BlockItem {
 
 		CompoundTag beTag = new CompoundTag();
 		beTag.store("TargetOffset", net.minecraft.core.BlockPos.CODEC, selectedPos.subtract(placedPos));
-		NBTHelper.writeResourceLocation(beTag, "TargetDimension", selectedDim);
+		CreateNBTHelper.writeResourceLocation(beTag, "TargetDimension", selectedDim);
 		BlockEntityItemData.set(stack, ((IBE<?>) this.getBlock()).getBlockEntityType(), beTag);
 
 		InteractionResult useOn = super.useOn(pContext);

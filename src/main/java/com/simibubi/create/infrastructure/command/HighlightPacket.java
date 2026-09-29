@@ -22,7 +22,7 @@ public record HighlightPacket(BlockPos pos) implements ClientboundPacketPayload 
 	@OnlyIn(Dist.CLIENT)
 	public void handle(Player player) {
 		LocalPlayer localPlayer = (LocalPlayer) player;
-		if (!localPlayer.clientLevel.isLoaded(pos)) {
+		if (!localPlayer.level().isLoaded(pos)) {
 			return;
 		}
 

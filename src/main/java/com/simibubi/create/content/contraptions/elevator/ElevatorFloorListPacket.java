@@ -37,7 +37,7 @@ public record ElevatorFloorListPacket(int entityId, List<IntAttached<Couple<Stri
 	@OnlyIn(Dist.CLIENT)
 	public void handle(Player player) {
 		LocalPlayer localPlayer = (LocalPlayer) player;
-		Entity entityByID = localPlayer.clientLevel.getEntity(entityId);
+		Entity entityByID = localPlayer.level().getEntity(entityId);
 		if (!(entityByID instanceof AbstractContraptionEntity ace))
 			return;
 		if (!(ace.getContraption() instanceof ElevatorContraption ec))
