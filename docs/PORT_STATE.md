@@ -38,8 +38,8 @@ suppressed, so a batch may occasionally raise the count. Judge batches by famili
 | `2238f7e` vanilla renames (farmland, use anim, build height, clock, break event, remainders) | 3748 | 1874 | 509 | |
 | `b2300bc` NBT helpers, ValueIOSerializable inventories, attachment serializer | 3530 | 1765 | 490 | |
 | `454f577` CreateRecipes side-agnostic recipe access | 3464 | 1732 | 477 | serializationTest 142/142 |
-| `0c7f3ed` armor: ArmorMaterial records, humanoidArmor, equipment assets | 3300 | 1650 | 466 | |
-| `d5a498c` tool material, cardboard sword, drink consumable, mob effects | 3238 | 1619 | 458 | |
+| `0c7f3ed` armor: ArmorMaterial records, humanoidArmor, equipment assets | 3300 | 1650 | — | |
+| `d5a498c` tool material, cardboard sword, drink consumable, mob effects | 3238 | 1619 | — | |
 | `a390bf0` item particles, chunk positions, cooldowns, registry lookups | 3120 | 1560 | 445 | serializationTest 142/142 |
 
 ## Baseline error families (cloud baseline, unique diagnostics)
