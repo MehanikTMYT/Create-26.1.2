@@ -1,5 +1,12 @@
 package com.simibubi.create;
 
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.block.state.properties.Property;
+import net.minecraft.client.renderer.block.BlockAndTintGetter;
+import net.minecraft.client.color.block.BlockTintSource;
+import java.util.Set;
+import java.util.List;
 import com.simibubi.create.foundation.block.DeclaredRenderLayers;
 import com.simibubi.create.foundation.data.CreateIngredients;
 import com.simibubi.create.foundation.data.CreateBlockStateModels;
@@ -1251,8 +1258,23 @@ public class AllBlocks {
 			.initialProperties(() -> Blocks.POWERED_RAIL)
 			.transform(pickaxeOnly())
 			.blockstate(CreateBlockstateProvider.of(new ControllerRailGenerator()::generate))
-			.color(() -> () -> (state, world, pos, layer) -> RedStoneWireBlock
-				.getColorForPower(pos != null && world != null ? state.getValue(BlockStateProperties.POWER) : 0))
+			// PORT(26.1): one tint layer; without a world position the old color used power 0.
+			.color(() -> () -> List.of(new BlockTintSource() {
+				@Override
+				public int color(BlockState state) {
+					return RedStoneWireBlock.getColorForPower(0);
+				}
+
+				@Override
+				public int colorInWorld(BlockState state, BlockAndTintGetter level, BlockPos pos) {
+					return RedStoneWireBlock.getColorForPower(state.getValue(BlockStateProperties.POWER));
+				}
+
+				@Override
+				public Set<Property<?>> relevantProperties() {
+					return Set.of(BlockStateProperties.POWER);
+				}
+			}))
 			.tag(BlockTags.RAILS)
 			.item()
 			.model(CreateItemModelProvider.of((c, p) -> p.generated(c, new Identifier[] { Create.asResource("block/" + c.getName()) })))
