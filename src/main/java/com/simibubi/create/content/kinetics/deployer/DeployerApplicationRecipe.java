@@ -1,5 +1,6 @@
 package com.simibubi.create.content.kinetics.deployer;
 
+import com.simibubi.create.foundation.recipe.RecipeData;
 import com.simibubi.create.foundation.item.ItemHelper;
 import java.util.List;
 import java.util.Set;
@@ -43,9 +44,9 @@ public class DeployerApplicationRecipe extends ItemApplicationRecipe implements 
 		);
 		ResourceKey<Recipe<?>> recipeKey = ResourceKey.create(Registries.RECIPE, id);
 		DeployerApplicationRecipe recipe = new ItemApplicationRecipe.Builder<>(DeployerApplicationRecipe::new, id)
-				.require(sandpaperRecipe.value().getIngredients().get(0).orElseThrow())
+				.require(RecipeData.ingredients(sandpaperRecipe.value()).get(0))
 				.require(AllItemTags.SANDPAPER.tag)
-				.output(sandpaperRecipe.value().getResultItem())
+				.output(RecipeData.result(sandpaperRecipe.value()))
 				.build();
 
 		return new RecipeHolder<>(recipeKey, recipe);

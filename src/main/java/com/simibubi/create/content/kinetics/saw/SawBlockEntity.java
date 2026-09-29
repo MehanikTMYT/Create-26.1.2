@@ -1,5 +1,6 @@
 package com.simibubi.create.content.kinetics.saw;
 
+import com.simibubi.create.foundation.recipe.RecipeData;
 import com.simibubi.create.foundation.capability.CreateCapabilities;
 import java.util.ArrayList;
 import java.util.LinkedList;
@@ -368,8 +369,7 @@ public class SawBlockEntity extends BlockBreakingKineticBlockEntity implements C
 			if (recipe instanceof CuttingRecipe)
 				results = ((CuttingRecipe) recipe).rollResults(level.getRandom());
 			else if (recipe instanceof StonecutterRecipe || recipe.getType() == woodcuttingRecipeType.get())
-				results.add(recipe.getResultItem(level.registryAccess())
-					.copy());
+				results.add(RecipeData.result(recipe));
 
 			for (ItemStack stack : results) {
 				ItemHelper.addToList(stack, list);
@@ -388,7 +388,7 @@ public class SawBlockEntity extends BlockBreakingKineticBlockEntity implements C
 		Optional<RecipeHolder<CuttingRecipe>> assemblyRecipe = SequencedAssemblyRecipe.getRecipe(level, inventory.getStackInSlot(0),
 			AllRecipeTypes.CUTTING.getType(), CuttingRecipe.class);
 		if (assemblyRecipe.isPresent() && filtering.test(assemblyRecipe.get().value()
-			.getResultItem(level.registryAccess())))
+			.getResultItem().create()))
 			return ImmutableList.of(assemblyRecipe.get());
 
 		Predicate<RecipeHolder<? extends Recipe<?>>> types = RecipeConditions.isOfType(AllRecipeTypes.CUTTING.getType(),

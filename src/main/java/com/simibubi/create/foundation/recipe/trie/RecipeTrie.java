@@ -1,5 +1,6 @@
 package com.simibubi.create.foundation.recipe.trie;
 
+import com.simibubi.create.foundation.recipe.RecipeData;
 import com.simibubi.create.foundation.item.ItemHelper;
 import java.util.Arrays;
 import java.util.HashMap;
@@ -184,7 +185,7 @@ public class RecipeTrie<R extends Recipe<?>> {
 		private <R1 extends R> AbstractRecipe<R1> createRecipe(R1 recipe) {
 			Set<AbstractIngredient> ingredients = new HashSet<>();
 
-			for (Ingredient ingredient : recipe.getIngredients()) {
+			for (Ingredient ingredient : RecipeData.ingredients(recipe)) {
 				if (ingredient.isEmpty()) {
 					ingredients.add(AbstractIngredient.Universal.INSTANCE);
 					continue;

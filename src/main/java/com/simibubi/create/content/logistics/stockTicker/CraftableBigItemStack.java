@@ -1,5 +1,6 @@
 package com.simibubi.create.content.logistics.stockTicker;
 
+import com.simibubi.create.foundation.recipe.RecipeData;
 import java.util.List;
 
 import com.simibubi.create.content.logistics.BigItemStack;
@@ -19,11 +20,11 @@ public class CraftableBigItemStack extends BigItemStack {
 	}
 
 	public List<Ingredient> getIngredients() {
-		return recipe.getIngredients();
+		return RecipeData.ingredients(recipe);
 	}
 
 	public int getOutputCount(Level level) {
-		return recipe.getResultItem(level.registryAccess())
+		return RecipeData.result(recipe)
 			.getCount();
 	}
 

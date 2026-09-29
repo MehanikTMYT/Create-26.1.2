@@ -85,7 +85,7 @@ public class TestProcessing {
 
 		SequencedAssemblyRecipe recipe = (SequencedAssemblyRecipe) CreateRecipes.byKey(helper.getLevel(), ResourceKey.create(Registries.RECIPE, Create.asResource("sequenced_assembly/precision_mechanism")))
 				.orElseThrow(() -> new GameTestAssertException("Precision Mechanism recipe not found")).value();
-		Item result = recipe.getResultItem(helper.getLevel().registryAccess()).getItem();
+		Item result = recipe.getResultItem().create().getItem();
 		Item[] possibleResults = recipe.resultPool.stream()
 				.map(ProcessingOutput::getStack)
 				.map(ItemStack::getItem)

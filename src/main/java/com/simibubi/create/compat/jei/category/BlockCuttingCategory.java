@@ -1,5 +1,6 @@
 package com.simibubi.create.compat.jei.category;
 
+import com.simibubi.create.foundation.recipe.RecipeData;
 import com.simibubi.create.compat.jei.category.BlockCuttingCategory.CondensedBlockCuttingRecipe;
 import com.simibubi.create.compat.jei.category.animations.AnimatedSaw;
 import com.simibubi.create.foundation.gui.AllGuiTextures;
@@ -35,7 +36,7 @@ public class BlockCuttingCategory extends CreateRecipeCategory<CondensedBlockCut
 		builder
 				.addSlot(RecipeIngredientRole.INPUT, 5, 5)
 				.setBackground(getRenderedSlot(), -1 , -1)
-				.addItemStacks(Arrays.asList(ItemHelper.stacks(recipe.getIngredients().get(0))));
+				.addItemStacks(Arrays.asList(ItemHelper.stacks(recipe.input())));
 
 		int i = 0;
 		for (List<ItemStack> itemStacks : results) {
@@ -100,9 +101,9 @@ public class BlockCuttingCategory extends CreateRecipeCategory<CondensedBlockCut
 	public static List<RecipeHolder<CondensedBlockCuttingRecipe>> condenseRecipes(List<RecipeHolder<?>> stoneCuttingRecipes) {
 		List<RecipeHolder<CondensedBlockCuttingRecipe>> condensed = new ArrayList<>();
 		Recipes: for (RecipeHolder<?> recipe : stoneCuttingRecipes) {
-			Ingredient i1 = recipe.value().getIngredients().get(0);
+			Ingredient i1 = RecipeData.ingredients(recipe.value()).get(0);
 			for (RecipeHolder<CondensedBlockCuttingRecipe> condensedRecipe : condensed) {
-				if (ItemHelper.matchIngredients(i1, condensedRecipe.value().getIngredients().get(0))) {
+				if (ItemHelper.matchIngredients(i1, condensedRecipe.value().input())) {
 					condensedRecipe.value().addOutput(getResultItem(recipe.value()));
 					continue Recipes;
 				}

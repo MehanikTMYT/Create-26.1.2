@@ -1,5 +1,8 @@
 package com.simibubi.create.compat.jei.category;
 
+import mezz.jei.api.gui.builder.IRecipeSlotBuilder;
+import java.util.Optional;
+import com.simibubi.create.foundation.recipe.RecipeData;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -58,14 +61,14 @@ public class MechanicalCraftingCategory extends CreateRecipeCategory<CraftingRec
 		IIngredientRenderer<ItemStack> renderer = new CrafterIngredientRenderer(recipe);
 		int i = 0;
 
-		for (Ingredient ingredient : recipe.getIngredients()) {
+		for (Optional<Ingredient> ingredient : RecipeData.grid(recipe)) {
 			float f = 19 * scale;
 			int xPosition = (int) (x + 1 + (i % getWidth(recipe)) * f);
 			int yPosition = (int) (y + 1 + (i / getWidth(recipe)) * f);
 
-			builder.addSlot(RecipeIngredientRole.INPUT, xPosition, yPosition)
-				.setCustomRenderer(VanillaTypes.ITEM_STACK, renderer)
-				.addIngredients(ingredient);
+			IRecipeSlotBuilder slot = builder.addSlot(RecipeIngredientRole.INPUT, xPosition, yPosition)
+				.setCustomRenderer(VanillaTypes.ITEM_STACK, renderer);
+			ingredient.ifPresent(slot::addIngredients);
 
 			i++;
 		}
@@ -104,14 +107,13 @@ public class MechanicalCraftingCategory extends CreateRecipeCategory<CraftingRec
 		float scale = getScale(recipe);
 		matrixStack.translate(getXPadding(recipe), getYPadding(recipe));
 
+		List<Optional<Ingredient>> grid = RecipeData.grid(recipe);
 		for (int row = 0; row < getHeight(recipe); row++)
 			for (int col = 0; col < getWidth(recipe); col++) {
 				int pIndex = row * getWidth(recipe) + col;
-				if (pIndex >= recipe.getIngredients()
-					.size())
+				if (pIndex >= grid.size())
 					break;
-				if (recipe.getIngredients()
-					.get(pIndex)
+				if (grid.get(pIndex)
 					.isEmpty())
 					continue;
 				matrixStack.pushMatrix();
@@ -130,12 +132,8 @@ public class MechanicalCraftingCategory extends CreateRecipeCategory<CraftingRec
 		matrixStack.pushMatrix();
 		matrixStack.translate(0, 0);
 
-		int amount = 0;
-		for (Ingredient ingredient : recipe.getIngredients()) {
-			if (Ingredient.EMPTY == ingredient)
-				continue;
-			amount++;
-		}
+		int amount = RecipeData.ingredients(recipe)
+			.size();
 
 		graphics.text(Minecraft.getInstance().font, amount + "", 142, 39, 0xFFFFFF);
 		matrixStack.popMatrix();
