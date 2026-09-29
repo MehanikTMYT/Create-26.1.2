@@ -1,5 +1,6 @@
 package com.simibubi.create;
 
+import com.simibubi.create.foundation.block.DeclaredRenderLayers;
 import com.simibubi.create.foundation.data.CreateIngredients;
 import com.simibubi.create.foundation.data.CreateBlockStateModels;
 import com.simibubi.create.foundation.data.CreateItemModelProvider;
@@ -1993,7 +1994,7 @@ public class AllBlocks {
 		REGISTRATE.block("display_link", DisplayLinkBlock::new)
 			.initialProperties(SharedProperties::softMetal)
 			.properties(p -> p.mapColor(MapColor.TERRACOTTA_BROWN))
-			// PORT(26.1): addLayer removed - the chunk layer now follows the sprite's transparency
+			.transform(DeclaredRenderLayers.translucent())
 			.transform(axeOrPickaxe())
 			.blockstate(CreateBlockstateProvider.of((c, p) -> p.directionalBlock(c.get(), AssetLookup.forPowered(c, p))))
 			.item(DisplayLinkBlockItem::new)
@@ -2021,7 +2022,7 @@ public class AllBlocks {
 				.forceSolidOn())
 			.transform(pickaxeOnly())
 			.blockstate(CreateBlockstateProvider.of(new NixieTubeGenerator()::generate))
-			// PORT(26.1): addLayer removed - the chunk layer now follows the sprite's transparency
+			.transform(DeclaredRenderLayers.translucent())
 			.item()
 			.transform(customItemModel())
 			.register();
@@ -2038,7 +2039,7 @@ public class AllBlocks {
 			.transform(pickaxeOnly())
 			.blockstate(CreateBlockstateProvider.of(new NixieTubeGenerator()::generate))
 			.loot((p, b) -> p.dropOther(b, ORANGE_NIXIE_TUBE.get()))
-			// PORT(26.1): addLayer removed - the chunk layer now follows the sprite's transparency
+			.transform(DeclaredRenderLayers.translucent())
 			.register();
 	});
 
