@@ -4,6 +4,7 @@ import com.simibubi.create.foundation.item.ItemHelper;
 import com.simibubi.create.content.contraptions.chassis.AbstractChassisBlock;
 
 import net.createmod.catnip.api.math.VecHelper;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ItemParticleOption;
@@ -48,7 +49,7 @@ public class SuperGlueItem extends Item {
 	}
 
 	@Override
-	public boolean canAttackBlock(BlockState pState, Level pLevel, BlockPos pPos, Player pPlayer) {
+	public boolean canDestroyBlock(ItemStack stack, BlockState pState, Level pLevel, BlockPos pPos, LivingEntity pPlayer) {
 		return false;
 	}
 

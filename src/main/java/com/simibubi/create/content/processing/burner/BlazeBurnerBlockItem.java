@@ -54,14 +54,11 @@ public class BlazeBurnerBlockItem extends BlockItem {
 		super.registerBlocks(p_195946_1_, p_195946_2_);
 	}
 
+	// PORT(26.1): Item#getDescriptionId() is final; the id is fixed through Item.Properties at construction.
+	// The empty burner is named as an item (item.create.<path>), the captured one as its block.
 	private BlazeBurnerBlockItem(Block block, Properties properties, boolean capturedBlaze) {
-		super(block, properties);
+		super(block, capturedBlaze ? properties : properties.useItemDescriptionPrefix());
 		this.capturedBlaze = capturedBlaze;
-	}
-
-	@Override
-	public String getDescriptionId() {
-		return hasCapturedBlaze() ? super.getDescriptionId() : "item.create." + RegisteredObjectsHelper.getKeyOrThrow(this).getPath();
 	}
 
 	@Override

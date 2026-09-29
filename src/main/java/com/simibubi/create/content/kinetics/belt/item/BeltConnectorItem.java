@@ -37,13 +37,9 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 
 public class BeltConnectorItem extends BlockItem {
 
+	// PORT(26.1): Item#getDescriptionId() is final; the id is fixed through Item.Properties at construction.
 	public BeltConnectorItem(Properties properties) {
-		super(AllBlocks.BELT.get(), properties);
-	}
-
-	@Override
-	public String getDescriptionId() {
-		return getOrCreateDescriptionId();
+		super(AllBlocks.BELT.get(), properties.useItemDescriptionPrefix());
 	}
 
 	@NotNull

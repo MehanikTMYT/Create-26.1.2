@@ -20,13 +20,9 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 
 public class VerticalGearboxItem extends BlockItem {
 
+	// PORT(26.1): Item#getDescriptionId() is final; the id is fixed through Item.Properties at construction.
 	public VerticalGearboxItem(Properties builder) {
-		super(AllBlocks.GEARBOX.get(), builder);
-	}
-
-	@Override
-	public String getDescriptionId() {
-		return "item.create.vertical_gearbox";
+		super(AllBlocks.GEARBOX.get(), builder.overrideDescription("item.create.vertical_gearbox"));
 	}
 
 	@Override
