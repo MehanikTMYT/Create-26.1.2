@@ -1,5 +1,7 @@
 package com.simibubi.create.content.trains;
 
+import net.minecraft.world.level.saveddata.SavedDataType;
+import com.simibubi.create.foundation.utility.CreateSavedData;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
@@ -25,11 +27,9 @@ public class RailwaySavedData extends SavedData {
 	private Map<UUID, SignalEdgeGroup> signalEdgeGroups = new HashMap<>();
 	private Map<UUID, Train> trains = new HashMap<>();
 
-	public static SavedData.Factory<RailwaySavedData> factory() {
-		return new SavedData.Factory<>(RailwaySavedData::new, RailwaySavedData::load);
-	}
+	public static final SavedDataType<RailwaySavedData> TYPE =
+		CreateSavedData.type("create_tracks", RailwaySavedData::new, RailwaySavedData::load, (data, registries) -> data.save(new CompoundTag(), registries));
 
-	@Override
 	public CompoundTag save(CompoundTag nbt, HolderLookup.Provider registries) {
 		GlobalRailwayManager railways = Create.RAILWAYS;
 //		Create.LOGGER.info("Saving Railway Information...");
@@ -99,9 +99,7 @@ public class RailwaySavedData extends SavedData {
 	private RailwaySavedData() {}
 
 	public static RailwaySavedData load(MinecraftServer server) {
-		return server.overworld()
-			.getDataStorage()
-			.computeIfAbsent(factory(), "create_tracks");
+		return CreateSavedData.computeIfAbsent(server, TYPE);
 	}
 
 }

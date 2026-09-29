@@ -94,11 +94,5 @@ public class ItemHandlerContainer implements Container {
 		return false;
 	}
 
-	@Override
-	public void startOpen(Player player) {
-	}
-
-	@Override
-	public void stopOpen(Player player) {
-	}
+	// PORT(26.1): startOpen/stopOpen take a ContainerUser; the old no-op overrides equal the defaults.
 }

@@ -1,5 +1,7 @@
 package com.simibubi.create.content.logistics.packagerLink;
 
+import net.minecraft.world.level.saveddata.SavedDataType;
+import com.simibubi.create.foundation.utility.CreateSavedData;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
@@ -17,11 +19,9 @@ public class LogisticsNetworkSavedData extends SavedData {
 
 	private Map<UUID, LogisticsNetwork> logisticsNetworks = new HashMap<>();
 
-	public static SavedData.Factory<LogisticsNetworkSavedData> factory() {
-		return new SavedData.Factory<>(LogisticsNetworkSavedData::new, LogisticsNetworkSavedData::load);
-	}
+	public static final SavedDataType<LogisticsNetworkSavedData> TYPE =
+		CreateSavedData.type("create_logistics", LogisticsNetworkSavedData::new, LogisticsNetworkSavedData::load, (data, registries) -> data.save(new CompoundTag(), registries));
 
-	@Override
 	public CompoundTag save(CompoundTag nbt, HolderLookup.Provider registries) {
 		GlobalLogisticsManager logistics = Create.LOGISTICS;
 		nbt.put("LogisticsNetworks",
@@ -46,9 +46,7 @@ public class LogisticsNetworkSavedData extends SavedData {
 	private LogisticsNetworkSavedData() {}
 
 	public static LogisticsNetworkSavedData load(MinecraftServer server) {
-		return server.overworld()
-			.getDataStorage()
-			.computeIfAbsent(factory(), "create_logistics");
+		return CreateSavedData.computeIfAbsent(server, TYPE);
 	}
 
 }

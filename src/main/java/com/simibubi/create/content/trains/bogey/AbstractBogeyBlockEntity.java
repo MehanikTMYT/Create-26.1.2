@@ -3,6 +3,8 @@ package com.simibubi.create.content.trains.bogey;
 import com.simibubi.create.foundation.utility.CreateNBTHelper;
 import static com.simibubi.create.content.trains.entity.CarriageBogey.UPSIDE_DOWN_KEY;
 
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.core.HolderLookup;
 
 import org.jetbrains.annotations.NotNull;
@@ -65,20 +67,19 @@ public abstract class AbstractBogeyBlockEntity extends CachedRenderBBBlockEntity
 		return style;
 	}
 
+	// PORT(26.1): block entity persistence goes through ValueOutput/ValueInput; same key and compound layout.
 	@Override
-	protected void saveAdditional(@NotNull CompoundTag tag, HolderLookup.@NotNull Provider registries) {
+	protected void saveAdditional(@NotNull ValueOutput output) {
 		CompoundTag data = this.getBogeyData();
-		if (data != null) tag.put(BOGEY_DATA_KEY, data); // Now contains style
-		super.saveAdditional(tag, registries);
+		if (data != null) output.store(BOGEY_DATA_KEY, CompoundTag.CODEC, data); // Now contains style
+		super.saveAdditional(output);
 	}
 
 	@Override
-	protected void loadAdditional(@NotNull CompoundTag tag, HolderLookup.@NotNull Provider registries) {
-		if (tag.contains(BOGEY_DATA_KEY))
-			this.bogeyData = tag.getCompoundOrEmpty(BOGEY_DATA_KEY);
-		else
-			this.bogeyData = this.createBogeyData();
-		super.loadAdditional(tag, registries);
+	protected void loadAdditional(@NotNull ValueInput input) {
+		this.bogeyData = input.read(BOGEY_DATA_KEY, CompoundTag.CODEC)
+			.orElseGet(this::createBogeyData);
+		super.loadAdditional(input);
 	}
 
 	private CompoundTag createBogeyData() {

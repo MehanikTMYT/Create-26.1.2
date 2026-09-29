@@ -96,12 +96,8 @@ public class ItemCopyingRecipe extends CustomRecipe {
 	}
 
 	@Override
-	public RecipeSerializer<?> getSerializer() {
+	public RecipeSerializer<? extends CustomRecipe> getSerializer() {
 		return AllRecipeTypes.ITEM_COPYING.getSerializer();
 	}
 
-	@Override
-	public boolean canCraftInDimensions(int width, int height) {
-		return width >= 2 && height >= 2;
-	}
 }
