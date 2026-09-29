@@ -1,5 +1,6 @@
 package com.simibubi.create.content.equipment.armor;
 
+import com.simibubi.create.foundation.item.ItemHelper;
 import com.simibubi.create.AllTags.AllItemTags;
 
 import net.minecraft.core.component.DataComponents;
@@ -57,7 +58,7 @@ public final class NetheriteDivingHandler {
 	}
 
 	public static boolean isNetheriteArmor(ItemStack stack) {
-		return stack.getItem() instanceof ArmorItem && stack.has(DataComponents.FIRE_RESISTANT);
+		return stack.getItem() instanceof ArmorItem && ItemHelper.isFireResistant(stack);
 	}
 
 	public static void setBit(LivingEntity entity, EquipmentSlot slot) {

@@ -1,5 +1,6 @@
 package com.simibubi.create.content.processing.burner;
 
+import com.simibubi.create.foundation.item.ItemHelper;
 import javax.annotation.ParametersAreNonnullByDefault;
 
 import org.jetbrains.annotations.Nullable;
@@ -191,7 +192,7 @@ public class BlazeBurnerBlock extends HorizontalDirectionalBlock implements IBE<
 			return FuelInsertion.refused();
 
 		if (!doNotConsume) {
-			ItemStack container = stack.hasCraftingRemainingItem() ? stack.getCraftingRemainingItem() : ItemStack.EMPTY;
+			ItemStack container = ItemHelper.hasCraftingRemainder(stack) ? ItemHelper.craftingRemainder(stack) : ItemStack.EMPTY;
 			if (!world.isClientSide()) {
 				stack.shrink(1);
 			}

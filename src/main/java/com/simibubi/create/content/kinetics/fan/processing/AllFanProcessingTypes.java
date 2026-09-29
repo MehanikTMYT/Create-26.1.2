@@ -1,5 +1,6 @@
 package com.simibubi.create.content.kinetics.fan.processing;
 
+import com.simibubi.create.foundation.item.ItemHelper;
 import net.minecraft.world.entity.EntitySpawnReason;
 import com.simibubi.create.foundation.utility.ServerEntityOps;
 import com.simibubi.create.foundation.utility.ValueIo;
@@ -135,7 +136,7 @@ public class AllFanProcessingTypes {
 			if (blastingRecipe.isPresent())
 				return true;
 
-			return !stack.has(DataComponents.FIRE_RESISTANT);
+			return !ItemHelper.isFireResistant(stack);
 		}
 
 		@Override

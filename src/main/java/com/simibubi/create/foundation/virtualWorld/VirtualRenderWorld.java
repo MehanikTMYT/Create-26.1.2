@@ -491,7 +491,7 @@ public class VirtualRenderWorld extends Level implements VisualizationLevel {
 
 	@Override
 	public int getMaxBuildHeight() {
-		return this.getMinBuildHeight() + this.getHeight();
+		return this.getMinY() + this.getHeight();
 	}
 
 	@Override
@@ -501,12 +501,12 @@ public class VirtualRenderWorld extends Level implements VisualizationLevel {
 
 	@Override
 	public int getMinSection() {
-		return SectionPos.blockToSectionCoord(this.getMinBuildHeight());
+		return SectionPos.blockToSectionCoord(this.getMinY());
 	}
 
 	@Override
 	public int getMaxSection() {
-		return SectionPos.blockToSectionCoord(this.getMaxBuildHeight() - 1) + 1;
+		return SectionPos.blockToSectionCoord(this.getMaxY() + 1 - 1) + 1;
 	}
 
 	@Override
@@ -516,7 +516,7 @@ public class VirtualRenderWorld extends Level implements VisualizationLevel {
 
 	@Override
 	public boolean isOutsideBuildHeight(int y) {
-		return y < this.getMinBuildHeight() || y >= this.getMaxBuildHeight();
+		return y < this.getMinY() || y >= this.getMaxY() + 1;
 	}
 
 	@Override

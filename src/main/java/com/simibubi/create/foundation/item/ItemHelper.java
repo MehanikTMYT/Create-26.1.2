@@ -33,6 +33,29 @@ import net.neoforged.neoforge.items.ItemStackHandler;
 
 public class ItemHelper {
 
+	/**
+	 * PORT(26.1): {@code ItemStack#getCraftingRemainingItem} became {@code Item#getCraftingRemainder(ItemInstance)},
+	 * returning a nullable {@link net.minecraft.world.item.ItemStackTemplate}. Empty when there is none.
+	 */
+	public static ItemStack craftingRemainder(ItemStack stack) {
+		net.minecraft.world.item.ItemStackTemplate remainder = stack.getItem().getCraftingRemainder(stack);
+		return remainder == null ? ItemStack.EMPTY : remainder.create();
+	}
+
+	public static boolean hasCraftingRemainder(ItemStack stack) {
+		return stack.getItem().getCraftingRemainder(stack) != null;
+	}
+
+	/** PORT(26.1): {@code DataComponents.FIRE_RESISTANT} became {@code DAMAGE_RESISTANT} with the fire tag. */
+	public static boolean isFireResistant(ItemStack stack) {
+		net.minecraft.world.item.component.DamageResistant resistant =
+			stack.get(net.minecraft.core.component.DataComponents.DAMAGE_RESISTANT);
+		return resistant != null && resistant.types()
+			.unwrapKey()
+			.filter(net.minecraft.tags.DamageTypeTags.IS_FIRE::equals)
+			.isPresent();
+	}
+
 	public static boolean sameItem(ItemStack stack, ItemStack otherStack) {
 		return !otherStack.isEmpty() && stack.is(otherStack.getItem());
 	}

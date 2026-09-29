@@ -1,5 +1,6 @@
 package com.simibubi.create.content.trains.entity;
 
+import com.simibubi.create.foundation.item.ItemHelper;
 import com.simibubi.create.foundation.utility.ComponentJson;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -1133,7 +1134,7 @@ public class Train {
 
 				stack = fuelItems.extractItem(slot, 1, false);
 				fuelTicks += burnTime * stack.getCount();
-				ItemStack containerItem = stack.getCraftingRemainingItem();
+				ItemStack containerItem = ItemHelper.craftingRemainder(stack);
 				if (!containerItem.isEmpty())
 					ItemHandlerHelper.insertItemStacked(fuelItems, containerItem, false);
 				return;
