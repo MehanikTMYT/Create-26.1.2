@@ -34,7 +34,8 @@ public class SlidingDoorBlockEntity extends SmartBlockEntity {
 		if (deferUpdate && !level.isClientSide()) {
 			deferUpdate = false;
 			BlockState blockState = getBlockState();
-			blockState.handleNeighborChanged(level, worldPosition, Blocks.AIR, worldPosition, false);
+			// Deferred self-refresh has no directional source; NeighborUpdate conservatively rechecks state.
+			blockState.handleNeighborChanged(level, worldPosition, Blocks.AIR, null, false);
 		}
 
 		super.tick();

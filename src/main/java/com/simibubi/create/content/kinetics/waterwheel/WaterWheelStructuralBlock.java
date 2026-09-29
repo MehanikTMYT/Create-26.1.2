@@ -124,7 +124,7 @@ public class WaterWheelStructuralBlock extends DirectionalBlock implements IWren
 		BlockPos pFacingPos, BlockState pFacingState, RandomSource createRandom){
 		if (stillValid(pLevel, pCurrentPos, pState, false)) {
 			BlockPos masterPos = getMaster(pLevel, pCurrentPos, pState);
-			if (!pLevel.getBlockTicks()
+			if (!createScheduledTicks.getBlockTicks()
 				.hasScheduledTick(masterPos, AllBlocks.LARGE_WATER_WHEEL.get()))
 				createScheduledTicks.scheduleTick(masterPos, AllBlocks.LARGE_WATER_WHEEL.get(), 1);
 			return pState;
