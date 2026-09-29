@@ -1,5 +1,6 @@
 package com.simibubi.create.content.contraptions;
 
+import com.simibubi.create.AllEntityDataSerializers;
 import com.simibubi.create.content.contraptions.minecart.MinecartTrack;
 import static net.createmod.catnip.api.math.AngleHelper.angleLerp;
 
@@ -26,6 +27,7 @@ import net.createmod.catnip.api.data.Couple;
 import net.createmod.catnip.api.math.AngleHelper;
 import net.createmod.catnip.api.math.VecHelper;
 import net.createmod.catnip.api.nbt.NBTHelper;
+import net.minecraft.nbt.DoubleTag;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -64,7 +66,7 @@ public class OrientedContraptionEntity extends AbstractContraptionEntity {
 	private static final Ingredient FUEL_ITEMS = Ingredient.of(Items.COAL, Items.CHARCOAL);
 
 	private static final EntityDataAccessor<Optional<UUID>> COUPLING =
-		SynchedEntityData.defineId(OrientedContraptionEntity.class, EntityDataSerializers.OPTIONAL_UUID);
+		SynchedEntityData.defineId(OrientedContraptionEntity.class, AllEntityDataSerializers.OPTIONAL_UUID);
 	private static final EntityDataAccessor<Direction> INITIAL_ORIENTATION =
 		SynchedEntityData.defineId(OrientedContraptionEntity.class, EntityDataSerializers.DIRECTION);
 
@@ -169,7 +171,7 @@ public class OrientedContraptionEntity extends AbstractContraptionEntity {
 
 		ListTag vecNBT = compound.getListOrEmpty("CachedMotion");
 		if (!vecNBT.isEmpty()) {
-			motionBeforeStall = new Vec3(vecNBT.getDouble(0), vecNBT.getDouble(1), vecNBT.getDouble(2));
+			motionBeforeStall = new Vec3(vecNBT.getDoubleOr(0, 0), vecNBT.getDoubleOr(1, 0), vecNBT.getDoubleOr(2, 0));
 			if (!motionBeforeStall.equals(Vec3.ZERO))
 				targetYaw = prevYaw = yaw += yawFromVector(motionBeforeStall);
 			setDeltaMovement(Vec3.ZERO);
@@ -183,7 +185,14 @@ public class OrientedContraptionEntity extends AbstractContraptionEntity {
 		super.writeAdditional(compound, registries, spawnPacket);
 
 		if (motionBeforeStall != null)
-			compound.put("CachedMotion", newDoubleList(motionBeforeStall.x, motionBeforeStall.y, motionBeforeStall.z));
+			{
+			// PORT(26.1): Entity#newDoubleList is gone; same list-of-doubles layout.
+			ListTag motion = new ListTag();
+			motion.add(DoubleTag.valueOf(motionBeforeStall.x));
+			motion.add(DoubleTag.valueOf(motionBeforeStall.y));
+			motion.add(DoubleTag.valueOf(motionBeforeStall.z));
+			compound.put("CachedMotion", motion);
+		}
 
 		Direction optional = entityData.get(INITIAL_ORIENTATION);
 		if (optional.getAxis()

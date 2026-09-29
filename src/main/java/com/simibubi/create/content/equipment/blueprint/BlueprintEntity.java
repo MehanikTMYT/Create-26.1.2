@@ -121,7 +121,7 @@ public class BlueprintEntity extends HangingEntity
 	@Override
 	public void readAdditionalSaveData(ValueInput input) {
 		CompoundTag p_70037_1_ = ValueIo.toTag(input);
-		if (p_70037_1_.contains("Facing", Tag.TAG_ANY_NUMERIC)) {
+		if (p_70037_1_.contains("Facing")) {
 			setDirectionRaw(Direction.from3DDataValue(p_70037_1_.getByteOr("Facing", (byte) 0)));
 			this.verticalOrientation = Direction.from3DDataValue(p_70037_1_.getByteOr("Orientation", (byte) 0));
 			this.size = p_70037_1_.getIntOr("Size", 0);
@@ -253,7 +253,7 @@ public class BlueprintEntity extends HangingEntity
 			}
 		}
 
-		return this.level().getEntities(this, this.getBoundingBox(), HANGING_ENTITY)
+		return this.level().getEntities(this, this.getBoundingBox(), e -> e instanceof HangingEntity)
 			.isEmpty();
 	}
 
@@ -294,8 +294,8 @@ public class BlueprintEntity extends HangingEntity
 	}
 
 	@Override
-	public void dropItem(@Nullable Entity p_110128_1_) {
-		if (!(level() instanceof ServerLevel serverLevel) || !serverLevel.getGameRules()
+	public void dropItem(ServerLevel level, @Nullable Entity p_110128_1_) {
+		if (!level.getGameRules()
 			.get(GameRules.ENTITY_DROPS))
 			return;
 
@@ -309,7 +309,7 @@ public class BlueprintEntity extends HangingEntity
 	}
 
 	@Override
-	public ItemStack getPickedResult(HitResult target) {
+	public ItemStack getPickResult() {
 		return AllItems.CRAFTING_BLUEPRINT.asStack();
 	}
 
@@ -324,17 +324,12 @@ public class BlueprintEntity extends HangingEntity
 	}
 
 	@Override
-	public void moveTo(double p_70012_1_, double p_70012_3_, double p_70012_5_, float p_70012_7_, float p_70012_8_) {
+	public void snapTo(double p_70012_1_, double p_70012_3_, double p_70012_5_, float p_70012_7_, float p_70012_8_) {
 		this.setPos(p_70012_1_, p_70012_3_, p_70012_5_);
 	}
 
-	@Override
-	@OnlyIn(Dist.CLIENT)
-	public void lerpTo(double pX, double pY, double pZ, float pYRot, float pXRot, int pSteps) {
-		BlockPos blockpos =
-				this.pos.offset(BlockPos.containing(pX - this.getX(), pY - this.getY(), pZ - this.getZ()));
-		this.setPos(blockpos.getX(), blockpos.getY(), blockpos.getZ());
-	}
+	// PORT(26.1): the block-snapping lerpTo override is gone with lerpTo itself; position packets for
+	// block-attached entities are already exact.
 
 	@Override
 	public void writeSpawnData(RegistryFriendlyByteBuf registryFriendlyByteBuf) {
@@ -351,7 +346,7 @@ public class BlueprintEntity extends HangingEntity
 	}
 
 	@Override
-	public InteractionResult interactAt(Player player, Vec3 vec, InteractionHand hand) {
+	public InteractionResult interact(Player player, InteractionHand hand, Vec3 vec) {
 		if (player instanceof FakePlayer)
 			return InteractionResult.PASS;
 
@@ -404,7 +399,7 @@ public class BlueprintEntity extends HangingEntity
 					if (!recipe.isPresent())
 						recipe = CreateRecipes.getRecipeFor(RecipeType.CRAFTING, craftingInventory.asCraftInput(), level());
 					ItemStack result = recipe.filter(r -> r.value().matches(craftingInventory.asCraftInput(), level()))
-						.map(r -> r.value().assemble(craftingInventory.asCraftInput(), registryAccess()))
+						.map(r -> r.value().assemble(craftingInventory.asCraftInput()))
 						.orElse(ItemStack.EMPTY);
 
 					if (result.isEmpty()) {
@@ -413,7 +408,7 @@ public class BlueprintEntity extends HangingEntity
 						success = false;
 					} else {
 						amountCrafted += result.getCount();
-						result.onCraftedBy(player.level(), player, 1);
+						result.onCraftedBy(player, 1);
 						EventHooks.firePlayerCraftingEvent(player, result, craftingInventory);
 						NonNullList<ItemStack> nonnulllist = CreateRecipes.getRemainingItemsFor(RecipeType.CRAFTING, craftingInventory.asCraftInput(), level());
 
@@ -574,7 +569,7 @@ public class BlueprintEntity extends HangingEntity
 
 	@Override
 	public boolean canPlayerUse(Player player) {
-		return player.canInteractWithEntity(this, 8);
+		return player.isWithinEntityInteractionRange(this, 8);
 	}
 
 }

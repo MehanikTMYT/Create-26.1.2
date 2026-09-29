@@ -1,5 +1,7 @@
 package com.simibubi.create.content.contraptions.gantry;
 
+import net.minecraft.world.entity.InterpolationHandler;
+import com.simibubi.create.foundation.utility.IgnoredInterpolation;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.simibubi.create.AllBlocks;
 import com.simibubi.create.AllEntityTypes;
@@ -189,9 +191,12 @@ public class GantryContraptionEntity extends AbstractContraptionEntity {
 	public void teleportTo(double p_70634_1_, double p_70634_3_, double p_70634_5_) {
 	}
 
+	private final InterpolationHandler ignoredInterpolation = new IgnoredInterpolation(this);
+
+	// PORT(26.1): was an empty lerpTo - the client position comes from the controller, not the server.
 	@Override
-	@OnlyIn(Dist.CLIENT)
-	public void lerpTo(double pX, double pY, double pZ, float pYRot, float pXRot, int pSteps) {
+	public InterpolationHandler getInterpolation() {
+		return ignoredInterpolation;
 	}
 
 	@Override

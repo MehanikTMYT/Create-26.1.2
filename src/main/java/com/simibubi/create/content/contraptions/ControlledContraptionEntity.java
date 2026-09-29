@@ -1,5 +1,7 @@
 package com.simibubi.create.content.contraptions;
 
+import net.minecraft.world.entity.InterpolationHandler;
+import com.simibubi.create.foundation.utility.IgnoredInterpolation;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.simibubi.create.AllEntityTypes;
 import com.simibubi.create.api.behaviour.movement.MovementBehaviour;
@@ -147,9 +149,12 @@ public class ControlledContraptionEntity extends AbstractContraptionEntity {
 	}
 
 	// Always noop this. Controlled Contraptions are given their position on the client from the BE
+	private final InterpolationHandler ignoredInterpolation = new IgnoredInterpolation(this);
+
+	// PORT(26.1): was an empty lerpTo - the client position comes from the controller, not the server.
 	@Override
-	@OnlyIn(Dist.CLIENT)
-	public void lerpTo(double pX, double pY, double pZ, float pYRot, float pXRot, int pSteps) {
+	public InterpolationHandler getInterpolation() {
+		return ignoredInterpolation;
 	}
 
 	protected void tickContraption() {

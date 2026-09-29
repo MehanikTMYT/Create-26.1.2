@@ -1,6 +1,7 @@
 package com.simibubi.create.content.logistics.box;
 
 import com.simibubi.create.foundation.item.ItemHelper;
+import net.minecraft.world.entity.InterpolationHandler;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.entity.EntitySpawnReason;
@@ -114,7 +115,7 @@ public class PackageEntity extends LivingEntity implements IEntityWithComplexSpa
 	}
 
 	@Override
-	public ItemStack getPickedResult(HitResult target) {
+	public ItemStack getPickResult() {
 		return box.copy();
 	}
 
@@ -147,18 +148,21 @@ public class PackageEntity extends LivingEntity implements IEntityWithComplexSpa
 		List<VoxelShape> entityStream = level().getEntityCollisions(this, bb.expandTowards(motion));
 		motion = collideBoundingBox(this, motion, bb, level(), entityStream);
 
+		// PORT(26.1): LivingEntity's lerp fields moved into its InterpolationHandler; the pending server target is
+		// the handler's position while it interpolates, and moveOrInterpolateTo replaces lerpTo.
 		Vec3 clientPos = position().add(motion);
-		if (lerpSteps != 0)
-			clientPos = VecHelper.lerp(Math.min(1, tickCount / 20f), clientPos, new Vec3(lerpX, lerpY, lerpZ));
+		InterpolationHandler interpolation = getInterpolation();
+		if (interpolation != null && interpolation.hasActiveInterpolation())
+			clientPos = VecHelper.lerp(Math.min(1, tickCount / 20f), clientPos, interpolation.position());
 		if (tickCount < 5)
 			setPos(clientPos.x, clientPos.y, clientPos.z);
 		if (tickCount < 20)
-			lerpTo(clientPos.x, clientPos.y, clientPos.z, getYRot(), getXRot(), lerpSteps == 0 ? 3 : lerpSteps);
+			moveOrInterpolateTo(clientPos, getYRot(), getXRot());
 	}
 
 	@Override
-	public void lerpMotion(double x, double y, double z) {
-		setDeltaMovement(getDeltaMovement().add(x, y, z)
+	public void lerpMotion(Vec3 movement) {
+		setDeltaMovement(getDeltaMovement().add(movement)
 			.scale(.5f));
 	}
 
@@ -247,15 +251,15 @@ public class PackageEntity extends LivingEntity implements IEntityWithComplexSpa
 	}
 
 	@Override
-	public boolean canBeCollidedWith() {
+	public boolean canBeCollidedWith(@Nullable Entity other) {
 		return false;
 	}
 
 	@Override
-	public InteractionResult interact(Player pPlayer, InteractionHand pHand) {
+	public InteractionResult interact(Player pPlayer, InteractionHand pHand, Vec3 location) {
 		if (!pPlayer.getItemInHand(pHand)
 			.isEmpty())
-			return super.interact(pPlayer, pHand);
+			return super.interact(pPlayer, pHand, location);
 		if (pPlayer.level().isClientSide())
 			return InteractionResult.SUCCESS;
 		pPlayer.setItemInHand(pHand, box);
@@ -324,7 +328,7 @@ public class PackageEntity extends LivingEntity implements IEntityWithComplexSpa
 		if (source.is(DamageTypeTags.IS_FALL))
 			return false;
 
-		if (this.isInvulnerableTo(source))
+		if (this.isInvulnerableTo(level, source))
 			return false;
 
 		if (source.is(DamageTypeTags.IS_EXPLOSION)) {
@@ -409,10 +413,7 @@ public class PackageEntity extends LivingEntity implements IEntityWithComplexSpa
 		ValueIo.store(output, compound);
 	}
 
-	@Override
-	public Iterable<ItemStack> getArmorSlots() {
-		return Collections.emptyList();
-	}
+	// PORT(26.1): getArmorSlots is gone; equipment lives in the entity's equipment map, which is empty here.
 
 	@Override
 	public ItemStack getItemBySlot(EquipmentSlot pSlot) {
