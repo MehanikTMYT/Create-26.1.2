@@ -26,9 +26,7 @@ import com.simibubi.create.content.fluids.pipes.FluidPipeBlock;
 import com.simibubi.create.content.kinetics.base.DirectionalAxisKineticBlock;
 import com.simibubi.create.content.processing.burner.BlazeBurnerBlock;
 import com.tterrag.registrate.providers.DataGenContext;
-import com.tterrag.registrate.providers.RegistrateBlockstateProvider;
 import com.tterrag.registrate.util.nullness.NonNullBiConsumer;
-import com.tterrag.registrate.util.nullness.NonnullType;
 
 import net.createmod.catnip.api.data.Iterate;
 import net.createmod.catnip.api.math.Pointing;
@@ -47,123 +45,103 @@ import com.tterrag.registrate.providers.generators.BlockModelProvider;
 import com.tterrag.registrate.providers.generators.ConfiguredModel;
 import com.tterrag.registrate.providers.generators.ModelFile;
 import com.tterrag.registrate.providers.generators.ModelFile.ExistingModelFile;
-import net.neoforged.neoforge.client.model.generators.MultiPartBlockStateBuilder;
+import net.minecraft.client.data.models.MultiVariant;
 
 public class BlockStateGen {
 
 	// Functions
 
-	public static <T extends Block> NonNullBiConsumer<DataGenContext<Block, T>, RegistrateBlockstateProvider> axisBlockProvider(
+	public static <T extends Block> NonNullBiConsumer<DataGenContext<Block, T>, CreateBlockstateProvider> axisBlockProvider(
 		boolean customItem) {
 		return (c, p) -> axisBlock(c, p, getBlockModel(customItem, c, p));
 	}
 
-	public static <T extends Block> NonNullBiConsumer<DataGenContext<Block, T>, RegistrateBlockstateProvider> directionalBlockProvider(
+	public static <T extends Block> NonNullBiConsumer<DataGenContext<Block, T>, CreateBlockstateProvider> directionalBlockProvider(
 		boolean customItem) {
 		return (c, p) -> p.directionalBlock(c.get(), getBlockModel(customItem, c, p));
 	}
 
-	public static <T extends Block> NonNullBiConsumer<DataGenContext<Block, T>, RegistrateBlockstateProvider> directionalBlockProviderIgnoresWaterlogged(
+	public static <T extends Block> NonNullBiConsumer<DataGenContext<Block, T>, CreateBlockstateProvider> directionalBlockProviderIgnoresWaterlogged(
 		boolean customItem) {
 		return (c, p) -> directionalBlockIgnoresWaterlogged(c, p, getBlockModel(customItem, c, p));
 	}
 
-	public static <T extends Block> NonNullBiConsumer<DataGenContext<Block, T>, RegistrateBlockstateProvider> horizontalBlockProvider(
+	public static <T extends Block> NonNullBiConsumer<DataGenContext<Block, T>, CreateBlockstateProvider> horizontalBlockProvider(
 		boolean customItem) {
 		return (c, p) -> p.horizontalBlock(c.get(), getBlockModel(customItem, c, p));
 	}
 
-	public static <T extends Block> NonNullBiConsumer<DataGenContext<Block, T>, RegistrateBlockstateProvider> horizontalAxisBlockProvider(
+	public static <T extends Block> NonNullBiConsumer<DataGenContext<Block, T>, CreateBlockstateProvider> horizontalAxisBlockProvider(
 		boolean customItem) {
 		return (c, p) -> horizontalAxisBlock(c, p, getBlockModel(customItem, c, p));
 	}
 
-	public static <T extends Block> NonNullBiConsumer<DataGenContext<Block, T>, RegistrateBlockstateProvider> simpleCubeAll(
+	public static <T extends Block> NonNullBiConsumer<DataGenContext<Block, T>, CreateBlockstateProvider> simpleCubeAll(
 		String path) {
 		return (c, p) -> p.simpleBlock(c.get(), p.models()
 			.cubeAll(c.getName(), p.modLoc("block/" + path)));
 	}
 
-	public static <T extends DirectionalAxisKineticBlock> NonNullBiConsumer<DataGenContext<Block, T>, RegistrateBlockstateProvider> directionalAxisBlockProvider() {
-		return (c, p) -> directionalAxisBlock(c, p, ($, vertical) -> p.models()
-			.getExistingFile(p.modLoc("block/" + c.getName() + "/" + (vertical ? "vertical" : "horizontal"))));
+	public static <T extends DirectionalAxisKineticBlock> NonNullBiConsumer<DataGenContext<Block, T>, CreateBlockstateProvider> directionalAxisBlockProvider() {
+		return (c, p) -> directionalAxisBlock(c, p, ($, vertical) -> CreateBlockStateModels.model(
+			p.modLoc("block/" + c.getName() + "/" + (vertical ? "vertical" : "horizontal"))));
 	}
 
-	public static <T extends Block> NonNullBiConsumer<DataGenContext<Block, T>, RegistrateBlockstateProvider> horizontalWheelProvider(
+	public static <T extends Block> NonNullBiConsumer<DataGenContext<Block, T>, CreateBlockstateProvider> horizontalWheelProvider(
 		boolean customItem) {
 		return (c, p) -> horizontalWheel(c, p, getBlockModel(customItem, c, p));
 	}
 
 	// Utility
 
-	private static <T extends Block> Function<BlockState, ModelFile> getBlockModel(boolean customItem,
-		DataGenContext<Block, T> c, RegistrateBlockstateProvider p) {
+	private static <T extends Block> Function<BlockState, MultiVariant> getBlockModel(boolean customItem,
+		DataGenContext<Block, T> c, CreateBlockstateProvider p) {
 		return $ -> customItem ? AssetLookup.partialBaseModel(c, p) : AssetLookup.standardModel(c, p);
 	}
 
 	// Generators
 
 	public static <T extends Block> void directionalBlockIgnoresWaterlogged(DataGenContext<Block, T> ctx,
-		RegistrateBlockstateProvider prov, Function<BlockState, ModelFile> modelFunc) {
-		prov.getVariantBuilder(ctx.getEntry())
-			.forAllStatesExcept(state -> {
-				Direction dir = state.getValue(BlockStateProperties.FACING);
-				return ConfiguredModel.builder()
-					.modelFile(modelFunc.apply(state))
-					.rotationX(dir == Direction.DOWN ? 180
-						: dir.getAxis()
-							.isHorizontal() ? 90 : 0)
-					.rotationY(dir.getAxis()
-						.isVertical() ? 0 : (((int) dir.toYRot()) + 180) % 360)
-					.build();
-			}, BlockStateProperties.WATERLOGGED);
+		CreateBlockstateProvider prov, Function<BlockState, MultiVariant> modelFunc) {
+		prov.perState(ctx.getEntry(), state -> {
+			Direction dir = state.getValue(BlockStateProperties.FACING);
+			return CreateBlockstateProvider.rotated(modelFunc.apply(state), dir == Direction.DOWN ? 180
+				: dir.getAxis()
+					.isHorizontal() ? 90 : 0, dir.getAxis()
+					.isVertical() ? 0 : (((int) dir.toYRot()) + 180) % 360);
+		}, BlockStateProperties.WATERLOGGED);
 	}
 
-	public static <T extends Block> void axisBlock(DataGenContext<Block, T> ctx, RegistrateBlockstateProvider prov,
-		Function<BlockState, ModelFile> modelFunc) {
+	public static <T extends Block> void axisBlock(DataGenContext<Block, T> ctx, CreateBlockstateProvider prov,
+		Function<BlockState, MultiVariant> modelFunc) {
 		axisBlock(ctx, prov, modelFunc, false);
 	}
 
-	public static <T extends Block> void axisBlock(DataGenContext<Block, T> ctx, RegistrateBlockstateProvider prov,
-		Function<BlockState, ModelFile> modelFunc, boolean uvLock) {
-		prov.getVariantBuilder(ctx.getEntry())
-			.forAllStatesExcept(state -> {
-				Axis axis = state.getValue(BlockStateProperties.AXIS);
-				return ConfiguredModel.builder()
-					.modelFile(modelFunc.apply(state))
-					.uvLock(uvLock)
-					.rotationX(axis == Axis.Y ? 0 : 90)
-					.rotationY(axis == Axis.X ? 90 : axis == Axis.Z ? 180 : 0)
-					.build();
-			}, BlockStateProperties.WATERLOGGED);
+	public static <T extends Block> void axisBlock(DataGenContext<Block, T> ctx, CreateBlockstateProvider prov,
+		Function<BlockState, MultiVariant> modelFunc, boolean uvLock) {
+		prov.perState(ctx.getEntry(), state -> {
+			Axis axis = state.getValue(BlockStateProperties.AXIS);
+			return CreateBlockstateProvider.rotated(modelFunc.apply(state), axis == Axis.Y ? 0 : 90,
+				axis == Axis.X ? 90 : axis == Axis.Z ? 180 : 0, uvLock);
+		}, BlockStateProperties.WATERLOGGED);
 	}
 
-	public static <T extends Block> void simpleBlock(DataGenContext<Block, T> ctx, RegistrateBlockstateProvider prov,
-		Function<BlockState, ModelFile> modelFunc) {
-		prov.getVariantBuilder(ctx.getEntry())
-			.forAllStatesExcept(state -> {
-				return ConfiguredModel.builder()
-					.modelFile(modelFunc.apply(state))
-					.build();
-			}, BlockStateProperties.WATERLOGGED);
+	public static <T extends Block> void simpleBlock(DataGenContext<Block, T> ctx, CreateBlockstateProvider prov,
+		Function<BlockState, MultiVariant> modelFunc) {
+		prov.perState(ctx.getEntry(), modelFunc, BlockStateProperties.WATERLOGGED);
 	}
 
 	public static <T extends Block> void horizontalAxisBlock(DataGenContext<Block, T> ctx,
-		RegistrateBlockstateProvider prov, Function<BlockState, ModelFile> modelFunc) {
-		prov.getVariantBuilder(ctx.getEntry())
-			.forAllStates(state -> {
-				Axis axis = state.getValue(BlockStateProperties.HORIZONTAL_AXIS);
-				return ConfiguredModel.builder()
-					.modelFile(modelFunc.apply(state))
-					.rotationY(axis == Axis.X ? 90 : 0)
-					.build();
-			});
+		CreateBlockstateProvider prov, Function<BlockState, MultiVariant> modelFunc) {
+		prov.perState(ctx.getEntry(), state -> {
+			Axis axis = state.getValue(BlockStateProperties.HORIZONTAL_AXIS);
+			return CreateBlockstateProvider.rotated(modelFunc.apply(state), 0, axis == Axis.X ? 90 : 0);
+		});
 	}
 
 	public static <T extends DirectionalAxisKineticBlock> void directionalAxisBlock(DataGenContext<Block, T> ctx,
-		RegistrateBlockstateProvider prov, BiFunction<BlockState, Boolean, ModelFile> modelFunc) {
-		prov.getVariantBuilder(ctx.getEntry())
-			.forAllStates(state -> {
+		CreateBlockstateProvider prov, BiFunction<BlockState, Boolean, MultiVariant> modelFunc) {
+		prov.perState(ctx.getEntry(), state -> {
 
 				boolean alongFirst = state.getValue(DirectionalAxisKineticBlock.AXIS_ALONG_FIRST_COORDINATE);
 				Direction direction = state.getValue(DirectionalAxisKineticBlock.FACING);
@@ -173,38 +151,30 @@ public class BlockStateGen {
 				int yRot = direction.getAxis()
 					.isVertical() ? alongFirst ? 0 : 90 : (int) direction.toYRot();
 
-				return ConfiguredModel.builder()
-					.modelFile(modelFunc.apply(state, vertical))
-					.rotationX(xRot)
-					.rotationY(yRot)
-					.build();
+				return CreateBlockstateProvider.rotated(modelFunc.apply(state, vertical), xRot, yRot);
 			});
 	}
 
 	public static <T extends Block> void horizontalWheel(DataGenContext<Block, T> ctx,
-		RegistrateBlockstateProvider prov, Function<BlockState, ModelFile> modelFunc) {
-		prov.getVariantBuilder(ctx.get())
-			.forAllStates(state -> ConfiguredModel.builder()
-				.modelFile(modelFunc.apply(state))
-				.rotationX(90)
-				.rotationY(((int) state.getValue(BlockStateProperties.HORIZONTAL_FACING)
-					.toYRot() + 180) % 360)
-				.build());
+		CreateBlockstateProvider prov, Function<BlockState, MultiVariant> modelFunc) {
+		prov.perState(ctx.get(), state -> CreateBlockstateProvider.rotated(modelFunc.apply(state), 90,
+			((int) state.getValue(BlockStateProperties.HORIZONTAL_FACING)
+				.toYRot() + 180) % 360));
 	}
 
-	public static <T extends Block> void cubeAll(DataGenContext<Block, T> ctx, RegistrateBlockstateProvider prov,
+	public static <T extends Block> void cubeAll(DataGenContext<Block, T> ctx, CreateBlockstateProvider prov,
 		String textureSubDir) {
 		cubeAll(ctx, prov, textureSubDir, ctx.getName());
 	}
 
-	public static <T extends Block> void cubeAll(DataGenContext<Block, T> ctx, RegistrateBlockstateProvider prov,
+	public static <T extends Block> void cubeAll(DataGenContext<Block, T> ctx, CreateBlockstateProvider prov,
 		String textureSubDir, String name) {
 		String texturePath = "block/" + textureSubDir + name;
 		prov.simpleBlock(ctx.get(), prov.models()
 			.cubeAll(ctx.getName(), prov.modLoc(texturePath)));
 	}
 
-	public static NonNullBiConsumer<DataGenContext<Block, CartAssemblerBlock>, RegistrateBlockstateProvider> cartAssembler() {
+	public static NonNullBiConsumer<DataGenContext<Block, CartAssemblerBlock>, CreateBlockstateProvider> cartAssembler() {
 		return (c, p) -> p.getVariantBuilder(c.get())
 			.forAllStates(state -> {
 				CartAssembleRailType type = state.getValue(CartAssemblerBlock.RAIL_TYPE);
@@ -225,14 +195,14 @@ public class BlockStateGen {
 			});
 	}
 
-	public static NonNullBiConsumer<DataGenContext<Block, BlazeBurnerBlock>, RegistrateBlockstateProvider> blazeHeater() {
-		return (c, p) -> ConfiguredModel.builder()
-			.modelFile(p.models()
-				.getExistingFile(p.modLoc("block/" + c.getName() + "/block")))
-			.build();
+	public static NonNullBiConsumer<DataGenContext<Block, BlazeBurnerBlock>, CreateBlockstateProvider> blazeHeater() {
+		// PORT(26.1): the 1.21.1 body built a ConfiguredModel and discarded it, emitting no blockstate at all; the
+		// blaze heater's blockstate is authored by hand. Kept as a no-op to preserve that behaviour.
+		return (c, p) -> {
+		};
 	}
 
-	public static <B extends LinearChassisBlock> NonNullBiConsumer<DataGenContext<Block, B>, RegistrateBlockstateProvider> linearChassis() {
+	public static <B extends LinearChassisBlock> NonNullBiConsumer<DataGenContext<Block, B>, CreateBlockstateProvider> linearChassis() {
 		return (c, p) -> {
 			Identifier side = p.modLoc("block/" + c.getName() + "_side");
 			Identifier top = p.modLoc("block/linear_chassis_end");
@@ -250,12 +220,12 @@ public class BlockStateGen {
 						.texture("top", isTopSticky ? top_sticky : top));
 			BiFunction<Boolean, Boolean, ModelFile> modelFunc = (t, b) -> models.get((t ? 0 : 2) + (b ? 0 : 1));
 
-			axisBlock(c, p, state -> modelFunc.apply(state.getValue(LinearChassisBlock.STICKY_TOP),
-				state.getValue(LinearChassisBlock.STICKY_BOTTOM)));
+			axisBlock(c, p, state -> CreateBlockstateProvider.toMultiVariant(modelFunc.apply(
+				state.getValue(LinearChassisBlock.STICKY_TOP), state.getValue(LinearChassisBlock.STICKY_BOTTOM))));
 		};
 	}
 
-	public static <B extends RadialChassisBlock> NonNullBiConsumer<DataGenContext<Block, B>, RegistrateBlockstateProvider> radialChassis() {
+	public static <B extends RadialChassisBlock> NonNullBiConsumer<DataGenContext<Block, B>, CreateBlockstateProvider> radialChassis() {
 		return (c, p) -> {
 			String path = "block/" + c.getName();
 			Identifier side = p.modLoc(path + "_side");
@@ -282,7 +252,7 @@ public class BlockStateGen {
 					.texture("side", side_sticky));
 			}
 
-			MultiPartBlockStateBuilder builder = p.getMultipartBuilder(c.get());
+			CreateBlockstateProvider.MultipartBuilder builder = p.getMultipartBuilder(c.get());
 			BlockState propertyGetter = c.get()
 				.defaultBlockState()
 				.setValue(RadialChassisBlock.AXIS, Axis.Y);
@@ -334,7 +304,7 @@ public class BlockStateGen {
 		};
 	}
 
-	public static <P extends Block> NonNullBiConsumer<DataGenContext<Block, P>, RegistrateBlockstateProvider> naturalStoneTypeBlock(
+	public static <P extends Block> NonNullBiConsumer<DataGenContext<Block, P>, CreateBlockstateProvider> naturalStoneTypeBlock(
 		String type) {
 		return (c, p) -> {
 			ConfiguredModel[] variants = new ConfiguredModel[4];
@@ -349,11 +319,11 @@ public class BlockStateGen {
 		};
 	}
 
-	public static <P extends EncasedPipeBlock> NonNullBiConsumer<DataGenContext<Block, P>, RegistrateBlockstateProvider> encasedPipe() {
+	public static <P extends EncasedPipeBlock> NonNullBiConsumer<DataGenContext<Block, P>, CreateBlockstateProvider> encasedPipe() {
 		return (c, p) -> {
-			ModelFile open = AssetLookup.partialBaseModel(c, p, "open");
-			ModelFile flat = AssetLookup.partialBaseModel(c, p, "flat");
-			MultiPartBlockStateBuilder builder = p.getMultipartBuilder(c.get());
+			MultiVariant open = AssetLookup.partialBaseModel(c, p, "open");
+			MultiVariant flat = AssetLookup.partialBaseModel(c, p, "flat");
+			CreateBlockstateProvider.MultipartBuilder builder = p.getMultipartBuilder(c.get());
 			for (boolean flatPass : Iterate.trueAndFalse)
 				for (Direction d : Iterate.directions) {
 					int verticalAngle = d == Direction.UP ? 90 : d == Direction.DOWN ? -90 : 0;
@@ -369,7 +339,7 @@ public class BlockStateGen {
 		};
 	}
 
-	public static <P extends TrapDoorBlock> NonNullBiConsumer<DataGenContext<Block, P>, RegistrateBlockstateProvider> uvLockedTrapdoorBlock(
+	public static <P extends TrapDoorBlock> NonNullBiConsumer<DataGenContext<Block, P>, CreateBlockstateProvider> uvLockedTrapdoorBlock(
 		P block, ModelFile bottom, ModelFile top, ModelFile open) {
 		return (c, p) -> {
 			p.getVariantBuilder(block)
@@ -391,11 +361,11 @@ public class BlockStateGen {
 		};
 	}
 
-	public static <P extends WhistleExtenderBlock> NonNullBiConsumer<DataGenContext<Block, P>, RegistrateBlockstateProvider> whistleExtender() {
+	public static <P extends WhistleExtenderBlock> NonNullBiConsumer<DataGenContext<Block, P>, CreateBlockstateProvider> whistleExtender() {
 		return (c, p) -> {
 			BlockModelProvider models = p.models();
 			String basePath = "block/steam_whistle/extension/";
-			MultiPartBlockStateBuilder builder = p.getMultipartBuilder(c.get());
+			CreateBlockstateProvider.MultipartBuilder builder = p.getMultipartBuilder(c.get());
 
 			for (WhistleSize size : WhistleSize.values()) {
 				String basePathSize = basePath + size.getSerializedName() + "_";
@@ -426,7 +396,7 @@ public class BlockStateGen {
 		};
 	}
 
-	public static <P extends FluidPipeBlock> NonNullBiConsumer<DataGenContext<Block, P>, RegistrateBlockstateProvider> pipe() {
+	public static <P extends FluidPipeBlock> NonNullBiConsumer<DataGenContext<Block, P>, CreateBlockstateProvider> pipe() {
 		return (c, p) -> {
 			String path = "block/" + c.getName();
 
@@ -497,7 +467,7 @@ public class BlockStateGen {
 				}
 			}
 
-			MultiPartBlockStateBuilder builder = p.getMultipartBuilder(c.get());
+			CreateBlockstateProvider.MultipartBuilder builder = p.getMultipartBuilder(c.get());
 			for (Axis axis : Iterate.axes) {
 				putPart(coreModels, builder, axis, LU, true, false, true, false);
 				putPart(coreModels, builder, axis, RU, true, false, false, true);
@@ -513,7 +483,7 @@ public class BlockStateGen {
 		};
 	}
 
-	private static void putPart(Map<Pair<String, Axis>, ModelFile> coreModels, MultiPartBlockStateBuilder builder,
+	private static void putPart(Map<Pair<String, Axis>, ModelFile> coreModels, CreateBlockstateProvider.MultipartBuilder builder,
 		Axis axis, String s, boolean up, boolean down, boolean left, boolean right) {
 		Direction positiveAxis = Direction.get(AxisDirection.POSITIVE, axis);
 		Map<Direction, BooleanProperty> propertyMap = FluidPipeBlock.PROPERTY_BY_DIRECTION;
@@ -538,7 +508,7 @@ public class BlockStateGen {
 			.end();
 	}
 
-	public static Function<BlockState, ConfiguredModel[]> mapToAir(@NonnullType RegistrateBlockstateProvider p) {
+	public static Function<BlockState, ConfiguredModel[]> mapToAir(CreateBlockstateProvider p) {
 		return state -> ConfiguredModel.builder()
 			.modelFile(p.models()
 				.getExistingFile(p.mcLoc("block/air")))

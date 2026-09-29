@@ -18,8 +18,7 @@ import com.simibubi.create.foundation.block.connected.HorizontalCTBehaviour;
 import com.tterrag.registrate.builders.BlockBuilder;
 import com.tterrag.registrate.builders.ItemBuilder;
 import com.tterrag.registrate.providers.DataGenContext;
-import com.tterrag.registrate.providers.RegistrateBlockstateProvider;
-import com.tterrag.registrate.providers.RegistrateRecipeProvider;
+import com.tterrag.registrate.providers.generators.RegistrateRecipeProvider;
 import com.tterrag.registrate.util.DataIngredient;
 import com.tterrag.registrate.util.entry.BlockEntry;
 import com.tterrag.registrate.util.nullness.NonNullBiConsumer;
@@ -77,7 +76,7 @@ public class WindowGen {
 		Identifier side_texture = Create.asResource(palettesDir() + name);
 		Function<Integer, Identifier> ends = i -> Create.asResource(palettesDir() + name + "_" + i + "_end");
 		return windowBlock(name, ingredient, null, renderType, translucent, n -> end_texture, n -> side_texture, color)
-			.blockstate((c, p) -> p.simpleBlock(c.get(), ConfiguredModel.builder()
+			.blockstate(CreateBlockstateProvider.of((c, p) -> p.simpleBlock(c.get(), ConfiguredModel.builder()
 				.modelFile(p.models()
 					.cubeColumn(c.getName() + "_1", side_texture, ends.apply(1)))
 				.nextModel()
@@ -89,9 +88,9 @@ public class WindowGen {
 				.nextModel()
 				.modelFile(p.models()
 					.cubeColumn(c.getName() + "_4", side_texture, ends.apply(4)))
-				.build()))
+				.build())))
 			.item()
-			.model((c, p) -> p.cubeColumn(c.getName(), side_texture, ends.apply(1)))
+			.model(CreateItemModelProvider.of((c, p) -> p.cubeColumn(c.getName(), side_texture, ends.apply(1))))
 			.build();
 	}
 
@@ -122,20 +121,20 @@ public class WindowGen {
 		return REGISTRATE.block(name, p -> new WindowBlock(p, translucent))
 			.onRegister(ct == null ? $ -> {
 			} : connectedTextures(() -> new HorizontalCTBehaviour(ct.get())))
-			.addLayer(renderType)
-			.recipe((c, p) -> ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, c.get(), 2)
+			// PORT(26.1): addLayer removed - the chunk layer now follows the sprite's transparency
+			.recipe((c, p) -> p.shaped(RecipeCategory.BUILDING_BLOCKS, c.get(), 2)
 				.pattern(" # ")
 				.pattern("#X#")
 				.define('#', ingredient.get())
-					.define('X', DataIngredient.tag(Tags.Items.GLASS_BLOCKS_COLORLESS).toVanilla())
-				.unlockedBy("has_ingredient", RegistrateRecipeProvider.has(ingredient.get()))
+					.define('X', CreateIngredients.tag(Tags.Items.GLASS_BLOCKS_COLORLESS).toVanilla())
+				.unlockedBy("has_ingredient", p.has(ingredient.get()))
 				.save(p))
 			.initialProperties(() -> Blocks.GLASS)
 			.properties(WindowGen::glassProperties)
 			.properties(p -> p.mapColor(color.get()))
 			.loot((t, g) -> t.dropWhenSilkTouch(g))
-			.blockstate((c, p) -> p.simpleBlock(c.get(), p.models()
-				.cubeColumn(c.getName(), sideTexture.apply(c.getName()), endTexture.apply(c.getName()))))
+			.blockstate(CreateBlockstateProvider.of((c, p) -> p.simpleBlock(c.get(), p.models()
+				.cubeColumn(c.getName(), sideTexture.apply(c.getName()), endTexture.apply(c.getName())))))
 			.tag(BlockTags.IMPERMEABLE)
 			.simpleItem();
 	}
@@ -147,14 +146,14 @@ public class WindowGen {
 			.initialProperties(() -> Blocks.GLASS)
 			.properties(WindowGen::glassProperties)
 			.loot((t, g) -> t.dropWhenSilkTouch(g))
-				.recipe((c, p) -> p.stonecutting(DataIngredient.tag(Tags.Items.GLASS_BLOCKS_COLORLESS),
+				.recipe((c, p) -> p.stonecutting(CreateIngredients.tag(Tags.Items.GLASS_BLOCKS_COLORLESS),
 				RecipeCategory.BUILDING_BLOCKS, c::get))
-			.blockstate((c, p) -> BlockStateGen.cubeAll(c, p, "palettes/", "framed_glass"))
+			.blockstate(CreateBlockstateProvider.of((c, p) -> BlockStateGen.cubeAll(c, p, "palettes/", "framed_glass")))
 				.tag(Tags.Blocks.GLASS_BLOCKS_COLORLESS, BlockTags.IMPERMEABLE)
 			.item()
 				.tag(Tags.Items.GLASS_BLOCKS_COLORLESS)
-			.model((c, p) -> p.cubeColumn(c.getName(), p.modLoc(palettesDir() + c.getName()),
-				p.modLoc("block/palettes/framed_glass")))
+			.model(CreateItemModelProvider.of((c, p) -> p.cubeColumn(c.getName(), p.modLoc(palettesDir() + c.getName()),
+				p.modLoc("block/palettes/framed_glass"))))
 			.build()
 			.register();
 	}
@@ -194,7 +193,7 @@ public class WindowGen {
 
 	public static BlockEntry<GlassPaneBlock> standardGlassPane(String name, Supplier<? extends Block> parent,
 															   Identifier sideTexture, Identifier topTexture, Supplier<Supplier<RenderType>> renderType) {
-		NonNullBiConsumer<DataGenContext<Block, GlassPaneBlock>, RegistrateBlockstateProvider> stateProvider =
+		NonNullBiConsumer<DataGenContext<Block, GlassPaneBlock>, CreateBlockstateProvider> stateProvider =
 			(c, p) -> p.paneBlock(c.get(), sideTexture, topTexture);
 		return glassPane(name, parent, sideTexture, topTexture, GlassPaneBlock::new, renderType, $ -> {
 		}, stateProvider, true).register();
@@ -208,14 +207,14 @@ public class WindowGen {
 		String CGPparents = "block/connected_glass_pane/";
 		String prefix = name + "_pane_";
 
-		Function<RegistrateBlockstateProvider, ModelFile> post =
+		Function<CreateBlockstateProvider, ModelFile> post =
 			getPaneModelProvider(CGPparents, prefix, "post", sideTexture, topTexture),
 			side = getPaneModelProvider(CGPparents, prefix, "side", sideTexture, topTexture),
 			sideAlt = getPaneModelProvider(CGPparents, prefix, "side_alt", sideTexture, topTexture),
 			noSide = getPaneModelProvider(CGPparents, prefix, "noside", sideTexture, topTexture),
 			noSideAlt = getPaneModelProvider(CGPparents, prefix, "noside_alt", sideTexture, topTexture);
 
-		NonNullBiConsumer<DataGenContext<Block, ConnectedGlassPaneBlock>, RegistrateBlockstateProvider> stateProvider =
+		NonNullBiConsumer<DataGenContext<Block, ConnectedGlassPaneBlock>, CreateBlockstateProvider> stateProvider =
 			(c, p) -> p.paneBlock(c.get(), post.apply(p), side.apply(p), sideAlt.apply(p), noSide.apply(p),
 				noSideAlt.apply(p));
 
@@ -223,7 +222,7 @@ public class WindowGen {
 			connectedTextures, stateProvider, colorless);
 	}
 
-	private static Function<RegistrateBlockstateProvider, ModelFile> getPaneModelProvider(String CGPparents,
+	private static Function<CreateBlockstateProvider, ModelFile> getPaneModelProvider(String CGPparents,
 																						  String prefix, String partial, Identifier sideTexture, Identifier topTexture) {
 		return p -> p.models()
 			.withExistingParent(prefix + partial, Create.asResource(CGPparents + partial))
@@ -235,26 +234,26 @@ public class WindowGen {
 																						  Supplier<? extends Block> parent, Identifier sideTexture, Identifier topTexture,
 																						  NonNullFunction<Properties, G> factory, Supplier<Supplier<RenderType>> renderType,
 																						  NonNullConsumer<? super G> connectedTextures,
-																						  NonNullBiConsumer<DataGenContext<Block, G>, RegistrateBlockstateProvider> stateProvider, boolean colorless) {
+																						  NonNullBiConsumer<DataGenContext<Block, G>, CreateBlockstateProvider> stateProvider, boolean colorless) {
 		name += "_pane";
 
 
 		ItemBuilder<BlockItem, BlockBuilder<G, CreateRegistrate>> itemBuilder = REGISTRATE.block(name, factory)
 			.onRegister(connectedTextures)
-			.addLayer(renderType)
+			// PORT(26.1): addLayer removed - the chunk layer now follows the sprite's transparency
 			.initialProperties(() -> Blocks.GLASS_PANE)
 			.properties(p -> p.mapColor(parent.get()
 				.defaultMapColor()))
-			.blockstate(stateProvider)
+			.blockstate(CreateBlockstateProvider.of(stateProvider))
 			.recipe((c, p) -> {
-				ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, c.get(), 16)
+				p.shaped(RecipeCategory.BUILDING_BLOCKS, c.get(), 16)
 					.pattern("###")
 					.pattern("###")
 					.define('#', parent.get())
-					.unlockedBy("has_ingredient", RegistrateRecipeProvider.has(parent.get()))
+					.unlockedBy("has_ingredient", p.has(parent.get()))
 					.save(p);
 				if (colorless)
-					p.stonecutting(DataIngredient.tag(Tags.Items.GLASS_PANES_COLORLESS), RecipeCategory.BUILDING_BLOCKS,
+					p.stonecutting(CreateIngredients.tag(Tags.Items.GLASS_PANES_COLORLESS), RecipeCategory.BUILDING_BLOCKS,
 						c::get);
 			})
 			.loot((t, g) -> t.dropWhenSilkTouch(g))
@@ -266,7 +265,7 @@ public class WindowGen {
 			itemBuilder.tag(Tags.Items.GLASS_PANES);
 
 		BlockBuilder<G, CreateRegistrate> blockBuilder = itemBuilder
-			.model((c, p) -> p.generated(c, sideTexture))
+			.model(CreateItemModelProvider.of((c, p) -> p.generated(c, sideTexture)))
 			.build();
 
 		if (colorless)

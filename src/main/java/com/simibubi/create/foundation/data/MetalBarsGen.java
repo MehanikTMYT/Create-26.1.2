@@ -10,7 +10,6 @@ import java.util.function.Supplier;
 import com.simibubi.create.AllTags.AllBlockTags;
 import com.simibubi.create.Create;
 import com.tterrag.registrate.providers.DataGenContext;
-import com.tterrag.registrate.providers.RegistrateBlockstateProvider;
 import com.tterrag.registrate.util.DataIngredient;
 import com.tterrag.registrate.util.entry.BlockEntry;
 import com.tterrag.registrate.util.nullness.NonNullBiConsumer;
@@ -28,7 +27,7 @@ import com.tterrag.registrate.providers.generators.ModelFile;
 
 public class MetalBarsGen {
 
-	public static <P extends IronBarsBlock> NonNullBiConsumer<DataGenContext<Block, P>, RegistrateBlockstateProvider> barsBlockState(
+	public static <P extends IronBarsBlock> NonNullBiConsumer<DataGenContext<Block, P>, CreateBlockstateProvider> barsBlockState(
 		String name, boolean specialEdge) {
 		return (c, p) -> {
 
@@ -111,7 +110,7 @@ public class MetalBarsGen {
 		};
 	}
 
-	private static ModelFile barsSubModel(RegistrateBlockstateProvider p, String name, String suffix,
+	private static ModelFile barsSubModel(CreateBlockstateProvider p, String name, String suffix,
 										  boolean specialEdge) {
 		Identifier barsTexture = p.modLoc("block/bars/" + name + "_bars");
 		Identifier edgeTexture = specialEdge ? p.modLoc("block/bars/" + name + "_bars_edge") : barsTexture;
@@ -131,12 +130,12 @@ public class MetalBarsGen {
 			.tag(AllBlockTags.WRENCH_PICKUP.tag)
 			.tag(AllBlockTags.FAN_TRANSPARENT.tag)
 			.transform(TagGen.pickaxeOnly())
-			.blockstate(barsBlockState(name, specialEdge))
+			.blockstate(CreateBlockstateProvider.of(barsBlockState(name, specialEdge)))
 			.item()
-			.model((c, p) -> {
+			.model(CreateItemModelProvider.of((c, p) -> {
 				Identifier barsTexture = p.modLoc("block/bars/" + name + "_bars");
 				p.generated(c, barsTexture);
-			})
+			}))
 			.recipe((c, p) -> p.stonecutting(ingredient.get(), RecipeCategory.DECORATIONS, c::get, 4))
 			.build()
 			.register();

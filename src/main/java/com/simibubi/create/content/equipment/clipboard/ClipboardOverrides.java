@@ -1,12 +1,12 @@
 package com.simibubi.create.content.equipment.clipboard;
 
+import com.simibubi.create.foundation.data.CreateItemModelProvider;
 import org.jetbrains.annotations.NotNull;
 
 import com.mojang.serialization.Codec;
 import com.simibubi.create.AllDataComponents;
 import com.simibubi.create.Create;
 import com.tterrag.registrate.providers.DataGenContext;
-import com.tterrag.registrate.providers.RegistrateItemModelProvider;
 
 import io.netty.buffer.ByteBuf;
 import net.createmod.catnip.api.data.codec.stream.CatnipStreamCodecBuilders;
@@ -51,7 +51,7 @@ public class ClipboardOverrides {
 	}
 
 	public static ItemModelBuilder addOverrideModels(DataGenContext<Item, ClipboardBlockItem> c,
-		RegistrateItemModelProvider p) {
+		CreateItemModelProvider p) {
 		ItemModelBuilder builder = p.generated(c::get);
 		for (ClipboardType type : ClipboardType.values()) {
 			int i = type.ordinal();

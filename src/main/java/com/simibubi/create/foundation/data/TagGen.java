@@ -3,7 +3,6 @@ package com.simibubi.create.foundation.data;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
-import java.util.stream.Stream;
 
 import com.simibubi.create.foundation.data.recipe.CommonMetal;
 import com.simibubi.create.foundation.data.recipe.Mods;
@@ -13,11 +12,11 @@ import com.tterrag.registrate.providers.RegistrateTagsProvider;
 import com.tterrag.registrate.util.nullness.NonNullFunction;
 
 import net.minecraft.core.Holder;
-import net.minecraft.data.tags.TagsProvider;
 import net.minecraft.data.tags.TagAppender;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.TagBuilder;
+import net.minecraft.tags.TagEntry;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
@@ -61,18 +60,24 @@ public class TagGen {
 		};
 	}
 
-	public static <T extends TagAppender<?>> T addOptional(T appender, Mods mod, String id) {
-		appender.addOptional(mod.asResource(id));
+	// PORT(26.1): TagAppender is now TagAppender<E, T> and addOptional takes an element, not an id. Optional
+	// entries of other mods are added as raw optional TagEntries, which serialize exactly as before.
+	public static <A extends TagAppender<?, ?>> A addOptional(A appender, Mods mod, String id) {
+		appender.add(TagEntry.optionalElement(mod.asResource(id)));
 		return appender;
 	}
 
-	public static <T extends TagAppender<?>> T addOptional(T appender, Mods mod, List<String> ids) {
-		for (String id : ids) {
-			appender.addOptional(mod.asResource(id));
-		}
+	public static <A extends TagAppender<?, ?>> A addOptional(A appender, Mods mod, List<String> ids) {
+		for (String id : ids)
+			appender.add(TagEntry.optionalElement(mod.asResource(id)));
 		return appender;
 	}
 
+	/**
+	 * Adapter over a Registrate tags provider that accepts registry objects (blocks, items, ...) rather than keys.
+	 * PORT(26.1): built on {@link RegistrateTagsProvider#rawBuilder} and the platform's own
+	 * {@link TagAppender#forBuilder}/{@link TagAppender#map}, instead of the removed {@code addTag} appender.
+	 */
 	public static class CreateTagsProvider<T> {
 		private final RegistrateTagsProvider<T> provider;
 		private final Function<T, ResourceKey<T>> keyExtractor;
@@ -82,37 +87,13 @@ public class TagGen {
 			this.keyExtractor = refExtractor.andThen(Holder.Reference::key);
 		}
 
-		public CreateTagAppender<T> tag(TagKey<T> tag) {
-			TagBuilder tagbuilder = getOrCreateRawBuilder(tag);
-			return new CreateTagAppender<>(tagbuilder, keyExtractor);
+		public TagAppender<T, T> tag(TagKey<T> tag) {
+			return TagAppender.<T>forBuilder(getOrCreateRawBuilder(tag))
+				.map(keyExtractor);
 		}
 
 		public TagBuilder getOrCreateRawBuilder(TagKey<T> tag) {
-			return provider.addTag(tag).getInternalBuilder();
+			return provider.rawBuilder(tag);
 		}
-	}
-
-	public static class CreateTagAppender<T> extends TagsProvider.TagAppender<T> {
-
-		private final Function<T, ResourceKey<T>> keyExtractor;
-
-		public CreateTagAppender(TagBuilder pBuilder, Function<T, ResourceKey<T>> pKeyExtractor) {
-			super(pBuilder);
-			this.keyExtractor = pKeyExtractor;
-		}
-
-		public CreateTagAppender<T> add(T entry) {
-			this.add(this.keyExtractor.apply(entry));
-			return this;
-		}
-
-		@SafeVarargs
-		public final CreateTagAppender<T> add(T... entries) {
-			Stream.<T>of(entries)
-				.map(this.keyExtractor)
-				.forEach(this::add);
-			return this;
-		}
-
 	}
 }

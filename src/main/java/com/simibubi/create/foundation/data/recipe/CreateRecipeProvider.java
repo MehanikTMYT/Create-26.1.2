@@ -1,5 +1,6 @@
 package com.simibubi.create.foundation.data.recipe;
 
+import com.simibubi.create.foundation.data.CreateIngredients;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 
@@ -96,6 +97,6 @@ public final class CreateRecipeProvider {
 		static ItemLike copperCasing() { return AllBlocks.COPPER_CASING.get(); }
 		static ItemLike refinedRadiance() { return AllItems.REFINED_RADIANCE.get(); }
 		static ItemLike shadowSteel() { return AllItems.SHADOW_STEEL.get(); }
-		static Ingredient netherite() { return Ingredient.of(Tags.Items.INGOTS_NETHERITE); }
+		static Ingredient netherite() { return CreateIngredients.of(Tags.Items.INGOTS_NETHERITE); }
 	}
 }

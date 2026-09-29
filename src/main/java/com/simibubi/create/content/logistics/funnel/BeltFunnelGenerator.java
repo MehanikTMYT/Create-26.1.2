@@ -1,10 +1,12 @@
 package com.simibubi.create.content.logistics.funnel;
 
+import net.minecraft.client.data.models.MultiVariant;
+import com.tterrag.registrate.providers.generators.RegistrateBlockModelGenerator;
+import com.simibubi.create.foundation.data.CreateBlockstateProvider;
 import com.simibubi.create.Create;
 import com.simibubi.create.content.logistics.funnel.BeltFunnelBlock.Shape;
 import com.simibubi.create.foundation.data.SpecialBlockStateGen;
 import com.tterrag.registrate.providers.DataGenContext;
-import com.tterrag.registrate.providers.RegistrateBlockstateProvider;
 
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.Block;
@@ -33,8 +35,9 @@ public class BeltFunnelGenerator extends SpecialBlockStateGen {
 	}
 
 	@Override
-	public <T extends Block> ModelFile getModel(DataGenContext<Block, T> ctx, RegistrateBlockstateProvider prov,
+	public <T extends Block> MultiVariant getModel(DataGenContext<Block, T> ctx, RegistrateBlockModelGenerator provGenerator,
 		BlockState state) {
+		CreateBlockstateProvider prov = CreateBlockstateProvider.wrap(provGenerator);
 		String prefix = "block/funnel/";
 		Shape shape = state.getValue(BeltFunnelBlock.SHAPE);
 		String shapeName = shape.getSerializedName();
@@ -44,13 +47,13 @@ public class BeltFunnelGenerator extends SpecialBlockStateGen {
 		String shapeSuffix = shape == Shape.PULLING ? "_pull" : shape == Shape.PUSHING ? "_push" : "_neutral";
 		String name = ctx.getName() + "_" + shapeName + poweredSuffix;
 
-		return prov.models()
+		return CreateBlockstateProvider.toMultiVariant(prov.models()
 			.withExistingParent(name, prov.modLoc("block/belt_funnel/block_" + shapeName))
 			.texture("particle", materialBlockTexture)
 			.texture("block", materialBlockTexture)
 			.texture("direction", prov.modLoc(prefix + type + "_funnel" + shapeSuffix))
 			.texture("redstone", prov.modLoc(prefix + type + "_funnel" + poweredSuffix))
-			.texture("base", prov.modLoc(prefix + type + "_funnel"));
+			.texture("base", prov.modLoc(prefix + type + "_funnel")));
 	}
 
 }

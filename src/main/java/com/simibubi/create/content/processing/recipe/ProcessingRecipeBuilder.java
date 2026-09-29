@@ -1,5 +1,6 @@
 package com.simibubi.create.content.processing.recipe;
 
+import com.simibubi.create.foundation.data.CreateIngredients;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -74,7 +75,7 @@ public abstract class ProcessingRecipeBuilder<P extends ProcessingRecipeParams, 
 		consumer.accept(key, recipe, null, recipeConditions.toArray(new ICondition[0]));
 	}
 
-	public S require(TagKey<Item> tag) { return require(Ingredient.of(tag)); }
+	public S require(TagKey<Item> tag) { return require(CreateIngredients.of(tag)); }
 	public S require(ItemLike item) { return require(Ingredient.of(item)); }
 	public S require(Ingredient ingredient) { params.ingredients.add(ingredient); return self(); }
 	public S require(ICustomIngredient ingredient) { params.ingredients.add(ingredient.toVanilla()); return self(); }

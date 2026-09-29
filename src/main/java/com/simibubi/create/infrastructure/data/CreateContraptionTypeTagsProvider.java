@@ -13,13 +13,12 @@ import com.simibubi.create.api.registry.CreateRegistries;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.HolderLookup.Provider;
 import net.minecraft.data.PackOutput;
-import net.minecraft.data.tags.TagsProvider;
+import net.minecraft.data.tags.KeyTagProvider;
 
-import net.neoforged.neoforge.common.data.ExistingFileHelper;
 
-public class CreateContraptionTypeTagsProvider extends TagsProvider<ContraptionType> {
-	public CreateContraptionTypeTagsProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> lookupProvider, @Nullable ExistingFileHelper existingFileHelper) {
-		super(output, CreateRegistries.CONTRAPTION_TYPE, lookupProvider, Create.ID, existingFileHelper);
+public class CreateContraptionTypeTagsProvider extends KeyTagProvider<ContraptionType> {
+	public CreateContraptionTypeTagsProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> lookupProvider) {
+		super(output, CreateRegistries.CONTRAPTION_TYPE, lookupProvider, Create.ID);
 	}
 
 	@Override

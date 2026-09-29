@@ -1,5 +1,7 @@
 package com.simibubi.create.content.decoration.palettes;
 
+import com.simibubi.create.foundation.data.CreateIngredients;
+import com.simibubi.create.foundation.data.CreateBlockstateProvider;
 import static com.simibubi.create.foundation.data.CreateRegistrate.connectedTextures;
 import static com.simibubi.create.foundation.data.TagGen.pickaxeOnly;
 
@@ -36,9 +38,9 @@ public class PalettesVariantEntry {
 				REGISTRATE.block(pattern.createName(name), pattern.getBlockFactory())
 					.initialProperties(baseBlock)
 					.transform(pickaxeOnly())
-					.blockstate(pattern.getBlockStateGenerator()
+					.blockstate(CreateBlockstateProvider.of(pattern.getBlockStateGenerator()
 						.apply(pattern)
-						.apply(name)::accept);
+						.apply(name)::accept));
 
 			ItemBuilder<BlockItem, ? extends BlockBuilder<? extends Block, CreateRegistrate>> itemBuilder =
 				builder.item();
@@ -52,13 +54,13 @@ public class PalettesVariantEntry {
 
 			itemBuilder.tag(paletteStoneVariants.materialTag);
 
-			if (pattern.isTranslucent())
-				builder.addLayer(() -> RenderType::translucent);
+			// PORT(26.1): translucent patterns used addLayer(translucent); the chunk layer now follows the sprite's
+			// transparency, so pattern.isTranslucent() no longer needs to reach the builder.
 			pattern.createCTBehaviour(name)
 				.ifPresent(b -> builder.onRegister(connectedTextures(b)));
 
 			builder.recipe((c, p) -> {
-				p.stonecutting(DataIngredient.tag(paletteStoneVariants.materialTag), RecipeCategory.BUILDING_BLOCKS, c);
+				p.stonecutting(CreateIngredients.tag(paletteStoneVariants.materialTag), RecipeCategory.BUILDING_BLOCKS, c);
 				pattern.addRecipes(baseBlock, c, p);
 			});
 
@@ -72,9 +74,9 @@ public class PalettesVariantEntry {
 		}
 
 		REGISTRATE.addDataGenerator(ProviderType.RECIPE,
-			p -> p.stonecutting(DataIngredient.tag(paletteStoneVariants.materialTag), RecipeCategory.BUILDING_BLOCKS,
+			p -> p.stonecutting(CreateIngredients.tag(paletteStoneVariants.materialTag), RecipeCategory.BUILDING_BLOCKS,
 				baseBlock));
-		REGISTRATE.addDataGenerator(ProviderType.ITEM_TAGS, p -> p.addTag(paletteStoneVariants.materialTag)
+		REGISTRATE.addDataGenerator(ProviderType.ITEM_TAGS, p -> p.tag(paletteStoneVariants.materialTag)
 			.add(baseBlock.get()
 				.asItem()));
 
