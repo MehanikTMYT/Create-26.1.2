@@ -317,7 +317,7 @@ public class TrackBlock extends Block
 	public BlockState updateShape(BlockState state, LevelReader level,
 		ScheduledTickAccess createScheduledTicks, BlockPos pCurrentPos, Direction pDirection,
 		BlockPos pNeighborPos, BlockState pNeighborState, RandomSource createRandom){
-		updateWater(level, state, pCurrentPos);
+		updateWater(level, createScheduledTicks, state, pCurrentPos);
 		TrackShape shape = state.getValue(SHAPE);
 		if (!shape.isPortal())
 			return state;

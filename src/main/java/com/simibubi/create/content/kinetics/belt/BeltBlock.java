@@ -511,12 +511,13 @@ public class BeltBlock extends HorizontalKineticBlock
 	public BlockState updateShape(BlockState state, LevelReader world,
 		ScheduledTickAccess createScheduledTicks, BlockPos pos, Direction side,
 		BlockPos p_196271_6_, BlockState p_196271_3_, RandomSource createRandom){
-		updateWater(world, state, pos);
+		updateWater(world, createScheduledTicks, state, pos);
+		// PORT(26.1): updateShape now gets a LevelReader; side effects run only on a real level, as before.
 		if (side.getAxis()
-			.isHorizontal())
-			updateTunnelConnections(world, pos.above());
-		if (side == Direction.UP)
-			updateCoverProperty(world, pos, state);
+			.isHorizontal() && world instanceof LevelAccessor accessor)
+			updateTunnelConnections(accessor, pos.above());
+		if (side == Direction.UP && world instanceof LevelAccessor accessor)
+			updateCoverProperty(accessor, pos, state);
 		return state;
 	}
 

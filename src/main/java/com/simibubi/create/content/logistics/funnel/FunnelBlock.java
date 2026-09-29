@@ -165,7 +165,7 @@ public abstract class FunnelBlock extends AbstractDirectionalFunnelBlock {
 	public BlockState updateShape(BlockState state, LevelReader world,
 		ScheduledTickAccess createScheduledTicks, BlockPos pos, Direction direction,
 		BlockPos p_196271_6_, BlockState p_196271_3_, RandomSource createRandom){
-		updateWater(world, state, pos);
+		updateWater(world, createScheduledTicks, state, pos);
 		if (getFacing(state).getAxis()
 			.isVertical() || direction != Direction.DOWN)
 			return state;

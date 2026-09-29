@@ -120,7 +120,7 @@ public class FlapDisplayBlock extends HorizontalKineticBlock
 		if (player.isShiftKeyDown())
 			return InteractionResult.TRY_WITH_EMPTY_HAND;
 
-		IPlacementHelper placementHelper = PlacementHelpers.get(placementHelperId);
+		IPlacementHelper placementHelper = PLACEMENT_HELPER;
 		if (placementHelper.matchesItem(stack))
 			return placementHelper.getOffset(player, level, state, pos, hitResult)
 				.placeInWorld(level, (BlockItem) stack.getItem(), player, hand, hitResult);
@@ -277,13 +277,13 @@ public class FlapDisplayBlock extends HorizontalKineticBlock
 	public BlockState updateShape(BlockState state, LevelReader pLevel,
 		ScheduledTickAccess createScheduledTicks, BlockPos pCurrentPos, Direction pDirection,
 		BlockPos pNeighborPos, BlockState pNeighborState, RandomSource createRandom){
-		return updatedShapeInner(state, pDirection, pNeighborState, pLevel, pCurrentPos);
+		return updatedShapeInner(state, pDirection, pNeighborState, pLevel, createScheduledTicks, pCurrentPos);
 	}
 
 	private BlockState updatedShapeInner(BlockState state, Direction pDirection, BlockState pNeighborState,
-										 LevelAccessor pLevel, BlockPos pCurrentPos) {
+										 LevelReader pLevel, ScheduledTickAccess ticks, BlockPos pCurrentPos) {
 		if (state.getValue(BlockStateProperties.WATERLOGGED))
-			pLevel.scheduleTick(pCurrentPos, Fluids.WATER, Fluids.WATER.getTickDelay(pLevel));
+			ticks.scheduleTick(pCurrentPos, Fluids.WATER, Fluids.WATER.getTickDelay(pLevel));
 		if (!canConnect(state, pNeighborState))
 			return setConnection(state, pDirection, false);
 		if (pDirection.getAxis() == getConnectionAxis(state))
@@ -333,7 +333,7 @@ public class FlapDisplayBlock extends HorizontalKineticBlock
 	}
 
 
-	private static final int placementHelperId = PlacementHelpers.register(new PlacementHelper());
+	private static final IPlacementHelper PLACEMENT_HELPER = PlacementHelpers.register(new PlacementHelper());
 
 	private static class PlacementHelper implements IPlacementHelper {
 		@Override

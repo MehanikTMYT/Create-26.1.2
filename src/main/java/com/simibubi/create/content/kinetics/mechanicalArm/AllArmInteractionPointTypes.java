@@ -1,5 +1,6 @@
 package com.simibubi.create.content.kinetics.mechanicalArm;
 
+import com.simibubi.create.content.processing.burner.FuelInsertion;
 import net.minecraft.world.InteractionResult;
 
 import java.util.Optional;
@@ -362,9 +363,9 @@ public class AllArmInteractionPointTypes {
 		@Override
 		public ItemStack insert(ArmBlockEntity armBlockEntity, ItemStack stack, boolean simulate) {
 			ItemStack input = stack.copy();
-			InteractionResult res =
+			FuelInsertion res =
 				BlazeBurnerBlock.tryInsert(cachedState, level, pos, input, false, false, simulate);
-			ItemStack remainder = res.getObject();
+			ItemStack remainder = res.leftover();
 			if (input.isEmpty()) {
 				return remainder;
 			} else {

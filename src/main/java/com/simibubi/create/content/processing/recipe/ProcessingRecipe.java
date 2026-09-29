@@ -19,6 +19,9 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.item.crafting.PlacementInfo;
+import net.minecraft.world.item.crafting.RecipeBookCategories;
+import net.minecraft.world.item.crafting.RecipeBookCategory;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeInput;
 import net.minecraft.world.item.crafting.RecipeSerializer;
@@ -100,16 +103,32 @@ public abstract class ProcessingRecipe<I extends RecipeInput, P extends Processi
 	public HeatCondition getRequiredHeat() { return requiredHeat; }
 
 	@Override public ItemStack assemble(I t) { return getResultItem().create(); }
-	@Override public boolean canCraftInDimensions(int width, int height) { return true; }
-	@Override public ItemStackTemplate getResultItem() {
+
+	/** The primary item result. PORT(26.1): no longer part of {@link Recipe}; kept as Create API. */
+	public ItemStackTemplate getResultItem() {
 		if (getRollableResults().isEmpty())
 			throw new IllegalStateException("Processing recipe has no item result");
 		return getRollableResults().getFirst().getTemplate();
 	}
 	@Override public boolean isSpecial() { return true; }
-	@Override public String getGroup() { return "processing"; }
-	@Override public RecipeSerializer<?> getSerializer() { return serializer; }
-	@Override public RecipeType<?> getType() { return type; }
+
+	// PORT(26.1): Recipe gained recipe-book metadata and typed serializer/type accessors. Processing recipes are
+	// special (never in the recipe book), so they report no notification, no placement and the misc category.
+	@Override public boolean showNotification() { return false; }
+	@Override public String group() { return "processing"; }
+	public String getGroup() { return group(); }
+	@Override public PlacementInfo placementInfo() { return PlacementInfo.NOT_PLACEABLE; }
+	@Override public RecipeBookCategory recipeBookCategory() { return RecipeBookCategories.CRAFTING_MISC; }
+
+	@SuppressWarnings("unchecked")
+	@Override public RecipeSerializer<? extends Recipe<I>> getSerializer() {
+		return (RecipeSerializer<? extends Recipe<I>>) serializer;
+	}
+
+	@SuppressWarnings("unchecked")
+	@Override public RecipeType<? extends Recipe<I>> getType() {
+		return (RecipeType<? extends Recipe<I>>) type;
+	}
 	public IRecipeTypeInfo getTypeInfo() { return typeInfo; }
 
 	public static <P extends ProcessingRecipeParams, R extends ProcessingRecipe<?, P>> MapCodec<R> codec(Factory<P, R> factory, MapCodec<P> paramsCodec) {

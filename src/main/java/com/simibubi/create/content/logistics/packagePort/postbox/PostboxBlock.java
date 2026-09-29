@@ -74,7 +74,7 @@ public class PostboxBlock extends HorizontalDirectionalBlock
 	public BlockState updateShape(BlockState pState, LevelReader pLevel,
 		ScheduledTickAccess createScheduledTicks, BlockPos pPos, Direction pDirection,
 		BlockPos pNeighborPos, BlockState pNeighborState, RandomSource createRandom){
-		updateWater(pLevel, pState, pPos);
+		updateWater(pLevel, createScheduledTicks, pState, pPos);
 		return pState;
 	}
 

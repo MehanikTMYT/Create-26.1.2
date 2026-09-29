@@ -133,7 +133,9 @@ public class CrushingWheelControllerBlock extends DirectionalBlock implements IB
 	public BlockState updateShape(BlockState stateIn, LevelReader worldIn,
 		ScheduledTickAccess createScheduledTicks, BlockPos currentPos, Direction facing,
 		BlockPos facingPos, BlockState facingState, RandomSource createRandom){
-		updateSpeed(stateIn, worldIn, currentPos);
+		// PORT(26.1): updateShape now gets a LevelReader; side effects run only on a real level, as before.
+		if (worldIn instanceof LevelAccessor accessor)
+			updateSpeed(stateIn, accessor, currentPos);
 		return stateIn;
 	}
 

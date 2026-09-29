@@ -157,7 +157,7 @@ public class FluidValveBlock extends DirectionalAxisKineticBlock
 	public BlockState updateShape(BlockState state, LevelReader world,
 		ScheduledTickAccess createScheduledTicks, BlockPos pos, Direction direction,
 		BlockPos neighbourPos, BlockState neighbourState, RandomSource createRandom){
-		updateWater(world, state, pos);
+		updateWater(world, createScheduledTicks, state, pos);
 		return state;
 	}
 
