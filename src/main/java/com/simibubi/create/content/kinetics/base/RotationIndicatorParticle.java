@@ -1,11 +1,11 @@
 package com.simibubi.create.content.kinetics.base;
 
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.simibubi.create.content.equipment.goggles.GogglesItem;
 
 import com.simibubi.create.foundation.animation.AnimationTime;
 import net.createmod.catnip.api.math.VecHelper;
 import net.createmod.catnip.api.theme.Color;
+import net.minecraft.util.RandomSource;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -14,6 +14,7 @@ import net.minecraft.client.particle.ParticleProvider;
 import net.minecraft.client.particle.SimpleAnimatedParticle;
 import net.minecraft.client.particle.SpriteSet;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.client.renderer.state.level.QuadParticleRenderState;
 import net.minecraft.core.Direction.Axis;
 import net.minecraft.world.phys.Vec3;
 
@@ -60,10 +61,10 @@ public class RotationIndicatorParticle extends SimpleAnimatedParticle {
 	}
 
 	@Override
-	public void render(VertexConsumer buffer, Camera renderInfo, float partialTicks) {
+	public void extract(QuadParticleRenderState state, Camera camera, float partialTicks) {
 		if (!isVisible)
 			return;
-		super.render(buffer, renderInfo, partialTicks);
+		super.extract(state, camera, partialTicks);
 	}
 
 	public void move(double x, double y, double z) {
@@ -85,7 +86,7 @@ public class RotationIndicatorParticle extends SimpleAnimatedParticle {
 		}
 
 		public Particle createParticle(RotationIndicatorParticleData data, ClientLevel worldIn, double x, double y, double z,
-				double xSpeed, double ySpeed, double zSpeed) {
+				double xSpeed, double ySpeed, double zSpeed, RandomSource random) {
 			Minecraft mc = Minecraft.getInstance();
 			LocalPlayer player = mc.player;
 			boolean visible = worldIn != mc.level || player != null && GogglesItem.isWearingGoggles(player);

@@ -3,19 +3,20 @@ package com.simibubi.create.content.kinetics.steamEngine;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 
 import net.minecraft.client.Camera;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.Particle;
 import net.minecraft.client.particle.ParticleProvider;
-import net.minecraft.client.particle.ParticleRenderType;
 import net.minecraft.client.particle.SimpleAnimatedParticle;
 import net.minecraft.client.particle.SpriteSet;
 import net.minecraft.client.renderer.LevelRenderer;
+import net.minecraft.client.renderer.state.level.QuadParticleRenderState;
 import net.minecraft.core.BlockPos;
+import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.phys.Vec3;
 
 public class SteamJetParticle extends SimpleAnimatedParticle {
@@ -38,63 +39,41 @@ public class SteamJetParticle extends SimpleAnimatedParticle {
 		this.setSpriteFromAge(sprite);
 	}
 
-	public ParticleRenderType getRenderType() {
-		return ParticleRenderType.PARTICLE_SHEET_OPAQUE;
+	@Override
+	public Layer getLayer() {
+		return Layer.OPAQUE;
 	}
 
-	public void render(VertexConsumer pBuffer, Camera pRenderInfo, float pPartialTicks) {
-		Vec3 vec3 = pRenderInfo.getPosition();
-		float f = (float) (x - vec3.x);
-		float f1 = (float) (y - vec3.y);
-		float f2 = (float) (z - vec3.z);
-		float f3 = Mth.lerp(pPartialTicks, this.oRoll, this.roll);
-		float f7 = this.getU0();
-		float f8 = this.getU1();
-		float f5 = this.getV0();
-		float f6 = this.getV1();
-		float f4 = this.getQuadSize(pPartialTicks);
+	/**
+	 * PORT(26.1): emitted through {@link QuadParticleRenderState}. Each of the four quads was built from the unit quad
+	 * shifted by +1 in local y, then rotated and scaled; that equals the unshifted quad centred on the rotated,
+	 * scaled offset. The old quad also mapped -x to the sprite's maximum U, so the U pair is swapped.
+	 */
+	@Override
+	public void extract(QuadParticleRenderState state, Camera camera, float partialTicks) {
+		Vec3 cameraPos = camera.position();
+		float originX = (float) (x - cameraPos.x);
+		float originY = (float) (y - cameraPos.y);
+		float originZ = (float) (z - cameraPos.z);
+		float spin = Mth.lerp(partialTicks, this.oRoll, this.roll);
+		float size = this.getQuadSize(partialTicks);
+		int light = this.getLightCoords(partialTicks);
+		int color = ARGB.colorFromFloat(this.alpha, this.rCol, this.gCol, this.bCol);
 
 		for (int i = 0; i < 4; i++) {
 			Quaternionf quaternion = Axis.YP.rotation(yaw);
 			quaternion.mul(Axis.XP.rotation(pitch));
-			quaternion.mul(Axis.YP.rotation(f3 + Mth.PI / 2 * i + roll));
-			Vector3f vector3f1 = new Vector3f(-1.0F, -1.0F, 0.0F);
-			vector3f1.rotate(quaternion);
-
-			Vector3f[] avector3f = new Vector3f[] { new Vector3f(-1.0F, -1.0F, 0.0F), new Vector3f(-1.0F, 1.0F, 0.0F),
-				new Vector3f(1.0F, 1.0F, 0.0F), new Vector3f(1.0F, -1.0F, 0.0F) };
-
-			for (int j = 0; j < 4; ++j) {
-				Vector3f vector3f = avector3f[j];
-				vector3f.add(0, 1, 0);
-				vector3f.rotate(quaternion);
-				vector3f.mul(f4);
-				vector3f.add(f, f1, f2);
-			}
-
-			int j = this.getLightColor(pPartialTicks);
-			pBuffer.addVertex(avector3f[0].x(), avector3f[0].y(), avector3f[0].z())
-				.setUv(f8, f6)
-				.setColor(this.rCol, this.gCol, this.bCol, this.alpha)
-				.setLight(j);
-			pBuffer.addVertex(avector3f[1].x(), avector3f[1].y(), avector3f[1].z())
-				.setUv(f8, f5)
-				.setColor(this.rCol, this.gCol, this.bCol, this.alpha)
-				.setLight(j);
-			pBuffer.addVertex(avector3f[2].x(), avector3f[2].y(), avector3f[2].z())
-				.setUv(f7, f5)
-				.setColor(this.rCol, this.gCol, this.bCol, this.alpha)
-				.setLight(j);
-			pBuffer.addVertex(avector3f[3].x(), avector3f[3].y(), avector3f[3].z())
-				.setUv(f7, f6)
-				.setColor(this.rCol, this.gCol, this.bCol, this.alpha)
-				.setLight(j);
-
+			quaternion.mul(Axis.YP.rotation(spin + Mth.PI / 2 * i + roll));
+			Vector3f centre = new Vector3f(0, 1, 0).rotate(quaternion)
+				.mul(size)
+				.add(originX, originY, originZ);
+			state.add(getLayer(), centre.x(), centre.y(), centre.z(), quaternion.x, quaternion.y, quaternion.z,
+				quaternion.w, size, getU1(), getU0(), getV0(), getV1(), color, light);
 		}
 	}
 
 	@Override
-	public int getLightColor(float partialTick) {
+	public int getLightCoords(float partialTick) {
 		BlockPos blockpos = BlockPos.containing(this.x, this.y, this.z);
 		return this.level.isLoaded(blockpos) ? LevelRenderer.getLightCoords(level, blockpos) : 0;
 	}
@@ -106,8 +85,9 @@ public class SteamJetParticle extends SimpleAnimatedParticle {
 			this.spriteSet = animatedSprite;
 		}
 
+		@Override
 		public Particle createParticle(SteamJetParticleData data, ClientLevel worldIn, double x, double y, double z,
-			double xSpeed, double ySpeed, double zSpeed) {
+			double xSpeed, double ySpeed, double zSpeed, RandomSource random) {
 			return new SteamJetParticle(worldIn, data, x, y, z, xSpeed, ySpeed, zSpeed, this.spriteSet);
 		}
 	}

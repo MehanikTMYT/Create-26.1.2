@@ -11,7 +11,7 @@ import com.simibubi.create.foundation.particle.ICustomParticleDataWithSprite;
 import net.createmod.catnip.api.platform.CatnipServices;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.Particle;
-import net.minecraft.client.particle.ParticleEngine;
+import net.minecraft.client.particle.ParticleResources;
 import net.minecraft.client.particle.SpriteSet;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleType;
@@ -48,8 +48,8 @@ public abstract class BasicParticleData<T extends Particle> implements ParticleO
 
 	@Override
 	@OnlyIn(Dist.CLIENT)
-	public ParticleEngine.SpriteParticleRegistration<BasicParticleData<T>> getMetaFactory() {
-		return animatedSprite -> (data, worldIn, x, y, z, vx, vy, vz) ->
+	public ParticleResources.SpriteParticleRegistration<BasicParticleData<T>> getMetaFactory() {
+		return animatedSprite -> (data, worldIn, x, y, z, vx, vy, vz, random) ->
 			getBasicFactory().makeParticle(worldIn, x, y, z, vx, vy, vz, animatedSprite);
 	}
 }

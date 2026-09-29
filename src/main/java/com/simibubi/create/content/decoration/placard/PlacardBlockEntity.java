@@ -9,6 +9,7 @@ import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
 import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
 
 import net.createmod.catnip.api.math.VecHelper;
+import net.minecraft.util.ARGB;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.particles.DustParticleOptions;
@@ -79,7 +80,7 @@ public class PlacardBlockEntity extends SmartBlockEntity {
 		if (!AllBlocks.PLACARD.has(blockState))
 			return;
 
-		DustParticleOptions pParticleData = new DustParticleOptions(new Vector3f(1, .2f, 0), 1);
+		DustParticleOptions pParticleData = new DustParticleOptions(ARGB.colorFromFloat(1, 1, .2f, 0), 1);
 		Vec3 centerOf = VecHelper.getCenterOf(worldPosition);
 		Vec3 normal = Vec3.atLowerCornerOf(PlacardBlock.connectedDirection(blockState)
 			.getUnitVec3i());

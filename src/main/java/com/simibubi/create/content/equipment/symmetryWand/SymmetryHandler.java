@@ -103,7 +103,7 @@ public class SymmetryHandler {
 			MultiBufferSource.BufferSource buffer = mc.renderBuffers()
 				.bufferSource();
 			Camera info = mc.gameRenderer.getMainCamera();
-			Vec3 view = info.getPosition();
+			Vec3 view = info.position();
 
 			PoseStack ms = event.getPoseStack();
 			ms.pushPose();
@@ -182,7 +182,7 @@ public class SymmetryHandler {
 			Vec3 pos = start.add(step.scale(i));
 			Vec3 speed = new Vec3(0, random.nextDouble() * -40f, 0);
 
-			level.addParticle(new DustParticleOptions(new Vector3f(1, 1, 1), 1), pos.x, pos.y,
+			level.addParticle(new DustParticleOptions(0xFFFFFF, 1), pos.x, pos.y,
 				pos.z, speed.x, speed.y, speed.z);
 		}
 
