@@ -1,5 +1,6 @@
 package com.simibubi.create.compat.jei;
 
+import com.simibubi.create.foundation.recipe.CreateRecipes;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashSet;
@@ -426,18 +427,13 @@ public class CreateJEI implements IModPlugin {
 	}
 
 	public static void consumeAllRecipes(Consumer<? super RecipeHolder<?>> consumer) {
-		Minecraft.getInstance()
-			.getConnection()
-			.getRecipeManager()
-			.getRecipes()
+		CreateRecipes.all(Minecraft.getInstance().level)
 			.forEach(consumer);
 	}
 
 	@SuppressWarnings({"unchecked", "rawtypes"})
 	public static <T extends Recipe<?>> void consumeTypedRecipes(Consumer<RecipeHolder<?>> consumer, RecipeType<?> type) {
-		List<? extends RecipeHolder<?>> map = Minecraft.getInstance()
-			.getConnection()
-			.getRecipeManager().getAllRecipesFor((RecipeType) type);
+		Collection<? extends RecipeHolder<?>> map = CreateRecipes.byType(Minecraft.getInstance().level, (RecipeType) type);
 		if (!map.isEmpty())
 			map.forEach(consumer);
 	}

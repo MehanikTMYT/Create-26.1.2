@@ -1,5 +1,6 @@
 package com.simibubi.create.content.equipment.blueprint;
 
+import com.simibubi.create.foundation.recipe.CreateRecipes;
 import com.simibubi.create.AllPackets;
 import net.createmod.catnip.net.base.ServerboundPacketPayload;
 import io.netty.buffer.ByteBuf;
@@ -20,9 +21,7 @@ public record BlueprintAssignCompleteRecipePacket(Identifier recipeId) implement
 	public void handle(ServerPlayer player) {
 		if (player.containerMenu instanceof BlueprintMenu c) {
 			ResourceKey<Recipe<?>> key = ResourceKey.create(Registries.RECIPE, recipeId);
-			player.level()
-					.recipeAccess()
-					.byKey(key)
+			CreateRecipes.byKey(player.level(), key)
 					.ifPresent(r -> BlueprintItem.assignCompleteRecipe(c.player.level(), c.ghostInventory, r.value()));
 		}
 	}

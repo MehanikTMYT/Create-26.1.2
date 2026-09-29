@@ -1,5 +1,6 @@
 package com.simibubi.create.content.logistics.factoryBoard;
 
+import com.simibubi.create.foundation.recipe.CreateRecipes;
 import net.minecraft.client.input.MouseButtonEvent;
 import static com.simibubi.create.foundation.gui.AllGuiTextures.FACTORY_GAUGE_BOTTOM;
 import static com.simibubi.create.foundation.gui.AllGuiTextures.FACTORY_GAUGE_RECIPE;
@@ -679,8 +680,7 @@ public class FactoryPanelScreen extends AbstractSimiWindowScreen {
 
 		ClientLevel level = Minecraft.getInstance().level;
 
-		availableCraftingRecipe = level.getRecipeManager()
-			.getAllRecipesFor(RecipeType.CRAFTING)
+		availableCraftingRecipe = CreateRecipes.byType(level, RecipeType.CRAFTING)
 			.parallelStream()
 			.filter(r -> output.getItem() == r.value().getResultItem(level.registryAccess())
 				.getItem())

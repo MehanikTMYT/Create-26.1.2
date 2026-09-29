@@ -1,5 +1,6 @@
 package com.simibubi.create.content.fluids.spout;
 
+import com.simibubi.create.foundation.recipe.CreateRecipes;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Predicate;
@@ -46,7 +47,7 @@ public class FillingBySpout {
 				return requiredFluid.amount();
 		}
 
-		for (RecipeHolder<Recipe<SingleRecipeInput>> recipe : world.recipeAccess().recipeMap()
+		for (RecipeHolder<Recipe<SingleRecipeInput>> recipe : CreateRecipes.map(world)
 			.getRecipesFor(AllRecipeTypes.FILLING.getType(), input, world).toList()) {
 			FillingRecipe fillingRecipe = (FillingRecipe) recipe.value();
 			SizedFluidIngredient requiredFluid = fillingRecipe.getRequiredFluid();
@@ -68,7 +69,7 @@ public class FillingBySpout {
 			.filter(fr -> fr.value().getRequiredFluid()
 					.test(toFill))
 				.orElseGet(() -> {
-					for (RecipeHolder<Recipe<SingleRecipeInput>> recipe : level.recipeAccess().recipeMap()
+					for (RecipeHolder<Recipe<SingleRecipeInput>> recipe : CreateRecipes.map(level)
 						.getRecipesFor(AllRecipeTypes.FILLING.getType(), input, level).toList()) {
 						FillingRecipe fr = (FillingRecipe) recipe.value();
 						SizedFluidIngredient requiredFluid = fr.getRequiredFluid();

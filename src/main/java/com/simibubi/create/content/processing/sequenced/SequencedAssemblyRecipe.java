@@ -1,5 +1,6 @@
 package com.simibubi.create.content.processing.sequenced;
 
+import com.simibubi.create.foundation.recipe.CreateRecipes;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -66,7 +67,7 @@ public class SequencedAssemblyRecipe implements Recipe<RecipeWrapper> {
 
 	public static <R extends ProcessingRecipe<?, ?>> Optional<RecipeHolder<R>> getRecipe(Level level, ItemStack item,
 		RecipeType<R> type, Class<R> recipeClass) {
-		List<RecipeHolder<SequencedAssemblyRecipe>> all = level.recipeAccess().recipeMap()
+		List<RecipeHolder<SequencedAssemblyRecipe>> all = CreateRecipes.map(level)
 			.byType(AllRecipeTypes.SEQUENCED_ASSEMBLY.getType()).stream()
 			.map(holder -> (RecipeHolder<SequencedAssemblyRecipe>) holder)
 			.toList();
@@ -85,7 +86,7 @@ public class SequencedAssemblyRecipe implements Recipe<RecipeWrapper> {
 	}
 
 	public static <R extends ProcessingRecipe<?, ?>> List<RecipeHolder<R>> getRecipes(Level level, ItemStack item, RecipeType<R> type, Class<R> recipeClass, Predicate<? super RecipeHolder<R>> recipeFilter) {
-		List<RecipeHolder<SequencedAssemblyRecipe>> all = level.recipeAccess().recipeMap()
+		List<RecipeHolder<SequencedAssemblyRecipe>> all = CreateRecipes.map(level)
 			.byType(AllRecipeTypes.SEQUENCED_ASSEMBLY.getType()).stream()
 			.map(holder -> (RecipeHolder<SequencedAssemblyRecipe>) holder)
 			.toList();
@@ -163,7 +164,7 @@ public class SequencedAssemblyRecipe implements Recipe<RecipeWrapper> {
 		if (!stack.has(AllDataComponents.SEQUENCED_ASSEMBLY)) return;
 		SequencedAssembly sequencedAssembly = stack.get(AllDataComponents.SEQUENCED_ASSEMBLY);
 		ResourceKey<Recipe<?>> key = ResourceKey.create(Registries.RECIPE, sequencedAssembly.id());
-		Optional<RecipeHolder<?>> optionalRecipe = Minecraft.getInstance().level.recipeAccess().byKey(key);
+		Optional<RecipeHolder<?>> optionalRecipe = CreateRecipes.byKey(Minecraft.getInstance().level, key);
 		if (optionalRecipe.isEmpty()) return;
 		Recipe<?> recipe = optionalRecipe.get().value();
 		if (!(recipe instanceof SequencedAssemblyRecipe sequencedAssemblyRecipe)) return;

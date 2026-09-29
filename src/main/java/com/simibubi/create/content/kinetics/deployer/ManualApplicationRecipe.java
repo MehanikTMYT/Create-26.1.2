@@ -1,5 +1,6 @@
 package com.simibubi.create.content.kinetics.deployer;
 
+import com.simibubi.create.foundation.recipe.CreateRecipes;
 import com.simibubi.create.foundation.item.ItemHelper;
 import java.util.List;
 import java.util.Optional;
@@ -56,8 +57,7 @@ public class ManualApplicationRecipe extends ItemApplicationRecipe {
 			return;
 
 		RecipeType<Recipe<RecipeWrapper>> type = AllRecipeTypes.ITEM_APPLICATION.getType();
-		Optional<RecipeHolder<Recipe<RecipeWrapper>>> foundRecipe = level.recipeAccess()
-			.recipeMap()
+		Optional<RecipeHolder<Recipe<RecipeWrapper>>> foundRecipe = CreateRecipes.map(level)
 			.byType(type)
 			.stream()
 			.filter(r -> {
