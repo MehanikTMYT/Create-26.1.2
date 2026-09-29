@@ -1,5 +1,6 @@
 package com.simibubi.create.content.equipment.zapper;
 
+import com.simibubi.create.foundation.utility.ValueIo;
 import java.util.function.Consumer;
 import net.minecraft.world.item.component.TooltipDisplay;
 import com.simibubi.create.foundation.item.TooltipLines;
@@ -222,7 +223,7 @@ public abstract class ZapperItem extends Item implements CustomArmPoseItem {
 				data.putInt("x", pos.getX());
 				data.putInt("y", pos.getY());
 				data.putInt("z", pos.getZ());
-				blockEntity.loadWithComponents(data, world.registryAccess());
+				blockEntity.loadWithComponents(ValueIo.input(world.registryAccess(), data));
 			}
 		}
 	}

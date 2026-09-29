@@ -1,6 +1,8 @@
 package com.simibubi.create.foundation.utility;
 
+import net.createmod.catnip.api.animation.LerpedFloat;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.RegistryAccess;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.Entity;
 import net.neoforged.neoforge.common.util.ValueIOSerializable;
@@ -126,5 +128,23 @@ public final class ValueIo {
 	/** The old {@code serializable.deserializeNBT(registries, tag)}. */
 	public static void read(ValueIOSerializable serializable, HolderLookup.Provider registries, CompoundTag tag) {
 		serializable.deserialize(input(registries, tag));
+	}
+
+	// ---- Catnip LerpedFloat -------------------------------------------------------------------------------------
+	//
+	// Catnip 26.1 dropped LerpedFloat#writeNBT/readNBT for write(ValueOutput)/read(ValueInput, boolean). Create's
+	// smart block entities still assemble their sync/save data as compound tags, so the old shapes live here. A
+	// LerpedFloat only holds primitives, so no registry context is needed.
+
+	/** The old {@code value.writeNBT()}. */
+	public static CompoundTag write(LerpedFloat value) {
+		TagValueOutput output = outputWithoutRegistries();
+		value.write(output);
+		return finish(output);
+	}
+
+	/** The old {@code value.readNBT(tag, clientPacket)}. */
+	public static void read(LerpedFloat value, CompoundTag tag, boolean clientPacket) {
+		value.read(input(RegistryAccess.EMPTY, tag), clientPacket);
 	}
 }

@@ -1,5 +1,6 @@
 package com.simibubi.create.content.equipment.toolbox;
 
+import com.simibubi.create.foundation.utility.ValueIo;
 import static com.simibubi.create.content.equipment.toolbox.ToolboxInventory.STACKS_PER_COMPARTMENT;
 
 import com.simibubi.create.AllMenuTypes;
@@ -44,7 +45,7 @@ public class ToolboxMenu extends MenuBase<ToolboxBlockEntity> {
 		ClientLevel world = Minecraft.getInstance().level;
 		BlockEntity blockEntity = world.getBlockEntity(readBlockPos);
 		if (blockEntity instanceof ToolboxBlockEntity toolbox) {
-			toolbox.readClient(readNbt, extraData.registryAccess());
+			toolbox.readClient(ValueIo.input(extraData.registryAccess(), readNbt));
 			return toolbox;
 		}
 

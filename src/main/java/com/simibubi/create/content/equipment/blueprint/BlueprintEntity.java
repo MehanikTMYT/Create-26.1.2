@@ -1,5 +1,6 @@
 package com.simibubi.create.content.equipment.blueprint;
 
+import net.minecraft.world.level.storage.TagValueOutput;
 import net.minecraft.server.level.ServerLevel;
 import com.simibubi.create.foundation.recipe.CreateRecipes;
 import net.minecraft.world.level.storage.ValueInput;
@@ -337,15 +338,15 @@ public class BlueprintEntity extends HangingEntity
 
 	@Override
 	public void writeSpawnData(RegistryFriendlyByteBuf registryFriendlyByteBuf) {
-		CompoundTag compound = new CompoundTag();
+		TagValueOutput compound = ValueIo.output(registryAccess());
 		addAdditionalSaveData(compound);
-		registryFriendlyByteBuf.writeNbt(compound);
+		registryFriendlyByteBuf.writeNbt(ValueIo.finish(compound));
 		registryFriendlyByteBuf.writeNbt(getPersistentData());
 	}
 
 	@Override
 	public void readSpawnData(RegistryFriendlyByteBuf registryFriendlyByteBuf) {
-		readAdditionalSaveData(registryFriendlyByteBuf.readNbt());
+		readAdditionalSaveData(ValueIo.input(registryAccess(), registryFriendlyByteBuf.readNbt()));
 		getPersistentData().merge(registryFriendlyByteBuf.readNbt());
 	}
 

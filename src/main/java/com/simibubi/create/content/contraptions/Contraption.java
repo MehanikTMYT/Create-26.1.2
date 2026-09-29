@@ -1,5 +1,6 @@
 package com.simibubi.create.content.contraptions;
 
+import com.simibubi.create.foundation.utility.ValueIo;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.world.entity.ai.village.poi.PoiRecord;
 import com.simibubi.create.foundation.utility.CreateNBTHelper;
@@ -1199,7 +1200,7 @@ public abstract class Contraption {
 						}
 					}
 
-					blockEntity.loadWithComponents(tag, world.registryAccess());
+					blockEntity.loadWithComponents(ValueIo.input(world.registryAccess(), tag));
 				}
 
 				storage.unmount(world, block, targetPos, blockEntity);

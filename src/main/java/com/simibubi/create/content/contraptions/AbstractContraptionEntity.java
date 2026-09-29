@@ -1,5 +1,6 @@
 package com.simibubi.create.content.contraptions;
 
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.server.level.ServerLevel;
 import com.simibubi.create.foundation.utility.ServerEntityOps;
 import java.util.Collection;
@@ -775,7 +776,7 @@ public abstract class AbstractContraptionEntity extends Entity implements IEntit
 	}
 
 	@Override
-	public CompoundTag saveWithoutId(CompoundTag nbt) {
+	public void saveWithoutId(ValueOutput nbt) {
 		Vec3 vec = position();
 		List<Entity> passengers = getPassengers();
 
@@ -792,8 +793,7 @@ public abstract class AbstractContraptionEntity extends Entity implements IEntit
 			entity.removalReason = null;
 		}
 
-		CompoundTag tag = super.saveWithoutId(nbt);
-		return tag;
+		super.saveWithoutId(nbt);
 	}
 
 	@Override

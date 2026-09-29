@@ -1,5 +1,6 @@
 package com.simibubi.create.content.contraptions.glue;
 
+import net.minecraft.world.level.storage.TagValueOutput;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import com.simibubi.create.foundation.utility.ValueIo;
@@ -274,14 +275,14 @@ public class SuperGlueEntity extends Entity implements IEntityWithComplexSpawn, 
 
 	@Override
 	public void writeSpawnData(RegistryFriendlyByteBuf buffer) {
-		CompoundTag compound = new CompoundTag();
+		TagValueOutput compound = ValueIo.output(registryAccess());
 		addAdditionalSaveData(compound);
-		buffer.writeNbt(compound);
+		buffer.writeNbt(ValueIo.finish(compound));
 	}
 
 	@Override
 	public void readSpawnData(RegistryFriendlyByteBuf additionalData) {
-		readAdditionalSaveData(additionalData.readNbt());
+		readAdditionalSaveData(ValueIo.input(registryAccess(), additionalData.readNbt()));
 	}
 
 	@Override

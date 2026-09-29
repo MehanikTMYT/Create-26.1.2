@@ -391,7 +391,7 @@ public class BlockHelper {
 				if (blockEntity instanceof IMultiBlockEntityContainer imbe)
 					if (!imbe.isController())
 						data.store("Controller", net.minecraft.core.BlockPos.CODEC, imbe.getController());
-				blockEntity.loadWithComponents(data, world.registryAccess());
+				blockEntity.loadWithComponents(ValueIo.input(world.registryAccess(), data));
 			}
 		}
 

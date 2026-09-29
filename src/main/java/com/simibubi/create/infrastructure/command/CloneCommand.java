@@ -1,5 +1,6 @@
 package com.simibubi.create.infrastructure.command;
 
+import com.simibubi.create.foundation.utility.ValueIo;
 import java.util.List;
 
 import com.google.common.collect.Lists;
@@ -148,7 +149,7 @@ public class CloneCommand {
 				info.nbt().putInt("x", info.pos().getX());
 				info.nbt().putInt("y", info.pos().getY());
 				info.nbt().putInt("z", info.pos().getZ());
-				be.loadWithComponents(info.nbt(), world.registryAccess());
+				be.loadWithComponents(ValueIo.input(world.registryAccess(), info.nbt()));
 				be.setChanged();
 			}
 

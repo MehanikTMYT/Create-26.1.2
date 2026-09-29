@@ -1,5 +1,6 @@
 package com.simibubi.create.content.fluids.tank.storage;
 
+import com.simibubi.create.foundation.utility.NbtStacks;
 import org.jetbrains.annotations.Nullable;
 
 import com.mojang.serialization.MapCodec;
@@ -91,7 +92,7 @@ public class FluidTankMountedStorage extends WrapperMountedFluidStorage<Handler>
 
 	public static FluidTankMountedStorage fromLegacy(HolderLookup.Provider registries, CompoundTag nbt) {
 		int capacity = nbt.getIntOr("Capacity", 0);
-		FluidStack fluid = FluidStack.parseOptional(registries, nbt);
+		FluidStack fluid = NbtStacks.readOptionalFluid(registries, nbt);
 		return new FluidTankMountedStorage(capacity, fluid);
 	}
 
