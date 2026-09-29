@@ -61,7 +61,7 @@ public class CloneCommand {
 		ServerLevel world = source.getLevel();
 
 		int i = sourceArea.getXSpan() * sourceArea.getYSpan() * sourceArea.getZSpan();
-		int limit = world.getGameRules().getInt(GameRules.RULE_COMMAND_MODIFICATION_BLOCK_LIMIT);
+		int limit = world.getGameRules().get(GameRules.MAX_BLOCK_MODIFICATIONS);
 		if (i > limit)
 			throw CLONE_TOO_BIG_EXCEPTION.create(limit, i);
 
@@ -158,7 +158,7 @@ public class CloneCommand {
 		}
 
 		for (StructureTemplate.StructureBlockInfo info : reverse) {
-			world.blockUpdated(info.pos(), info.state().getBlock());
+			world.updateNeighborsAt(info.pos(), info.state().getBlock());
 		}
 
 		world.getBlockTicks()

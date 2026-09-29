@@ -62,7 +62,7 @@ public class BlueprintItem extends Item {
 		}
 
 		stack.shrink(1);
-		return InteractionResult.sidedSuccess(world.isClientSide());
+		return InteractionResult.SUCCESS;
 	}
 
 	public static void assignCompleteRecipe(Level level, ItemStackHandler inv, Recipe<?> recipe) {

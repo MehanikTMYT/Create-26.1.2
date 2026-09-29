@@ -1,5 +1,6 @@
 package com.simibubi.create.content.equipment.blueprint;
 
+import net.minecraft.server.level.ServerLevel;
 import com.simibubi.create.foundation.recipe.CreateRecipes;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
@@ -293,8 +294,8 @@ public class BlueprintEntity extends HangingEntity
 
 	@Override
 	public void dropItem(@Nullable Entity p_110128_1_) {
-		if (!level().getGameRules()
-			.getBoolean(GameRules.RULE_DOENTITYDROPS))
+		if (!(level() instanceof ServerLevel serverLevel) || !serverLevel.getGameRules()
+			.get(GameRules.ENTITY_DROPS))
 			return;
 
 		playSound(SoundEvents.PAINTING_BREAK, 1.0F, 1.0F);
@@ -554,8 +555,8 @@ public class BlueprintEntity extends HangingEntity
 
 		@Override
 		public Component getDisplayName() {
-			return AllItems.CRAFTING_BLUEPRINT.get()
-				.getDescription();
+			return Component.translatable(AllItems.CRAFTING_BLUEPRINT.get()
+				.getDescriptionId());
 		}
 
 		@Override
