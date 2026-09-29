@@ -10,7 +10,12 @@ import com.simibubi.create.Create;
 import net.minecraft.advancements.Criterion;
 import net.minecraft.advancements.criterion.InventoryChangeTrigger;
 import net.minecraft.advancements.criterion.ItemPredicate;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.data.PackOutput;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.data.recipes.RecipeProvider;
@@ -26,9 +31,28 @@ import net.minecraft.world.level.ItemLike;
 public abstract class BaseRecipeProvider {
 	protected final String modid;
 	protected final List<GeneratedRecipe> all = new ArrayList<>();
+	private final CompletableFuture<HolderLookup.Provider> registries;
 
 	public BaseRecipeProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> registries, String defaultNamespace) {
 		this.modid = defaultNamespace;
+		this.registries = registries;
+	}
+
+	/**
+	 * PORT(26.1): recipe builders and item predicates resolve items through a registry lookup. The runner resolves
+	 * this future before any recipe is built, so joining it here does not block.
+	 */
+	protected HolderLookup.Provider registries() {
+		return registries.join();
+	}
+
+	protected HolderGetter<Item> items() {
+		return registries().lookupOrThrow(Registries.ITEM);
+	}
+
+	/** Recipe ids are registry keys in 26.1. */
+	protected static ResourceKey<Recipe<?>> recipeKey(Identifier id) {
+		return ResourceKey.create(Registries.RECIPE, id);
 	}
 
 	protected Identifier asResource(String path) {

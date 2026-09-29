@@ -283,6 +283,8 @@ import com.tterrag.registrate.util.DataIngredient;
 import com.tterrag.registrate.util.entry.BlockEntry;
 
 import net.createmod.catnip.api.data.Couple;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.core.Direction.Axis;
 import net.minecraft.core.Direction.AxisDirection;
@@ -296,6 +298,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.ItemTags;
+import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.Rarity;
@@ -352,7 +355,7 @@ public class AllBlocks {
 					.setRolls(ConstantValue.exactly(1))
 					.add(LootItem.lootTableItem(AllBlocks.SCHEMATICANNON.get()
 							.asItem())
-						.apply(CopyComponentsFunction.copyComponents(CopyComponentsFunction.Source.BLOCK_ENTITY)
+						.apply(CopyComponentsFunction.copyComponentsFromBlockEntity(LootContextParams.BLOCK_ENTITY)
 							.include(AllDataComponents.SCHEMATICANNON_OPTIONS)))));
 			})
 			.item()
@@ -1118,9 +1121,9 @@ public class AllBlocks {
 			.properties(p -> p.mapColor(MapColor.DIRT))
 			.transform(axeOrPickaxe())
 			.loot((p, b) -> p.dropOther(b, PISTON_EXTENSION_POLE.get()))
-			.blockstate(CreateBlockstateProvider.of((c, p) -> BlockStateGen.directionalBlockIgnoresWaterlogged(c, p, state -> p.models()
+			.blockstate(CreateBlockstateProvider.of((c, p) -> BlockStateGen.directionalBlockIgnoresWaterlogged(c, p, state -> CreateBlockstateProvider.toMultiVariant(p.models()
 				.getExistingFile(p.modLoc("block/mechanical_piston/" + state.getValue(MechanicalPistonHeadBlock.TYPE)
-					.getSerializedName() + "/head")))))
+					.getSerializedName() + "/head"))))))
 			.register();
 
 	public static final BlockEntry<GantryCarriageBlock> GANTRY_CARRIAGE =
@@ -1252,7 +1255,7 @@ public class AllBlocks {
 				.getColorForPower(pos != null && world != null ? state.getValue(BlockStateProperties.POWER) : 0))
 			.tag(BlockTags.RAILS)
 			.item()
-			.model(CreateItemModelProvider.of((c, p) -> p.generated(c, Create.asResource("block/" + c.getName()))))
+			.model(CreateItemModelProvider.of((c, p) -> p.generated(c, new Identifier[] { Create.asResource("block/" + c.getName()) })))
 			.build()
 			.register();
 
@@ -1599,7 +1602,7 @@ public class AllBlocks {
 		.lang("Train Track")
 		.item(TrackBlockItem::new)
 		.tag(AllItemTags.TRACKS.tag)
-		.model(CreateItemModelProvider.of((c, p) -> p.generated(c, Create.asResource("item/" + c.getName()))))
+		.model(CreateItemModelProvider.of((c, p) -> p.generated(c, new Identifier[] { Create.asResource("item/" + c.getName()) })))
 		.build()
 		.register();
 
@@ -1934,7 +1937,7 @@ public class AllBlocks {
 			.onRegister(CreateRegistrate.blockModel(() -> FactoryPanelModel::new))
 			.transform(displaySource(AllDisplaySources.GAUGE_STATUS))
 			.item(FactoryPanelBlockItem::new)
-			.model(CreateItemModelProvider.of(AssetLookup::customItemModel))
+			.model(CreateItemModelProvider.of((c, p) -> p.generateBlockItem((BlockItem) c.get(), "/item")))
 			.build()
 			.register();
 
@@ -2051,8 +2054,8 @@ public class AllBlocks {
 			.blockstate(CreateBlockstateProvider.of((c, p) -> BlockStateGen.simpleBlock(c, p, s -> {
 				boolean powered = s.getValue(RoseQuartzLampBlock.POWERING);
 				String name = c.getName() + (powered ? "_powered" : "");
-				return p.models()
-					.cubeAll(name, p.modLoc("block/" + name));
+				return CreateBlockstateProvider.toMultiVariant(p.models()
+					.cubeAll(name, p.modLoc("block/" + name)));
 			})))
 			.transform(pickaxeOnly())
 			.simpleItem()
@@ -2193,8 +2196,8 @@ public class AllBlocks {
 						.when(ExplosionCondition.survivesExplosion())
 						.setRolls(ConstantValue.exactly(1))
 						.add(LootItem.lootTableItem(block)
-								.apply(CopyNameFunction.copyName(CopyNameFunction.NameSource.BLOCK_ENTITY))
-								.apply(CopyComponentsFunction.copyComponents(CopyComponentsFunction.Source.BLOCK_ENTITY)
+								.apply(CopyComponentsFunction.copyComponentsFromBlockEntity(LootContextParams.BLOCK_ENTITY).include(DataComponents.CUSTOM_NAME))
+								.apply(CopyComponentsFunction.copyComponentsFromBlockEntity(LootContextParams.BLOCK_ENTITY)
 										.include(AllDataComponents.TOOLBOX_UUID)
 										.include(AllDataComponents.TOOLBOX_INVENTORY)
 								)

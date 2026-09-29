@@ -24,6 +24,8 @@ import com.tterrag.registrate.util.nullness.NonNullFunction;
 import net.createmod.catnip.api.data.Iterate;
 import net.createmod.catnip.api.lang.Lang;
 import net.createmod.catnip.api.registry.RegisteredObjectsHelper;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.data.recipes.RecipeCategory;
 import net.minecraft.data.recipes.ShapelessRecipeBuilder;
 import net.minecraft.resources.Identifier;
@@ -145,8 +147,8 @@ public class CopperBlockSet {
 						.requires(unwaxed)
 						.requires(Items.HONEYCOMB)
 						.unlockedBy("has_unwaxed", prov.has(unwaxed))
-						.save(prov, Identifier.fromNamespaceAndPath(ctx.getId()
-							.getNamespace(), "crafting/" + generalDirectory + ctx.getName() + "_from_honeycomb"));
+						.save(prov, ResourceKey.create(Registries.RECIPE, Identifier.fromNamespaceAndPath(ctx.getId()
+							.getNamespace(), "crafting/" + generalDirectory + ctx.getName() + "_from_honeycomb")));
 				}
 
 				variant.generateRecipes(get(BlockVariant.INSTANCE, state, waxed), ctx, prov);

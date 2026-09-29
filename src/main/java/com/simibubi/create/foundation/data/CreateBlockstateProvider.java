@@ -18,6 +18,14 @@ import com.tterrag.registrate.providers.generators.RegistrateBlockModelGenerator
 import com.tterrag.registrate.util.nullness.NonNullBiConsumer;
 import com.tterrag.registrate.util.nullness.NonNullSupplier;
 
+import net.minecraft.client.data.models.BlockModelGenerators;
+import net.minecraft.world.level.block.CrossCollisionBlock;
+import net.minecraft.world.level.block.DoorBlock;
+import net.minecraft.world.level.block.IronBarsBlock;
+import net.minecraft.world.level.block.SlabBlock;
+import net.minecraft.world.level.block.StairBlock;
+import net.minecraft.world.level.block.TrapDoorBlock;
+import net.minecraft.world.level.block.WallBlock;
 import net.minecraft.client.data.models.MultiVariant;
 import net.minecraft.client.data.models.model.ModelInstance;
 import net.minecraft.client.data.models.blockstates.ConditionBuilder;
@@ -63,13 +71,13 @@ public class CreateBlockstateProvider extends RegistrateBlockModelGenerator {
 	private static final int DEFAULT_ANGLE_OFFSET = 180;
 
 	private final String modid;
-	private final BlockModelProvider models;
+	private final Models models;
 	private final List<Runnable> pending = new ArrayList<>();
 
 	protected CreateBlockstateProvider(AbstractRegistrate<?> registrate, RegistrateBlockModelGenerator generator) {
 		super(registrate, generator.blockStateOutput, generator.itemModelOutput, generator.modelOutput);
 		this.modid = registrate.getModid();
-		this.models = new DeduplicatingModels(modid, generator.modelOutput);
+		this.models = new Models(modid, generator.modelOutput);
 	}
 
 	/** Adapts a callback written against this provider to {@code BlockBuilder#blockstate}. */
@@ -108,7 +116,7 @@ public class CreateBlockstateProvider extends RegistrateBlockModelGenerator {
 
 	// ---- models ---------------------------------------------------------------------------------------------
 
-	public BlockModelProvider models() {
+	public Models models() {
 		return models;
 	}
 
@@ -161,14 +169,91 @@ public class CreateBlockstateProvider extends RegistrateBlockModelGenerator {
 		return model;
 	}
 
-	/** The shim provider, with the old provider's rule that a model name maps to one builder. */
-	private static class DeduplicatingModels extends BlockModelProvider {
+	/**
+	 * The shim provider, with the old provider's rule that a model name maps to one builder, plus the vanilla-parent
+	 * shapes of NeoForge's old {@code BlockModelProvider} that Create's generators still call (same parents, texture
+	 * keys and names, so generated assets keep their paths).
+	 */
+	public static class Models extends BlockModelProvider {
 		private final Map<Identifier, BlockModelBuilder> builders = new HashMap<>();
 		private final String modid;
 
-		DeduplicatingModels(String modid, java.util.function.BiConsumer<Identifier, ModelInstance> output) {
+		Models(String modid, java.util.function.BiConsumer<Identifier, ModelInstance> output) {
 			super(modid, output);
 			this.modid = modid;
+		}
+
+		private BlockModelBuilder sideBottomTop(String name, String parent, Identifier side, Identifier bottom,
+			Identifier top) {
+			return withExistingParent(name, mcLoc(parent)).texture("side", side)
+				.texture("bottom", bottom)
+				.texture("top", top);
+		}
+
+		public BlockModelBuilder cubeBottomTop(String name, Identifier side, Identifier bottom, Identifier top) {
+			return sideBottomTop(name, "block/cube_bottom_top", side, bottom, top);
+		}
+
+		public BlockModelBuilder cubeColumnHorizontal(String name, Identifier side, Identifier end) {
+			return withExistingParent(name, mcLoc("block/cube_column_horizontal")).texture("side", side)
+				.texture("end", end);
+		}
+
+		public BlockModelBuilder slab(String name, Identifier side, Identifier bottom, Identifier top) {
+			return sideBottomTop(name, "block/slab", side, bottom, top);
+		}
+
+		public BlockModelBuilder slabTop(String name, Identifier side, Identifier bottom, Identifier top) {
+			return sideBottomTop(name, "block/slab_top", side, bottom, top);
+		}
+
+		public BlockModelBuilder stairs(String name, Identifier side, Identifier bottom, Identifier top) {
+			return sideBottomTop(name, "block/stairs", side, bottom, top);
+		}
+
+		public BlockModelBuilder stairsInner(String name, Identifier side, Identifier bottom, Identifier top) {
+			return sideBottomTop(name, "block/inner_stairs", side, bottom, top);
+		}
+
+		public BlockModelBuilder stairsOuter(String name, Identifier side, Identifier bottom, Identifier top) {
+			return sideBottomTop(name, "block/outer_stairs", side, bottom, top);
+		}
+
+		public BlockModelBuilder wallPost(String name, Identifier wall) {
+			return withExistingParent(name, mcLoc("block/template_wall_post")).texture("wall", wall);
+		}
+
+		public BlockModelBuilder wallSide(String name, Identifier wall) {
+			return withExistingParent(name, mcLoc("block/template_wall_side")).texture("wall", wall);
+		}
+
+		public BlockModelBuilder wallSideTall(String name, Identifier wall) {
+			return withExistingParent(name, mcLoc("block/template_wall_side_tall")).texture("wall", wall);
+		}
+
+		private BlockModelBuilder pane(String name, String parent, Identifier pane, Identifier edge) {
+			BlockModelBuilder builder = withExistingParent(name, mcLoc(parent)).texture("pane", pane);
+			return edge == null ? builder : builder.texture("edge", edge);
+		}
+
+		public BlockModelBuilder panePost(String name, Identifier pane, Identifier edge) {
+			return pane(name, "block/template_glass_pane_post", pane, edge);
+		}
+
+		public BlockModelBuilder paneSide(String name, Identifier pane, Identifier edge) {
+			return pane(name, "block/template_glass_pane_side", pane, edge);
+		}
+
+		public BlockModelBuilder paneSideAlt(String name, Identifier pane, Identifier edge) {
+			return pane(name, "block/template_glass_pane_side_alt", pane, edge);
+		}
+
+		public BlockModelBuilder paneNoSide(String name, Identifier pane) {
+			return pane(name, "block/template_glass_pane_noside", pane, null);
+		}
+
+		public BlockModelBuilder paneNoSideAlt(String name, Identifier pane) {
+			return pane(name, "block/template_glass_pane_noside_alt", pane, null);
 		}
 
 		@Override
@@ -178,6 +263,99 @@ public class CreateBlockstateProvider extends RegistrateBlockModelGenerator {
 					name.startsWith("block/") || name.startsWith("item/") ? name : "block/" + name);
 			return builders.computeIfAbsent(location, $ -> super.getBuilder(name));
 		}
+	}
+
+	// ---- vanilla shape families -----------------------------------------------------------------------
+	//
+	// NeoForge's old stairs/slab/wall/door/trapdoor/pane helpers. Models come from Models above; the blockstates
+	// use vanilla's own BlockModelGenerators dispatches, which are what those helpers encoded by hand.
+
+	public void stairsBlock(StairBlock block, Identifier texture) {
+		stairsBlock(block, texture, texture, texture);
+	}
+
+	public void stairsBlock(StairBlock block, Identifier side, Identifier bottom, Identifier top) {
+		String name = nameOf(block);
+		stairsBlock(block, models.stairs(name, side, bottom, top), models.stairsInner(name + "_inner", side, bottom, top),
+			models.stairsOuter(name + "_outer", side, bottom, top));
+	}
+
+	public void stairsBlock(StairBlock block, ModelFile stairs, ModelFile inner, ModelFile outer) {
+		blockStateOutput.accept(BlockModelGenerators.createStairs(block, toMultiVariant(inner), toMultiVariant(stairs),
+			toMultiVariant(outer)));
+	}
+
+	public void slabBlock(SlabBlock block, Identifier doubleSlab, Identifier texture) {
+		slabBlock(block, doubleSlab, texture, texture, texture);
+	}
+
+	public void slabBlock(SlabBlock block, Identifier doubleSlab, Identifier side, Identifier bottom, Identifier top) {
+		String name = nameOf(block);
+		slabBlock(block, models.slab(name, side, bottom, top), models.slabTop(name + "_top", side, bottom, top),
+			models.getExistingFile(doubleSlab));
+	}
+
+	public void slabBlock(SlabBlock block, ModelFile bottom, ModelFile top, ModelFile doubleSlab) {
+		blockStateOutput.accept(BlockModelGenerators.createSlab(block, toMultiVariant(bottom), toMultiVariant(top),
+			toMultiVariant(doubleSlab)));
+	}
+
+	/** Models are named {@code <name>_wall_post/_side/_side_tall}, as NeoForge's helper named them. */
+	public void wallBlock(WallBlock block, String name, Identifier texture) {
+		String baseName = name + "_wall";
+		blockStateOutput.accept(BlockModelGenerators.createWall(block,
+			toMultiVariant(models.wallPost(baseName + "_post", texture)),
+			toMultiVariant(models.wallSide(baseName + "_side", texture)),
+			toMultiVariant(models.wallSideTall(baseName + "_side_tall", texture))));
+	}
+
+	public void doorBlock(DoorBlock block, ModelFile bottomLeft, ModelFile bottomLeftOpen, ModelFile bottomRight,
+		ModelFile bottomRightOpen, ModelFile topLeft, ModelFile topLeftOpen, ModelFile topRight, ModelFile topRightOpen) {
+		blockStateOutput.accept(BlockModelGenerators.createDoor(block, toMultiVariant(bottomLeft),
+			toMultiVariant(bottomLeftOpen), toMultiVariant(bottomRight), toMultiVariant(bottomRightOpen),
+			toMultiVariant(topLeft), toMultiVariant(topLeftOpen), toMultiVariant(topRight), toMultiVariant(topRightOpen)));
+	}
+
+	public void trapdoorBlock(TrapDoorBlock block, ModelFile bottom, ModelFile top, ModelFile open, boolean orientable) {
+		MultiVariant topModel = toMultiVariant(top);
+		MultiVariant bottomModel = toMultiVariant(bottom);
+		MultiVariant openModel = toMultiVariant(open);
+		blockStateOutput.accept(orientable ? BlockModelGenerators.createOrientableTrapdoor(block, topModel, bottomModel, openModel)
+			: BlockModelGenerators.createTrapdoor(block, topModel, bottomModel, openModel));
+	}
+
+	public void paneBlock(IronBarsBlock block, Identifier pane, Identifier edge) {
+		String name = nameOf(block);
+		paneBlock(block, models.panePost(name + "_post", pane, edge), models.paneSide(name + "_side", pane, edge),
+			models.paneSideAlt(name + "_side_alt", pane, edge), models.paneNoSide(name + "_noside", pane),
+			models.paneNoSideAlt(name + "_noside_alt", pane));
+	}
+
+	/** NeoForge's pane multipart: a post, and per horizontal side a connected or unconnected part. */
+	public void paneBlock(IronBarsBlock block, ModelFile post, ModelFile side, ModelFile sideAlt, ModelFile noSide,
+		ModelFile noSideAlt) {
+		MultipartBuilder builder = getMultipartBuilder(block).part()
+			.modelFile(post)
+			.addModel()
+			.end();
+		CrossCollisionBlock.PROPERTY_BY_DIRECTION.forEach((dir, property) -> {
+			if (!dir.getAxis()
+				.isHorizontal())
+				return;
+			boolean alt = dir == Direction.SOUTH;
+			builder.part()
+				.modelFile(alt || dir == Direction.WEST ? sideAlt : side)
+				.rotationY(dir.getAxis() == Axis.X ? 90 : 0)
+				.addModel()
+				.condition(property, true)
+				.end()
+				.part()
+				.modelFile(alt || dir == Direction.EAST ? noSideAlt : noSide)
+				.rotationY(dir == Direction.WEST ? 270 : dir == Direction.SOUTH ? 90 : 0)
+				.addModel()
+				.condition(property, false)
+				.end();
+		});
 	}
 
 	// ---- simple shapes ----------------------------------------------------------------------------------
@@ -200,6 +378,12 @@ public class CreateBlockstateProvider extends RegistrateBlockModelGenerator {
 
 	public void simpleBlock(Block block, ConfiguredModel... models) {
 		simpleBlock(block, toMultiVariant(models));
+	}
+
+	/** NeoForge's {@code axisBlock(block, side, end)}: a column model and its horizontal variant. */
+	public void axisBlock(RotatedPillarBlock block, Identifier side, Identifier end) {
+		String name = nameOf(block);
+		axisBlock(block, models.cubeColumn(name, side, end), models.cubeColumnHorizontal(name + "_horizontal", side, end));
 	}
 
 	public void axisBlock(RotatedPillarBlock block, ModelFile vertical, ModelFile horizontal) {

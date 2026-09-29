@@ -61,6 +61,8 @@ import com.tterrag.registrate.util.nullness.NonNullSupplier;
 import com.tterrag.registrate.util.nullness.NonNullUnaryOperator;
 
 import net.createmod.catnip.api.registry.RegisteredObjectsHelper;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.core.Direction.Axis;
 import net.minecraft.core.Direction.AxisDirection;
@@ -103,8 +105,8 @@ public class BuilderTransformers {
 			.onRegister(CreateRegistrate.connectedTextures(() -> new EncasedCTBehaviour(casingShift.get())))
 			.onRegister(CreateRegistrate.casingConnectivity((block, cc) -> cc.make(block, casingShift.get(),
 				(s, f) -> f.getAxis() != s.getValue(EncasedShaftBlock.AXIS))))
-			.blockstate(CreateBlockstateProvider.of((c, p) -> axisBlock(c, p, blockState -> p.models()
-				.getExistingFile(p.modLoc("block/encased_shaft/block_" + casing)), true)))
+			.blockstate(CreateBlockstateProvider.of((c, p) -> axisBlock(c, p, blockState -> CreateBlockstateProvider.toMultiVariant(p.models()
+				.getExistingFile(p.modLoc("block/encased_shaft/block_" + casing))), true)))
 			.item()
 			.model(CreateItemModelProvider.of(AssetLookup.customBlockItemModel("encased_shaft", "item_" + casing)))
 			.build();
@@ -115,8 +117,8 @@ public class BuilderTransformers {
 			.properties(p -> p.sound(SoundType.NETHERITE_BLOCK))
 			.properties(p -> p.noOcclusion())
 			.transform(pickaxeOnly())
-			.blockstate(CreateBlockstateProvider.of((c, p) -> BlockStateGen.horizontalAxisBlock(c, p, s -> p.models()
-				.getExistingFile(p.modLoc("block/track/bogey/top")))))
+			.blockstate(CreateBlockstateProvider.of((c, p) -> BlockStateGen.horizontalAxisBlock(c, p, s -> CreateBlockstateProvider.toMultiVariant(p.models()
+				.getExistingFile(p.modLoc("block/track/bogey/top"))))))
 			.loot((p, l) -> p.dropOther(l, AllBlocks.RAILWAY_CASING.get()))
 			.onRegister(
 				block -> AbstractBogeyBlock.registerStandardBogey(RegisteredObjectsHelper.getKeyOrThrow(block)));
@@ -203,13 +205,13 @@ public class BuilderTransformers {
 				String suffix = (blockState.getValue(EncasedCogwheelBlock.TOP_SHAFT) ? "_top" : "")
 					+ (blockState.getValue(EncasedCogwheelBlock.BOTTOM_SHAFT) ? "_bottom" : "");
 				String modelName = c.getName() + suffix;
-				return p.models()
+				return CreateBlockstateProvider.toMultiVariant(p.models()
 					.withExistingParent(modelName, p.modLoc("block/" + blockFolder + "/block" + suffix))
 					.texture("casing", Create.asResource("block/" + casing + "_casing"))
 					.texture("particle", Create.asResource("block/" + casing + "_casing"))
 					.texture("4", Create.asResource("block/" + gearbox))
 					.texture("1", Identifier.withDefaultNamespace("block/stripped_" + wood + "_log_top"))
-					.texture("side", Create.asResource("block/" + casing + encasedSuffix));
+					.texture("side", Create.asResource("block/" + casing + encasedSuffix)));
 			}, false)))
 			.item()
 			.model(CreateItemModelProvider.of((c, p) -> p.withExistingParent(c.getName(), p.modLoc("block/" + blockFolder + "/item"))
@@ -321,9 +323,9 @@ public class BuilderTransformers {
 			.transform(axeOrPickaxe())
 			.blockstate(CreateBlockstateProvider.of((c, p) -> p.simpleBlock(c.get(), p.models()
 				.cubeColumn(c.getName(), ct.get()
-						.getOriginalResourceLocation(),
+						.getOriginalIdentifier(),
 					ct2.get()
-						.getOriginalResourceLocation()))))
+						.getOriginalIdentifier()))))
 			.onRegister(connectedTextures(() -> new HorizontalCTBehaviour(ct.get(), ct2.get())))
 			.onRegister(casingConnectivity((block, cc) -> cc.makeCasing(block, ct.get())))
 			.tag(AllBlockTags.CASING.tag)
@@ -441,7 +443,7 @@ public class BuilderTransformers {
 					.when(survivesExplosion)
 					.setRolls(ConstantValue.exactly(1))
 					.add(LootItem.lootTableItem(drop.get())
-						.apply(CopyComponentsFunction.copyComponents(CopyComponentsFunction.Source.BLOCK_ENTITY)
+						.apply(CopyComponentsFunction.copyComponentsFromBlockEntity(LootContextParams.BLOCK_ENTITY)
 							.include(AllDataComponents.BACKTANK_AIR)))));
 			});
 	}
