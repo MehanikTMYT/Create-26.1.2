@@ -577,7 +577,7 @@ public class ChuteBlockEntity extends SmartBlockEntity implements IHaveGoggleInf
 			Vec3 p = VecHelper.getCenterOf(worldPosition);
 			p = VecHelper.offsetRandomly(p, level.getRandom(), .5f);
 			Vec3 m = Vec3.ZERO;
-			level.addParticle(new ItemParticleOption(ParticleTypes.ITEM, item), p.x, p.y, p.z, m.x, m.y, m.z);
+			level.addParticle(ItemHelper.itemParticle(item), p.x, p.y, p.z, m.x, m.y, m.z);
 		}
 	}
 

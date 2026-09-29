@@ -53,6 +53,17 @@ public class ItemHelper {
 			.toArray(ItemStack[]::new);
 	}
 
+	/**
+	 * PORT(26.1): {@code ItemParticleOption} takes an {@link net.minecraft.world.item.ItemStackTemplate} (or a bare
+	 * item). Keeps the stack's components for non-empty stacks; an empty stack yields the air particle as before.
+	 */
+	public static net.minecraft.core.particles.ItemParticleOption itemParticle(ItemStack stack) {
+		return stack.isEmpty()
+			? new net.minecraft.core.particles.ItemParticleOption(net.minecraft.core.particles.ParticleTypes.ITEM, stack.getItem())
+			: new net.minecraft.core.particles.ItemParticleOption(net.minecraft.core.particles.ParticleTypes.ITEM,
+				net.minecraft.world.item.ItemStackTemplate.fromNonEmptyStack(stack));
+	}
+
 	public static boolean hasCraftingRemainder(ItemStack stack) {
 		return stack.getItem().getCraftingRemainder(stack) != null;
 	}

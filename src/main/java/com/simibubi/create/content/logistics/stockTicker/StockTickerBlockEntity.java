@@ -171,7 +171,7 @@ public class StockTickerBlockEntity extends StockCheckingBlockEntity implements 
 		tag.put("HiddenCategories", NBTHelper.writeCompoundList(hiddenCategoriesByPlayer.entrySet(), e -> {
 			CompoundTag c = new CompoundTag();
 			c.store("Id", net.minecraft.core.UUIDUtil.CODEC, e.getKey());
-			c.putIntArray("Indices", e.getValue());
+			c.putIntArray("Indices", e.getValue().stream().mapToInt(Integer::intValue).toArray());
 			return c;
 		}));
 

@@ -1,5 +1,6 @@
 package com.simibubi.create.content.kinetics.belt.item;
 
+import net.minecraft.core.registries.BuiltInRegistries;
 import java.util.LinkedList;
 import java.util.List;
 
@@ -93,14 +94,14 @@ public class BeltConnectorItem extends BlockItem {
 				.isEmpty()) {
 				heldStack.remove(AllDataComponents.BELT_FIRST_SHAFT);
 				playerEntity.getCooldowns()
-					.addCooldown(this, 5);
+					.addCooldown(BuiltInRegistries.ITEM.getKey(this), 5);
 			}
 			return InteractionResult.SUCCESS;
 		}
 
 		heldStack.set(AllDataComponents.BELT_FIRST_SHAFT, pos);
 		playerEntity.getCooldowns()
-			.addCooldown(this, 5);
+			.addCooldown(BuiltInRegistries.ITEM.getKey(this), 5);
 		return InteractionResult.SUCCESS;
 	}
 

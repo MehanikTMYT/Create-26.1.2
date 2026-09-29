@@ -390,9 +390,9 @@ public class ScheduleRuntime {
 		if (schedule != null)
 			tag.put("Schedule", schedule.write(registries));
 		CreateNbt.writeEnum(tag, "State", state);
-		tag.putIntArray("ConditionProgress", conditionProgress);
+		tag.putIntArray("ConditionProgress", conditionProgress.stream().mapToInt(Integer::intValue).toArray());
 		tag.put("ConditionContext", NBTHelper.writeCompoundList(conditionContext, CompoundTag::copy));
-		tag.putIntArray("TransitTimes", predictionTicks);
+		tag.putIntArray("TransitTimes", predictionTicks.stream().mapToInt(Integer::intValue).toArray());
 		return tag;
 	}
 

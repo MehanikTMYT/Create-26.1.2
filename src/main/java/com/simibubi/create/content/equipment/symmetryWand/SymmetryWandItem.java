@@ -1,5 +1,6 @@
 package com.simibubi.create.content.equipment.symmetryWand;
 
+import net.minecraft.core.registries.BuiltInRegistries;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -60,7 +61,7 @@ public class SymmetryWandItem extends Item {
 		if (player == null)
 			return InteractionResult.PASS;
 		player.getCooldowns()
-			.addCooldown(this, 5);
+			.addCooldown(BuiltInRegistries.ITEM.getKey(this), 5);
 		ItemStack wand = player.getItemInHand(context.getHand());
 		checkComponents(wand);
 
@@ -71,7 +72,7 @@ public class SymmetryWandItem extends Item {
 					openWandGUI(wand, context.getHand());
 				});
 				player.getCooldowns()
-					.addCooldown(this, 5);
+					.addCooldown(BuiltInRegistries.ITEM.getKey(this), 5);
 			}
 			return InteractionResult.SUCCESS;
 		}
@@ -133,7 +134,7 @@ public class SymmetryWandItem extends Item {
 					openWandGUI(playerIn.getItemInHand(handIn), handIn);
 				});
 				playerIn.getCooldowns()
-					.addCooldown(this, 5);
+					.addCooldown(BuiltInRegistries.ITEM.getKey(this), 5);
 			}
 			return InteractionResult.SUCCESS.heldItemTransformedTo(wand);
 		}
