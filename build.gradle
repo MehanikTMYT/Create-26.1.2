@@ -80,13 +80,30 @@ neoForge {
 }
 
 repositories {
-    // Custom 26.1 port dependencies required for reproducible CI/cloud builds.
-    maven {
-        name = "CreatePortDependencies"
-        url = uri("$rootDir/deps/maven")
+    // Custom 26.1 port dependencies (Registrate, Catnip, Ponder, Flywheel, Vanillin) are vendored under deps/maven so
+    // cloud/CI builds never depend on a developer's ~/.m2. exclusiveContent guarantees these modules are resolved ONLY
+    // from the vendored repository: public repos (createmod, gegy) publish same-coordinate artifacts for other
+    // Minecraft versions, which must never leak into this port's classpath. See docs/PORT_STATE.md.
+    exclusiveContent {
+        forRepository {
+            maven {
+                name = "CreatePortDependencies"
+                url = uri("$rootDir/deps/maven")
+            }
+        }
+        filter {
+            includeModule("com.tterrag.registrate", "Registrate")
+            includeModule("net.createmod.catnip", "neoforge")
+            includeModule("net.createmod.ponder", "neoforge")
+            includeModule("dev.engine-room.flywheel", "flywheel-neoforge")
+            includeModule("dev.engine-room.vanillin", "vanillin-neoforge")
+        }
     }
 
-    mavenLocal() // Round 33: Registrate / Flywheel / Ponder / Catnip built from their own 26.1.x sources
+    // Opt-in only (-PuseMavenLocal): a developer iterating on locally rebuilt libraries. Never needed for the port build.
+    if (providers.gradleProperty("useMavenLocal").isPresent()) {
+        mavenLocal()
+    }
     maven { url = "https://maven.gegy.dev/releases" } // upstream a5a3ad8..8073b96: released Registrate 26.1
     maven { url = "https://maven.createmod.net" }
     maven { url = "https://maven.ithundxr.dev/snapshots" }
@@ -119,10 +136,11 @@ dependencies {
     jarJar(api("com.tterrag.registrate:Registrate:$registrate_version"))
 
     compileOnlyApi("dev.engine-room.flywheel:flywheel-neoforge:$flywheel_version:api")
+    // Exact version: the custom mc26.1 build is vendored; an open range could select a newer public build for
+    // another Minecraft version. The jarJar range shipped to users is flywheel_version_range in the mod metadata.
     jarJar(runtimeOnly("dev.engine-room.flywheel:flywheel-neoforge:$flywheel_version") {
         version {
-            strictly "[${flywheel_version},2.0)"
-            prefer flywheel_version
+            strictly flywheel_version
         }
     })
 
@@ -130,10 +148,11 @@ dependencies {
     // re-export it, so Create must name it. Same version train as Ponder - they are built from one repository.
     api("net.createmod.catnip:neoforge:$ponder_version+mc$minecraft_version")
 
+    // Exact version (was strictly "[x,)" + prefer x): an open range forces version listing across every repository
+    // and is non-deterministic. The custom build is vendored in deps/maven.
     jarJar(api("net.createmod.ponder:neoforge:$ponder_version+mc$minecraft_version") {
         version {
-            strictly "[$ponder_version+mc$minecraft_version,)"
-            prefer "$ponder_version+mc$minecraft_version"
+            strictly "$ponder_version+mc$minecraft_version"
         }
     })
 
