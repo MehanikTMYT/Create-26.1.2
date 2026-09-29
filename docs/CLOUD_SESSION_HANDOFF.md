@@ -33,7 +33,7 @@ python3 scripts/error-census.py build/port-compile.log
 | | raw `error:` | unique | files |
 |---|---|---|---|
 | start (`cc8f22a`, = VPS baseline) | 5668 | 2834 | 693 |
-| end (`454f577`) | 3464 | 1732 | 477 |
+| end (`a390bf0`) | 3120 | 1560 | 445 |
 
 `compileJava` still fails (expected). `serializationTest`: 142/142 passing.
 
@@ -50,6 +50,9 @@ python3 scripts/error-census.py build/port-compile.log
 | `2238f7e` | vanilla renames (farmland, use animation, interaction range, build height, clock, break event, remainders) |
 | `b2300bc` | `CreateNBTHelper`, `ValueIOSerializable` inventories, attachment serializer, debug hooks |
 | `454f577` | `CreateRecipes` side-agnostic recipe access |
+| `0c7f3ed` | armor: `ArmorMaterial` records, `humanoidArmor`, equipment JSON, texture client extension, trim mixin |
+| `d5a498c` | `ToolMaterial` cardboard sword, Builder's Tea consumable, mob effect renames, tag checks |
+| `a390bf0` | item particles (`ItemHelper.itemParticle`), `ChunkPos.containing`, cooldowns, registry `getValue`, int arrays |
 
 ### Decisions worth reviewing
 
@@ -62,9 +65,8 @@ python3 scripts/error-census.py build/port-compile.log
 
 ### Remaining blockers / next batches (see `docs/PORT_STATE.md` for counts)
 
-1. **Armor** (~130): `Item.Properties#humanoidArmor`, `ArmorMaterial` record + equipment assets, backtank/diving
-   gear layers. Self-contained; good next batch.
-2. **Generic recipe data** (~50): add `CreateRecipes.ingredients/result` helpers that keep shaped-grid positions.
+1. **Generic recipe data** (~40, `getIngredients` 28 + `getResultItem` 12) — recommended next batch
+2. **Armor rendering remainder** (~25): backtank/layered armor layers, trim model generator: add `CreateRecipes.ingredients/result` helpers that keep shaped-grid positions.
 3. **Particles** (~90): 26.1 particle provider/registration API.
 4. **GUI rendering** (~120) and **entity/BE renderers** (~100): render-state architecture; needs design.
 5. **JEI** (123) and **train-map compat** (76): compat APIs, lower priority than core.

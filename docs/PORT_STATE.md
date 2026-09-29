@@ -38,6 +38,9 @@ suppressed, so a batch may occasionally raise the count. Judge batches by famili
 | `2238f7e` vanilla renames (farmland, use anim, build height, clock, break event, remainders) | 3748 | 1874 | 509 | |
 | `b2300bc` NBT helpers, ValueIOSerializable inventories, attachment serializer | 3530 | 1765 | 490 | |
 | `454f577` CreateRecipes side-agnostic recipe access | 3464 | 1732 | 477 | serializationTest 142/142 |
+| `0c7f3ed` armor: ArmorMaterial records, humanoidArmor, equipment assets | 3300 | 1650 | 466 | |
+| `d5a498c` tool material, cardboard sword, drink consumable, mob effects | 3238 | 1619 | 458 | |
+| `a390bf0` item particles, chunk positions, cooldowns, registry lookups | 3120 | 1560 | 445 | serializationTest 142/142 |
 
 ## Baseline error families (cloud baseline, unique diagnostics)
 
@@ -86,11 +89,11 @@ mismatches (mostly downstream of changed functional-interface signatures).
 | `foundation/block/DeclaredRenderLayers` | `addLayer(...)`; translucent declarations kept on record (see `RenderLayerOwnershipTest`) |
 | `foundation/recipe/CreateRecipes` (+ `CreateClientRecipes`) | `Level#getRecipeManager()`, `recipeAccess().recipeMap()`; client recipes via NeoForge sync |
 
-## Remaining dominant families (at `454f577`, unique diagnostics)
+## Remaining dominant families (at `a390bf0`, unique diagnostics)
 
 | Area / family | ~Count | Notes |
 |---|---|---|
-| Armor (`content/equipment/armor`, `AllItems`) | 130 | `ArmorItem`/`ArmorMaterial.Layer` removed: needs `Item.Properties#humanoidArmor`, `ArmorMaterial` record, equipment-asset JSON, new armor layer rendering. Design batch. |
+| Armor rendering remainder | ~25 | Items/materials migrated (`0c7f3ed`); left: `BacktankArmorLayer`, `LayeredArmorItem`, `TrimmableArmorModelGenerator` (render-state armor layers). |
 | JEI compat (`compat/jei`) | 123 | JEI 29 API (`IRecipeCategory#getWidth/getHeight`, drawables), recipe ingredient access. |
 | Particles (`content/fluids/particle`, trains, fan) | ~90 | `SpriteParticleRegistration`, `ItemParticleOption(type, ItemStackTemplate)`, `SingleQuadParticle` render API. |
 | Train map compat (`compat/trainmap`) | 76 | JourneyMap/FTB/Xaero API versions - check actual dependency APIs before touching. |
@@ -98,7 +101,7 @@ mismatches (mostly downstream of changed functional-interface signatures).
 | Generic recipe data | ~50 | `Recipe#getIngredients()`/`getResultItem(RegistryAccess)` on arbitrary recipes (shaped grids need positions: `ShapedRecipe#getIngredients()` is `List<Optional<Ingredient>>`). |
 | Entity/BE renderers | ~100 | render-state renderers (`EntityRenderer<T, S>`), `PlayerRenderer`, `ItemRenderer`, `BakedModel` (21). |
 | `VirtualRenderWorld` & world wrappers | ~40 | new `Level`/`BlockAndTintGetter` abstract methods (`fuelValues`, `cardinalLighting`, clocks, map data). |
-| Remaining `@Override` mismatches | 154 | spread; mostly renderer/particle/entity API changes above. |
+| Remaining `@Override` mismatches | 136 | spread; mostly renderer/particle/entity API changes above. |
 | ComputerCraft compat | 28 | CC:Tweaked 1.120 API. |
 
 ## Known behaviour notes introduced by the cloud session
