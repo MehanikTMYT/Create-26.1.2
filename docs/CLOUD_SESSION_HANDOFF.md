@@ -33,7 +33,7 @@ python3 scripts/error-census.py build/port-compile.log
 | | raw `error:` | unique | files |
 |---|---|---|---|
 | start (`cc8f22a`, = VPS baseline) | 5668 | 2834 | 693 |
-| end (`1991c2c`) | 2064 | 1032 | — |
+| end (`cd7f659`) | 1468 | 734 | — |
 
 `compileJava` still fails (expected). `serializationTest`: 142/142 passing.
 
@@ -62,6 +62,14 @@ python3 scripts/error-census.py build/port-compile.log
 | `e84edd2` | HUD overlays as `GuiLayer` (−27) |
 | `546b56a` | optional NBT getters, codec positions, chat events, holder sounds (−37) |
 | `1991c2c` | vanilla renames 3 (−38) |
+| `2b2059d` | entity renderers on render states (−24) |
+| `a05bd13` | ComputerCraft compat (−24) |
+| `7ef2d7a` | datagen: shape families, recipe builders, loot functions (−68) |
+| `a1ef2f7` | ingredients without empty/value types (−25) |
+| `c385e6b` | minecarts; rail pass hook restored via mixin (−59) |
+| `6cc398d` | item/block/world-wrapper hooks (−31) |
+| `6a1b412` | entity hooks, interpolation, optional UUID serializer (−47) |
+| `cd7f659` | saved data types with legacy file migration, special recipes (−20) |
 
 ### Decisions worth reviewing
 
@@ -74,14 +82,13 @@ python3 scripts/error-census.py build/port-compile.log
 
 ### Remaining blockers / next batches (see `docs/PORT_STATE.md` for counts)
 
-The remaining diagnostics are a long tail; the cheap high-fan-out families are done. Next batches need design:
-
-1. **GUI 3D-in-2D** (~80): move `mulPose` scene rotations into Catnip's `GuiGameElement` builder. Confirm the
-   builder's transform order (vendored jar, no source here) before converting JEI animations and screens.
-2. **Entity renderers** (~60): `EntityRenderer<T, S>` render states for seat, glue, potato projectile, package,
-   blueprint renderers; `ItemRenderer` access.
-3. **Minecart simulation** (~30): minecart behaviour API for `MinecartSim2020` and the cart ponder scenes.
-4. **ComputerCraft** (~28) and **JEI** (~100) / **train map** (~70) compat.
-5. Decide `DimensionType.natural()` and `OPTIONAL_UUID` replacements (behaviour decisions).
-6. Runtime: fix `architectury-neoforge` resolution before `runClient`; then run datagen and diff against
-   `src/generated` to validate the datagen adapters.
+1. **GUI 3D-in-2D** (~80) is blocked on the vendored Catnip: its `GuiGameElement` ignores rotations and has no
+   `PartialModel` element. Needs Catnip work (or a Create-side picture-in-picture renderer) before JEI animations
+   and screens can be ported faithfully.
+2. **Render layers** (~45): backtank/hat/goggles curio layers and layered armor on render states.
+3. **Remaining renderers and client events** (~85): `ItemRenderer`/`BakedModel` users, schematic renderer,
+   `RenderLevelStageEvent` stages, main menu panorama, `RemovedGuiUtils`.
+4. **JEI** (~90) and **train map** (~70) compat.
+5. Decide the `DimensionType.natural()` replacement (clocks).
+6. Runtime: fix `architectury-neoforge` resolution before `runClient`; run datagen and diff against
+   `src/generated` (validates the datagen adapters and the new stairs/slab/wall/pane helpers).

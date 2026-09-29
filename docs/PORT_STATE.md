@@ -50,6 +50,14 @@ suppressed, so a batch may occasionally raise the count. Judge batches by famili
 | `e84edd2` HUD overlays as NeoForge GuiLayer | 2214 | 1107 | — | |
 | `546b56a` optional NBT getters, codec positions, chat events, holder sounds | 2140 | 1070 | — | |
 | `1991c2c` vanilla renames 3 (hanging direction, window handle, lines, holders) | 2064 | 1032 | — | serializationTest 142/142 |
+| `2b2059d` entity renderers on render states (seat, glue, potato, package, blueprint) | 2016 | 1008 | — | |
+| `a05bd13` ComputerCraft 1.120 detail registries / NBT | 1968 | 984 | — | |
+| `7ef2d7a` datagen: vanilla shape families, recipe builders, loot functions | 1832 | 916 | — | |
+| `a1ef2f7` item/fluid ingredients without empty/value types | 1782 | 891 | — | |
+| `c385e6b` minecarts on 26.1 behaviours; rail pass hook restored | 1664 | 832 | — | |
+| `6cc398d` item/block/world-wrapper hooks with changed signatures | 1602 | 801 | — | |
+| `6a1b412` entity hooks, interpolation, synced optional UUIDs | 1508 | 754 | — | |
+| `cd7f659` saved data types, special recipes, bogey persistence | 1468 | 734 | — | serializationTest 142/142 |
 
 ## Baseline error families (cloud baseline, unique diagnostics)
 
@@ -101,23 +109,27 @@ mismatches (mostly downstream of changed functional-interface signatures).
 | `foundation/render/FluidModels` | `IClientFluidTypeExtensions#getStillTexture/getFlowingTexture/getTintColor` (baked `FluidModel`) |
 | `foundation/utility/NbtStacks` (fluid overloads) | `FluidStack#saveOptional/parseOptional` |
 | `foundation/utility/ValueIo` (LerpedFloat) | Catnip `LerpedFloat#writeNBT/readNBT` |
+| `content/contraptions/minecart/MinecartTrack` | `AbstractMinecart#getPos/getPosOffs`, NeoForge minecart/rail extension defaults (slope adjustment, rail/cart max speed, `moveMinecartOnRail`) |
+| `content/contraptions/minecart/MinecartPassHandler` + `AbstractMinecartMixin` | NeoForge `IBaseRailBlockExtension#onMinecartPass` (removed; hook restored) |
+| `foundation/utility/IgnoredInterpolation` | empty `lerpTo` overrides (ignore server position updates) |
+| `foundation/utility/CreateSavedData` | `SavedData.Factory` + `DimensionDataStorage.computeIfAbsent(factory, name)`; legacy `data/<name>.dat` migration |
+| `AllEntityDataSerializers.OPTIONAL_UUID` | `EntityDataSerializers.OPTIONAL_UUID` |
+| `foundation/fluid/FluidHelper.stacks/sized` | `SizedFluidIngredient#getFluids`, `SizedFluidIngredient.of(TagKey, int)` |
+| `api/data/recipe/BaseRecipeProvider.items()/recipeKey()` | recipe builders without an item lookup; `Identifier` recipe ids |
 
-## Remaining dominant families (at `1991c2c`, 1032 unique diagnostics)
-
-The remainder is a long tail: no single missing symbol accounts for more than 30 diagnostics. What is left is
-grouped by the design it needs rather than by symbol.
+## Remaining dominant families (at `cd7f659`, 734 unique diagnostics)
 
 | Area / family | ~Count | Notes |
 |---|---|---|
-| GUI 3D-in-2D (JEI animations, zapper/symmetry/stock keeper screens, ponder scenes) | ~80 | `GuiGraphics.pose()` is a `Matrix3x2fStack`: `mulPose(Quaternionf)` (30), `translate(double,double)` (10), `PoseStack` conversions (11), `bufferSource()` (9). The 3D rotation must move into Catnip's `GuiGameElement` builder (`rotate`, `rotateBlock`); its transform order is in the vendored Catnip jar, whose source is not in this repo. Confirm the order before converting (design batch). |
-| Entity renderers | ~60 | `EntityRenderer<T, S>` render states (15 "required 2 type arguments"), `PlayerRenderer`, `ItemRenderer`/`getItemRenderer()` (11), `BakedModel` (10+). Render-state architecture batch. |
-| JEI compat (`compat/jei`) | ~100 | JEI 29 category API (`getWidth/getHeight`, drawables, tooltips) plus the GUI family above. |
-| Train map compat (`compat/trainmap`) | ~70 | JourneyMap/FTB/Xaero API versions; check the actual dependency APIs before touching. |
-| Minecart simulation (`MinecartSim2020`, cart assembler ponder scenes) | ~30 | `AbstractMinecart#getPos/getPosOffs/getSlopeAdjustment`, `MinecartFurnace#xPush/zPush` moved into minecart behaviours; constructor references for `Minecart::new`. |
-| ComputerCraft compat | ~28 | CC:Tweaked 1.120: `DetailRegistry.getDetails(Provider, T)` (14) etc. |
-| Custom ingredients | ~12 | `Ingredient.EMPTY/TagValue/Value` removed; custom ingredient types. |
-| Remaining `@Override` mismatches | ~117 | spread; mostly the renderer/GUI/entity API changes above. |
-| Behaviour decisions pending | small | `DimensionType.natural()` (clocks/cuckoo clock/time display: 26.1 clocks read `SUN_ANGLE`), `EntityDataSerializers.OPTIONAL_UUID` (needs a registered serializer or `EntityReference`). |
+| GUI 3D-in-2D (JEI animations, screens, ponder scenes) | ~80 | **Blocked on Catnip**: the vendored `GuiGameElement` builder ignores `xRot/yRot/zRot` (its 2D transform and picture-in-picture state never read them) and has no `PartialModel` element. Converting Create's `mulPose` calls cannot render correctly until Catnip's 3D GUI elements are completed. |
+| JEI compat (`compat/jei`) | ~90 | JEI 29 category API plus the GUI family above. |
+| Train map compat (`compat/trainmap`) | ~70 | JourneyMap/FTB/Xaero API versions. |
+| Armor/curio/hat render layers | ~45 | `BacktankArmorLayer`, `CreateHatArmorLayer`, `GogglesCurioRenderer`, `LayeredArmorItem`, `TrimmableArmorModelGenerator`: render-state layers. |
+| Remaining renderers / `BakedModel` / `ItemRenderer` | ~40 | `GogglesModel`, `PlayerSkyhookRenderer`, `ExtendoGripRenderHandler`, schematic renderer (still immediate-mode, uses `BlockEntityRenderHelper.renderBlockEntities`). |
+| Client events / main menu / GUI utils | ~45 | `RenderLevelStageEvent.Stage`, `RenderHandEvent#getMultiBufferSource`, `PanoramaRenderer`, `RemovedGuiUtils`, Catnip config UI package. |
+| Block colors | ~6 | `BlockColor` → `BlockTintSource` (Registrate `.color`). |
+| Remaining `@Override` mismatches | ~80 | mostly the renderer/GUI families above; plus DeployerFakePlayer, copycat hooks, AllFluids client extension. |
+| Behaviour decision pending | small | `DimensionType.natural()` (clocks/cuckoo clock/time display: 26.1 clocks read `SUN_ANGLE`). |
 
 ## Known behaviour notes introduced by the cloud session
 
@@ -130,4 +142,12 @@ grouped by the design it needs rather than by symbol.
   `create:cube_particle` render type (vanilla `WEATHER_NO_DEPTH_WRITE` pipeline + Catnip blank texture).
 - `RecipeData.ingredients` drops the empty padding of shaped grids; positional callers use `RecipeData.grid`.
 - The train HUD registers above `CONTEXTUAL_INFO_BAR` (the experience bar's new host layer).
+- Cart assembler and controller rail still react to passing carts: NeoForge's removed `onMinecartPass` is called
+  from `AbstractMinecartMixin` at the head of `AbstractMinecart#moveAlongTrack` (server side, both behaviours).
+  Rail projections return `null` under the experimental new minecart behaviour (callers treat that as off-rail).
+- Railway and logistics saved data now live at `data/create/create_tracks.dat` / `create_logistics.dat`;
+  a pre-26.1 file at `data/<name>.dat` is moved there on first load.
+- Bearing/gantry contraptions ignore server position packets via `IgnoredInterpolation` (was an empty `lerpTo`).
+- Blueprint entities no longer snap client position updates to the block grid (`lerpTo` is gone; packets are exact).
+- `releaseUsing` returns `false` for sand paper and packages (no after-use component side effects, as before).
 - `architectury-neoforge:20.0.7+neoforge` (runtime-only, FTB compat) still does not resolve - fix before `runClient`.
