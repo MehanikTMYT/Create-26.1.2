@@ -94,7 +94,7 @@ public abstract class PackagePortBlockEntity extends SmartBlockEntity implements
 		super.read(tag, registries, clientPacket);
 		inventory.deserializeNBT(registries, tag.getCompoundOrEmpty("Inventory"));
 		PackagePortTarget prevTarget = target;
-		target = CatnipCodecUtils.decodeOrNull(PackagePortTarget.CODEC, registries, tag.getCompound("Target"));
+		target = CatnipCodecUtils.decodeOrNull(PackagePortTarget.CODEC, registries, tag.getCompoundOrEmpty("Target"));
 		addressFilter = tag.getStringOr("AddressFilter", "");
 		acceptsPackages = tag.getBooleanOr("AcceptsPackages", false);
 		if (clientPacket && prevTarget != target)

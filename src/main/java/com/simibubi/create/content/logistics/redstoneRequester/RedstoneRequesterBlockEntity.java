@@ -122,7 +122,7 @@ public class RedstoneRequesterBlockEntity extends StockCheckingBlockEntity imple
 		redstonePowered = tag.getBooleanOr("Powered", false);
 		lastRequestSucceeded = tag.getBooleanOr("Success", false);
 		allowPartialRequests = tag.getBooleanOr("AllowPartial", false);
-		encodedRequest = CatnipCodecUtils.decode(PackageOrderWithCrafts.CODEC, registries, tag.getCompound("EncodedRequest")).orElse(PackageOrderWithCrafts.empty());
+		encodedRequest = CatnipCodecUtils.decode(PackageOrderWithCrafts.CODEC, registries, tag.getCompoundOrEmpty("EncodedRequest")).orElse(PackageOrderWithCrafts.empty());
 		encodedTargetAdress = tag.getStringOr("EncodedAddress", "");
 	}
 
