@@ -45,6 +45,10 @@ def top(title, counter, n):
 
 print(f"raw 'error:' lines: {raw}")
 print(f"unique diagnostics: {len(errs)}")
+# A signature groups equal messages/symbols across sites; the site census keeps the owning file.
+# Neither is javac's diagnostic count: multiple occurrences can share a signature or file.
+print(f"normalized signatures (message, symbol): {len({(m, s) for _, _, m, s in errs})}")
+print(f"normalized sites (file, message, symbol): {len({(f, m, s) for f, _, m, s in errs})}")
 print(f"files with errors:  {len({e[0] for e in errs})}")
 n = 15 if summary else 60
 top("missing symbols", collections.Counter(s for _, _, _, s in errs if s), n)
