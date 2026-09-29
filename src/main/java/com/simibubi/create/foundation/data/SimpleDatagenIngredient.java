@@ -60,7 +60,7 @@ public class SimpleDatagenIngredient implements ICustomIngredient {
 
 	@Override
 	public boolean test(@NotNull ItemStack stack) {
-		return stack.getItemHolder().is(mod.asResource(id));
+		return stack.typeHolder().is(mod.asResource(id));
 	}
 
 	@Override

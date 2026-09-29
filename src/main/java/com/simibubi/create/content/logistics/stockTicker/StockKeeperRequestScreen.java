@@ -374,7 +374,7 @@ public class StockKeeperRequestScreen extends AbstractSimiContainerScreen<StockK
 				}
 
 				if (tagSearch) {
-					if (stack.getTags()
+					if (stack.typeHolder().tags()
 						.anyMatch(key -> key.location()
 							.toString()
 							.contains(value)))

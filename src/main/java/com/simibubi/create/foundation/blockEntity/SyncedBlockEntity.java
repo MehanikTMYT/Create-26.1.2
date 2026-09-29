@@ -59,6 +59,6 @@ public abstract class SyncedBlockEntity extends BlockEntity {
 	}
 
 	public HolderGetter<Block> blockHolderGetter() {
-		return level != null ? level.holderLookup(Registries.BLOCK) : BuiltInRegistries.BLOCK.asLookup();
+		return level != null ? level.holderLookup(Registries.BLOCK) : BuiltInRegistries.BLOCK;
 	}
 }

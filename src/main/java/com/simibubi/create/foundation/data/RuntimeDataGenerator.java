@@ -176,7 +176,7 @@ public class RuntimeDataGenerator {
 		if (BuiltInRegistries.ITEM.containsKey(outputId)) {
 			new StandardBuilder<>(inputId.getNamespace(), CuttingRecipe::new, inputId.getPath(), outputId.getPath())
 				.require(BuiltInRegistries.ITEM.getValue(inputId))
-				.output(BuiltInRegistries.ITEM.get(outputId), amount)
+				.output(BuiltInRegistries.ITEM.getValue(outputId), amount)
 				.duration(50)
 				.build();
 		}
@@ -195,7 +195,7 @@ public class RuntimeDataGenerator {
 	private static void simpleSplashingRecipe(Identifier first, Identifier second) {
 		new StandardBuilder<>(first.getNamespace(), SplashingRecipe::new, first.getPath(), second.getPath())
 			.require(BuiltInRegistries.BLOCK.getValue(first))
-			.output(BuiltInRegistries.BLOCK.get(second))
+			.output(BuiltInRegistries.BLOCK.getValue(second))
 			.build();
 	}
 
