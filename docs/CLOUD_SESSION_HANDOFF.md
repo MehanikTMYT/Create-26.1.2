@@ -4,6 +4,86 @@ Most recent session first. Each entry: commands, compile result, counts, commits
 
 ---
 
+## 2026-10-01 — local VPS session after Cloud + Codex (branch `cloud/create-26.1.2-prep`)
+
+### Checkpoint found
+- HEAD `b3014535b` (Codex), in sync with `cloud/cloud/create-26.1.2-prep`; four files staged = Codex's interrupted
+  entity WIP, byte-identical to `backup/codex-entity-wip-2026-09-29` (`a35b2396f`). It compiled with no errors in those
+  files and was committed as `d1585ccd0`.
+- Start: **raw 1024 / unique 512 / 166 files**, normalized 251 signatures / 363 sites. serializationTest **142/142**
+  (the 21-vs-19 ledger failures reported for the Cloud recovery were already fixed by Codex).
+  The docs below this entry stopped at `cd7f659`; Cloud/Codex commits after that were not recorded here.
+
+### Commands
+```bash
+scripts/port-compile.sh ; python3 scripts/error-census.py build/port-compile.log
+./gradlew serializationTest --no-daemon --rerun-tasks   # JAVA_HOME/GRADLE_USER_HOME as in CLAUDE.md
+```
+
+### Result
+| | raw | unique | files | signatures | sites |
+|---|---|---|---|---|---|
+| start (`b3014535b` + staged WIP) | 1024 | 512 | 166 | 251 | 363 |
+| end (`d919ec7d5`) | 434 | 217 | 46 | 90 | 142 |
+
+serializationTest 142/142 after every commit. All commits pushed to `cloud`.
+
+### Commits (oldest first)
+`d1585ccd0` Codex entity/portal WIP · `804020e3d` dynamic-layer extraction hook + hat layer · `90cfc0acb` backtank layer ·
+`ab1c82b51` goggles curio · `2a659c566` custom armor pieces / AddLayers · `6a260ef56` first-person hands + player events ·
+`6f5f2a4bb` BakedModel retired from model hooks · `f13ec7f64` fake-player inventories, fuel values · `1ac4cb999` block
+outlines · `bd5db4475` symmetry mirror · `b205153a4` clocks · `9ffe2d6e1` filter attributes · `9553b802b` legacy items ·
+`811fa9a9b` commands · `09446db72` pipe effects/potion fluid · `5a3c19dd8` gametests · `a95976f61` datagen ·
+`3f293452b` extendo grip interaction · `95d4711b5` gameplay renames · `391af5ec2` **fix**: fan smoking/splashing
+restored from upstream · `5d3b51d52` special recipe serializers, arm campfire · `cb1628da5` spawners/schematics/
+advancements · `6c2ee8572` keys, arm pose mixin · `3ca620cf2` fluid ingredient codec · `b4af9b631` BlockHelper /
+DynamicComponent / DynamicPack · `df62d208d` storage close hook, toolbox pick · `6fd1ff3f0` Flywheel visuals ·
+`d919ec7d5` debug info.
+
+### Behaviour-sensitive decisions (review these)
+1. **RenderLayer extraction hook.** 26.1 layers get only the render state. `LivingEntityRendererMixin` calls
+   `ExtractingRenderLayer#extractForLayer` at the tail of `LivingEntityRenderer#extractRenderState`; layers stash
+   per-state data in a `WeakHashMap` keyed by the (per-frame) state and consume it in `submit`.
+2. **Hats:** AgeableListModel/HierarchicalModel are gone; baby head offset/scale special case dropped (baby
+   variants are separate models now).
+3. **Layered (netherite) backtank:** inner layer drawn on a Create-baked inner-deformation body+arms model
+   (`create:layered_armor#inner_chest`); baby wearers fall back to vanilla.
+4. **Package boxes / cardboard disguise:** shared cached buffer under deferred submission fixed (`deferredPartial`).
+5. **Deployer fake-player inventory** keeps the 1.21.1 list format (armour 100+, off hand 150) via
+   `PlayerInventoryNbt`; plain 26.1 `Inventory#load` would drop those entries from existing saves.
+6. **Clocks:** `DimensionType#natural()` gone; Create clocks tell time only in the overworld, matching vanilla
+   26.1's `items/clock.json`. Modded `natural: true` dimensions now count as unnatural.
+7. **Milk spill** removes all effects (NeoForge effect cures are gone; vanilla milk = clear_all_effects).
+8. **Extendo grip:** interactAt+interact merged in 26.1; only the specific event is sent, server calls
+   `interactOn(entity, hand, location)` once.
+9. **Fan processing:** commit `422a405ca` (bladenowain-arch, pre-Cloud) had rewritten SmokingType/SplashingType with
+   invented behaviour and nonexistent APIs; restored from upstream. Treat other commits from that author with
+   suspicion when a file looks unlike upstream.
+10. **Fluid ingredients:** Create writes the 26.1 `SizedFluidIngredient` form and still reads the NeoForge 1.21
+    flat form and its own older form.
+11. **Keybinds:** own `create:create` category; vendored Catnip `ConflictSafeKeyMapping` overrides nothing (javap),
+    so conflict-safe keys are plain mappings.
+12. Goggles head model and chromatic compound tint moved into datagen (client item definitions) — **datagen must
+    be re-run**; `src/generated` predates 26.1 (no `items/*.json`, 1.21 ingredient JSON).
+
+### Runtime-only risks found (invisible to compileJava)
+- Mixin targets are strings: `HumanoidArmorLayerMixin` / accessor were pointing at removed 1.21 members (fixed);
+  other mixins/accessors have not been audited against 26.1 names — do that before `runClient`.
+
+### Remaining (217 unique)
+compat 124 (train map JourneyMap/FTB/Xaero ~70, JEI animations/categories ~35, Sodium 7), GUI 3D-in-2D (still
+Catnip-blocked: `mulPose(Quaternionf)` on `Matrix3x2fStack`, `bufferSource()`), main menu / `RemovedGuiUtils`,
+ponder `FrogAndConveyorScenes`, `NoShadowFontWrapper` (Font API), `StationMapDecorationRenderer` (map decoration
+render API), HUD overlays (`RemainingAirOverlay`, `CardboardArmorStealthOverlay`), `ClipboardOverrides`
+(ItemProperties -> item model property), schematic `BlockEntityRenderHelper`.
+
+### Recommended next batch
+1. Audit every mixin/accessor target against 26.1 (runtime blocker). 2. `NoShadowFontWrapper` + map decoration
+renderer (font/text submit API). 3. HUD overlays on `GuiGraphicsExtractor`. 4. Clipboard item model property
+(select property + datagen). 5. Re-run datagen and diff. 6. Train map compat per mod API.
+
+---
+
 ## 2026-09-29 — cloud prep + first migration batches (branch `cloud/create-26.1.2-prep`)
 
 ### Environment / reproducibility

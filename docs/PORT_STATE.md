@@ -58,6 +58,13 @@ suppressed, so a batch may occasionally raise the count. Judge batches by famili
 | `6cc398d` item/block/world-wrapper hooks with changed signatures | 1602 | 801 | — | |
 | `6a1b412` entity hooks, interpolation, synced optional UUIDs | 1508 | 754 | — | |
 | `cd7f659` saved data types, special recipes, bogey persistence | 1468 | 734 | — | serializationTest 142/142 |
+| `b3014535b` Cloud + Codex (not recorded here at the time) + staged Codex WIP | 1024 | 512 | 166 | 251 sigs / 363 sites; 142/142 |
+| `804020e3d`…`2a659c566` armor/hat/curio layers, layer extraction hook | 932 | 466 | 161 | |
+| `6a260ef56` first-person hands, player events | 880 | 440 | 157 | |
+| `6f5f2a4bb` BakedModel retired from model hooks | 824 | 412 | 154 | |
+| `95d4711b5` …gameplay renames, extendo grip | 590 | 295 | 85 | |
+| `6c2ee8572` keys, arm pose, mixin renames | 512 | 256 | 60 | |
+| `d919ec7d5` Flywheel visuals, debug info | 434 | 217 | 46 | 90 sigs / 142 sites; 142/142 |
 
 ## Baseline error families (cloud baseline, unique diagnostics)
 
@@ -117,7 +124,22 @@ mismatches (mostly downstream of changed functional-interface signatures).
 | `foundation/fluid/FluidHelper.stacks/sized` | `SizedFluidIngredient#getFluids`, `SizedFluidIngredient.of(TagKey, int)` |
 | `api/data/recipe/BaseRecipeProvider.items()/recipeKey()` | recipe builders without an item lookup; `Identifier` recipe ids |
 
-## Remaining dominant families (at `cd7f659`, 734 unique diagnostics)
+## Facades added 2026-10-01 (local session)
+
+| Facade | Replaces |
+|---|---|
+| `foundation/render/ExtractingRenderLayer` + `mixin/client/LivingEntityRendererMixin` | per-entity reads in dynamically attached `RenderLayer`s (26.1 `submit` sees only the render state) |
+| `foundation/render/LivingRendererLayers` | `EntityRenderDispatcher#getSkinMap` / protected `addLayer`; attach via `AddLayers` |
+| `foundation/render/ItemDisplayTransforms` | `BakedModel#isGui3d`, `ClientHooks.handleCameraTransforms` |
+| `foundation/render/BlockOutlines` | `RenderHighlightEvent.Block` (-> `ExtractBlockOutlineRenderStateEvent` + custom renderer) |
+| `foundation/utility/PlayerInventoryNbt` | 1.21 `Inventory#save/load(ListTag)` incl. armour/off-hand slots |
+| `foundation/utility/DimensionClocks` | `DimensionType#natural()` |
+| `StandardProcessingRecipe.Serializer.of/isStandard` | getting Create's serializer/factory back from a registered `RecipeSerializer` |
+| `CreateCodecs.SIZED_FLUID_INGREDIENT` (legacy-reading) | NeoForge 1.21 flat sized fluid ingredient format |
+
+## Remaining dominant families (at `d919ec7d5`, 217 unique) — see CLOUD_SESSION_HANDOFF for the list
+
+## Remaining dominant families (at `cd7f659`, 734 unique diagnostics, historical)
 
 | Area / family | ~Count | Notes |
 |---|---|---|
@@ -151,3 +173,8 @@ mismatches (mostly downstream of changed functional-interface signatures).
 - Blueprint entities no longer snap client position updates to the block grid (`lerpTo` is gone; packets are exact).
 - `releaseUsing` returns `false` for sand paper and packages (no after-use component side effects, as before).
 - `architectury-neoforge:20.0.7+neoforge` (runtime-only, FTB compat) still does not resolve - fix before `runClient`.
+- 2026-10-01 behaviour notes (details in the handoff): hats lose the baby head correction; layered backtank uses a
+  Create-baked inner model; Create clocks tell time only in the overworld; milk spill clears all effects; extendo grip
+  sends one merged interaction; deployer inventories keep the 1.21 slot layout; fan smoking/splashing restored from
+  upstream after an earlier invented rewrite; goggles head model / chromatic tint / keybind category moved to data and
+  need a datagen re-run.
