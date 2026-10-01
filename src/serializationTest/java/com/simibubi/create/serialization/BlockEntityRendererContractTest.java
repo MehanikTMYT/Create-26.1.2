@@ -240,7 +240,7 @@ class BlockEntityRendererContractTest {
 		assertEquals(List.of(
 			"AllIcons", "BlockEntityRenderHelper", "CarriageCouplingRenderer",
 			"ChainConveyorInteractionHandler", "CouplingRenderer", "FluidRenderer", "FrogAndConveyorScenes",
-			"StationMapDecorationRenderer", "TrackBlockOutline", "TrackOverlayRenderer", "ValueBox"), foreign,
+			"TrackBlockOutline", "TrackOverlayRenderer", "ValueBox"), foreign,
 			"non-BER files naming a MultiBufferSource; owned by other verticals, not by this migration");
 		for (String migrated : List.of("BlueprintRenderer", "PotatoProjectileRenderer")) {
 			String source = sourceOf(migrated);
@@ -257,9 +257,9 @@ class BlockEntityRendererContractTest {
 	 * The undivided ratchet, kept so the split above cannot lose anything.
 	 *
 	 * <pre>
-	 *   11 = 0 registered renderers still on the removed contract
+	 *   10 = 0 registered renderers still on the removed contract
 	 *      + 0 registered renderers migrated, contraption entry point remaining
-	 *      + 11 files owned by other verticals entirely
+	 *      + 10 files owned by other verticals entirely
 	 * </pre>
 	 *
 	 * Was 49 = 2 + 9 + 38 (Round 60), 29 = 2 + 2 + 25 (Round 61), 24 = 1 + 1 + 22 (Round 61B). Round 62
@@ -287,16 +287,17 @@ class BlockEntityRendererContractTest {
 	 * no longer include one). The first-person and player-event handlers followed (14 → 11):
 	 * {@code NetheriteBacktankFirstPersonRenderer}, {@code ShootableGadgetRenderHandler} and
 	 * {@code PackageRenderer} (see above) now submit through the collectors NeoForge's
-	 * {@code RenderArmEvent}/{@code RenderHandEvent}/{@code RenderPlayerEvent} hand out. Every remaining file in the 11 belongs to a genuinely different vertical (armour layers,
+	 * {@code RenderArmEvent}/{@code RenderHandEvent}/{@code RenderPlayerEvent} hand out. {@code StationMapDecorationRenderer} followed (11 → 10): NeoForge's 26.1
+	 * {@code IMapDecorationRenderer} hands the map decoration render state and a collector. Every remaining file in the 10 belongs to a genuinely different vertical (armour layers,
 	 * HUD/outline events, Ponder, the schematic-preview path
 	 * {@code BlockEntityRenderHelper.renderBlockEntities} still serves) - none of them is a block-entity
 	 * renderer or a contraption actor entry point any more.
 	 */
 	@Test
 	void theTotalMultiBufferSourceFootprintIsRecorded() {
-		assertEquals(11, multiBufferSourceFiles().size(),
+		assertEquals(10, multiBufferSourceFiles().size(),
 			"files naming a MultiBufferSource parameter; update with the migration");
-		assertEquals(11, 0 + 0 + 11, "the three populations must still add up to the ratchet");
+		assertEquals(10, 0 + 0 + 10, "the three populations must still add up to the ratchet");
 	}
 
 	private static String simpleName(Path path) {
