@@ -1,18 +1,15 @@
 package com.simibubi.create.compat.sodium;
 
-import java.util.function.Function;
-
 import com.simibubi.create.Create;
 
 import net.caffeinemc.mods.sodium.api.texture.SpriteUtil;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.resources.Identifier;
-import net.minecraft.world.inventory.InventoryMenu;
+import net.minecraft.client.renderer.texture.TextureAtlas;
+import net.minecraft.data.AtlasIds;
 
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
-import net.neoforged.neoforge.client.event.RenderLevelStageEvent.Stage;
 
 /**
  * Fixes the Mechanical Saw's sprite and Factory Gauge's sprite
@@ -23,15 +20,13 @@ public class SodiumCompat {
 
 	public static void init(IEventBus neoEventBus) {
 		Minecraft mc = Minecraft.getInstance();
-		neoEventBus.addListener((RenderLevelStageEvent event) -> {
-			if (event.getStage() == Stage.AFTER_ENTITIES) {
-				Function<Identifier, TextureAtlasSprite> atlas = mc.getTextureAtlas(InventoryMenu.BLOCK_ATLAS);
-				TextureAtlasSprite sawSprite = atlas.apply(SAW_TEXTURE);
-				SpriteUtil.INSTANCE.markSpriteActive(sawSprite);
-
-				TextureAtlasSprite factoryPanelSprite = atlas.apply(FACTORY_PANEL_TEXTURE);
-				SpriteUtil.INSTANCE.markSpriteActive(factoryPanelSprite);
-			}
+		// PORT(26.1): render stages are event subclasses; entities are "features" now (AFTER_ENTITIES ->
+		// AfterOpaqueFeatures). The block atlas is reached through the atlas manager.
+		neoEventBus.addListener((RenderLevelStageEvent.AfterOpaqueFeatures event) -> {
+			TextureAtlas atlas = mc.getAtlasManager()
+				.getAtlasOrThrow(AtlasIds.BLOCKS);
+			SpriteUtil.INSTANCE.markSpriteActive(atlas.getSprite(SAW_TEXTURE));
+			SpriteUtil.INSTANCE.markSpriteActive(atlas.getSprite(FACTORY_PANEL_TEXTURE));
 		});
 	}
 }

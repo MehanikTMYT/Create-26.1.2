@@ -126,6 +126,7 @@ repositories {
 }
 
 configurations {
+    sodiumWrapper
     localImplementation
     runtimeClasspath.extendsFrom(localImplementation)
     compileClasspath.extendsFrom(localImplementation)
@@ -161,7 +162,11 @@ dependencies {
     localImplementation("mezz.jei:jei-$minecraft_version-neoforge:$jei_version")
     compileOnly("top.theillusivec4.curios:curios-neoforge:$curios_version+$minecraft_version:api")
     localRuntimeOnly("top.theillusivec4.curios:curios-neoforge:$curios_version+$minecraft_version")
-    compileOnly("maven.modrinth:sodium:mc$minecraft_version-$sodium_version-neoforge")
+    // Sodium 0.9 ships its API classes only inside the nested jarjar jar of the Modrinth artifact; compile against
+    // that inner jar, extracted from the same pinned artifact (no extra repository, see extractSodiumApi).
+    sodiumWrapper("maven.modrinth:sodium:mc$minecraft_version-$sodium_version-neoforge") { transitive = false }
+    compileOnly(files(layout.buildDirectory.file("sodium-api/net.caffeinemc.sodium-neoforge-$sodium_version+mc$minecraft_version-mod.jar"))
+        .builtBy("extractSodiumApi"))
 
     if (cc_tweaked_enable.toBoolean()) {
         compileOnly("cc.tweaked:cc-tweaked-$minecraft_version-core-api:$cc_tweaked_version")
@@ -183,6 +188,15 @@ dependencies {
     localImplementation("maven.modrinth:journeymap:26.1.2-6.0.7+neoforge")
 
     compileOnly("curse.maven:xaeros-world-map-317780:8425775")
+}
+
+tasks.register("extractSodiumApi", Copy) {
+    from({ zipTree(configurations.sodiumWrapper.singleFile) }) {
+        include "META-INF/jarjar/*.jar"
+        eachFile { path = name }
+        includeEmptyDirs = false
+    }
+    into layout.buildDirectory.dir("sodium-api")
 }
 
 sourceSets.main {
