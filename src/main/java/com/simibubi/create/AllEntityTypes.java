@@ -102,6 +102,10 @@ public class AllEntityTypes {
 			.properties(b -> {
 				if (immuneToFire)
 					b.fireImmune();
+				// PORT(26.1): 1.21's EntityLootSubProvider skipped MISC entities (canHaveLootTable); 26.1 expects
+				// an explicit noLootTable() instead. All of Create's entities are MISC and never had loot tables.
+				if (group == MobCategory.MISC)
+					b.noLootTable();
 			})
 			.renderer(renderer);
 	}

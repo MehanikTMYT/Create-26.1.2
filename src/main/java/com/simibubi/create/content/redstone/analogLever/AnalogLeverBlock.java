@@ -1,9 +1,12 @@
 package com.simibubi.create.content.redstone.analogLever;
 
 
+import net.minecraft.world.phys.shapes.Shapes;
+import net.minecraft.world.level.block.state.properties.AttachFace;
+import java.util.function.Function;
+import java.util.Map;
 import com.mojang.serialization.MapCodec;
 
-import com.simibubi.create.foundation.mixin.accessor.BlockBehaviourAccessor;
 
 import org.jetbrains.annotations.NotNull;
 import org.joml.Vector3f;
@@ -40,8 +43,16 @@ public class AnalogLeverBlock extends FaceAttachedHorizontalDirectionalBlock imp
 
 	public static final MapCodec<AnalogLeverBlock> CODEC = simpleCodec(AnalogLeverBlock::new);
 
+	// PORT(26.1): the vanilla lever now looks its shape up in a per-state table that includes POWERED, which this
+	// block does not have, so delegating to Blocks.LEVER fails. Same geometry as LeverBlock#makeShapes, tabulated
+	// over this block's own states.
+	private final Function<BlockState, VoxelShape> shapes;
+
 	public AnalogLeverBlock(Properties p_i48402_1_) {
 		super(p_i48402_1_);
+		Map<AttachFace, Map<Direction, VoxelShape>> attachFace = Shapes.rotateAttachFace(Block.boxZ(6.0, 8.0, 10.0, 16.0));
+		shapes = getShapeForEachState(state -> attachFace.get(state.getValue(FACE))
+			.get(state.getValue(FACING)));
 	}
 
 	@Override
@@ -107,7 +118,7 @@ public class AnalogLeverBlock extends FaceAttachedHorizontalDirectionalBlock imp
 
 	@Override
 	public @NotNull VoxelShape getShape(@NotNull BlockState state, @NotNull BlockGetter worldIn, @NotNull BlockPos pos, @NotNull CollisionContext context) {
-		return ((BlockBehaviourAccessor) Blocks.LEVER).create$getShape(state, worldIn, pos, context);
+		return shapes.apply(state);
 	}
 
 	@Override

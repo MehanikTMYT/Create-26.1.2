@@ -1,10 +1,14 @@
 package com.simibubi.create.foundation.advancement;
 
+import net.minecraft.core.registries.Registries;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.item.ItemStackTemplate;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.function.Function;
+import java.util.function.Supplier;
 import java.util.function.UnaryOperator;
 
 import com.simibubi.create.Create;
@@ -37,6 +41,7 @@ public class CreateAdvancement {
 
 	private final Advancement.Builder mcBuilder = Advancement.Builder.advancement();
 	private SimpleCreateTrigger builtinTrigger;
+	private final List<Consumer<HolderLookup.Provider>> deferredCriteria = new ArrayList<>();
 	private CreateAdvancement parent;
 	private final Builder createBuilder = new Builder();
 
@@ -95,11 +100,12 @@ public class CreateAdvancement {
 	void save(Consumer<AdvancementHolder> t, HolderLookup.Provider registries) {
 		if (parent != null)
 			mcBuilder.parent(parent.datagenResult);
+		deferredCriteria.forEach(c -> c.accept(registries));
+		deferredCriteria.clear();
 
-		if (createBuilder.func != null)
-			createBuilder.icon(createBuilder.func.apply(registries));
+		ItemStack icon = createBuilder.func != null ? createBuilder.func.apply(registries) : createBuilder.icon.get();
 
-		mcBuilder.display(ItemStackTemplate.fromNonEmptyStack(createBuilder.icon), Component.translatable(titleKey()),
+		mcBuilder.display(ItemStackTemplate.fromNonEmptyStack(icon), Component.translatable(titleKey()),
 			Component.translatable(descriptionKey()).withStyle(s -> s.withColor(0xDBA213)),
 			id.equals("root") ? BACKGROUND : null, createBuilder.type.advancementType, createBuilder.type.toast,
 			createBuilder.type.announce, createBuilder.type.hide);
@@ -141,7 +147,10 @@ public class CreateAdvancement {
 		private TaskType type = TaskType.NORMAL;
 		private boolean externalTrigger;
 		private int keyIndex;
-		private ItemStack icon;
+		// PORT(26.1): item components are bound after registration, and advancements are declared during it, so
+		// the icon stack is only built when the advancement is saved (datagen); triggers only need the item.
+		private Supplier<ItemStack> icon;
+		private ItemLike iconItem;
 		private Function<Provider, ItemStack> func;
 
 		Builder special(TaskType type) {
@@ -155,15 +164,14 @@ public class CreateAdvancement {
 		}
 
 		Builder icon(ItemProviderEntry<?, ?> item) {
-			return icon(item.asStack());
+			icon = item::asStack;
+			iconItem = item::asItem;
+			return this;
 		}
 
 		Builder icon(ItemLike item) {
-			return icon(new ItemStack(item));
-		}
-
-		Builder icon(ItemStack stack) {
-			icon = stack;
+			icon = () -> new ItemStack(item);
+			iconItem = item;
 			return this;
 		}
 
@@ -183,33 +191,39 @@ public class CreateAdvancement {
 		}
 
 		Builder whenBlockPlaced(Block block) {
-			return externalTrigger(ItemUsedOnLocationTrigger.TriggerInstance.placedBlock(block));
+			return externalTrigger(() -> ItemUsedOnLocationTrigger.TriggerInstance.placedBlock(block));
 		}
 
 		Builder whenIconCollected() {
-			return externalTrigger(InventoryChangeTrigger.TriggerInstance.hasItems(icon.getItem()));
+			return externalTrigger(() -> InventoryChangeTrigger.TriggerInstance.hasItems(iconItem));
 		}
 
 		Builder whenItemCollected(ItemProviderEntry<?, ?> item) {
-			return whenItemCollected(item.asStack()
-				.getItem());
+			return whenItemCollected((ItemLike) item::asItem);
 		}
 
 		Builder whenItemCollected(ItemLike itemProvider) {
-			return externalTrigger(InventoryChangeTrigger.TriggerInstance.hasItems(itemProvider));
+			return externalTrigger(() -> InventoryChangeTrigger.TriggerInstance.hasItems(itemProvider));
 		}
 
 		Builder whenItemCollected(TagKey<Item> tag) {
-			return externalTrigger(InventoryChangeTrigger.TriggerInstance
-				.hasItems(ItemPredicate.Builder.item().of(BuiltInRegistries.ITEM, tag).build()));
+			return externalTrigger(registries -> InventoryChangeTrigger.TriggerInstance
+				.hasItems(ItemPredicate.Builder.item().of(registries.lookupOrThrow(Registries.ITEM), tag).build()));
 		}
 
 		Builder awardedForFree() {
-			return externalTrigger(InventoryChangeTrigger.TriggerInstance.hasItems(new ItemLike[] {}));
+			return externalTrigger(() -> InventoryChangeTrigger.TriggerInstance.hasItems(new ItemLike[] {}));
 		}
 
-		Builder externalTrigger(Criterion<?> trigger) {
-			mcBuilder.addCriterion(String.valueOf(keyIndex), trigger);
+		// PORT(26.1): criteria are built when the advancement is saved (datagen). Tag-based predicates resolve their
+		// holder sets eagerly, and tags are not bound yet while advancements are declared during registration.
+		Builder externalTrigger(Supplier<Criterion<?>> trigger) {
+			return externalTrigger(registries -> trigger.get());
+		}
+
+		Builder externalTrigger(Function<Provider, Criterion<?>> trigger) {
+			String key = String.valueOf(keyIndex);
+			deferredCriteria.add(registries -> mcBuilder.addCriterion(key, trigger.apply(registries)));
 			externalTrigger = true;
 			keyIndex++;
 			return this;

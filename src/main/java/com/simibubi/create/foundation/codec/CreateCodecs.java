@@ -1,6 +1,7 @@
 package com.simibubi.create.foundation.codec;
 
 import net.neoforged.neoforge.fluids.crafting.FluidIngredientType;
+import net.minecraft.resources.RegistryOps;
 import net.minecraft.tags.TagKey;
 import net.minecraft.resources.Identifier;
 import net.minecraft.core.registries.Registries;
@@ -76,10 +77,13 @@ public class CreateCodecs {
 				BuiltInRegistries.FLUID.byNameCodec().fieldOf("fluid").forGetter(s -> null),
 				amount.forGetter(SizedFluidIngredient::amount)
 			).apply(i, (fluid, n) -> new SizedFluidIngredient(FluidIngredient.of(fluid), n)));
+			// The tag is resolved through the decoding RegistryOps (as vanilla's holder-set codecs do): recipes are
+			// parsed while a reload's new tags are pending, before they are bound to BuiltInRegistries.FLUID.
 			case "neoforge:tag" -> RecordCodecBuilder.mapCodec(i -> i.group(
+				RegistryOps.retrieveGetter(Registries.FLUID),
 				TagKey.codec(Registries.FLUID).fieldOf("tag").forGetter(s -> null),
 				amount.forGetter(SizedFluidIngredient::amount)
-			).apply(i, (tag, n) -> new SizedFluidIngredient(FluidIngredient.of(BuiltInRegistries.FLUID.getOrThrow(tag)), n)));
+			).apply(i, (fluids, tag, n) -> new SizedFluidIngredient(FluidIngredient.of(fluids.getOrThrow(tag)), n)));
 			default -> {
 				Identifier id = Identifier.tryParse(type);
 				FluidIngredientType<?> ingredientType = id == null ? null : NeoForgeRegistries.FLUID_INGREDIENT_TYPES.getValue(id);

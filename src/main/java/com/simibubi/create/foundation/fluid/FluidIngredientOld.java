@@ -6,6 +6,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 
+import net.minecraft.resources.RegistryOps;
 import net.minecraft.core.component.DataComponentPatch;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.tags.TagKey;
@@ -26,11 +27,14 @@ public class FluidIngredientOld {
 		).apply(i, (type, fluid, components, amount) -> new SizedFluidIngredient(DataComponentFluidIngredient.of(false, components.split().added(), fluid.value()), amount))
 	);
 
+	// PORT(26.1): the tag resolves through the decoding RegistryOps; recipes are parsed before a reload's tags are
+	// bound to BuiltInRegistries.FLUID.
 	private static final Codec<SizedFluidIngredient> FLUID_TAG = RecordCodecBuilder.create(i -> i.group(
 		validatedType("fluid_tag"),
+		RegistryOps.retrieveGetter(Registries.FLUID),
 		TagKey.codec(Registries.FLUID).fieldOf("fluid_tag").forGetter(s -> null),
 		Codec.INT.fieldOf("amount").forGetter(s -> null)
-	).apply(i, (type, tag, amount) -> new SizedFluidIngredient(FluidIngredient.of(net.minecraft.core.registries.BuiltInRegistries.FLUID.getOrThrow(tag)), amount)));
+	).apply(i, (type, fluids, tag, amount) -> new SizedFluidIngredient(FluidIngredient.of(fluids.getOrThrow(tag)), amount)));
 
 	public static final Codec<SizedFluidIngredient> CODEC = Codec.withAlternative(FLUID_STACK, FLUID_TAG);
 

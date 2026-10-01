@@ -5,6 +5,7 @@ import java.util.Optional;
 import com.tterrag.registrate.util.DataIngredient;
 
 import net.minecraft.core.HolderSet;
+import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
@@ -24,15 +25,20 @@ public final class CreateIngredients {
 	private CreateIngredients() {
 	}
 
-	@SuppressWarnings("deprecation")
 	public static HolderSet.Named<Item> named(TagKey<Item> tag) {
-		Optional<HolderSet.Named<Item>> bound;
+		return named(BuiltInRegistries.ITEM, tag);
+	}
+
+	/** The same, for any static registry (e.g. fluid tags in processing recipes). */
+	@SuppressWarnings("deprecation")
+	public static <T> HolderSet.Named<T> named(Registry<T> registry, TagKey<T> tag) {
+		Optional<HolderSet.Named<T>> bound;
 		try {
-			bound = BuiltInRegistries.ITEM.get(tag);
+			bound = registry.get(tag);
 		} catch (IllegalStateException tagsNotBound) {
 			bound = Optional.empty();
 		}
-		return bound.orElseGet(() -> HolderSet.emptyNamed(BuiltInRegistries.ITEM, tag));
+		return bound.orElseGet(() -> HolderSet.emptyNamed(registry, tag));
 	}
 
 	public static Ingredient of(TagKey<Item> tag) {

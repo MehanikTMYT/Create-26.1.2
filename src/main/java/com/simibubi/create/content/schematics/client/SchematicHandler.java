@@ -71,7 +71,9 @@ public class SchematicHandler implements GuiLayer {
 	public SchematicHandler() {
 		overlay = new SchematicHotbarSlotOverlay();
 		currentTool = ToolType.DEPLOY;
-		selectionScreen = new ToolSelectionScreen(ImmutableList.of(ToolType.DEPLOY), this::equip);
+		// PORT(26.1): Screen's constructor now reads Minecraft's font, which does not exist yet while mods are
+		// constructed (nor at all in data runs). Every use is behind `active`, and init() - which sets `active` -
+		// creates the screen, so it is no longer built here.
 		transformation = new SchematicTransformation();
 	}
 
