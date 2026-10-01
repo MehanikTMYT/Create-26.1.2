@@ -235,7 +235,7 @@ class BlockEntityRendererContractTest {
 			.toList();
 
 		assertEquals(List.of(
-			"AllIcons", "BacktankArmorLayer", "BlockEntityRenderHelper", "CarriageCouplingRenderer",
+			"AllIcons", "BlockEntityRenderHelper", "CarriageCouplingRenderer",
 			"ChainConveyorInteractionHandler", "CouplingRenderer",
 			"CustomRenderedArmorItem", "FluidRenderer", "FrogAndConveyorScenes", "HumanoidArmorLayerMixin",
 			"LayeredArmorItem", "NetheriteBacktankFirstPersonRenderer", "PackageRenderer",
@@ -257,9 +257,9 @@ class BlockEntityRendererContractTest {
 	 * The undivided ratchet, kept so the split above cannot lose anything.
 	 *
 	 * <pre>
-	 *   18 = 0 registered renderers still on the removed contract
+	 *   17 = 0 registered renderers still on the removed contract
 	 *      + 0 registered renderers migrated, contraption entry point remaining
-	 *      + 18 files owned by other verticals entirely
+	 *      + 17 files owned by other verticals entirely
 	 * </pre>
 	 *
 	 * Was 49 = 2 + 9 + 38 (Round 60), 29 = 2 + 2 + 25 (Round 61), 24 = 1 + 1 + 22 (Round 61B). Round 62
@@ -274,16 +274,21 @@ class BlockEntityRendererContractTest {
 	 * info) now run from a new central hook - {@code LivingEntityRendererMixin} injects at the tail of
 	 * {@code LivingEntityRenderer#extractRenderState} and calls any attached layer implementing
 	 * {@code ExtractingRenderLayer}, which stashes its result keyed by the render-state instance
-	 * (fresh per entity per frame) for {@code submit} to consume once. Every remaining file in the 18
-	 * belongs to a genuinely different vertical (armour layers, HUD/outline events, Ponder, the
-	 * schematic-preview path {@code BlockEntityRenderHelper.renderBlockEntities} still serves) - none
-	 * of them is a block-entity renderer or a contraption actor entry point any more.
+	 * (fresh per entity per frame) for {@code submit} to consume once. {@code BacktankArmorLayer} reused
+	 * the same hook next (18 → 17): its one wrinkle was the glint overlay, previously composited into a
+	 * single {@code VertexConsumer} via {@code ItemRenderer.getFoilBuffer}; {@code submitCustomGeometry}
+	 * only ever hands back one consumer per call, so the overlay is now a second submission of the same
+	 * buffer under {@code ItemFeatureRenderer.getFoilRenderType(...)} instead of one combined write.
+	 * Every remaining file in the 17 belongs to a genuinely different vertical (armour layers,
+	 * HUD/outline events, Ponder, the schematic-preview path
+	 * {@code BlockEntityRenderHelper.renderBlockEntities} still serves) - none of them is a block-entity
+	 * renderer or a contraption actor entry point any more.
 	 */
 	@Test
 	void theTotalMultiBufferSourceFootprintIsRecorded() {
-		assertEquals(18, multiBufferSourceFiles().size(),
+		assertEquals(17, multiBufferSourceFiles().size(),
 			"files naming a MultiBufferSource parameter; update with the migration");
-		assertEquals(18, 0 + 0 + 18, "the three populations must still add up to the ratchet");
+		assertEquals(17, 0 + 0 + 17, "the three populations must still add up to the ratchet");
 	}
 
 	private static String simpleName(Path path) {
