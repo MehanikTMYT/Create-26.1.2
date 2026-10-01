@@ -238,7 +238,7 @@ class BlockEntityRendererContractTest {
 			.toList();
 
 		assertEquals(List.of(
-			"AllIcons", "BlockEntityRenderHelper", "CarriageCouplingRenderer",
+			"AllIcons", "CarriageCouplingRenderer",
 			"ChainConveyorInteractionHandler", "CouplingRenderer", "FluidRenderer", "FrogAndConveyorScenes",
 			"TrackBlockOutline", "TrackOverlayRenderer", "ValueBox"), foreign,
 			"non-BER files naming a MultiBufferSource; owned by other verticals, not by this migration");
@@ -257,9 +257,9 @@ class BlockEntityRendererContractTest {
 	 * The undivided ratchet, kept so the split above cannot lose anything.
 	 *
 	 * <pre>
-	 *   10 = 0 registered renderers still on the removed contract
-	 *      + 0 registered renderers migrated, contraption entry point remaining
-	 *      + 10 files owned by other verticals entirely
+	 *   9 = 0 registered renderers still on the removed contract
+	 *     + 0 registered renderers migrated, contraption entry point remaining
+	 *     + 9 files owned by other verticals entirely
 	 * </pre>
 	 *
 	 * Was 49 = 2 + 9 + 38 (Round 60), 29 = 2 + 2 + 25 (Round 61), 24 = 1 + 1 + 22 (Round 61B). Round 62
@@ -288,16 +288,19 @@ class BlockEntityRendererContractTest {
 	 * {@code NetheriteBacktankFirstPersonRenderer}, {@code ShootableGadgetRenderHandler} and
 	 * {@code PackageRenderer} (see above) now submit through the collectors NeoForge's
 	 * {@code RenderArmEvent}/{@code RenderHandEvent}/{@code RenderPlayerEvent} hand out. {@code StationMapDecorationRenderer} followed (11 → 10): NeoForge's 26.1
-	 * {@code IMapDecorationRenderer} hands the map decoration render state and a collector. Every remaining file in the 10 belongs to a genuinely different vertical (armour layers,
-	 * HUD/outline events, Ponder, the schematic-preview path
-	 * {@code BlockEntityRenderHelper.renderBlockEntities} still serves) - none of them is a block-entity
-	 * renderer or a contraption actor entry point any more.
+	 * {@code IMapDecorationRenderer} hands the map decoration render state and a collector.
+	 * {@code BlockEntityRenderHelper} followed (10 → 9): its schematic-preview entry point
+	 * {@code renderBlockEntities} now runs the existing extract/submit pair into the feature dispatcher's node
+	 * storage and flushes it, instead of calling the removed immediate {@code BlockEntityRenderer.render}.
+	 * Every remaining file in the 9 belongs to a genuinely different vertical (HUD/outline events, Ponder,
+	 * track/coupling overlays) - none of them is a block-entity renderer or a contraption actor entry point
+	 * any more.
 	 */
 	@Test
 	void theTotalMultiBufferSourceFootprintIsRecorded() {
-		assertEquals(10, multiBufferSourceFiles().size(),
+		assertEquals(9, multiBufferSourceFiles().size(),
 			"files naming a MultiBufferSource parameter; update with the migration");
-		assertEquals(10, 0 + 0 + 10, "the three populations must still add up to the ratchet");
+		assertEquals(9, 0 + 0 + 9, "the three populations must still add up to the ratchet");
 	}
 
 	private static String simpleName(Path path) {

@@ -82,7 +82,7 @@ public class SchematicRenderer {
 			buffer.renderInto(ms, buffers.getBuffer(layer));
 		});
 		scratchErroredBlockEntities.clear();
-		BlockEntityRenderHelper.renderBlockEntities(renderedBlockEntities, shouldRenderBlockEntities, scratchErroredBlockEntities, null, schematic, ms, null, buffers, AnimationTickHolder.getPartialTicks());
+		BlockEntityRenderHelper.renderBlockEntities(renderedBlockEntities, shouldRenderBlockEntities, scratchErroredBlockEntities, null, schematic, ms, null, AnimationTickHolder.getPartialTicks());
 
 		// Don't bother looping over errored BEs again.
 		shouldRenderBlockEntities.andNot(scratchErroredBlockEntities);

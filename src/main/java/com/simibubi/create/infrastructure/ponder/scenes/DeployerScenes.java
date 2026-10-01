@@ -188,7 +188,8 @@ public class DeployerScenes {
 			entity.yo = p.y;
 			entity.zo = p.z;
 			WalkAnimationState animation = entity.walkAnimation;
-			animation.update(-animation.position(), 1);
+			// PORT(26.1): update gained a position scale; 1 is the adult value LivingEntity passes.
+			animation.update(-animation.position(), 1, 1);
 			animation.setSpeed(1);
 			entity.yRotO = 210;
 			entity.setYRot(210);

@@ -19,13 +19,12 @@ import dev.engine_room.flywheel.lib.visualization.VisualizationHelper;
 import net.createmod.catnip.api.registry.RegisteredObjectsHelper;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.LevelRenderer;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.feature.FeatureRenderDispatcher;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderDispatcher;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
-import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -110,59 +109,24 @@ public class BlockEntityRenderHelper {
 	 * Renders the given list of BlockEntities, skipping those not marked in shouldRenderBEs,
 	 * and marking those that error in erroredBEsOut.
 	 *
+	 * <p>PORT(26.1): block entity renderers only extract and submit now. For callers that draw inside a
+	 * level-render stage (the schematic preview), this extracts with {@link #extractBlockEntities}, submits into
+	 * the feature dispatcher's node storage and flushes it right away - what vanilla's GUI entity renderer does
+	 * for its own one-off draws. Light comes from each block entity's own level, as the immediate version did.
+	 *
 	 * @param blockEntities   The list of BlockEntities to render.
 	 * @param shouldRenderBEs A BitSet marking which BlockEntities in the list should be rendered. This will not be modified.
 	 * @param erroredBEsOut   A BitSet to mark BlockEntities that error during rendering. This will be modified.
 	 */
-	public static void renderBlockEntities(List<BlockEntity> blockEntities, BitSet shouldRenderBEs, BitSet erroredBEsOut, @javax.annotation.Nullable VirtualRenderWorld renderLevel, Level realLevel, PoseStack ms, @javax.annotation.Nullable Matrix4f lightTransform, MultiBufferSource buffer,
-										   float pt) {
-		for (int i = shouldRenderBEs.nextSetBit(0); i >= 0 && i < blockEntities.size(); i = shouldRenderBEs.nextSetBit(i + 1)) {
-			BlockEntity blockEntity = blockEntities.get(i);
-			if (VisualizationManager.supportsVisualization(realLevel) && VisualizationHelper.skipVanillaRender(blockEntity))
-				continue;
-
-			BlockEntityRenderer<BlockEntity> renderer = Minecraft.getInstance()
-				.getBlockEntityRenderDispatcher()
-				.getRenderer(blockEntity);
-			if (renderer == null) {
-				// Don't bother looping over it again if we can't do anything with it.
-				erroredBEsOut.set(i);
-				continue;
-			}
-
-			BlockPos pos = blockEntity.getBlockPos();
-			ms.pushPose();
-			TransformStack.of(ms)
-				.translate(pos);
-
-			try {
-				int realLevelLight = LevelRenderer.getLightCoords(realLevel, getLightPos(lightTransform, pos));
-
-				int light;
-				if (renderLevel != null) {
-					renderLevel.setExternalLight(realLevelLight);
-					light = LevelRenderer.getLightCoords(renderLevel, pos);
-				} else {
-					light = realLevelLight;
-				}
-
-				renderer.render(blockEntity, pt, ms, buffer, light, OverlayTexture.NO_OVERLAY);
-
-			} catch (Exception e) {
-				// Prevent this BE from causing more issues in the future.
-				erroredBEsOut.set(i);
-
-				String message = "BlockEntity " + RegisteredObjectsHelper.getKeyOrThrow(blockEntity.getType()) + " could not be rendered virtually.";
-				if (AllConfigs.client().explainRenderErrors.get()) Create.LOGGER.error(message, e);
-				else Create.LOGGER.error(message);
-			}
-
-			ms.popPose();
-		}
-
-		if (renderLevel != null) {
-			renderLevel.resetExternalLight();
-		}
+	public static void renderBlockEntities(List<BlockEntity> blockEntities, BitSet shouldRenderBEs, BitSet erroredBEsOut,
+		@Nullable VirtualRenderWorld renderLevel, Level realLevel, PoseStack ms, @Nullable Matrix4f lightTransform, float pt) {
+		List<BlockEntityRenderState> states =
+			extractBlockEntities(blockEntities, shouldRenderBEs, erroredBEsOut, renderLevel, realLevel, lightTransform, pt);
+		if (states.isEmpty())
+			return;
+		FeatureRenderDispatcher features = Minecraft.getInstance().gameRenderer.getFeatureRenderDispatcher();
+		submitBlockEntities(states, ms, features.getSubmitNodeStorage(), new CameraRenderState());
+		features.renderAllFeatures();
 	}
 
 	private static BlockPos getLightPos(@Nullable Matrix4f lightTransform, BlockPos contraptionPos) {

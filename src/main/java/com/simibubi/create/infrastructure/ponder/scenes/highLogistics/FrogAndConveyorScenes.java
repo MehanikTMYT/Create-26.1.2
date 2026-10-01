@@ -1,5 +1,10 @@
 package com.simibubi.create.infrastructure.ponder.scenes.highLogistics;
 
+import net.minecraft.client.renderer.entity.state.EntityRenderState;
+import net.minecraft.client.renderer.item.ItemStackRenderState;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.Camera;
 import java.util.Iterator;
 import java.util.function.Supplier;
 
@@ -34,7 +39,6 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
@@ -321,12 +325,14 @@ public class FrogAndConveyorScenes {
 			super(location, pose);
 		}
 
+		// PORT(26.1): Ponder renders its elements in the level pass now (pose stack + submit collector); the wrench
+		// is an item render state and the parrot is extracted and submitted like Ponder's own ParrotElementImpl.
+		// Transforms and fade lighting are 1.21's.
 		@Override
-		protected void renderLast(PonderLevel world, MultiBufferSource buffer, GuiGraphicsExtractor graphics, float fade,
-								  float pt) {
-			Matrix3x2fStack poseStack = graphics.pose();
-			EntityRenderDispatcher entityrenderermanager = Minecraft.getInstance()
-				.getEntityRenderDispatcher();
+		protected void renderLast(PonderLevel world, MultiBufferSource buffer, SubmitNodeCollector queue, Camera camera,
+			CameraRenderState cameraRenderState, PoseStack poseStack, float fade, float pt) {
+			Minecraft mc = Minecraft.getInstance();
+			EntityRenderDispatcher entityrenderermanager = mc.getEntityRenderDispatcher();
 
 			if (entity == null) {
 				entity = pose.create(world);
@@ -342,34 +348,34 @@ public class FrogAndConveyorScenes {
 			double ly = Mth.lerp(pt, entity.yo, entity.getY());
 			double lz = Mth.lerp(pt, entity.zo, entity.getZ());
 			float angle = AngleHelper.angleLerp(pt, entity.yRotO, entity.getYRot());
+			int light = lightCoordsFromFade(fade);
 
-			poseStack.pushMatrix();
-			poseStack.translate(location.x, location.y);
-			poseStack.translate(lx, ly);
+			poseStack.pushPose();
+			poseStack.translate(location.x, location.y, location.z);
+			poseStack.translate(lx, ly, lz);
 			poseStack.mulPose(Axis.YP.rotationDegrees(angle));
 
-			poseStack.translate(0, 1.5f);
+			poseStack.translate(0, 1.5f, 0);
 			poseStack.mulPose(Axis.ZP.rotationDegrees(Mth.sin((world.scene.getCurrentTime() + pt) * 0.2f) * 10));
-			poseStack.translate(0, -1.5f);
+			poseStack.translate(0, -1.5f, 0);
 
-			poseStack.pushMatrix();
+			poseStack.pushPose();
 			poseStack.mulPose(Axis.YP.rotationDegrees(90));
 			poseStack.mulPose(Axis.XP.rotationDegrees(90));
 			poseStack.mulPose(Axis.ZP.rotationDegrees(90));
-			poseStack.scale(1.5f, 1.5f);
-			poseStack.translate(-0.1, 0.2);
-			BakedModel bakedmodel = Minecraft.getInstance()
-				.getItemRenderer()
-				.getModel(wrench.getItem(), world, null, 0);
-			Minecraft.getInstance()
-				.getItemRenderer()
-				.render(wrench.getItem(), ItemDisplayContext.GROUND, false, poseStack, buffer,
-					lightCoordsFromFade(fade), OverlayTexture.NO_OVERLAY, bakedmodel);
-			poseStack.popMatrix();
+			poseStack.scale(1.5f, 1.5f, 1.5f);
+			poseStack.translate(-0.1, 0.2, 0);
+			ItemStackRenderState wrenchState = new ItemStackRenderState();
+			mc.getItemModelResolver()
+				.updateForTopItem(wrenchState, wrench.getItem(), ItemDisplayContext.GROUND, world, null, 0);
+			wrenchState.submit(poseStack, queue, light, OverlayTexture.NO_OVERLAY, 0);
+			poseStack.popPose();
 
 			entity.flapSpeed = 2;
-			entityrenderermanager.render(entity, 0, 0, 0, 0, pt, poseStack, buffer, lightCoordsFromFade(fade));
-			poseStack.popMatrix();
+			EntityRenderState state = entityrenderermanager.extractEntity(entity, pt);
+			state.lightCoords = light;
+			entityrenderermanager.submit(state, cameraRenderState, 0, 0, 0, poseStack, queue);
+			poseStack.popPose();
 		}
 
 	}

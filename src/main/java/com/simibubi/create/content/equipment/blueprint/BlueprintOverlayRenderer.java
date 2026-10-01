@@ -33,7 +33,6 @@ import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.neoforged.neoforge.client.gui.GuiLayer;
-import net.minecraft.client.gui.screens.inventory.tooltip.TooltipRenderUtil;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.CraftingContainer;
@@ -341,8 +340,7 @@ public class BlueprintOverlayRenderer {
 		int y = guiGraphics.guiHeight() - 100;
 
 		if (shopContext != null) {
-			TooltipRenderUtil.renderTooltipBackground(guiGraphics, x - 2, y + 1, w + 4, 19, 0, 0x55_000000, 0x55_000000, 0,
-				0);
+			fillTooltipShape(guiGraphics, x - 2, y + 1, w + 4, 19, 0x55_000000);
 
 			AllGuiTextures.TRADE_OVERLAY.render(guiGraphics, guiGraphics.guiWidth() / 2 - 48, y - 19);
 			if (shopContext.purchases() > 0) {
@@ -438,4 +436,21 @@ public class BlueprintOverlayRenderer {
 		});
 	}
 
+
+	/**
+	 * PORT(26.1): vanilla's tooltip background is a nine-slice sprite now; the colour-parameterised NeoForge overload
+	 * is gone. This is what 1.21's renderTooltipBackground drew for a flat colour and transparent border: the
+	 * padded box with its one-pixel notched edges.
+	 */
+	private static void fillTooltipShape(GuiGraphicsExtractor graphics, int x, int y, int w, int h, int color) {
+		int x0 = x - 3;
+		int y0 = y - 3;
+		int w1 = w + 6;
+		int h1 = h + 6;
+		graphics.fill(x0, y0 - 1, x0 + w1, y0, color);
+		graphics.fill(x0, y0 + h1, x0 + w1, y0 + h1 + 1, color);
+		graphics.fill(x0, y0, x0 + w1, y0 + h1, color);
+		graphics.fill(x0 - 1, y0, x0, y0 + h1, color);
+		graphics.fill(x0 + w1, y0, x0 + w1 + 1, y0 + h1, color);
+	}
 }
