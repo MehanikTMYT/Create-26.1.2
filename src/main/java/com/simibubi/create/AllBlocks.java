@@ -2251,7 +2251,6 @@ public class AllBlocks {
 			s -> AssetLookup.partialBaseModel(c, p, s.getValue(ClipboardBlock.WRITTEN) ? "written" : "empty"))))
 		.loot((lt, b) -> lt.add(b, BlockLootSubProvider.noDrop()))
 		.item(ClipboardBlockItem::new)
-		.onRegister(ClipboardBlockItem::registerModelOverrides)
 		.model(CreateItemModelProvider.of((c, p) -> ClipboardOverrides.addOverrideModels(c, p)))
 		.build()
 		.register();

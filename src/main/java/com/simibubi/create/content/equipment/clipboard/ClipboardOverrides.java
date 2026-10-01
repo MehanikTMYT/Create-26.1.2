@@ -1,5 +1,9 @@
 package com.simibubi.create.content.equipment.clipboard;
 
+import net.minecraft.client.renderer.item.SelectItemModel;
+import net.minecraft.client.data.models.model.ItemModelUtils;
+import java.util.List;
+import java.util.ArrayList;
 import com.simibubi.create.foundation.data.CreateItemModelProvider;
 import org.jetbrains.annotations.NotNull;
 
@@ -11,7 +15,6 @@ import com.tterrag.registrate.providers.DataGenContext;
 import io.netty.buffer.ByteBuf;
 import net.createmod.catnip.api.data.codec.stream.CatnipStreamCodecBuilders;
 import net.createmod.catnip.api.lang.Lang;
-import net.minecraft.client.renderer.item.ItemProperties;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.StringRepresentable;
@@ -43,26 +46,25 @@ public class ClipboardOverrides {
 		}
 	}
 
-	@OnlyIn(Dist.CLIENT)
-	public static void registerModelOverridesClient(ClipboardBlockItem item) {
-		ItemProperties.register(item, ClipboardType.ID, (pStack, pLevel, pEntity, pSeed) ->
-			pStack.getOrDefault(AllDataComponents.CLIPBOARD_CONTENT, ClipboardContent.EMPTY).type().ordinal()
-		);
-	}
-
-	public static ItemModelBuilder addOverrideModels(DataGenContext<Item, ClipboardBlockItem> c,
-		CreateItemModelProvider p) {
-		ItemModelBuilder builder = p.generated(c::get);
+	/**
+	 * Flat models per clipboard type, selected by {@link ClipboardTypeProperty}.
+	 *
+	 * <p>PORT(26.1): item model overrides with numeric predicates are gone; the client item definition holds a
+	 * {@code minecraft:select} on {@code create:clipboard_type}. The per-type models keep their 1.21.1 names
+	 * ({@code <item>_<ordinal>}) and textures; the plain item model is the fallback, as it was.
+	 */
+	public static void addOverrideModels(DataGenContext<Item, ClipboardBlockItem> c, CreateItemModelProvider p) {
+		p.generated(c::get);
+		List<SelectItemModel.SwitchCase<ClipboardType>> cases = new ArrayList<>();
 		for (ClipboardType type : ClipboardType.values()) {
-			int i = type.ordinal();
-			builder.override()
-					.predicate(ClipboardType.ID, i)
-					.model(p.getBuilder(c.getName() + "_" + i)
-							.parent(new UncheckedModelFile("item/generated"))
-							.texture("layer0", Create.asResource("item/" + type.file)))
-					.end();
+			String name = c.getName() + "_" + type.ordinal();
+			p.getBuilder(name)
+				.parent(new UncheckedModelFile("item/generated"))
+				.texture("layer0", Create.asResource("item/" + type.file));
+			cases.add(ItemModelUtils.when(type, ItemModelUtils.plainModel(p.modLoc("item/" + name))));
 		}
-		return builder;
+		p.itemModelOutput.accept(c.get(), ItemModelUtils.select(ClipboardTypeProperty.INSTANCE,
+			ItemModelUtils.plainModel(p.modLoc("item/" + c.getName())), cases));
 	}
 
 }

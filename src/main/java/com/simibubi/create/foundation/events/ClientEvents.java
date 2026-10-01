@@ -1,5 +1,7 @@
 package com.simibubi.create.foundation.events;
 
+import com.simibubi.create.content.equipment.clipboard.ClipboardTypeProperty;
+import net.neoforged.neoforge.client.event.RegisterSelectItemModelPropertyEvent;
 import com.simibubi.create.content.legacy.ChromaticCompoundColor;
 import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
 import java.util.function.Supplier;
@@ -369,6 +371,11 @@ public class ClientEvents {
 		BacktankArmorLayer.registerOnAll(event);
 		CreateHatArmorLayer.registerOnAll(event);
 		LayeredArmorItem.bakeInnerModel(event.getEntityModels());
+	}
+
+	@SubscribeEvent
+	public static void registerSelectItemModelProperties(RegisterSelectItemModelPropertyEvent event) {
+		event.register(Create.asResource("clipboard_type"), ClipboardTypeProperty.TYPE);
 	}
 
 	@SubscribeEvent

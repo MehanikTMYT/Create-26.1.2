@@ -75,10 +75,6 @@ public class ClipboardBlockItem extends BlockItem implements SupportsItemCopying
 			ScreenOpener.open(new ClipboardScreen(player.getInventory().getSelectedSlot(), components, null));
 	}
 
-	public void registerModelOverrides() {
-		CatnipServices.PLATFORM.executeOnClientOnly(() -> () -> ClipboardOverrides.registerModelOverridesClient(this));
-	}
-
 	@Override
 	public DataComponentType<?> getComponentType() {
 		return AllDataComponents.CLIPBOARD_CONTENT;
