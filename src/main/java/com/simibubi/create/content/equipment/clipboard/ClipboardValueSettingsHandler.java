@@ -35,7 +35,8 @@ import net.neoforged.api.distmarker.OnlyIn;
 import net.neoforged.bus.api.ICancellableEvent;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.client.event.RenderHighlightEvent.Block;
+import net.neoforged.neoforge.client.event.ExtractBlockOutlineRenderStateEvent;
+import com.simibubi.create.foundation.render.BlockOutlines;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.EntityInteract;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.EntityInteractSpecific;
@@ -48,11 +49,11 @@ public class ClipboardValueSettingsHandler {
 
 	@SubscribeEvent
 	@OnlyIn(Dist.CLIENT)
-	public static void drawCustomBlockSelection(Block event) {
+	public static void drawCustomBlockSelection(ExtractBlockOutlineRenderStateEvent event) {
 		Minecraft mc = Minecraft.getInstance();
-		BlockHitResult target = event.getTarget();
+		BlockHitResult target = event.getHitResult();
 		BlockPos pos = target.getBlockPos();
-		BlockState blockstate = mc.level.getBlockState(pos);
+		BlockState blockstate = event.getBlockState();
 
 		if (mc.player == null || mc.player.isSpectator())
 			return;
@@ -74,19 +75,7 @@ public class ClipboardValueSettingsHandler {
 		if (shape.isEmpty())
 			return;
 
-		VertexConsumer vb = event.getMultiBufferSource()
-			.getBuffer(net.minecraft.client.renderer.rendertype.RenderTypes.lines());
-		Vec3 camPos = event.getCamera()
-			.getPosition();
-
-		PoseStack ms = event.getPoseStack();
-
-		ms.pushPose();
-		ms.translate(pos.getX() - camPos.x, pos.getY() - camPos.y, pos.getZ() - camPos.z);
-		TrackBlockOutline.renderShape(shape, ms, vb, true);
-		event.setCanceled(true);
-
-		ms.popPose();
+		BlockOutlines.replace(event, (ms, vb) -> TrackBlockOutline.renderShape(shape, ms, vb, true));
 	}
 
 	@OnlyIn(Dist.CLIENT)

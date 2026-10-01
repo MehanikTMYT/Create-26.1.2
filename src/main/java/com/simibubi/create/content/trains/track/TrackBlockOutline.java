@@ -37,7 +37,12 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.client.event.RenderHighlightEvent;
+import net.neoforged.neoforge.client.event.ExtractBlockOutlineRenderStateEvent;
+import com.simibubi.create.foundation.render.BlockOutlines;
+import net.createmod.catnip.api.data.Pair;
+import org.joml.Matrix4f;
+import java.util.ArrayList;
+import java.util.List;
 
 @EventBusSubscriber(Dist.CLIENT)
 public class TrackBlockOutline {
@@ -166,11 +171,10 @@ public class TrackBlockOutline {
 	}
 
 	@SubscribeEvent
-	public static void drawCustomBlockSelection(RenderHighlightEvent.Block event) {
+	public static void drawCustomBlockSelection(ExtractBlockOutlineRenderStateEvent event) {
 		Minecraft mc = Minecraft.getInstance();
-		BlockHitResult target = event.getTarget();
-		BlockPos pos = target.getBlockPos();
-		BlockState blockstate = mc.level.getBlockState(pos);
+		BlockPos pos = event.getBlockPos();
+		BlockState blockstate = event.getBlockState();
 
 		if (!(blockstate.getBlock() instanceof TrackBlock))
 			return;
@@ -178,27 +182,28 @@ public class TrackBlockOutline {
 			.isWithinBounds(pos))
 			return;
 
-		VertexConsumer vb = event.getMultiBufferSource()
-			.getBuffer(net.minecraft.client.renderer.rendertype.RenderTypes.lines());
-		Vec3 camPos = event.getCamera()
-			.getPosition();
-
-		PoseStack ms = event.getPoseStack();
-
-		ms.pushPose();
-		ms.translate(pos.getX() - camPos.x, pos.getY() - camPos.y, pos.getZ() - camPos.z);
-
 		boolean holdingTrack = AllTags.AllBlockTags.TRACKS.matches(Minecraft.getInstance().player.getMainHandItem());
 		TrackShape shape = blockstate.getValue(TrackBlock.SHAPE);
 		boolean canConnectFrom = !shape.isJunction()
 			&& !(mc.level.getBlockEntity(pos)instanceof TrackBlockEntity tbe && tbe.isTilted());
+		Boolean valid = holdingTrack ? canConnectFrom : null;
 
-		walkShapes(shape, TransformStack.of(ms), s -> {
-			renderShape(s, ms, vb, holdingTrack ? canConnectFrom : null);
-			event.setCanceled(true);
+		// Resolved now, drawn later: each shape with the block-local transform walkShapes leaves it at.
+		List<Pair<VoxelShape, Matrix4f>> shapes = new ArrayList<>();
+		PoseStack local = new PoseStack();
+		walkShapes(shape, TransformStack.of(local), s -> shapes.add(Pair.of(s, new Matrix4f(local.last()
+			.pose()))));
+		if (shapes.isEmpty())
+			return;
+
+		BlockOutlines.replace(event, (ms, vb) -> {
+			for (Pair<VoxelShape, Matrix4f> entry : shapes) {
+				ms.pushPose();
+				ms.mulPose(entry.getSecond());
+				renderShape(entry.getFirst(), ms, vb, valid);
+				ms.popPose();
+			}
 		});
-
-		ms.popPose();
 	}
 
 	public static void renderShape(VoxelShape s, PoseStack ms, VertexConsumer vb, Boolean valid) {
