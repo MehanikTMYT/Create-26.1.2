@@ -1,5 +1,7 @@
 package com.simibubi.create.compat.jei.category;
 
+import net.minecraft.world.item.ItemStackTemplate;
+import net.minecraft.world.item.crafting.Recipe;
 import com.simibubi.create.foundation.recipe.RecipeData;
 import com.simibubi.create.compat.jei.category.BlockCuttingCategory.CondensedBlockCuttingRecipe;
 import com.simibubi.create.compat.jei.category.animations.AnimatedSaw;
@@ -63,7 +65,11 @@ public class BlockCuttingCategory extends CreateRecipeCategory<CondensedBlockCut
 		List<ItemStack> outputs = new ArrayList<>();
 
 		public CondensedBlockCuttingRecipe(Ingredient ingredient) {
-			super("", ingredient, ItemStack.EMPTY);
+			// PORT(26.1): recipes take CommonInfo and a non-empty result template. This wrapper's result is never shown
+			// (the category displays getOutputs()), so the first input item stands in for it.
+			super(new Recipe.CommonInfo(false), ingredient, new ItemStackTemplate(ingredient.items()
+				.findFirst()
+				.orElseThrow()));
 		}
 
 		public void addOutput(ItemStack stack) {

@@ -157,17 +157,12 @@ public class MechanicalCraftingCategory extends CreateRecipeCategory<CraftingRec
 			matrixStack.scale(scale, scale);
 
 			if (ingredient != null) {
-				Matrix4fStack modelViewStack = RenderSystem.getModelViewStack();
-				modelViewStack.pushMatrix();
-				RenderSystem.applyModelViewMatrix();
-				RenderSystem.enableDepthTest();
+				// PORT(26.1): GUI items are render states drawn with their own pipeline state; the model-view /
+				// depth / blend juggling around them is gone with the immediate GUI.
 				Minecraft minecraft = Minecraft.getInstance();
 				Font font = getFontRenderer(minecraft, ingredient);
 				graphics.item(ingredient, 0, 0);
 				graphics.itemDecorations(font, ingredient, 0, 0, null);
-				RenderSystem.disableBlend();
-				modelViewStack.popMatrix();
-				RenderSystem.applyModelViewMatrix();
 			}
 
 			matrixStack.popMatrix();

@@ -1,5 +1,6 @@
 package com.simibubi.create.compat.jei.category;
 
+import com.simibubi.create.foundation.gui.render.GuiScene;
 import com.simibubi.create.foundation.recipe.RecipeData;
 import java.util.List;
 import java.util.function.Supplier;
@@ -24,7 +25,6 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Recipe;
-import org.joml.Matrix3x2fStack;
 
 @ParametersAreNonnullByDefault
 public abstract class ProcessingViaFanCategory<T extends Recipe<?>> extends CreateRecipeCategory<T> {
@@ -57,26 +57,28 @@ public abstract class ProcessingViaFanCategory<T extends Recipe<?>> extends Crea
 	public void draw(T recipe, IRecipeSlotsView iRecipeSlotsView, GuiGraphicsExtractor graphics, double mouseX, double mouseY) {
 		renderWidgets(graphics, recipe, mouseX, mouseY);
 
-		Matrix3x2fStack matrixStack = graphics.pose();
+		GuiScene scene = AnimatedKinetics.scene(graphics);
+		PoseStack matrixStack = scene.pose();
 
-		matrixStack.pushMatrix();
+		matrixStack.pushPose();
 		translateFan(matrixStack);
 		matrixStack.mulPose(Axis.XP.rotationDegrees(-12.5f));
 		matrixStack.mulPose(Axis.YP.rotationDegrees(22.5f));
 
-		AnimatedKinetics.defaultBlockElement(AllPartialModels.ENCASED_FAN_INNER)
+		AnimatedKinetics.defaultBlockElement(scene, AllPartialModels.ENCASED_FAN_INNER)
 			.rotateBlock(180, 0, AnimatedKinetics.getCurrentAngle() * 16)
 			.scale(SCALE)
-			.submit(graphics);
+			.add();
 
-		AnimatedKinetics.defaultBlockElement(AllBlocks.ENCASED_FAN.getDefaultState())
+		AnimatedKinetics.defaultBlockElement(scene, AllBlocks.ENCASED_FAN.getDefaultState())
 			.rotateBlock(0, 180, 0)
 			.atLocal(0, 0, 0)
 			.scale(SCALE)
-			.submit(graphics);
+			.add();
 
-		renderAttachedBlock(graphics);
-		matrixStack.popMatrix();
+		renderAttachedBlock(scene);
+		matrixStack.popPose();
+		scene.submit();
 	}
 
 	protected void renderWidgets(GuiGraphicsExtractor graphics, T recipe, double mouseX, double mouseY) {
@@ -90,10 +92,10 @@ public abstract class ProcessingViaFanCategory<T extends Recipe<?>> extends Crea
 	}
 
 	protected void translateFan(PoseStack matrixStack) {
-		matrixStack.translate(56, 33);
+		matrixStack.translate(56, 33, 0);
 	}
 
-	protected abstract void renderAttachedBlock(GuiGraphicsExtractor graphics);
+	protected abstract void renderAttachedBlock(GuiScene scene);
 
 	public static abstract class MultiOutput<T extends StandardProcessingRecipe<?>> extends ProcessingViaFanCategory<T> {
 

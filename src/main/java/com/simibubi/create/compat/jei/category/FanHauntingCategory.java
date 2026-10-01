@@ -1,5 +1,6 @@
 package com.simibubi.create.compat.jei.category;
 
+import com.simibubi.create.foundation.gui.render.GuiScene;
 import com.simibubi.create.compat.jei.category.animations.AnimatedKinetics;
 import com.simibubi.create.content.kinetics.fan.processing.HauntingRecipe;
 import com.simibubi.create.foundation.gui.AllGuiTextures;
@@ -19,12 +20,11 @@ public class FanHauntingCategory extends ProcessingViaFanCategory.MultiOutput<Ha
 	}
 
 	@Override
-	protected void renderAttachedBlock(GuiGraphicsExtractor graphics) {
-		GuiGameElement.of(Blocks.SOUL_FIRE.defaultBlockState())
+	protected void renderAttachedBlock(GuiScene scene) {
+		scene.block(Blocks.SOUL_FIRE.defaultBlockState())
 			.scale(SCALE)
 			.atLocal(0, 0, 2)
-			.lighting(AnimatedKinetics.DEFAULT_LIGHTING)
-			.submit(graphics);
+			.add();
 	}
 
 }

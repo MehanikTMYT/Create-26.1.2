@@ -1,5 +1,6 @@
 package com.simibubi.create.compat.jei.category;
 
+import com.simibubi.create.foundation.gui.render.GuiScene;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import com.simibubi.create.compat.jei.category.animations.AnimatedKinetics;
@@ -80,19 +81,17 @@ public class ItemApplicationCategory extends CreateRecipeCategory<ItemApplicatio
 		BlockState state = blockItem.getBlock()
 			.defaultBlockState();
 
-		Matrix3x2fStack matrixStack = graphics.pose();
-		matrixStack.pushMatrix();
-		matrixStack.translate(74, 51);
+		GuiScene scene = AnimatedKinetics.scene(graphics);
+		PoseStack matrixStack = scene.pose();
+		matrixStack.translate(74, 51, 0);
 		matrixStack.mulPose(Axis.XP.rotationDegrees(-15.5f));
 		matrixStack.mulPose(Axis.YP.rotationDegrees(22.5f));
 		int scale = 20;
 
-		GuiGameElement.of(state)
-			.lighting(AnimatedKinetics.DEFAULT_LIGHTING)
+		scene.block(state)
 			.scale(scale)
-			.submit(graphics);
-
-		matrixStack.popMatrix();
+			.add();
+		scene.submit();
 	}
 
 }

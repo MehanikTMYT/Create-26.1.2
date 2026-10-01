@@ -1,5 +1,7 @@
 package com.simibubi.create.compat.jei.category.animations;
 
+import com.simibubi.create.foundation.gui.render.GuiScene;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import com.simibubi.create.AllBlocks;
 import com.simibubi.create.AllPartialModels;
 import com.simibubi.create.foundation.gui.CustomLightingSettings;
@@ -8,7 +10,6 @@ import dev.engine_room.flywheel.lib.model.baked.PartialModel;
 import mezz.jei.api.gui.drawable.IDrawable;
 import net.createmod.catnip.api.client.animation.AnimationTickHolder;
 import net.createmod.catnip.api.client.gui.ILightingSettings;
-import net.createmod.catnip.api.client.gui.element.GuiGameElement;
 import net.minecraft.core.Direction.Axis;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -23,21 +24,31 @@ public abstract class AnimatedKinetics implements IDrawable {
 			.build();
 
 	/**
-	 * <b>Only use this method outside of subclasses.</b>
-	 * Use {@link #blockElement(BlockState)} if calling from inside a subclass.
+	 * A 3D scene for one animation frame, lit like the 1.21 animations.
+	 *
+	 * <p>PORT(26.1): GUI drawing is 2D now and Catnip's elements cannot rotate, so each animation builds a
+	 * {@link GuiScene} (one depth-tested picture-in-picture for all of its parts) instead of drawing elements one
+	 * by one on the GUI pose.
 	 */
-	public static GuiGameElement.GuiRenderBuilder defaultBlockElement(BlockState state) {
-		return GuiGameElement.of(state)
-				.lighting(DEFAULT_LIGHTING);
+	public static GuiScene scene(GuiGraphicsExtractor graphics) {
+		return GuiScene.of(graphics)
+			.lighting(DEFAULT_LIGHTING);
 	}
 
 	/**
 	 * <b>Only use this method outside of subclasses.</b>
-	 * Use {@link #blockElement(PartialModel)} if calling from inside a subclass.
+	 * Use {@link #blockElement(GuiScene, BlockState)} if calling from inside a subclass.
 	 */
-	public static GuiGameElement.GuiRenderBuilder defaultBlockElement(PartialModel partial) {
-		return GuiGameElement.of(partial)
-				.lighting(DEFAULT_LIGHTING);
+	public static GuiScene.Element defaultBlockElement(GuiScene scene, BlockState state) {
+		return scene.block(state);
+	}
+
+	/**
+	 * <b>Only use this method outside of subclasses.</b>
+	 * Use {@link #blockElement(GuiScene, PartialModel)} if calling from inside a subclass.
+	 */
+	public static GuiScene.Element defaultBlockElement(GuiScene scene, PartialModel partial) {
+		return scene.partial(partial);
 	}
 
 	public static float getCurrentAngle() {
@@ -52,12 +63,12 @@ public abstract class AnimatedKinetics implements IDrawable {
 		return AllPartialModels.SHAFTLESS_COGWHEEL;
 	}
 
-	protected GuiGameElement.GuiRenderBuilder blockElement(BlockState state) {
-		return defaultBlockElement(state);
+	protected GuiScene.Element blockElement(GuiScene scene, BlockState state) {
+		return defaultBlockElement(scene, state);
 	}
 
-	protected GuiGameElement.GuiRenderBuilder blockElement(PartialModel partial) {
-		return defaultBlockElement(partial);
+	protected GuiScene.Element blockElement(GuiScene scene, PartialModel partial) {
+		return defaultBlockElement(scene, partial);
 	}
 
 	@Override

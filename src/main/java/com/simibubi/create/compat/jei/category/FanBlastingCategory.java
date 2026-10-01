@@ -1,5 +1,6 @@
 package com.simibubi.create.compat.jei.category;
 
+import com.simibubi.create.foundation.gui.render.GuiScene;
 import com.simibubi.create.compat.jei.category.animations.AnimatedKinetics;
 import com.simibubi.create.foundation.gui.AllGuiTextures;
 import net.createmod.catnip.api.client.gui.element.GuiGameElement;
@@ -19,12 +20,11 @@ public class FanBlastingCategory extends ProcessingViaFanCategory<AbstractCookin
 	}
 
 	@Override
-	protected void renderAttachedBlock(GuiGraphicsExtractor graphics) {
-		GuiGameElement.of(Fluids.LAVA)
+	protected void renderAttachedBlock(GuiScene scene) {
+		scene.fluid(Fluids.LAVA)
 			.scale(SCALE)
 			.atLocal(0, 0, 2)
-			.lighting(AnimatedKinetics.DEFAULT_LIGHTING)
-			.submit(graphics);
+			.add();
 	}
 
 }

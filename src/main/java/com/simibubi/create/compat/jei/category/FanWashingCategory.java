@@ -1,5 +1,6 @@
 package com.simibubi.create.compat.jei.category;
 
+import com.simibubi.create.foundation.gui.render.GuiScene;
 import com.simibubi.create.compat.jei.category.animations.AnimatedKinetics;
 import com.simibubi.create.content.kinetics.fan.processing.SplashingRecipe;
 import net.createmod.catnip.api.client.gui.element.GuiGameElement;
@@ -13,12 +14,11 @@ public class FanWashingCategory extends ProcessingViaFanCategory.MultiOutput<Spl
 	}
 
 	@Override
-	protected void renderAttachedBlock(GuiGraphicsExtractor graphics) {
-		GuiGameElement.of(Fluids.WATER)
+	protected void renderAttachedBlock(GuiScene scene) {
+		scene.fluid(Fluids.WATER)
 			.scale(SCALE)
 			.atLocal(0, 0, 2)
-			.lighting(AnimatedKinetics.DEFAULT_LIGHTING)
-			.submit(graphics);
+			.add();
 	}
 
 }

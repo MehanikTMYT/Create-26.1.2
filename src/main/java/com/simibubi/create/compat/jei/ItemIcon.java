@@ -36,7 +36,7 @@ public class ItemIcon implements IDrawable {
 			stack = supplier.get();
 		}
 
-		RenderSystem.enableDepthTest();
+		// PORT(26.1): GUI items are render states with their own pipeline state; no GL depth toggle.
 		matrixStack.pushMatrix();
 		matrixStack.translate(xOffset + 1, yOffset + 1);
 

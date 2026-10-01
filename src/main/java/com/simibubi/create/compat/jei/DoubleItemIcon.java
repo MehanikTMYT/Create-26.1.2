@@ -40,7 +40,7 @@ public class DoubleItemIcon implements IDrawable {
 			secondaryStack = secondarySupplier.get();
 		}
 
-		RenderSystem.enableDepthTest();
+		// PORT(26.1): GUI items are render states with their own pipeline state; no GL depth toggle.
 		matrixStack.pushMatrix();
 		matrixStack.translate(xOffset, yOffset);
 
