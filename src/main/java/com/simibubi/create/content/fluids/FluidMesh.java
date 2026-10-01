@@ -76,7 +76,7 @@ public class FluidMesh {
 
 			int vertex = 0;
 
-			float shrink = texture.uvShrinkRatio() * 0.25f * textureScale;
+			float shrink = uvShrinkRatio(texture) * 0.25f * textureScale;
 			float centerU = texture.getU0() + (texture.getU1() - texture.getU0()) * 0.5f;
 			float centerV = texture.getV0() + (texture.getV1() - texture.getV0()) * 0.5f;
 
@@ -148,7 +148,7 @@ public class FluidMesh {
 
 			float textureScale = 1 / 32f;
 
-			float shrink = texture.uvShrinkRatio() * 0.25f * textureScale;
+			float shrink = uvShrinkRatio(texture) * 0.25f * textureScale;
 			float centerU = texture.getU0() + (texture.getU1() - texture.getU0()) * 0.5f;
 
 			float radius = PIPE_RADIUS;
@@ -235,5 +235,14 @@ public class FluidMesh {
 		public Vector4fc boundingSphere() {
 			return new Vector4f(0, 0.5f, 0, 1);
 		}
+	}
+
+	// PORT(26.1): TextureAtlasSprite#uvShrinkRatio is gone; this is its 1.21.1 definition (4 / atlas size).
+	private static float uvShrinkRatio(TextureAtlasSprite sprite) {
+		float width = sprite.contents()
+			.width() / (sprite.getU1() - sprite.getU0());
+		float height = sprite.contents()
+			.height() / (sprite.getV1() - sprite.getV0());
+		return 4.0F / Math.max(width, height);
 	}
 }
