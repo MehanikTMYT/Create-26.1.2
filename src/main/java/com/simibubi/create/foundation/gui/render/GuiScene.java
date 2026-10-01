@@ -238,17 +238,17 @@ public final class GuiScene {
 			pose.translate(x, y, z);
 			pose.scale(scale);
 			pose.translate(xLocal, yLocal, zLocal);
+			pose.scale(1, -1, 1);
+			applyRotation(pose);
 			if (kind == Kind.ITEM) {
-				// Items keep the GUI item convention: a 16px box, centred, model y up.
-				pose.translate(8, 8, 0);
-				pose.scale(16, -16, 16);
-				applyRotation(pose);
+				// As 1.21's renderItemIntoGUI: after the element's rotation, move to the 16px slot centre (y is
+				// already flipped) and scale to GUI item size.
+				pose.translate(0, 0, 100);
+				pose.translate(8, -8, 0);
+				pose.scale(16);
 				scene.elements.add(new GuiSceneRenderState.Element(pose, null, null, resolveItem(), null, null, -1, 1, 0.5f));
 				return scene;
 			}
-			pose.scale(1, -1, 1);
-			applyRotation(pose);
-
 			BlockEntityRenderState blockEntityState = null;
 			if (blockEntity != null) {
 				BlockState before = blockEntity.getBlockState();

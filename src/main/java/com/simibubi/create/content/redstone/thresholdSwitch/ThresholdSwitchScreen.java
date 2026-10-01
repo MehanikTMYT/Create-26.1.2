@@ -1,5 +1,6 @@
 package com.simibubi.create.content.redstone.thresholdSwitch;
 
+import com.simibubi.create.foundation.gui.render.GuiScene;
 import net.minecraft.client.input.MouseButtonEvent;
 import java.util.ArrayList;
 import java.util.List;
@@ -203,22 +204,24 @@ public class ThresholdSwitchScreen extends AbstractSimiWindowScreen {
 		AllGuiTextures.THRESHOLD_SWITCH_CURRENT_STATE.render(graphics, torchX - 3,
 			torchY - 4 + (highlightTopRow ? 0 : 24));
 
-		Matrix3x2fStack ms = graphics.pose();
-		ms.pushMatrix();
-		ms.translate(torchX - 5, torchY + 14);
+		// PORT(26.1): tilted torches -> one GuiScene.
+		GuiScene torches = GuiScene.of(graphics);
+		PoseStack ms = torches.pose();
+		ms.pushPose();
+		ms.translate(torchX - 5, torchY + 14, 200);
 		TransformStack.of(ms)
 			.rotateXDegrees(-22.5f)
 			.rotateYDegrees(45);
 
 		for (boolean power : Iterate.trueAndFalse) {
-			GuiGameElement.of(Blocks.REDSTONE_TORCH.defaultBlockState()
+			torches.block(Blocks.REDSTONE_TORCH.defaultBlockState()
 					.setValue(RedstoneTorchBlock.LIT, blockEntity.isInverted() ^ power))
 				.scale(20)
-				.submit(graphics);
-			ms.translate(0f, 26f);
+				.add();
+			ms.translate(0, 26, 0);
 		}
-
-		ms.popMatrix();
+		ms.popPose();
+		torches.submit();
 
 		if (mouseX >= itemX && mouseX < itemX + 16 && mouseY >= itemY && mouseY < itemY + 16) {
 			ArrayList<Component> list = new ArrayList<>();

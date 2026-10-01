@@ -1,5 +1,6 @@
 package com.simibubi.create.content.trains.station;
 
+import com.simibubi.create.foundation.gui.render.GuiScene;
 import java.lang.ref.WeakReference;
 import java.util.List;
 
@@ -16,11 +17,9 @@ import com.simibubi.create.foundation.gui.widget.IconButton;
 import dev.engine_room.flywheel.lib.model.baked.PartialModel;
 import dev.engine_room.flywheel.lib.transform.TransformStack;
 import com.simibubi.create.foundation.gui.AbstractSimiWindowScreen;
-import net.createmod.catnip.api.client.gui.element.GuiGameElement;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
-import org.joml.Matrix3x2fStack;
 
 public abstract class AbstractStationScreen extends AbstractSimiWindowScreen {
 
@@ -100,26 +99,25 @@ public abstract class AbstractStationScreen extends AbstractSimiWindowScreen {
 	}
 
 	private void renderAdditional(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks, int guiLeft, int guiTop, AllGuiTextures background) {
-		Matrix3x2fStack ms = graphics.pose();
-		ms.pushMatrix();
-		var msr = TransformStack.of(ms);
-		msr.pushPose()
-			.translate(guiLeft + background.getWidth() + 4, guiTop + background.getHeight() + 4, 100)
+		// PORT(26.1): station block and flag form one GuiScene (3D transforms, flag depth-tested against the block).
+		GuiScene scene = GuiScene.of(graphics);
+		var msr = TransformStack.of(scene.pose());
+		msr.translate(guiLeft + background.getWidth() + 4, guiTop + background.getHeight() + 4, 100)
 			.scale(40)
 			.rotateXDegrees(-22)
 			.rotateYDegrees(63);
-		GuiGameElement.of(blockEntity.getBlockState()
+		scene.block(blockEntity.getBlockState()
 			.setValue(BlockStateProperties.WATERLOGGED, false))
-			.submit(graphics);
+			.add();
 
 		if (blockEntity.resolveFlagAngle()) {
 			msr.translate(1 / 16f, -19 / 16f, -12 / 16f);
 			StationRenderer.transformFlag(msr, blockEntity, partialTicks, 180, false);
-			GuiGameElement.of(getFlag(partialTicks))
-				.submit(graphics);
+			scene.partial(getFlag(partialTicks))
+				.add();
 		}
 
-		ms.popMatrix();
+		scene.submit();
 	}
 
 	protected abstract PartialModel getFlag(float partialTicks);

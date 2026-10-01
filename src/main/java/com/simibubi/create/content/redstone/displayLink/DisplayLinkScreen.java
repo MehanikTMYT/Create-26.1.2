@@ -1,5 +1,6 @@
 package com.simibubi.create.content.redstone.displayLink;
 
+import com.simibubi.create.foundation.gui.render.GuiScene;
 import java.util.Collections;
 import java.util.List;
 
@@ -280,17 +281,17 @@ public class DisplayLinkScreen extends AbstractSimiWindowScreen {
 			.renderWidgetBG(guiLeft, graphics);
 		ms.popMatrix();
 
-		ms.pushMatrix();
-		TransformStack.of(ms)
-			.pushPose()
+		// PORT(26.1): tilted block preview -> GuiScene.
+		GuiScene scene = GuiScene.of(graphics);
+		TransformStack.of(scene.pose())
 			.translate(x + background.getWidth() + 4, y + background.getHeight() + 4, 100)
 			.scale(40)
 			.rotateXDegrees(-22)
 			.rotateYDegrees(63);
-		GuiGameElement.of(blockEntity.getBlockState()
+		scene.block(blockEntity.getBlockState()
 				.setValue(DisplayLinkBlock.FACING, Direction.UP))
-			.submit(graphics);
-		ms.popMatrix();
+			.add();
+		scene.submit();
 	}
 
 	@Override

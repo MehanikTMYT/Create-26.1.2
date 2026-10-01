@@ -1,5 +1,6 @@
 package com.simibubi.create.content.equipment.symmetryWand;
 
+import com.simibubi.create.foundation.gui.render.GuiScene;
 import net.createmod.catnip.api.platform.CatnipServices;
 
 import org.joml.Vector3f;
@@ -20,14 +21,12 @@ import com.simibubi.create.foundation.gui.widget.SelectionScrollInput;
 import com.simibubi.create.foundation.utility.CreateLang;
 
 import com.simibubi.create.foundation.gui.AbstractSimiWindowScreen;
-import net.createmod.catnip.api.client.gui.element.GuiGameElement;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
-import org.joml.Matrix3x2fStack;
 import com.simibubi.create.foundation.networking.CreateNetwork;
 
 public class SymmetryWandScreen extends AbstractSimiWindowScreen {
@@ -132,26 +131,30 @@ public class SymmetryWandScreen extends AbstractSimiWindowScreen {
 			x + (background.getWidth() - font.width(wand.getHoverName())) / 2, y + 4, 0x592424, false);
 
 		renderBlock(graphics, x, y);
-		GuiGameElement.of(wand)
+		// PORT(26.1): rotated 3D elements go through GuiScene (Catnip's 2D elements drop rotations).
+		GuiScene.of(graphics)
+			.item(wand)
 			.scale(4)
 			.rotate(-70, 20, 20)
 			.at(x + 178, y + 448, -150)
-			.submit(graphics);
+			.add()
+			.submit();
 	}
 
 	protected void renderBlock(GuiGraphicsExtractor graphics, int x, int y) {
-		Matrix3x2fStack ms = graphics.pose();
+		GuiScene scene = GuiScene.of(graphics);
+		PoseStack ms = scene.pose();
 
-		ms.pushMatrix();
-		ms.translate(x + 26, y + 39);
-		ms.scale(16, 16);
+		ms.pushPose();
+		ms.translate(x + 26, y + 39, 20);
+		ms.scale(16, 16, 16);
 		ms.mulPose(Axis.of(new Vector3f(.3f, 1f, 0f)).rotationDegrees(-22.5f));
 		currentElement.applyModelTransform(ms);
-		// RenderSystem.multMatrix(ms.peek().getModel());
-		GuiGameElement.of(currentElement.getModel())
-			.submit(graphics);
+		scene.partial(currentElement.getModel())
+			.add();
 
-		ms.popMatrix();
+		ms.popPose();
+		scene.submit();
 	}
 
 	@Override

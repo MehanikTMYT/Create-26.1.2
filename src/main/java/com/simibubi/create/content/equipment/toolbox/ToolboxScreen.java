@@ -1,5 +1,6 @@
 package com.simibubi.create.content.equipment.toolbox;
 
+import com.simibubi.create.foundation.gui.render.GuiScene;
 import java.util.Collections;
 import java.util.List;
 
@@ -130,8 +131,11 @@ public class ToolboxScreen extends AbstractSimiContainerScreen<ToolboxMenu> {
 		}
 	}
 
+	// PORT(26.1): 3D in the 2D GUI goes through GuiScene; the transforms are 1.21's, including the drawer slide
+	// (z) that a 2D pose cannot hold.
 	private void renderToolbox(GuiGraphicsExtractor graphics, int x, int y, float partialTicks) {
-        Matrix3x2fStack ms = graphics.pose();
+		GuiScene scene = GuiScene.of(graphics);
+		PoseStack ms = scene.pose();
 		TransformStack.of(ms)
 			.pushPose()
 			.translate(x, y, 100)
@@ -139,27 +143,29 @@ public class ToolboxScreen extends AbstractSimiContainerScreen<ToolboxMenu> {
 			.rotateXDegrees(-22)
 			.rotateYDegrees(-202);
 
-		GuiGameElement.of(AllBlocks.TOOLBOXES.get(color)
+		scene.block(AllBlocks.TOOLBOXES.get(color)
 			.getDefaultState())
-			.submit(graphics);
+			.add();
 
-        TransformStack.of(ms)
+		TransformStack.of(ms)
 			.pushPose()
 			.translate(0, -6 / 16f, 12 / 16f)
 			.rotateXDegrees(-105 * menu.contentHolder.lid.getValue(partialTicks))
 			.translate(0, 6 / 16f, -12 / 16f);
-		GuiGameElement.of(AllPartialModels.TOOLBOX_LIDS.get(color))
-			.submit(graphics);
-		ms.popMatrix();
+		scene.partial(AllPartialModels.TOOLBOX_LIDS.get(color))
+			.add();
+		ms.popPose();
 
 		for (int offset : Iterate.zeroAndOne) {
-			ms.pushMatrix();
-			ms.translate(0, -offset * 1 / 8f);
-			GuiGameElement.of(AllPartialModels.TOOLBOX_DRAWER)
-				.submit(graphics);
-			ms.popMatrix();
+			ms.pushPose();
+			ms.translate(0, -offset * 1 / 8f,
+				menu.contentHolder.drawers.getValue(partialTicks) * -.175f * (2 - offset));
+			scene.partial(AllPartialModels.TOOLBOX_DRAWER)
+				.add();
+			ms.popPose();
 		}
-		ms.popMatrix();
+		ms.popPose();
+		scene.submit();
 	}
 
 	@Override

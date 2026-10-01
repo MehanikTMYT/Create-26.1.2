@@ -1,5 +1,9 @@
 package com.simibubi.create.content.logistics.stockTicker;
 
+import net.minecraft.world.level.block.state.BlockState;
+import net.createmod.catnip.api.client.render.SuperByteBuffer;
+import net.createmod.catnip.api.client.gui.ILightingSettings;
+import com.simibubi.create.foundation.gui.render.GuiScene;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.input.KeyEvent;
@@ -18,11 +22,9 @@ import java.util.function.Function;
 import org.jetbrains.annotations.Nullable;
 import org.lwjgl.glfw.GLFW;
 
-import com.mojang.blaze3d.platform.Lighting;
 import com.mojang.blaze3d.platform.Window;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import com.simibubi.create.AllBlocks;
 import com.simibubi.create.AllPartialModels;
@@ -523,26 +525,20 @@ public class StockKeeperRequestScreen extends AbstractSimiContainerScreen<StockK
 			ms.popMatrix();
 		}
 
-		// BLOCKED - GUI 3D orientation, not this screen. Two things this block needs are gone and have
-		// no replacement to build on. (1) The pose is a Matrix3x2fStack: there is no mulPose for a
-		// quaternion, so the -22.5/-45 block orientation cannot be expressed. Catnip owns the answer -
-		// a picture-in-picture render state - and its own GuiGameElement.transformMatrix still carries
-		// the three rotations commented out under a "TODO: how", so the orientation is unsolved
-		// upstream, not merely unported here. (2) GuiGraphicsExtractor has no bufferSource(): a screen
-		// submits render states and the pipeline draws later, so there is no immediate VertexConsumer to
-		// hand a SuperByteBuffer or BlazeBurnerRenderer.renderShared. Rotating in 2D would draw the
-		// keeper flat-on and lit wrong, which is worse than not drawing it. Left failing on purpose so
-		// the dependency on Catnip's PiP stays visible; see also AnimatedBlazeBurner and AnimatedSpout,
-		// which are blocked on the same two facts.
+		// PORT(26.1): the keeper is a GuiScene - the 1.21 transforms (3D tilt, y flip) on its own pose, lit like
+		// an entity in a UI. Its pieces come from BlazeBurnerRenderer's shared collectPieces/buildPiece (fresh
+		// deferred buffers each frame), with the 1.21 head animation, hat and goggles.
 		BlazeBurnerBlockEntity keeperBE = blaze.get();
 		if (keeperBE != null && !keeperBE.isRemoved()) {
-			ms.pushMatrix();
+			GuiScene scene = GuiScene.of(graphics)
+				.lighting(ILightingSettings.ENTITY_IN_UI);
+			PoseStack keeperPose = scene.pose();
 			int entityX = x - 35;
 			int entityY = y + windowHeight - 43;
-			ms.translate(entityX, entityY);
-			ms.mulPose(Axis.XP.rotationDegrees(-22.5f));
-			ms.mulPose(Axis.YP.rotationDegrees(-45));
-			ms.scale(48, -48);
+			keeperPose.translate(entityX, entityY, 0);
+			keeperPose.mulPose(Axis.XP.rotationDegrees(-22.5f));
+			keeperPose.mulPose(Axis.YP.rotationDegrees(-45));
+			keeperPose.scale(48, -48, 48);
 			float animation = keeperBE.headAnimation.getValue(AnimationTickHolder.getPartialTicks()) * .175f;
 			float horizontalAngle = AngleHelper.rad(270);
 			HeatLevel heatLevel = keeperBE.getHeatLevelForRender();
@@ -550,19 +546,21 @@ public class StockKeeperRequestScreen extends AbstractSimiContainerScreen<StockK
 			boolean drawGoggles = keeperBE.goggles;
 			PartialModel drawHat = AllPartialModels.LOGISTICS_HAT;
 			int hashCode = keeperBE.hashCode();
-			Lighting.setupForEntityInInventory();
+			BlockState keeperState = keeperBE.getBlockState();
 
-			VertexConsumer cutout = graphics.bufferSource().getBuffer(RenderType.cutoutMipped());
-			CachedBuffers.partial(AllPartialModels.BLAZE_CAGE, keeperBE.getBlockState())
+			scene.buffer(CachedBuffers.deferredPartial(AllPartialModels.BLAZE_CAGE, keeperState)
 				.rotateCentered(horizontalAngle + Mth.PI, Direction.UP)
-				.light(LightCoordsUtil.FULL_BRIGHT)
-				.renderInto(ms, cutout);
+				.light(LightCoordsUtil.FULL_BRIGHT));
 
-			BlazeBurnerRenderer.renderShared(ms, null, graphics.bufferSource(), minecraft.level,
-				keeperBE.getBlockState(), heatLevel, animation, horizontalAngle, canDrawFlame, drawGoggles, drawHat,
-				hashCode);
-			Lighting.setupFor3DItems();
-			ms.popMatrix();
+			List<BlazeBurnerRenderer.Piece> pieces = new ArrayList<>();
+			BlazeBurnerRenderer.collectPieces(pieces, minecraft.level, heatLevel, animation, canDrawFlame, drawGoggles,
+				drawHat, hashCode);
+			for (BlazeBurnerRenderer.Piece piece : pieces) {
+				SuperByteBuffer built = BlazeBurnerRenderer.buildPiece(piece, keeperState, heatLevel, horizontalAngle, null);
+				RenderType type = BlazeBurnerRenderer.renderTypeFor(piece.kind());
+				scene.draw((pose, buffers) -> built.renderInto(pose, buffers.getBuffer(type)));
+			}
+			scene.submit();
 		}
 
 		// Render static item icons

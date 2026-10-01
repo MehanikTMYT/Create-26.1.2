@@ -1,5 +1,6 @@
 package com.simibubi.create.content.equipment.blueprint;
 
+import com.simibubi.create.foundation.gui.render.GuiScene;
 import com.google.common.collect.ImmutableList;
 import com.simibubi.create.AllPartialModels;
 import com.simibubi.create.content.logistics.filter.FilterScreenPacket;
@@ -10,7 +11,6 @@ import com.simibubi.create.foundation.gui.menu.AbstractSimiContainerScreen;
 import com.simibubi.create.foundation.gui.widget.IconButton;
 import net.createmod.catnip.api.platform.CatnipServices;
 import com.simibubi.create.foundation.utility.CreateLang;
-import net.createmod.catnip.api.client.gui.element.GuiGameElement;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.Rect2i;
@@ -76,11 +76,14 @@ public class BlueprintScreen extends AbstractSimiContainerScreen<BlueprintMenu> 
 		background.render(graphics, x, y);
 		graphics.text(font, title, x + 15, y + 4, 0xFFFFFF, false);
 
-		GuiGameElement.of(AllPartialModels.CRAFTING_BLUEPRINT_1x1).<GuiGameElement
-			.GuiRenderBuilder>at(x + background.getWidth() + 20, y + background.getHeight() - 32, 0)
+		// PORT(26.1): rotated partial model -> GuiScene.
+		GuiScene.of(graphics)
+			.partial(AllPartialModels.CRAFTING_BLUEPRINT_1x1)
+			.at(x + background.getWidth() + 20, y + background.getHeight() - 32, 0)
 			.rotate(45, -45, 22.5f)
 			.scale(40)
-			.submit(graphics);
+			.add()
+			.submit();
 	}
 
 	@Override

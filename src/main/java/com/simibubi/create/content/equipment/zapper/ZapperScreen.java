@@ -1,5 +1,6 @@
 package com.simibubi.create.content.equipment.zapper;
 
+import com.simibubi.create.foundation.gui.render.GuiScene;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -21,7 +22,6 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
-import org.joml.Matrix3x2fStack;
 import com.simibubi.create.foundation.networking.CreateNetwork;
 
 public abstract class ZapperScreen extends AbstractSimiWindowScreen {
@@ -126,19 +126,21 @@ public abstract class ZapperScreen extends AbstractSimiWindowScreen {
 			.submit(graphics);
 	}
 
+	// PORT(26.1): the tilted block preview is a GuiScene (a 2D GUI pose cannot rotate about X/Y).
 	protected void renderBlock(GuiGraphicsExtractor graphics, int x, int y) {
-		Matrix3x2fStack ms = graphics.pose();
-		ms.pushMatrix();
-		ms.translate(x + 32, y + 42);
+		GuiScene scene = GuiScene.of(graphics);
+		PoseStack ms = scene.pose();
+		ms.translate(x + 32, y + 42, 120);
 		ms.mulPose(Axis.XP.rotationDegrees(-25f));
 		ms.mulPose(Axis.YP.rotationDegrees(-45f));
-		ms.scale(20, 20);
+		ms.scale(20, 20, 20);
 
-		BlockState state = zapper.getOrDefault(AllDataComponents.SHAPER_BLOCK_USED, Blocks.AIR.defaultBlockState());;
+		BlockState state = zapper.getOrDefault(AllDataComponents.SHAPER_BLOCK_USED, Blocks.AIR.defaultBlockState());
 
-		GuiGameElement.of(state)
-			.submit(graphics);
-		ms.popMatrix();
+		if (!state.isAir())
+			scene.block(state)
+				.add();
+		scene.submit();
 	}
 
 	protected abstract ConfigureZapperPacket getConfigurationPacket();
