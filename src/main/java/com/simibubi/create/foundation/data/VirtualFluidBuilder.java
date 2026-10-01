@@ -20,7 +20,9 @@ public class VirtualFluidBuilder<T extends BaseFlowingFluid, P> extends FluidBui
 		NonNullFunction<Properties, T> sourceFactory,
 	    NonNullFunction<Properties, T> flowingFactory
    ) {
-		super(owner, parent, name, callback, stillTexture, flowingTexture, typeFactory, flowingFactory);
+		// PORT(26.1): Registrate's FluidBuilder takes the textures through model(still, flow) now.
+		super(owner, parent, name, callback, typeFactory, flowingFactory::apply);
+		model(stillTexture, flowingTexture);
 		source(sourceFactory);
 	}
 

@@ -119,6 +119,9 @@ public class CreateRegistrate extends AbstractRegistrate<CreateRegistrate> {
 	public static FluidType defaultFluidType(FluidType.Properties properties, Identifier stillTexture, Identifier flowingTexture) {
 		return new FluidType(properties);
 	}
+	public static FluidType defaultFluidType(FluidType.Properties properties) {
+		return new FluidType(properties);
+	}
 
 	public static NonNullConsumer<? super Block> casingConnectivity(BiConsumer<Block, CasingConnectivity> consumer) { return entry -> CatnipServices.PLATFORM.executeOnClientOnly(() -> () -> registerCasingConnectivity(entry, consumer)); }
 	public static NonNullConsumer<? super Block> blockModel(Supplier<NonNullFunction<BlockStateModel, ? extends BlockStateModel>> func) { return entry -> CatnipServices.PLATFORM.executeOnClientOnly(() -> () -> registerBlockModel(entry, func)); }

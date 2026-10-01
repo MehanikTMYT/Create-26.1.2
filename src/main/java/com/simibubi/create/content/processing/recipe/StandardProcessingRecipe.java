@@ -42,9 +42,29 @@ public abstract class StandardProcessingRecipe<T extends RecipeInput> extends Pr
 		}
 
 		public RecipeSerializer<R> serializer() {
-			return new RecipeSerializer<>(codec, streamCodec);
+			RecipeSerializer<R> serializer = new RecipeSerializer<>(codec, streamCodec);
+			FACTORIES.put(serializer, factory);
+			return serializer;
 		}
 
 		public Factory<R> factory() { return factory; }
+
+		// PORT(26.1): a RecipeSerializer is a plain codec pair now, so the registry no longer hands back this
+		// Serializer (and its factory). Datagen still needs the factory for a registered type; it is
+		// remembered here, keyed by the exact serializer instance that was registered.
+		private static final java.util.Map<RecipeSerializer<?>, Factory<?>> FACTORIES =
+			java.util.Collections.synchronizedMap(new java.util.IdentityHashMap<>());
+
+		public static boolean isStandard(RecipeSerializer<?> registered) {
+			return FACTORIES.containsKey(registered);
+		}
+
+		@SuppressWarnings("unchecked")
+		public static <R extends StandardProcessingRecipe<?>> Serializer<R> of(RecipeSerializer<?> registered) {
+			Factory<?> factory = FACTORIES.get(registered);
+			if (factory == null)
+				throw new IllegalStateException("Not a standard processing recipe serializer: " + registered);
+			return new Serializer<>((Factory<R>) factory);
+		}
 	}
 }

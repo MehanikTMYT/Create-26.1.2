@@ -8,17 +8,16 @@ import com.tterrag.registrate.util.nullness.NonNullFunction;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.level.block.Block;
-import net.neoforged.neoforge.client.model.generators.BlockStateProvider;
 import com.tterrag.registrate.providers.generators.ModelFile;
 
 public class ModelGen {
 
-	public static ModelFile createOvergrown(DataGenContext<Block, ? extends Block> ctx, BlockStateProvider prov,
+	public static ModelFile createOvergrown(DataGenContext<Block, ? extends Block> ctx, CreateBlockstateProvider prov,
 		Identifier block, Identifier overlay) {
 		return createOvergrown(ctx, prov, block, block, block, overlay);
 	}
 
-	public static ModelFile createOvergrown(DataGenContext<Block, ? extends Block> ctx, BlockStateProvider prov,
+	public static ModelFile createOvergrown(DataGenContext<Block, ? extends Block> ctx, CreateBlockstateProvider prov,
 		Identifier side, Identifier top, Identifier bottom, Identifier overlay) {
 		return prov.models()
 			.withExistingParent(ctx.getName(), Create.asResource("block/overgrown"))

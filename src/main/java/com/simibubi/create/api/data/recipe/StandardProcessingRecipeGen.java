@@ -25,7 +25,7 @@ public abstract class StandardProcessingRecipeGen<R extends StandardProcessingRe
 	}
 
 	protected StandardProcessingRecipe.Serializer<R> getSerializer() {
-		return getRecipeType().getSerializer();
+		return StandardProcessingRecipe.Serializer.of(getRecipeType().getSerializer());
 	}
 
 	@Override

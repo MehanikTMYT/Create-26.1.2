@@ -23,7 +23,7 @@ public class BracketGenerator extends DirectionalAxisBlockStateGen {
 	}
 
 	@Override
-	public <T extends Block> String getModelPrefix(DataGenContext<Block, T> ctx, CreateBlockstateProvider prov,
+	public <T extends Block> String getModelPrefix(DataGenContext<Block, T> ctx, RegistrateBlockModelGenerator prov,
 		BlockState state) {
 		return "";
 	}

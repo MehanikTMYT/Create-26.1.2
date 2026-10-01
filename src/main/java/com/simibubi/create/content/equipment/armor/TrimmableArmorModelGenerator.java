@@ -1,58 +1,31 @@
 package com.simibubi.create.content.equipment.armor;
 
-import com.simibubi.create.foundation.data.CreateItemModelProvider;
-import java.lang.invoke.MethodHandles;
-import java.lang.invoke.VarHandle;
-import java.util.Map;
-
 import com.simibubi.create.Create;
-import com.simibubi.create.foundation.mixin.accessor.ItemModelGeneratorsAccessor;
+import com.simibubi.create.foundation.data.CreateItemModelProvider;
 import com.tterrag.registrate.providers.DataGenContext;
 
-import net.minecraft.client.data.models.ItemModelGenerators;
-import net.minecraft.client.data.models.model.ModelLocationUtils;
-import net.minecraft.client.data.models.model.TextureMapping;
 import net.minecraft.resources.Identifier;
-import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.Item;
 
-import com.tterrag.registrate.providers.generators.ItemModelBuilder;
-import com.tterrag.registrate.providers.generators.ModelBuilder;
-
+/**
+ * Item models for Create armor that accepts trims.
+ *
+ * <p>PORT(26.1): trims are no longer item-model overrides keyed by a numeric predicate. Vanilla's
+ * {@code generateTrimmableItem} writes one model per trim material and a {@code minecraft:trim_material} select
+ * over them, which is what this delegates to. Overlay textures keep their 1.21.1 names
+ * ({@code <prefix>_<material>}, with vanilla's {@code _darker} variants for matching materials): cardboard uses
+ * Create's own {@code trims/items/card_<slot>_trim} patterns, everything else vanilla's.
+ */
 public class TrimmableArmorModelGenerator {
-	public static final VarHandle TEXTURES_HANDLE;
 
-	static {
-		try {
-			MethodHandles.Lookup lookup = MethodHandles.privateLookupIn(ModelBuilder.class, MethodHandles.lookup());
-			TEXTURES_HANDLE = lookup.findVarHandle(ModelBuilder.class, "textures", Map.class);
-		} catch (IllegalAccessException | NoSuchFieldException e) {
-			throw new RuntimeException(e);
-		}
-	}
-
-	public static <T extends ArmorItem> void generate(DataGenContext<Item, T> c, CreateItemModelProvider p) {
+	public static <T extends BaseArmorItem> void generate(DataGenContext<Item, T> c, CreateItemModelProvider p) {
 		T item = c.get();
-		ItemModelBuilder builder = p.generated(c);
-		for (ItemModelGenerators.TrimModelData data : ItemModelGeneratorsAccessor.create$getGENERATED_TRIM_MODELS()) {
-			Identifier modelLoc = ModelLocationUtils.getModelLocation(item);
-			Identifier textureLoc = TextureMapping.getItemTexture(item);
-			String trimId = data.name(item.getMaterial());
-			Identifier trimModelLoc = modelLoc.withSuffix("_" + trimId + "_trim");
-			Identifier trimLoc =
-				Identifier.withDefaultNamespace("trims/items/" + item.getType().getName() + "_trim_" + trimId);
-			String parent = "item/generated";
-			if (item.getMaterial() == AllArmorMaterials.CARDBOARD) {
-				trimLoc = Create.asResource("trims/items/card_" + item.getType().getName() + "_trim_" + trimId);
-			}
-			ItemModelBuilder itemModel = p.withExistingParent(trimModelLoc.getPath(), parent)
-				.texture("layer0", textureLoc);
-			Map<String, String> textures = (Map<String, String>) TEXTURES_HANDLE.get(itemModel);
-			textures.put("layer1", trimLoc.toString());
-			builder.override()
-				.predicate(ItemModelGenerators.TRIM_TYPE_PREDICATE_ID, data.itemModelIndex())
-				.model(CreateItemModelProvider.of(itemModel))
-				.end();
-		}
+		String slot = item.getType()
+			.getName();
+		Identifier trimPrefix = item.getMaterial() == AllArmorMaterials.CARDBOARD
+			? Create.asResource("trims/items/card_" + slot + "_trim")
+			: Identifier.withDefaultNamespace("trims/items/" + slot + "_trim");
+		p.generateTrimmableItem(item, item.getMaterial()
+			.assetId(), trimPrefix, false);
 	}
 }

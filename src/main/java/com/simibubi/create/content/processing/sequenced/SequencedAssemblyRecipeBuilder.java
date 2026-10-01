@@ -90,7 +90,7 @@ public class SequencedAssemblyRecipeBuilder {
 	}
 
 	public SequencedAssemblyRecipeBuilder addOutput(ItemLike item, float weight) {
-		recipe.resultPool.add(new ProcessingOutput(item.asItem(), 1, 1, weight));
+		recipe.resultPool.add(new ProcessingOutput(item.asItem(), 1, weight));
 		return this;
 	}
 
