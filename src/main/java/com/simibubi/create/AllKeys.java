@@ -6,7 +6,6 @@ import org.lwjgl.glfw.GLFW;
 
 import com.mojang.blaze3d.platform.InputConstants;
 
-import net.createmod.catnip.api.client.ConflictSafeKeyMapping;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 
@@ -52,6 +51,11 @@ public enum AllKeys {
 		this.conflictSafe = conflictSafe;
 	}
 
+	// PORT(26.1): key categories are registered ids, not translation strings. Labelled by
+	// key.category.create.create (lang/default/interface.json). Catnip's vendored ConflictSafeKeyMapping no longer overrides
+	// anything and forces the MISC category, so conflict-safe keys are plain mappings in this category too.
+	public static final KeyMapping.Category CATEGORY = new KeyMapping.Category(Create.asResource("create"));
+
 	public static void provideLang(BiConsumer<String, String> consumer) {
 		for (AllKeys key : values())
 			if (key.modifiable)
@@ -60,12 +64,9 @@ public enum AllKeys {
 
 	@SubscribeEvent
 	public static void register(RegisterKeyMappingsEvent event) {
+		event.registerCategory(CATEGORY);
 		for (AllKeys key : values()) {
-			if (key.conflictSafe) {
-				key.keybind = new ConflictSafeKeyMapping(key.description, key.key, Create.NAME);
-			} else {
-				key.keybind = new KeyMapping(key.description, key.key, Create.NAME);
-			}
+			key.keybind = new KeyMapping(key.description, key.key, CATEGORY);
 			if (!key.modifiable)
 				continue;
 

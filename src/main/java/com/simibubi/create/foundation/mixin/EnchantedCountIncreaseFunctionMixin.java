@@ -31,7 +31,7 @@ public abstract class EnchantedCountIncreaseFunctionMixin {
 
 	@Inject(method = "run", at = @At("TAIL"))
 	private void create$crushingWheelLooting(ItemStack stack, LootContext context, CallbackInfoReturnable<ItemStack> cir) {
-		DamageSource damageSource = context.getParamOrNull(LootContextParams.DAMAGE_SOURCE);
+		DamageSource damageSource = context.getOptionalParameter(LootContextParams.DAMAGE_SOURCE);
 		if (damageSource != null && damageSource.is(AllDamageTypes.CRUSH)) {
 			int lootingLevel = 2;
 

@@ -1,6 +1,7 @@
 {
 
 	"itemGroup.create.base": "Create",
+	"key.category.create.create": "Create",
 	"itemGroup.create.palettes": "Create's Building Blocks",
 
 	"death.attack.create.crush": "%1$s was processed by Crushing Wheels",

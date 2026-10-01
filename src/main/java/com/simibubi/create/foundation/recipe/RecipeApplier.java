@@ -59,7 +59,7 @@ public class RecipeApplier {
 
 			}
 		} else {
-			ItemStack out = recipe.getResultItem().create();
+			ItemStack out = RecipeData.result(recipe);
 			stacks = ItemHelper.multipliedOutput(stackIn, out);
 		}
 
