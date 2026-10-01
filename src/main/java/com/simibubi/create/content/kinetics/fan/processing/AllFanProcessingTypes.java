@@ -335,15 +335,18 @@ public class AllFanProcessingTypes {
 
 		@Override
 		public boolean canProcess(ItemStack stack, Level level) {
-			return AllRecipeTypes.SMOKING.find(new SingleRecipeInput(stack), level).isPresent();
+			return CreateRecipes.getRecipeFor(RecipeType.SMOKING, new SingleRecipeInput(stack), level)
+				.filter(AllRecipeTypes.CAN_BE_AUTOMATED)
+				.isPresent();
 		}
 
 		@Override
 		@Nullable
 		public List<ItemStack> process(ItemStack stack, Level level) {
-			return AllRecipeTypes.SMOKING.find(new SingleRecipeInput(stack), level)
+			return CreateRecipes.getRecipeFor(RecipeType.SMOKING, new SingleRecipeInput(stack), level)
+				.filter(AllRecipeTypes.CAN_BE_AUTOMATED)
 				.map(RecipeHolder::value)
-				.map(r -> RecipeApplier.applyRecipeOn(level, stack, r, true))
+				.map(r -> RecipeApplier.applyRecipeOn(level, stack, r, false))
 				.orElse(null);
 		}
 
@@ -351,30 +354,40 @@ public class AllFanProcessingTypes {
 		public void spawnProcessingParticles(Level level, Vec3 pos) {
 			if (level.getRandom().nextInt(8) != 0)
 				return;
-			level.addParticle(ParticleTypes.SMOKE, pos.x, pos.y + .25f, pos.z, 0, 1 / 16f, 0);
+			level.addParticle(ParticleTypes.POOF, pos.x, pos.y + .25f, pos.z, 0, 1 / 16f, 0);
 		}
 
 		@Override
 		public void morphAirFlow(AirFlowParticleAccess particleAccess, RandomSource random) {
-			particleAccess.setColor(Color.mixColors(0x0, 0x888888, random.nextFloat()));
-			particleAccess.setAlpha(.75f);
-			if (random.nextFloat() < 1 / 16f)
-				particleAccess.spawnExtraParticle(ParticleTypes.SMOKE, .25f);
+			particleAccess.setColor(Color.mixColors(0x0, 0x555555, random.nextFloat()));
+			particleAccess.setAlpha(1f);
+			if (random.nextFloat() < 1 / 32f)
+				particleAccess.spawnExtraParticle(ParticleTypes.SMOKE, .125f);
+			if (random.nextFloat() < 1 / 32f)
+				particleAccess.spawnExtraParticle(ParticleTypes.LARGE_SMOKE, .125f);
 		}
 
 		@Override
 		public void affectEntity(Entity entity, Level level) {
 			if (level.isClientSide())
 				return;
-			if (entity instanceof LivingEntity livingEntity)
-				livingEntity.setRemainingFireTicks(Math.min(livingEntity.getRemainingFireTicks() + 100, 200));
+
+			if (!entity.fireImmune()) {
+				entity.igniteForSeconds(2);
+				entity.hurt(CreateDamageSources.fanFire(level), 2);
+			}
 		}
 	}
 
 	public static class SplashingType implements FanProcessingType {
 		@Override
 		public boolean isValidAt(Level level, BlockPos pos) {
-			return AllFluidTags.FAN_PROCESSING_CATALYSTS_SPLASHING.matches(level.getFluidState(pos));
+			FluidState fluidState = level.getFluidState(pos);
+			if (AllFluidTags.FAN_PROCESSING_CATALYSTS_SPLASHING.matches(fluidState)) {
+				return true;
+			}
+			BlockState blockState = level.getBlockState(pos);
+			return AllBlockTags.FAN_PROCESSING_CATALYSTS_SPLASHING.matches(blockState);
 		}
 
 		@Override
@@ -384,7 +397,8 @@ public class AllFanProcessingTypes {
 
 		@Override
 		public boolean canProcess(ItemStack stack, Level level) {
-			return AllRecipeTypes.SPLASHING.find(new SingleRecipeInput(stack), level).isPresent();
+			return AllRecipeTypes.SPLASHING.find(new SingleRecipeInput(stack), level)
+				.isPresent();
 		}
 
 		@Override
@@ -400,21 +414,37 @@ public class AllFanProcessingTypes {
 		public void spawnProcessingParticles(Level level, Vec3 pos) {
 			if (level.getRandom().nextInt(8) != 0)
 				return;
-			level.addParticle(ParticleTypes.SPLASH, pos.x, pos.y + .25f, pos.z, 0, 0, 0);
+			// PORT(26.1): dust particles take a packed RGB colour.
+			level.addParticle(new DustParticleOptions(0x0055FF, 1), pos.x + (level.getRandom().nextFloat() - .5f) * .5f,
+				pos.y + .5f, pos.z + (level.getRandom().nextFloat() - .5f) * .5f, 0, 1 / 8f, 0);
+			level.addParticle(ParticleTypes.SPIT, pos.x + (level.getRandom().nextFloat() - .5f) * .5f, pos.y + .5f,
+				pos.z + (level.getRandom().nextFloat() - .5f) * .5f, 0, 1 / 8f, 0);
 		}
 
 		@Override
 		public void morphAirFlow(AirFlowParticleAccess particleAccess, RandomSource random) {
-			particleAccess.setColor(Color.mixColors(0xFFFFFF, 0xCCCCFF, random.nextFloat()));
-			particleAccess.setAlpha(.5f);
+			particleAccess.setColor(Color.mixColors(0x4499FF, 0x2277FF, random.nextFloat()));
+			particleAccess.setAlpha(1f);
+			if (random.nextFloat() < 1 / 32f)
+				particleAccess.spawnExtraParticle(ParticleTypes.BUBBLE, .125f);
+			if (random.nextFloat() < 1 / 32f)
+				particleAccess.spawnExtraParticle(ParticleTypes.BUBBLE_POP, .125f);
 		}
 
 		@Override
 		public void affectEntity(Entity entity, Level level) {
 			if (level.isClientSide())
 				return;
-			if (entity instanceof EnderMan enderman)
-				enderman.hurt(CreateDamageSources.fanDamage(level), 2);
+
+			if (entity instanceof EnderMan || entity.getType() == EntityType.SNOW_GOLEM
+				|| entity.getType() == EntityType.BLAZE) {
+				entity.hurt(entity.damageSources().drown(), 2);
+			}
+			if (entity.isOnFire()) {
+				entity.clearFire();
+				level.playSound(null, entity.blockPosition(), SoundEvents.GENERIC_EXTINGUISH_FIRE,
+					SoundSource.NEUTRAL, 0.7F, 1.6F + (level.getRandom().nextFloat() - level.getRandom().nextFloat()) * 0.4F);
+			}
 		}
 	}
 }
