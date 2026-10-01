@@ -52,7 +52,6 @@
   ],
   "client": [
     "accessor.EntityRenderDispatcherAccessor",
-    "accessor.FontAccessor",
     "accessor.GuiAccessor",
     "accessor.HumanoidArmorLayerAccessor",
     "accessor.ItemStackLayerRenderStateAccessor",

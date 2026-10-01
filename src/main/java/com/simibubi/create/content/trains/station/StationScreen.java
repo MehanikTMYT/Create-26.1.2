@@ -77,9 +77,10 @@ public class StationScreen extends AbstractStationScreen {
 		Consumer<String> onTextChanged;
 
 		onTextChanged = s -> nameBox.setX(nameBoxX(s, nameBox));
-		nameBox = new EditBox(new NoShadowFontWrapper(font), x + 23, y + 4, background.getWidth() - 20, 10,
+		nameBox = new EditBox(font, x + 23, y + 4, background.getWidth() - 20, 10,
 			Component.literal(station.name));
 		nameBox.setBordered(false);
+		nameBox.setTextShadow(false);
 		nameBox.setMaxLength(25);
 		nameBox.setTextColor(0x592424);
 		nameBox.setValue(station.name);
