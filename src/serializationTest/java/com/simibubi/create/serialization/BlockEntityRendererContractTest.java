@@ -236,9 +236,8 @@ class BlockEntityRendererContractTest {
 
 		assertEquals(List.of(
 			"AllIcons", "BlockEntityRenderHelper", "CarriageCouplingRenderer",
-			"ChainConveyorInteractionHandler", "CouplingRenderer",
-			"CustomRenderedArmorItem", "FluidRenderer", "FrogAndConveyorScenes", "HumanoidArmorLayerMixin",
-			"LayeredArmorItem", "NetheriteBacktankFirstPersonRenderer", "PackageRenderer",
+			"ChainConveyorInteractionHandler", "CouplingRenderer", "FluidRenderer", "FrogAndConveyorScenes",
+			"NetheriteBacktankFirstPersonRenderer", "PackageRenderer",
 			"ShootableGadgetRenderHandler", "StationMapDecorationRenderer", "TrackBlockOutline",
 			"TrackOverlayRenderer", "ValueBox"), foreign,
 			"non-BER files naming a MultiBufferSource; owned by other verticals, not by this migration");
@@ -257,9 +256,9 @@ class BlockEntityRendererContractTest {
 	 * The undivided ratchet, kept so the split above cannot lose anything.
 	 *
 	 * <pre>
-	 *   17 = 0 registered renderers still on the removed contract
+	 *   14 = 0 registered renderers still on the removed contract
 	 *      + 0 registered renderers migrated, contraption entry point remaining
-	 *      + 17 files owned by other verticals entirely
+	 *      + 14 files owned by other verticals entirely
 	 * </pre>
 	 *
 	 * Was 49 = 2 + 9 + 38 (Round 60), 29 = 2 + 2 + 25 (Round 61), 24 = 1 + 1 + 22 (Round 61B). Round 62
@@ -279,16 +278,21 @@ class BlockEntityRendererContractTest {
 	 * single {@code VertexConsumer} via {@code ItemRenderer.getFoilBuffer}; {@code submitCustomGeometry}
 	 * only ever hands back one consumer per call, so the overlay is now a second submission of the same
 	 * buffer under {@code ItemFeatureRenderer.getFoilRenderType(...)} instead of one combined write.
-	 * Every remaining file in the 17 belongs to a genuinely different vertical (armour layers,
+	 * The custom armour-piece hook followed (17 → 14): {@code HumanoidArmorLayerMixin} now injects into
+	 * 26.1's {@code renderArmorPiece(PoseStack, SubmitNodeCollector, ItemStack, EquipmentSlot, int, S)},
+	 * {@code CustomRenderedArmorItem} takes the render state instead of the entity, and
+	 * {@code LayeredArmorItem} submits both armour textures through {@code EquipmentLayerRenderer} (the
+	 * inner pass on a Create-baked inner-deformation body+arms model, since vanilla's per-slot models
+	 * no longer include one). Every remaining file in the 14 belongs to a genuinely different vertical (armour layers,
 	 * HUD/outline events, Ponder, the schematic-preview path
 	 * {@code BlockEntityRenderHelper.renderBlockEntities} still serves) - none of them is a block-entity
 	 * renderer or a contraption actor entry point any more.
 	 */
 	@Test
 	void theTotalMultiBufferSourceFootprintIsRecorded() {
-		assertEquals(17, multiBufferSourceFiles().size(),
+		assertEquals(14, multiBufferSourceFiles().size(),
 			"files naming a MultiBufferSource parameter; update with the migration");
-		assertEquals(17, 0 + 0 + 17, "the three populations must still add up to the ratchet");
+		assertEquals(14, 0 + 0 + 14, "the three populations must still add up to the ratchet");
 	}
 
 	private static String simpleName(Path path) {

@@ -105,10 +105,5 @@ public class BacktankItem extends BaseArmorItem {
 		public Layered(ArmorMaterial material, Properties properties, Identifier textureLoc, Supplier<BacktankBlockItem> placeable) {
 			super(material, properties, textureLoc, placeable);
 		}
-
-		@Override
-		public String getArmorTextureLocation(LivingEntity entity, EquipmentSlot slot, ItemStack stack, int layer) {
-			return String.format(Locale.ROOT, "%s:textures/models/armor/%s_layer_%d.png", textureLoc.getNamespace(), textureLoc.getPath(), layer);
-		}
 	}
 }

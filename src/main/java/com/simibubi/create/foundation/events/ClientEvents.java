@@ -103,6 +103,7 @@ import net.neoforged.fml.event.lifecycle.FMLLoadCompleteEvent;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import com.simibubi.create.foundation.item.LayeredArmorItem;
 import net.neoforged.neoforge.client.event.RegisterClientCommandsEvent;
 import net.neoforged.neoforge.client.event.AddClientReloadListenersEvent;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
@@ -363,10 +364,14 @@ public class ClientEvents {
 
 	@SubscribeEvent
 	public static void addEntityRendererLayers(EntityRenderersEvent.AddLayers event) {
-		EntityRenderDispatcher dispatcher = Minecraft.getInstance()
-			.getEntityRenderDispatcher();
-		BacktankArmorLayer.registerOnAll(dispatcher);
-		CreateHatArmorLayer.registerOnAll(dispatcher);
+		BacktankArmorLayer.registerOnAll(event);
+		CreateHatArmorLayer.registerOnAll(event);
+		LayeredArmorItem.bakeInnerModel(event.getEntityModels());
+	}
+
+	@SubscribeEvent
+	public static void registerLayerDefinitions(EntityRenderersEvent.RegisterLayerDefinitions event) {
+		event.registerLayerDefinition(LayeredArmorItem.INNER_CHEST_LAYER, LayeredArmorItem::createInnerChestLayer);
 	}
 
 	@SubscribeEvent

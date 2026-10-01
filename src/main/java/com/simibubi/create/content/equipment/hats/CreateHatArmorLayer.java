@@ -7,10 +7,9 @@ import java.util.WeakHashMap;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.simibubi.create.content.trains.schedule.hat.TrainHatInfo;
 import com.simibubi.create.content.trains.schedule.hat.TrainHatInfoReloadListener;
-import com.simibubi.create.foundation.mixin.accessor.EntityRenderDispatcherAccessor;
-import com.simibubi.create.foundation.mixin.accessor.LivingEntityRendererAccessor;
 import com.simibubi.create.foundation.render.CachedBuffers;
 import com.simibubi.create.foundation.render.ExtractingRenderLayer;
+import com.simibubi.create.foundation.render.LivingRendererLayers;
 import com.simibubi.create.foundation.render.SuperBufferSubmit;
 
 import dev.engine_room.flywheel.lib.model.baked.PartialModel;
@@ -20,14 +19,13 @@ import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.ModelPart.Cube;
 import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.SubmitNodeCollector;
-import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
-import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
+import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -93,20 +91,12 @@ public class CreateHatArmorLayer<S extends LivingEntityRenderState, M extends En
 		ms.popPose();
 	}
 
-	public static void registerOnAll(EntityRenderDispatcher renderManager) {
-		var accessor = (EntityRenderDispatcherAccessor) renderManager;
-		for (EntityRenderer<?, ?> renderer : accessor.create$getPlayerRenderers().values())
-			registerOn(renderer);
-		for (EntityRenderer<?, ?> renderer : accessor.create$getRenderers().values())
-			registerOn(renderer);
+	public static void registerOnAll(EntityRenderersEvent.AddLayers event) {
+		LivingRendererLayers.forEach(event, CreateHatArmorLayer::registerOn);
 	}
 
 	@SuppressWarnings({"rawtypes", "unchecked"})
-	public static void registerOn(EntityRenderer<?, ?> entityRenderer) {
-		if (!(entityRenderer instanceof LivingEntityRenderer<?, ?, ?> livingRenderer))
-			return;
-
-		CreateHatArmorLayer<?, ?> layer = new CreateHatArmorLayer((RenderLayerParent) livingRenderer);
-		((LivingEntityRendererAccessor) livingRenderer).create$callAddLayer((RenderLayer) layer);
+	public static void registerOn(LivingEntityRenderer<?, ?, ?> livingRenderer) {
+		LivingRendererLayers.add(livingRenderer, new CreateHatArmorLayer((RenderLayerParent) livingRenderer));
 	}
 }

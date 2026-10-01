@@ -5,10 +5,9 @@ import java.util.WeakHashMap;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.simibubi.create.foundation.animation.AnimationTime;
-import com.simibubi.create.foundation.mixin.accessor.EntityRenderDispatcherAccessor;
-import com.simibubi.create.foundation.mixin.accessor.LivingEntityRendererAccessor;
 import com.simibubi.create.foundation.render.CachedBuffers;
 import com.simibubi.create.foundation.render.ExtractingRenderLayer;
+import com.simibubi.create.foundation.render.LivingRendererLayers;
 import com.simibubi.create.foundation.render.SuperBufferSubmit;
 
 import net.createmod.catnip.api.client.render.SuperByteBuffer;
@@ -17,8 +16,6 @@ import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.SubmitNodeCollector;
-import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
-import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
@@ -27,6 +24,7 @@ import net.minecraft.client.renderer.feature.ItemFeatureRenderer;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.core.Direction;
 import net.minecraft.world.entity.LivingEntity;
+import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -117,22 +115,14 @@ public class BacktankArmorLayer<S extends LivingEntityRenderState, M extends Ent
 			SuperBufferSubmit.submit(collector, ms, ItemFeatureRenderer.getFoilRenderType(renderType, false), buffer);
 	}
 
-	public static void registerOnAll(EntityRenderDispatcher renderManager) {
-		var accessor = (EntityRenderDispatcherAccessor) renderManager;
-		for (EntityRenderer<?, ?> renderer : accessor.create$getPlayerRenderers().values())
-			registerOn(renderer);
-		for (EntityRenderer<?, ?> renderer : accessor.create$getRenderers().values())
-			registerOn(renderer);
+	public static void registerOnAll(EntityRenderersEvent.AddLayers event) {
+		LivingRendererLayers.forEach(event, BacktankArmorLayer::registerOn);
 	}
 
 	@SuppressWarnings({"rawtypes", "unchecked"})
-	public static void registerOn(EntityRenderer<?, ?> entityRenderer) {
-		if (!(entityRenderer instanceof LivingEntityRenderer<?, ?, ?> livingRenderer))
-			return;
+	public static void registerOn(LivingEntityRenderer<?, ?, ?> livingRenderer) {
 		if (!(livingRenderer.getModel() instanceof HumanoidModel))
 			return;
-		BacktankArmorLayer<?, ?> layer = new BacktankArmorLayer((RenderLayerParent) livingRenderer);
-		((LivingEntityRendererAccessor) livingRenderer).create$callAddLayer((RenderLayer) layer);
+		LivingRendererLayers.add(livingRenderer, new BacktankArmorLayer((RenderLayerParent) livingRenderer));
 	}
-
 }
