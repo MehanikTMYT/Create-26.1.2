@@ -1,5 +1,11 @@
 package com.simibubi.create.foundation.codec;
 
+import net.neoforged.neoforge.fluids.crafting.FluidIngredientType;
+import net.minecraft.tags.TagKey;
+import net.minecraft.resources.Identifier;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.core.registries.BuiltInRegistries;
+import com.mojang.serialization.MapCodec;
 import java.util.function.Function;
 
 import org.jetbrains.annotations.ApiStatus.ScheduledForRemoval;
@@ -51,13 +57,48 @@ public class CreateCodecs {
 		);
 	}
 
-	public static Codec<SizedFluidIngredient> FLAT_SIZED_FLUID_INGREDIENT_WITH_TYPE = RecordCodecBuilder.create(instance -> instance.group(
-		NeoForgeRegistries.FLUID_INGREDIENT_TYPES.byNameCodec().fieldOf("type").forGetter(i -> i.ingredient().getType()),
-		FluidIngredient.MAP_CODEC_NONEMPTY.forGetter(SizedFluidIngredient::ingredient),
-		NeoForgeExtraCodecs.optionalFieldAlwaysWrite(ExtraCodecs.POSITIVE_INT, "amount", 1000).forGetter(SizedFluidIngredient::amount)
-	).apply(instance, (type, ingredient, amount) -> new SizedFluidIngredient(ingredient, amount)));
+	/**
+	 * Reads the NeoForge 1.21 flat sized fluid ingredient ({@code {"type": "neoforge:single", "fluid": ..., "amount": N}},
+	 * {@code neoforge:tag} with {@code "tag"}, or any registered fluid ingredient type's own fields).
+	 *
+	 * <p>PORT(26.1): NeoForge's fluid ingredients are vanilla-style now - plain fluids and tags are a
+	 * {@code SimpleFluidIngredient} written as an id, {@code #tag} or list, custom types dispatch on
+	 * {@code neoforge:ingredient_type}, and sizing wraps the ingredient ({@link SizedFluidIngredient#CODEC}). Create writes
+	 * that form; this keeps 1.21-format recipe JSON (Create's own datapacks and addons') loading. Decode only.
+	 */
+	public static final Codec<SizedFluidIngredient> FLAT_SIZED_FLUID_INGREDIENT_WITH_TYPE = Codec.STRING.dispatch("type",
+		ingredient -> "unsupported", CreateCodecs::legacyFlatFluidIngredient);
+
+	private static MapCodec<SizedFluidIngredient> legacyFlatFluidIngredient(String type) {
+		MapCodec<Integer> amount = NeoForgeExtraCodecs.optionalFieldAlwaysWrite(ExtraCodecs.POSITIVE_INT, "amount", 1000);
+		return switch (type) {
+			case "neoforge:single" -> RecordCodecBuilder.mapCodec(i -> i.group(
+				BuiltInRegistries.FLUID.byNameCodec().fieldOf("fluid").forGetter(s -> null),
+				amount.forGetter(SizedFluidIngredient::amount)
+			).apply(i, (fluid, n) -> new SizedFluidIngredient(FluidIngredient.of(fluid), n)));
+			case "neoforge:tag" -> RecordCodecBuilder.mapCodec(i -> i.group(
+				TagKey.codec(Registries.FLUID).fieldOf("tag").forGetter(s -> null),
+				amount.forGetter(SizedFluidIngredient::amount)
+			).apply(i, (tag, n) -> new SizedFluidIngredient(FluidIngredient.of(BuiltInRegistries.FLUID.getOrThrow(tag)), n)));
+			default -> {
+				Identifier id = Identifier.tryParse(type);
+				FluidIngredientType<?> ingredientType = id == null ? null : NeoForgeRegistries.FLUID_INGREDIENT_TYPES.getValue(id);
+				if (ingredientType == null)
+					yield MapCodec.unit(() -> {
+						throw new IllegalArgumentException("Unknown fluid ingredient type: " + type);
+					});
+				@SuppressWarnings("unchecked") // decode only: every value it yields is a FluidIngredient
+				MapCodec<FluidIngredient> ingredient = (MapCodec<FluidIngredient>) (MapCodec<?>) ingredientType.codec();
+				yield RecordCodecBuilder.mapCodec(i -> i.group(
+					ingredient.forGetter(s -> null),
+					amount.forGetter(SizedFluidIngredient::amount)
+				).apply(i, (FluidIngredient fluid, Integer n) -> new SizedFluidIngredient(fluid, n)));
+			}
+		};
+	}
 
 	@ScheduledForRemoval(inVersion = "1.21.1+ Port")
 	@Deprecated(since = "6.0.7", forRemoval = true)
-	public static Codec<SizedFluidIngredient> SIZED_FLUID_INGREDIENT = Codec.withAlternative(FLAT_SIZED_FLUID_INGREDIENT_WITH_TYPE, FluidIngredientOld.CODEC);
+	public static Codec<SizedFluidIngredient> SIZED_FLUID_INGREDIENT = Codec.withAlternative(SizedFluidIngredient.CODEC,
+		Codec.withAlternative(FLAT_SIZED_FLUID_INGREDIENT_WITH_TYPE, FluidIngredientOld.CODEC));
 }
