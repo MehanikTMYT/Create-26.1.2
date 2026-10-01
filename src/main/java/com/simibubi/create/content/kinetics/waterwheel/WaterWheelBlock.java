@@ -62,7 +62,7 @@ public class WaterWheelBlock extends DirectionalKineticBlock implements IBE<Wate
 			return stateIn;
 		if (worldIn.isClientSide())
 			return stateIn;
-		if (!worldIn.getBlockTicks()
+		if (!createScheduledTicks.getBlockTicks()
 			.hasScheduledTick(currentPos, this))
 			createScheduledTicks.scheduleTick(currentPos, this, 1);
 		return stateIn;

@@ -1,5 +1,6 @@
 package com.simibubi.create.content.logistics.depot;
 
+import net.minecraft.core.component.DataComponents;
 import com.simibubi.create.foundation.utility.ValueIo;
 import com.simibubi.create.foundation.capability.CreateCapabilities;
 import java.util.ArrayList;
@@ -49,7 +50,6 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.ElytraItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.block.Block;
@@ -188,8 +188,9 @@ public class EjectorBlockEntity extends KineticBlockEntity {
 				+ launcher.getVerticalDistance() * launcher.getVerticalDistance() >= 25 * 25)
 				CreateNetwork.sendToServer(new EjectorAwardPacket(worldPosition));
 
-			if (!(playerEntity.getItemBySlot(EquipmentSlot.CHEST)
-				.getItem() instanceof ElytraItem))
+			// PORT(26.1): ElytraItem is gone; gliding is the GLIDER component.
+			if (!playerEntity.getItemBySlot(EquipmentSlot.CHEST)
+				.has(DataComponents.GLIDER))
 				continue;
 
 			playerEntity.setXRot(-35);

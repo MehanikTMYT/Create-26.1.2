@@ -219,7 +219,7 @@ public class CarriageContraption extends Contraption {
 		conductorSeats.clear();
 		NBTHelper.iterateCompoundList(nbt.getListOrEmpty("ConductorSeats"),
 			c -> conductorSeats.put(NBTHelper.readBlockPos(c, "Pos"),
-				Couple.create(c.getBoolean("Forward"), c.getBoolean("Backward"))));
+				Couple.create(c.getBooleanOr("Forward", false), c.getBooleanOr("Backward", false))));
 		soundQueue.deserialize(nbt);
 		super.readNBT(world, nbt, spawnData);
 	}
