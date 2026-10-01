@@ -209,21 +209,18 @@ public class GoggleOverlayRenderer {
 			: BoxElement.COLOR_VANILLA_BORDER.getSecond().copy();
 
 		if (fade < 1) {
-			poseStack.translate(Math.pow(1 - fade, 3) * Math.signum(cfg.overlayOffsetX.get() + .5f) * 8, 0);
+			poseStack.translate((float) (Math.pow(1 - fade, 3) * Math.signum(cfg.overlayOffsetX.get() + .5f) * 8), 0);
 			colorBackground.scaleAlpha(fade);
 			colorBorderTop.scaleAlpha(fade);
 			colorBorderBot.scaleAlpha(fade);
 		}
-
-		GuiGameElement.of(item)
-			.at(posX + 10, posY - 16, 450)
-			.submit(guiGraphics);
 
 		if (!Mods.MODERNUI.isLoaded()) {
 			// default tooltip rendering when modernUI is not loaded
 			RemovedGuiUtils.drawHoveringText(guiGraphics, tooltip, posX, posY, width, height, -1, colorBackground.getRGB(),
 				colorBorderTop.getRGB(), colorBorderBot.getRGB(), mc.font);
 
+			renderOverlayItem(guiGraphics, item, posX, posY);
 			poseStack.popMatrix();
 
 			return;
@@ -250,8 +247,17 @@ public class GoggleOverlayRenderer {
 
 		((MouseHandlerAccessor) mouseHandler).create$setXPos(cursorX);
 		((MouseHandlerAccessor) mouseHandler).create$setYPos(cursorY);
+		renderOverlayItem(guiGraphics, item, posX, posY);
 		poseStack.popMatrix();
 
+	}
+
+	// PORT(26.1): 1.21 drew the item first at z 450, above the tooltip (z 400). The 2D GUI layers by submission
+	// order, so the item is drawn after the tooltip instead.
+	private static void renderOverlayItem(GuiGraphicsExtractor guiGraphics, ItemStack item, int posX, int posY) {
+		GuiGameElement.of(item)
+			.at(posX + 10, posY - 16)
+			.submit(guiGraphics);
 	}
 
 	public static BlockPos proxiedOverlayPosition(Level level, BlockPos pos) {

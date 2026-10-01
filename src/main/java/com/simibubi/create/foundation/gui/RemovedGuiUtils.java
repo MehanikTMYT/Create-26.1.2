@@ -4,25 +4,28 @@ import java.util.ArrayList;
 import java.util.List;
 
 import org.jetbrains.annotations.NotNull;
-import org.joml.Matrix4f;
-
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.PoseStack;
-
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.network.chat.FormattedText;
 import net.minecraft.network.chat.Style;
 import net.minecraft.world.item.ItemStack;
 
 import net.neoforged.neoforge.client.ClientHooks;
 import net.neoforged.neoforge.client.event.RenderTooltipEvent;
-import net.neoforged.neoforge.client.extensions.IGuiGraphicsExtension;
+import net.neoforged.neoforge.client.extensions.GuiGraphicsExtractorExtension;
 import net.neoforged.neoforge.common.NeoForge;
 import org.joml.Matrix3x2fStack;
 
+/**
+ * Forge's old hovering-text routine (explicit colours, wrapping at a max width), used by the goggle overlay and the
+ * train map tooltips.
+ *
+ * <p>PORT(26.1): the GUI has no depth test any more - what is submitted later draws on top, so the old z-level 400 and
+ * depth toggles are gone; callers draw anything that must sit above the tooltip after it. NeoForge replaced
+ * {@code RenderTooltipEvent.Color} with a background-sprite event ({@code Texture}), which cannot describe these
+ * explicit colours, so it is not posted; {@code Pre} (position, font, cancel) still is.
+ */
 public class RemovedGuiUtils {
 	@NotNull
 	private static ItemStack cachedTooltipStack = ItemStack.EMPTY;
@@ -38,7 +41,8 @@ public class RemovedGuiUtils {
 	public static void drawHoveringText(GuiGraphicsExtractor graphics, List<? extends FormattedText> textLines, int mouseX,
 		int mouseY, int screenWidth, int screenHeight, int maxTextWidth, Font font) {
 		drawHoveringText(graphics, textLines, mouseX, mouseY, screenWidth, screenHeight, maxTextWidth,
-			IGuiGraphicsExtension.DEFAULT_BACKGROUND_COLOR, IGuiGraphicsExtension.DEFAULT_BORDER_COLOR_START, IGuiGraphicsExtension.DEFAULT_BORDER_COLOR_END,
+			GuiGraphicsExtractorExtension.DEFAULT_BACKGROUND_COLOR, GuiGraphicsExtractorExtension.DEFAULT_BORDER_COLOR_START,
+			GuiGraphicsExtractorExtension.DEFAULT_BORDER_COLOR_END,
 			font);
 	}
 
@@ -53,7 +57,8 @@ public class RemovedGuiUtils {
 		List<? extends FormattedText> textLines, int mouseX, int mouseY, int screenWidth, int screenHeight,
 		int maxTextWidth, Font font) {
 		drawHoveringText(stack, graphics, textLines, mouseX, mouseY, screenWidth, screenHeight, maxTextWidth,
-			IGuiGraphicsExtension.DEFAULT_BACKGROUND_COLOR, IGuiGraphicsExtension.DEFAULT_BORDER_COLOR_START, IGuiGraphicsExtension.DEFAULT_BORDER_COLOR_END,
+			GuiGraphicsExtractorExtension.DEFAULT_BACKGROUND_COLOR, GuiGraphicsExtractorExtension.DEFAULT_BORDER_COLOR_START,
+			GuiGraphicsExtractorExtension.DEFAULT_BORDER_COLOR_END,
 			font);
 	}
 
@@ -78,8 +83,6 @@ public class RemovedGuiUtils {
 		screenHeight = event.getScreenHeight();
 		font = event.getFont();
 
-		// RenderSystem.disableRescaleNormal();
-		RenderSystem.disableDepthTest();
 		int tooltipTextWidth = 0;
 
 		for (FormattedText textLine : textLines) {
@@ -149,17 +152,7 @@ public class RemovedGuiUtils {
 		else if (tooltipY + tooltipHeight + 4 > screenHeight)
 			tooltipY = screenHeight - tooltipHeight - 4;
 
-		final int zLevel = 400;
-		RenderTooltipEvent.Color colorEvent = new RenderTooltipEvent.Color(stack, graphics, tooltipX, tooltipY,
-			font, backgroundColor, borderColorStart, borderColorEnd, list);
-		NeoForge.EVENT_BUS.post(colorEvent);
-		backgroundColor = colorEvent.getBackgroundStart();
-		borderColorStart = colorEvent.getBorderStart();
-		borderColorEnd = colorEvent.getBorderEnd();
-
 		pStack.pushMatrix();
-		Matrix4f mat = pStack.last()
-			.pose();
 		graphics.fillGradient(tooltipX - 3, tooltipY - 4, tooltipX + tooltipTextWidth + 3,
 			tooltipY - 3, backgroundColor, backgroundColor);
 		graphics.fillGradient(tooltipX - 3, tooltipY + tooltipHeight + 3,
@@ -178,24 +171,18 @@ public class RemovedGuiUtils {
 		graphics.fillGradient(tooltipX - 3, tooltipY + tooltipHeight + 2,
 			tooltipX + tooltipTextWidth + 3, tooltipY + tooltipHeight + 3, borderColorEnd, borderColorEnd);
 
-		MultiBufferSource.BufferSource renderType = graphics.bufferSource();
-		pStack.translate(0.0D, 0.0D);
-
 		for (int lineNumber = 0; lineNumber < list.size(); ++lineNumber) {
 			ClientTooltipComponent line = list.get(lineNumber);
 
 			if (line != null)
-				line.renderText(font, tooltipX, tooltipY, mat, renderType);
+				line.extractText(graphics, font, tooltipX, tooltipY);
 
 			if (lineNumber + 1 == titleLinesCount)
 				tooltipY += 2;
 
-			tooltipY += line == null ? 10 : line.getHeight();
+			tooltipY += line == null ? 10 : line.getHeight(font);
 		}
 
-		renderType.endBatch();
 		pStack.popMatrix();
-
-		RenderSystem.enableDepthTest();
 	}
 }
