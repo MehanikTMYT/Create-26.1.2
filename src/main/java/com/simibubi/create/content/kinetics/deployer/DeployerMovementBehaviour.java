@@ -1,6 +1,6 @@
 package com.simibubi.create.content.kinetics.deployer;
 
-import java.util.Arrays;
+import com.simibubi.create.foundation.utility.PlayerInventoryNbt;
 import java.util.List;
 import java.util.UUID;
 
@@ -43,7 +43,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Direction.Axis;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.ListTag;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.nbt.Tag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
@@ -226,8 +226,7 @@ public class DeployerMovementBehaviour implements MovementBehaviour {
 			return;
 
 		cancelStall(context);
-		context.blockEntityData.put("Inventory", player.getInventory()
-			.save(new ListTag()));
+		context.blockEntityData.put("Inventory", PlayerInventoryNbt.save(player, context.world.registryAccess()));
 		player.discard();
 	}
 
@@ -253,18 +252,28 @@ public class DeployerMovementBehaviour implements MovementBehaviour {
 		Inventory inv = player.getInventory();
 		FilterItemStack filter = context.getFilterFromBE();
 
-		for (List<ItemStack> list : Arrays.asList(inv.armor, inv.offhand, inv.getNonEquipmentItems())) {
-			for (int i = 0; i < list.size(); ++i) {
-				ItemStack itemstack = list.get(i);
-				if (itemstack.isEmpty())
-					continue;
+		// PORT(26.1): armour and the off hand are entity equipment now, no longer Inventory lists.
+		for (EquipmentSlot slot : EquipmentSlot.values()) {
+			if (slot.getType() != EquipmentSlot.Type.HUMANOID_ARMOR && slot != EquipmentSlot.OFFHAND)
+				continue;
+			ItemStack itemstack = player.getItemBySlot(slot);
+			if (itemstack.isEmpty())
+				continue;
+			collectOrDropItem(context, itemstack);
+			player.setItemSlot(slot, ItemStack.EMPTY);
+		}
 
-				if (list == inv.getNonEquipmentItems() && i == inv.getSelectedSlot() && filter.test(context.world, itemstack))
-					continue;
+		List<ItemStack> list = inv.getNonEquipmentItems();
+		for (int i = 0; i < list.size(); ++i) {
+			ItemStack itemstack = list.get(i);
+			if (itemstack.isEmpty())
+				continue;
 
-				collectOrDropItem(context, itemstack);
-				list.set(i, ItemStack.EMPTY);
-			}
+			if (i == inv.getSelectedSlot() && filter.test(context.world, itemstack))
+				continue;
+
+			collectOrDropItem(context, itemstack);
+			list.set(i, ItemStack.EMPTY);
 		}
 	}
 
@@ -281,8 +290,8 @@ public class DeployerMovementBehaviour implements MovementBehaviour {
 			UUID owner = context.blockEntityData.contains("Owner") ? context.blockEntityData.read("Owner", net.minecraft.core.UUIDUtil.CODEC).orElseThrow(() -> new IllegalStateException("missing uuid: " + "Owner")) : null;
 			DeployerFakePlayer deployerFakePlayer = new DeployerFakePlayer((ServerLevel) context.world, owner);
 			deployerFakePlayer.onMinecartContraption = context.contraption instanceof MountedContraption;
-			deployerFakePlayer.getInventory()
-				.load(context.blockEntityData.getListOrEmpty("Inventory"));
+			PlayerInventoryNbt.load(deployerFakePlayer, context.world.registryAccess(),
+				context.blockEntityData.getListOrEmpty("Inventory"));
 			if (context.data.contains("HeldItem"))
 				deployerFakePlayer.setItemInHand(InteractionHand.MAIN_HAND,
 					com.simibubi.create.foundation.utility.NbtStacks.readOptional(context.world.registryAccess(), context.data.getCompound("HeldItem")));

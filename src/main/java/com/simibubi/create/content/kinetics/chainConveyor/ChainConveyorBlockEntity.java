@@ -749,7 +749,7 @@ public class ChainConveyorBlockEntity extends KineticBlockEntity implements Tran
 			else if (j == inv.getSelectedSlot())
 				continue;
 
-			ItemStack stackInSlot = (offhand ? inv.offhand : inv.getNonEquipmentItems()).get(i);
+			ItemStack stackInSlot = (offhand ? inv.getItem(Inventory.SLOT_OFFHAND) : inv.getNonEquipmentItems().get(i));
 			if (!stackInSlot.is(chain.getItem()))
 				continue;
 			if (found >= cost)

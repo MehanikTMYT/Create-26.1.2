@@ -1110,7 +1110,7 @@ public class Train {
 		return Penalties.ANY_TRAIN;
 	}
 
-	public void burnFuel() {
+	public void burnFuel(Level level) {
 		if (fuelTicks > 0) {
 			fuelTicks--;
 			return;
@@ -1128,7 +1128,7 @@ public class Train {
 
 			for (int slot = 0; slot < fuelItems.getSlots(); slot++) {
 				ItemStack stack = fuelItems.extractItem(slot, 1, true);
-				int burnTime = stack.getBurnTime(null);
+				int burnTime = stack.getBurnTime(null, level.fuelValues());
 				if (burnTime <= 0)
 					continue;
 

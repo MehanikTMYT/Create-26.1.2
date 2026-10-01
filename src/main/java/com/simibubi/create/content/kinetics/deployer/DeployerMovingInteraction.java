@@ -1,5 +1,6 @@
 package com.simibubi.create.content.kinetics.deployer;
 
+import com.simibubi.create.foundation.utility.PlayerInventoryNbt;
 import java.util.UUID;
 
 import net.minecraft.nbt.CompoundTag;
@@ -49,8 +50,8 @@ public class DeployerMovingInteraction extends MovingInteractionBehaviour {
 				UUID owner = ctx.blockEntityData.contains("Owner") ? ctx.blockEntityData.read("Owner", net.minecraft.core.UUIDUtil.CODEC).orElseThrow(() -> new IllegalStateException("missing uuid: " + "Owner")) : null;
 				DeployerFakePlayer deployerFakePlayer = new DeployerFakePlayer((ServerLevel) ctx.world, owner);
 				deployerFakePlayer.onMinecartContraption = ctx.contraption instanceof MountedContraption;
-				deployerFakePlayer.getInventory()
-					.load(ctx.blockEntityData.getListOrEmpty("Inventory"));
+				PlayerInventoryNbt.load(deployerFakePlayer, ctx.world.registryAccess(),
+					ctx.blockEntityData.getListOrEmpty("Inventory"));
 				ctx.temporaryData = fake = deployerFakePlayer;
 				ctx.blockEntityData.remove("Inventory");
 			} else

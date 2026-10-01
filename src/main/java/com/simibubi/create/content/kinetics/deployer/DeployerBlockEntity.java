@@ -1,5 +1,6 @@
 package com.simibubi.create.content.kinetics.deployer;
 
+import com.simibubi.create.foundation.utility.PlayerInventoryNbt;
 import com.simibubi.create.foundation.utility.CreateNBTHelper;
 import com.simibubi.create.foundation.capability.CreateCapabilities;
 import static com.simibubi.create.content.kinetics.base.DirectionalKineticBlock.FACING;
@@ -150,8 +151,7 @@ public class DeployerBlockEntity extends KineticBlockEntity implements Clearable
 		if (level instanceof ServerLevel sLevel) {
 			player = new DeployerFakePlayer(sLevel, owner);
 			if (deferredInventoryList != null) {
-				player.getInventory()
-					.load(deferredInventoryList);
+				PlayerInventoryNbt.load(player, sLevel.registryAccess(), deferredInventoryList);
 				deferredInventoryList = null;
 				heldItem = player.getMainHandItem();
 				sendData();
@@ -410,10 +410,7 @@ public class DeployerBlockEntity extends KineticBlockEntity implements Clearable
 			compound.store("Owner", net.minecraft.core.UUIDUtil.CODEC, owner);
 
 		if (player != null) {
-			ListTag invNBT = new ListTag();
-			player.getInventory()
-				.save(invNBT);
-			compound.put("Inventory", invNBT);
+			compound.put("Inventory", PlayerInventoryNbt.save(player, registries));
 			compound.put("HeldItem", com.simibubi.create.foundation.utility.NbtStacks.writeOptional(registries, player.getMainHandItem()));
 			compound.put("Overflow", CreateNBTHelper.writeItemList(overflowItems, registries));
 		} else if (deferredInventoryList != null) {
