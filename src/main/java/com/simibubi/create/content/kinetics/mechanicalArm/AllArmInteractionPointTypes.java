@@ -1,5 +1,8 @@
 package com.simibubi.create.content.kinetics.mechanicalArm;
 
+import net.minecraft.world.item.crafting.SingleRecipeInput;
+import net.minecraft.world.item.crafting.RecipeType;
+import net.minecraft.server.level.ServerLevel;
 import com.simibubi.create.content.processing.burner.FuelInsertion;
 import net.minecraft.world.InteractionResult;
 
@@ -518,7 +521,11 @@ public class AllArmInteractionPointTypes {
 			BlockEntity blockEntity = level.getBlockEntity(pos);
 			if (!(blockEntity instanceof CampfireBlockEntity campfireBE))
 				return stack;
-			Optional<RecipeHolder<CampfireCookingRecipe>> recipe = campfireBE.getCookableRecipe(stack);
+			// PORT(26.1): campfire recipes are server-only lookups; placeFood resolves the cook time itself.
+			if (!(level instanceof ServerLevel serverLevel))
+				return stack;
+			Optional<RecipeHolder<CampfireCookingRecipe>> recipe = serverLevel.recipeAccess()
+				.getRecipeFor(RecipeType.CAMPFIRE_COOKING, new SingleRecipeInput(stack), serverLevel);
 			if (recipe.isEmpty())
 				return stack;
 			if (simulate) {
@@ -536,8 +543,7 @@ public class AllArmInteractionPointTypes {
 				return remainder;
 			}
 			ItemStack remainder = stack.copy();
-			campfireBE.placeFood(null, remainder, recipe.get().value()
-				.getCookingTime());
+			campfireBE.placeFood(serverLevel, null, remainder);
 			return remainder;
 		}
 	}

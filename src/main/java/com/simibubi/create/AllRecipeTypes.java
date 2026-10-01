@@ -44,7 +44,6 @@ import net.minecraft.world.item.crafting.RecipeInput;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.crafting.ShapedRecipePattern;
-import net.minecraft.world.item.crafting.SimpleCraftingRecipeSerializer;
 import net.minecraft.world.level.Level;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredHolder;
@@ -58,8 +57,8 @@ public enum AllRecipeTypes implements IRecipeTypeInfo, StringRepresentable {
 	ITEM_APPLICATION(ManualApplicationRecipe::new),
 	MECHANICAL_CRAFTING(() -> MechanicalCraftingRecipe.SERIALIZER),
 	SEQUENCED_ASSEMBLY(() -> new SequencedAssemblyRecipeSerializer().serializer()),
-	TOOLBOX_DYEING(() -> new SimpleCraftingRecipeSerializer<>(ToolboxDyeingRecipe::new), () -> RecipeType.CRAFTING, false),
-	ITEM_COPYING(() -> new SimpleCraftingRecipeSerializer<>(ItemCopyingRecipe::new), () -> RecipeType.CRAFTING, false);
+	TOOLBOX_DYEING(() -> statelessSerializer(new ToolboxDyeingRecipe()), () -> RecipeType.CRAFTING, false),
+	ITEM_COPYING(() -> statelessSerializer(new ItemCopyingRecipe()), () -> RecipeType.CRAFTING, false);
 
 	public static final Predicate<RecipeHolder<?>> CAN_BE_AUTOMATED = r -> !r.id().identifier().getPath().endsWith("_manual_only");
 	public final Identifier id;
@@ -93,6 +92,14 @@ public enum AllRecipeTypes implements IRecipeTypeInfo, StringRepresentable {
 		modEventBus.addListener((net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent event) ->
 			event.enqueueWork(() -> ShapedRecipePattern.setCraftingSize(9, 9)));
 	}
+	/**
+	 * PORT(26.1): SimpleCraftingRecipeSerializer is gone; a serializer is a codec pair. A recipe with no data
+	 * encodes as an empty object and decodes to its one instance (the stream codec checks identity).
+	 */
+	private static <R extends net.minecraft.world.item.crafting.Recipe<?>> RecipeSerializer<R> statelessSerializer(R instance) {
+		return new RecipeSerializer<>(com.mojang.serialization.MapCodec.unit(instance), net.minecraft.network.codec.StreamCodec.unit(instance));
+	}
+
 	@Override public Identifier getId() { return id; }
 	@SuppressWarnings("unchecked") @Override public <T extends RecipeSerializer<?>> T getSerializer() { return (T) serializerObject.get(); }
 	@SuppressWarnings("unchecked") @Override public <I extends RecipeInput, R extends Recipe<I>> RecipeType<R> getType() { return (RecipeType<R>) type.get(); }
