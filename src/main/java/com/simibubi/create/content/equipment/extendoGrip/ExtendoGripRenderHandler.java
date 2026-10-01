@@ -1,9 +1,9 @@
 package com.simibubi.create.content.equipment.extendoGrip;
 
-import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.simibubi.create.AllItems;
 import com.simibubi.create.AllPartialModels;
+import com.simibubi.create.foundation.render.ItemDisplayTransforms;
 
 import dev.engine_room.flywheel.lib.model.baked.PartialModel;
 import dev.engine_room.flywheel.lib.transform.TransformStack;
@@ -12,7 +12,9 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.ItemInHandRenderer;
-import net.minecraft.client.renderer.entity.player.PlayerRenderer;
+import net.minecraft.client.renderer.entity.player.AvatarRenderer;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.player.PlayerModelPart;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.HumanoidArm;
@@ -22,7 +24,6 @@ import net.minecraft.world.item.ItemStack;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.client.ClientHooks;
 import net.neoforged.neoforge.client.event.RenderHandEvent;
 
 @EventBusSubscriber(value = Dist.CLIENT)
@@ -44,10 +45,8 @@ public class ExtendoGripRenderHandler {
 			return;
 		if (!(main.getItem() instanceof BlockItem))
 			return;
-		if (!Minecraft.getInstance()
-			.getItemRenderer()
-			.getModel(main, null, null, 0)
-			.isGui3d())
+		LocalPlayer player = Minecraft.getInstance().player;
+		if (player == null || !ItemDisplayTransforms.isBlockLit(main, ItemDisplayContext.FIRST_PERSON_RIGHT_HAND, player))
 			return;
 		pose = AllPartialModels.DEPLOYER_HAND_HOLDING;
 	}
@@ -66,8 +65,6 @@ public class ExtendoGripRenderHandler {
 
 		PoseStack ms = event.getPoseStack();
 		var msr = TransformStack.of(ms);
-		AbstractClientPlayer abstractclientplayerentity = mc.player;
-		RenderSystem.setShaderTexture(0, abstractclientplayerentity.getSkin().texture());
 
 		float flip = rightHand ? 1.0F : -1.0F;
 		float swingProgress = event.getSwingProgress();
@@ -96,14 +93,18 @@ public class ExtendoGripRenderHandler {
 			msr.rotateYDegrees(flip * 40.0F);
 			ms.translate(flip * 0.05f, -0.3f, -0.3f);
 
-			PlayerRenderer playerrenderer = (PlayerRenderer) mc.getEntityRenderDispatcher()
-				.getRenderer(player);
+			// PORT(26.1): the skin is passed to the hand renderer instead of being bound as shader texture 0.
+			AvatarRenderer<AbstractClientPlayer> playerrenderer = mc.getEntityRenderDispatcher()
+				.getPlayerRenderer(player);
+			Identifier skin = player.getSkin()
+				.body()
+				.texturePath();
 			if (rightHand)
-				playerrenderer.renderRightHand(event.getPoseStack(), event.getMultiBufferSource(),
-					event.getPackedLight(), player);
+				playerrenderer.renderRightHand(event.getPoseStack(), event.getSubmitNodeCollector(),
+					event.getPackedLight(), skin, player.isModelPartShown(PlayerModelPart.RIGHT_SLEEVE), player);
 			else
-				playerrenderer.renderLeftHand(event.getPoseStack(), event.getMultiBufferSource(),
-					event.getPackedLight(), player);
+				playerrenderer.renderLeftHand(event.getPoseStack(), event.getSubmitNodeCollector(),
+					event.getPackedLight(), skin, player.isModelPartShown(PlayerModelPart.LEFT_SLEEVE), player);
 			ms.popPose();
 
 			// Render gun
@@ -112,24 +113,21 @@ public class ExtendoGripRenderHandler {
 			ItemInHandRenderer firstPersonRenderer = mc.getEntityRenderDispatcher().getItemInHandRenderer();
 			ItemDisplayContext transform =
 				rightHand ? ItemDisplayContext.FIRST_PERSON_RIGHT_HAND : ItemDisplayContext.FIRST_PERSON_LEFT_HAND;
-			firstPersonRenderer.renderItem(mc.player, notInOffhand ? heldItem : offhandItem, transform, !rightHand,
-				event.getPoseStack(), event.getMultiBufferSource(), event.getPackedLight());
+			firstPersonRenderer.renderItem(mc.player, notInOffhand ? heldItem : offhandItem, transform,
+				event.getPoseStack(), event.getSubmitNodeCollector(), event.getPackedLight());
 
 			if (!notInOffhand) {
-				ClientHooks.handleCameraTransforms(ms, mc.getItemRenderer()
-					.getModel(offhandItem, null, null, 0), transform, !rightHand);
+				ItemDisplayTransforms.apply(offhandItem, transform, player, ms);
 				ms.translate(flip * -.05f, .15f, -1.2f);
 				ms.translate(0, 0, -animation * 2.25f);
-				if (blockItem && mc.getItemRenderer()
-					.getModel(heldItem, null, null, 0)
-					.isGui3d()) {
+				if (blockItem && ItemDisplayTransforms.isBlockLit(heldItem, transform, player)) {
 					msr.rotateYDegrees(flip * 45);
 					ms.translate(flip * 0.15f, -0.15f, -.05f);
 					ms.scale(1.25f, 1.25f, 1.25f);
 				}
 
-				firstPersonRenderer.renderItem(mc.player, heldItem, transform, !rightHand, event.getPoseStack(),
-					event.getMultiBufferSource(), event.getPackedLight());
+				firstPersonRenderer.renderItem(mc.player, heldItem, transform, event.getPoseStack(),
+					event.getSubmitNodeCollector(), event.getPackedLight());
 			}
 
 			ms.popPose();

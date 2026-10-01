@@ -13,7 +13,7 @@ import dev.engine_room.flywheel.lib.model.baked.PartialModel;
 import net.createmod.catnip.api.client.animation.AnimationTickHolder;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.player.AbstractClientPlayer;
+import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
 
@@ -44,21 +44,27 @@ public class CardboardArmorHandlerClient {
 	}
 
 	@SubscribeEvent(priority = EventPriority.HIGH)
-	public static void playerRendersAsBoxWhenSneaking(RenderPlayerEvent.Pre event) {
-		Player player = event.getEntity();
+	public static void playerRendersAsBoxWhenSneaking(RenderPlayerEvent.Pre<?> event) {
+		// PORT(26.1): the event fires from the submit pass with only the render state. It has no extraction
+		// counterpart, so the player is looked up again by the state's entity id - same frame, so the reads
+		// below see what extraction saw.
+		AvatarRenderState state = event.getRenderState();
+		Minecraft mc = Minecraft.getInstance();
+		if (mc.level == null || !(mc.level.getEntity(state.id) instanceof Player player))
+			return;
 		if (!CardboardArmorHandler.testForStealth(player))
 			return;
 
 		event.setCanceled(true);
 
-		if (player == Minecraft.getInstance().player
-			&& Minecraft.getInstance().options.getCameraType() == CameraType.FIRST_PERSON)
+		if (player == mc.player && mc.options.getCameraType() == CameraType.FIRST_PERSON)
 			return;
 
 		PoseStack ms = event.getPoseStack();
 		ms.pushPose();
 
-		Vec3 renderOffset = event.getRenderer().getRenderOffset((AbstractClientPlayer)player, event.getPartialTick());
+		Vec3 renderOffset = event.getRenderer()
+			.getRenderOffset(state);
 		ms.translate(0, -renderOffset.y, 0);
 
 		float movement = (float) player.position()
@@ -72,13 +78,13 @@ public class CardboardArmorHandlerClient {
 
 		float interpolatedYaw = Mth.lerp(event.getPartialTick(), player.yRotO, player.getYRot());
 
-		float scale = player.getScale();
+		float scale = state.scale;
 		ms.scale(scale, scale, scale);
 
 		try {
 			PartialModel model = AllPartialModels.PACKAGES_TO_HIDE_AS.get(getCurrentBoxIndex(player));
-			PackageRenderer.renderBox(player, interpolatedYaw, ms, event.getMultiBufferSource(),
-				event.getPackedLight(), model);
+			PackageRenderer.submitBox(model, interpolatedYaw, state.lightCoords, player.getId(), ms,
+				event.getSubmitNodeCollector());
 		} catch (ExecutionException e) {
 			e.printStackTrace();
 		}

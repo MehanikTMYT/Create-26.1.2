@@ -224,7 +224,10 @@ class BlockEntityRendererContractTest {
 	 *
 	 * Cloud commit 2b2059dbb closed BlueprintRenderer and PotatoProjectileRenderer: both extract
 	 * item render states and submit them through SubmitNodeCollector; blueprint mesh geometry uses
-	 * SuperBufferSubmit. PackageRenderer retains its immediate renderBox helper for other callers.
+	 * SuperBufferSubmit. PackageRenderer kept an immediate renderBox helper for the cardboard-armour
+	 * disguise until that handler moved onto RenderPlayerEvent's collector; it now submits through
+	 * submitBox, with a fresh (deferred) buffer per box - the shared cached one let the last package's
+	 * transform win for every package drawn in a frame.
 	 */
 	@Test
 	void foreignMultiBufferSourceUsersAreRecordedSeparately() {
@@ -237,9 +240,7 @@ class BlockEntityRendererContractTest {
 		assertEquals(List.of(
 			"AllIcons", "BlockEntityRenderHelper", "CarriageCouplingRenderer",
 			"ChainConveyorInteractionHandler", "CouplingRenderer", "FluidRenderer", "FrogAndConveyorScenes",
-			"NetheriteBacktankFirstPersonRenderer", "PackageRenderer",
-			"ShootableGadgetRenderHandler", "StationMapDecorationRenderer", "TrackBlockOutline",
-			"TrackOverlayRenderer", "ValueBox"), foreign,
+			"StationMapDecorationRenderer", "TrackBlockOutline", "TrackOverlayRenderer", "ValueBox"), foreign,
 			"non-BER files naming a MultiBufferSource; owned by other verticals, not by this migration");
 		for (String migrated : List.of("BlueprintRenderer", "PotatoProjectileRenderer")) {
 			String source = sourceOf(migrated);
@@ -256,9 +257,9 @@ class BlockEntityRendererContractTest {
 	 * The undivided ratchet, kept so the split above cannot lose anything.
 	 *
 	 * <pre>
-	 *   14 = 0 registered renderers still on the removed contract
+	 *   11 = 0 registered renderers still on the removed contract
 	 *      + 0 registered renderers migrated, contraption entry point remaining
-	 *      + 14 files owned by other verticals entirely
+	 *      + 11 files owned by other verticals entirely
 	 * </pre>
 	 *
 	 * Was 49 = 2 + 9 + 38 (Round 60), 29 = 2 + 2 + 25 (Round 61), 24 = 1 + 1 + 22 (Round 61B). Round 62
@@ -283,16 +284,19 @@ class BlockEntityRendererContractTest {
 	 * {@code CustomRenderedArmorItem} takes the render state instead of the entity, and
 	 * {@code LayeredArmorItem} submits both armour textures through {@code EquipmentLayerRenderer} (the
 	 * inner pass on a Create-baked inner-deformation body+arms model, since vanilla's per-slot models
-	 * no longer include one). Every remaining file in the 14 belongs to a genuinely different vertical (armour layers,
+	 * no longer include one). The first-person and player-event handlers followed (14 → 11):
+	 * {@code NetheriteBacktankFirstPersonRenderer}, {@code ShootableGadgetRenderHandler} and
+	 * {@code PackageRenderer} (see above) now submit through the collectors NeoForge's
+	 * {@code RenderArmEvent}/{@code RenderHandEvent}/{@code RenderPlayerEvent} hand out. Every remaining file in the 11 belongs to a genuinely different vertical (armour layers,
 	 * HUD/outline events, Ponder, the schematic-preview path
 	 * {@code BlockEntityRenderHelper.renderBlockEntities} still serves) - none of them is a block-entity
 	 * renderer or a contraption actor entry point any more.
 	 */
 	@Test
 	void theTotalMultiBufferSourceFootprintIsRecorded() {
-		assertEquals(14, multiBufferSourceFiles().size(),
+		assertEquals(11, multiBufferSourceFiles().size(),
 			"files naming a MultiBufferSource parameter; update with the migration");
-		assertEquals(14, 0 + 0 + 14, "the three populations must still add up to the ratchet");
+		assertEquals(11, 0 + 0 + 11, "the three populations must still add up to the ratchet");
 	}
 
 	private static String simpleName(Path path) {
