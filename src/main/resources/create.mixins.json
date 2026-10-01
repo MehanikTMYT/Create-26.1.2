@@ -52,12 +52,12 @@
     "datafixer.V1460Mixin"
   ],
   "client": [
-    "accessor.AgeableListModelAccessor",
     "accessor.EntityRenderDispatcherAccessor",
     "accessor.FontAccessor",
     "accessor.GuiAccessor",
     "accessor.HumanoidArmorLayerAccessor",
     "accessor.LevelRendererAccessor",
+    "accessor.LivingEntityRendererAccessor",
     "accessor.MinecraftAccessor",
     "accessor.MouseHandlerAccessor",
     "accessor.TimerAccessor",
@@ -69,6 +69,7 @@
     "client.HumanoidArmorLayerMixin",
     "client.HumanoidModelMixin",
     "client.LevelRendererMixin",
+    "client.LivingEntityRendererMixin",
     "client.PlayerRendererMixin",
     "compat.xaeros.XaeroFullscreenMapAccessor",
     "compat.xaeros.XaeroFullscreenMapMixin",

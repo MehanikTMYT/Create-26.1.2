@@ -236,7 +236,7 @@ class BlockEntityRendererContractTest {
 
 		assertEquals(List.of(
 			"AllIcons", "BacktankArmorLayer", "BlockEntityRenderHelper", "CarriageCouplingRenderer",
-			"ChainConveyorInteractionHandler", "CouplingRenderer", "CreateHatArmorLayer",
+			"ChainConveyorInteractionHandler", "CouplingRenderer",
 			"CustomRenderedArmorItem", "FluidRenderer", "FrogAndConveyorScenes", "HumanoidArmorLayerMixin",
 			"LayeredArmorItem", "NetheriteBacktankFirstPersonRenderer", "PackageRenderer",
 			"ShootableGadgetRenderHandler", "StationMapDecorationRenderer", "TrackBlockOutline",
@@ -257,9 +257,9 @@ class BlockEntityRendererContractTest {
 	 * The undivided ratchet, kept so the split above cannot lose anything.
 	 *
 	 * <pre>
-	 *   19 = 0 registered renderers still on the removed contract
+	 *   18 = 0 registered renderers still on the removed contract
 	 *      + 0 registered renderers migrated, contraption entry point remaining
-	 *      + 19 files owned by other verticals entirely
+	 *      + 18 files owned by other verticals entirely
 	 * </pre>
 	 *
 	 * Was 49 = 2 + 9 + 38 (Round 60), 29 = 2 + 2 + 25 (Round 61), 24 = 1 + 1 + 22 (Round 61B). Round 62
@@ -267,16 +267,23 @@ class BlockEntityRendererContractTest {
 	 * BER) and {@code ContraptionControlsRenderer}'s contraption entry point (the last old entry
 	 * point) - plus {@code ContraptionControlsMovement}, which carried the same
 	 * {@code MultiBufferSource} parameter as foreign, not registered. The entity render-state migration in 2b2059dbb
-	 * then closed BlueprintRenderer and PotatoProjectileRenderer (21 → 19). Every remaining file in the 19
+	 * then closed BlueprintRenderer and PotatoProjectileRenderer (21 → 19). {@code CreateHatArmorLayer}
+	 * (not a block-entity renderer; a dynamically-attached {@code RenderLayer}) left this bucket next
+	 * (19 → 18): 26.1 gives {@code RenderLayer.submit} only the render state, with no entity reference
+	 * and no extraction hook of its own, so the live-entity lookups it needs (hat choice, train hat
+	 * info) now run from a new central hook - {@code LivingEntityRendererMixin} injects at the tail of
+	 * {@code LivingEntityRenderer#extractRenderState} and calls any attached layer implementing
+	 * {@code ExtractingRenderLayer}, which stashes its result keyed by the render-state instance
+	 * (fresh per entity per frame) for {@code submit} to consume once. Every remaining file in the 18
 	 * belongs to a genuinely different vertical (armour layers, HUD/outline events, Ponder, the
 	 * schematic-preview path {@code BlockEntityRenderHelper.renderBlockEntities} still serves) - none
 	 * of them is a block-entity renderer or a contraption actor entry point any more.
 	 */
 	@Test
 	void theTotalMultiBufferSourceFootprintIsRecorded() {
-		assertEquals(19, multiBufferSourceFiles().size(),
+		assertEquals(18, multiBufferSourceFiles().size(),
 			"files naming a MultiBufferSource parameter; update with the migration");
-		assertEquals(19, 0 + 0 + 19, "the three populations must still add up to the ratchet");
+		assertEquals(18, 0 + 0 + 18, "the three populations must still add up to the ratchet");
 	}
 
 	private static String simpleName(Path path) {
