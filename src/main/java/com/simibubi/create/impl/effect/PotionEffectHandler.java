@@ -1,5 +1,6 @@
 package com.simibubi.create.impl.effect;
 
+import net.minecraft.server.level.ServerLevel;
 import java.util.List;
 
 import com.simibubi.create.api.effect.OpenPipeEffectHandler;
@@ -29,11 +30,12 @@ public class PotionEffectHandler implements OpenPipeEffectHandler {
 			contents.forEachEffect(effectInstance -> {
 				MobEffect effect = effectInstance.getEffect().value();
 				if (effect.isInstantenous()) {
-					effect.applyInstantenousEffect(null, null, entity, effectInstance.getAmplifier(), 0.5D);
+					if (level instanceof ServerLevel serverLevel)
+						effect.applyInstantenousEffect(serverLevel, null, null, entity, effectInstance.getAmplifier(), 0.5D);
 				} else {
 					entity.addEffect(new MobEffectInstance(effectInstance));
 				}
-			});
+			}, 1.0F);
 		}
 	}
 
