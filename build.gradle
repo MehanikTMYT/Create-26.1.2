@@ -127,6 +127,7 @@ repositories {
 
 configurations {
     sodiumWrapper
+    nestedApiHosts
     localImplementation
     runtimeClasspath.extendsFrom(localImplementation)
     compileClasspath.extendsFrom(localImplementation)
@@ -188,6 +189,25 @@ dependencies {
     localImplementation("maven.modrinth:journeymap:26.1.2-6.0.7+neoforge")
 
     compileOnly("curse.maven:xaeros-world-map-317780:8425775")
+
+    // 26.1: JourneyMap's API and Xaero's shared library ship only as jar-in-jar inside the mod jars above (the
+    // JourneyMap API maven has 26.1 SNAPSHOTs only). Compile against the copies nested in exactly these builds.
+    nestedApiHosts("maven.modrinth:journeymap:26.1.2-6.0.7+neoforge") { transitive = false }
+    nestedApiHosts("curse.maven:xaeros-world-map-317780:8425775") { transitive = false }
+    compileOnly(files(
+        layout.buildDirectory.file("nested-api/journeymap-api-neoforge-2.0.0-26.1.jar"),
+        layout.buildDirectory.file("nested-api/xaerolib-neoforge-26.1.2-1.7.0.jar")
+    ).builtBy("extractNestedApis"))
+}
+
+tasks.register("extractNestedApis", Copy) {
+    from({ configurations.nestedApiHosts.files.collect { zipTree(it) } }) {
+        include "META-INF/jarjar/journeymap-api-neoforge-*.jar"
+        include "META-INF/jarjar/xaerolib-neoforge-*.jar"
+        eachFile { path = name }
+        includeEmptyDirs = false
+    }
+    into layout.buildDirectory.dir("nested-api")
 }
 
 tasks.register("extractSodiumApi", Copy) {
