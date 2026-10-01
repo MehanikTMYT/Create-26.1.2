@@ -48,6 +48,8 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.Relative;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
@@ -523,7 +525,7 @@ public class Carriage {
 
 		carriage.stalled = tag.getBooleanOr("Stalled", false);
 		carriage.presentConductors = Couple.create(tag.getBooleanOr("FrontConductor", false), tag.getBooleanOr("BackConductor", false));
-		carriage.serialisedEntity = tag.getCompound("Entity")
+		carriage.serialisedEntity = tag.getCompoundOrEmpty("Entity")
 			.copy();
 
 		NBTHelper.iterateCompoundList(tag.getListOrEmpty("EntityPositioning"),
@@ -729,8 +731,8 @@ public class Carriage {
 						.getPlayer(tag.read("PlayerPassenger", net.minecraft.core.UUIDUtil.CODEC).orElseThrow(() -> new IllegalStateException("missing uuid: " + "PlayerPassenger")));
 
 				} else {
-					passenger = EntityType.loadEntityRecursive(tag, entity.level(), e -> {
-						e.moveTo(positionAnchor);
+					passenger = EntityType.loadEntityRecursive(tag, entity.level(), EntitySpawnReason.LOAD, e -> {
+						e.snapTo(positionAnchor);
 						return e;
 					});
 					if (passenger != null)
@@ -797,7 +799,9 @@ public class Carriage {
 					continue;
 				ServerLevel level = sLevel.getServer()
 					.getLevel(other.getKey());
-				sp.teleportTo(level, loc.x, loc.y, loc.z, sp.getYRot(), sp.getXRot());
+				// Keep velocity while handing the passenger to the other carriage dimension;
+				// the position and current rotation are absolute, and the camera returns to the player.
+				sp.teleportTo(level, loc.x, loc.y, loc.z, Relative.DELTA, sp.getYRot(), sp.getXRot(), true);
 				sp.setPortalCooldown();
 				AllAdvancements.TRAIN_PORTAL.awardTo(sp);
 			}
@@ -830,7 +834,7 @@ public class Carriage {
 		private void createEntity(Level level, boolean loadPassengers) {
 			if (positionAnchor != null)
 				serialisedEntity.put("Pos", VecHelper.writeNBT(positionAnchor));
-			Entity entity = EntityType.create(serialisedEntity, level)
+			Entity entity = EntityType.create(ValueIo.input(level.registryAccess(), serialisedEntity), level, EntitySpawnReason.LOAD)
 				.orElse(null);
 
 			if (!(entity instanceof CarriageContraptionEntity cce)) {
