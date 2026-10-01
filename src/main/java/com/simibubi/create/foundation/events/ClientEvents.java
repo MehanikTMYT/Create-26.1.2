@@ -1,5 +1,8 @@
 package com.simibubi.create.foundation.events;
 
+import com.simibubi.create.foundation.gui.render.GuiSceneRenderer;
+import com.simibubi.create.foundation.gui.render.GuiSceneRenderState;
+import net.neoforged.neoforge.client.event.RegisterPictureInPictureRenderersEvent;
 import com.simibubi.create.content.equipment.clipboard.ClipboardTypeProperty;
 import net.neoforged.neoforge.client.event.RegisterSelectItemModelPropertyEvent;
 import com.simibubi.create.content.legacy.ChromaticCompoundColor;
@@ -371,6 +374,11 @@ public class ClientEvents {
 		BacktankArmorLayer.registerOnAll(event);
 		CreateHatArmorLayer.registerOnAll(event);
 		LayeredArmorItem.bakeInnerModel(event.getEntityModels());
+	}
+
+	@SubscribeEvent
+	public static void registerPictureInPictureRenderers(RegisterPictureInPictureRenderersEvent event) {
+		event.register(GuiSceneRenderState.class, GuiSceneRenderer::new);
 	}
 
 	@SubscribeEvent
