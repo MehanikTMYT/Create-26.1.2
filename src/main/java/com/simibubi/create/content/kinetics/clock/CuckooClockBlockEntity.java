@@ -1,5 +1,7 @@
 package com.simibubi.create.content.kinetics.clock;
 
+import net.minecraft.world.entity.animal.pig.PigSoundVariants;
+import com.simibubi.create.foundation.utility.DimensionClocks;
 import java.util.List;
 
 import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
@@ -74,7 +76,7 @@ public class CuckooClockBlockEntity extends KineticBlockEntity {
 			return;
 
 
-		boolean isNatural = level.dimensionType().natural();
+		boolean isNatural = DimensionClocks.tellsTime(level);
 		int dayTime = (int) ((level.getDefaultClockTime() * (isNatural ? 1 : 24)) % 24000);
 		int hours = (dayTime / 1000 + 6) % 24;
 		int minutes = (dayTime % 1000) * 60 / 1000;
@@ -150,7 +152,11 @@ public class CuckooClockBlockEntity extends KineticBlockEntity {
 						playSound(SoundEvents.CHEST_OPEN, 1 / 16f, 2f);
 					if (value == phase) {
 						if (animationType == Animation.PIG)
-							playSound(SoundEvents.PIG_AMBIENT, 1 / 4f, 1f);
+							// PORT(26.1): pig sounds are per-variant; the classic set is the old entity.pig.ambient.
+							playSound(SoundEvents.PIG_SOUNDS.get(PigSoundVariants.SoundSet.CLASSIC)
+								.adultSounds()
+								.ambientSound()
+								.value(), 1 / 4f, 1f);
 						else
 							playSound(SoundEvents.CREEPER_HURT, 1 / 4f, 3f);
 					}

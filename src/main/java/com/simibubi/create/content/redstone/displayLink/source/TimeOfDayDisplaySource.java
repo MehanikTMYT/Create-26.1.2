@@ -1,5 +1,6 @@
 package com.simibubi.create.content.redstone.displayLink.source;
 
+import com.simibubi.create.foundation.utility.DimensionClocks;
 import com.simibubi.create.content.kinetics.clock.CuckooClockBlockEntity;
 import com.simibubi.create.content.redstone.displayLink.DisplayLinkContext;
 import com.simibubi.create.content.redstone.displayLink.target.DisplayTargetStats;
@@ -32,8 +33,7 @@ public class TimeOfDayDisplaySource extends SingleLineDisplaySource {
 
 		boolean c12 = context.sourceConfig()
 			.getIntOr("Cycle", 0) == 0;
-		boolean isNatural = sLevel.dimensionType()
-			.natural();
+		boolean isNatural = DimensionClocks.tellsTime(sLevel);
 
 		int dayTime = (int) (sLevel.getDefaultClockTime() % 24000);
 		int hours = (dayTime / 1000 + 6) % 24;
