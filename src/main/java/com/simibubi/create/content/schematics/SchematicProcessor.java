@@ -49,8 +49,8 @@ public class SchematicProcessor extends StructureProcessor {
 			StructureTemplate.StructureEntityInfo info, StructurePlaceSettings settings, StructureTemplate template) {
 		return EntityType.byString(info.nbt.getStringOr("id", "")).flatMap(type -> {
 			if (world instanceof Level) {
-				Entity e = type.create((Level) world);
-				if (e != null && !e.onlyOpCanSetNbt()) {
+				// PORT(26.1): the op-only flag moved from the entity to its type (no instance needed now).
+				if (!type.onlyOpCanSetNbt()) {
 					return Optional.of(info);
 				}
 			}

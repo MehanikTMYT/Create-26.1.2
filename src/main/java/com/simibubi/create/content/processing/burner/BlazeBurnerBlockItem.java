@@ -1,5 +1,7 @@
 package com.simibubi.create.content.processing.burner;
 
+import net.minecraft.util.random.Weighted;
+import com.simibubi.create.foundation.mixin.accessor.BaseSpawnerAccessor;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -16,7 +18,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.util.random.WeightedEntry.Wrapper;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EntityType;
@@ -76,14 +77,16 @@ public class BlazeBurnerBlockItem extends BlockItem {
 
 		BaseSpawner spawner = ((SpawnerBlockEntity) be).getSpawner();
 
-		List<SpawnData> possibleSpawns = spawner.spawnPotentials.unwrap()
+		BaseSpawnerAccessor spawnerAccess = (BaseSpawnerAccessor) spawner;
+		List<SpawnData> possibleSpawns = spawnerAccess.create$getSpawnPotentials()
+			.unwrap()
 			.stream()
-			.map(Wrapper::data)
+			.map(Weighted::value)
 			.toList();
 
 		if (possibleSpawns.isEmpty()) {
 			possibleSpawns = new ArrayList<>();
-			possibleSpawns.add(spawner.nextSpawnData);
+			possibleSpawns.add(spawnerAccess.create$getNextSpawnData());
 		}
 
 		for (SpawnData e : possibleSpawns) {

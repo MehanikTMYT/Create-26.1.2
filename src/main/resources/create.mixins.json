@@ -23,6 +23,7 @@
     "ProjectileUtilMixin",
     "SmithingMenuMixin",
     "WaterWheelFluidSpreadMixin",
+    "accessor.BaseSpawnerAccessor",
     "accessor.BlockBehaviourAccessor",
     "accessor.BlockLootSubProviderAccessor",
     "accessor.ConcretePowderBlockAccessor",

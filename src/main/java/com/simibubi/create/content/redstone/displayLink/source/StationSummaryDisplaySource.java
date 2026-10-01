@@ -120,7 +120,7 @@ public class StationSummaryDisplaySource extends DisplaySource {
 		CompoundTag conf = context.sourceConfig();
 		int columnWidth = conf.getIntOr("NameColumn", 0);
 		int columnWidth2 = conf.getIntOr("PlatformColumn", 0);
-		boolean hasPlatform = conf.getString("Filter")
+		boolean hasPlatform = conf.getStringOr("Filter", "")
 			.contains("*");
 
 		String layoutName = "StationSummary" + columnWidth + hasPlatform + columnWidth2;

@@ -153,7 +153,11 @@ public class ItemRequirement {
 		if (entity instanceof ArmorStand armorStand) {
 			List<StackRequirement> requirements = new ArrayList<>();
 			requirements.add(new StackRequirement(new ItemStack(Items.ARMOR_STAND), ItemUseType.CONSUME));
-			armorStand.getAllSlots()
+			// PORT(26.1): getAllSlots is gone; the hand and armour slots are what it returned.
+			java.util.Arrays.stream(net.minecraft.world.entity.EquipmentSlot.values())
+				.filter(slot -> slot.getType() == net.minecraft.world.entity.EquipmentSlot.Type.HAND
+					|| slot.getType() == net.minecraft.world.entity.EquipmentSlot.Type.HUMANOID_ARMOR)
+				.map(armorStand::getItemBySlot)
 				.forEach(s -> requirements
 					.add(new StrictNbtStackRequirement(ComponentProcessors.withUnsafeComponentsDiscarded(s), ItemUseType.CONSUME)));
 			return new ItemRequirement(requirements);
