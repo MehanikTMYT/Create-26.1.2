@@ -174,7 +174,8 @@ dependencies {
         localImplementation("maven.modrinth:farmers-delight:${farmers_delight_version}")
     }
 
-    localRuntimeOnly("dev.architectury:architectury-neoforge:20.0.7+neoforge")
+    // 26.1: FTB Chunks/Teams/Library no longer depend on Architectury (no mods.toml dependency, no class references);
+    // the 1.21.1-era architectury-neoforge runtime dependency did not resolve and is not needed.
     localImplementation("curse.maven:ftb-chunks-forge-314906:8216858")
     localImplementation("curse.maven:ftb-teams-forge-404468:8074003")
     localImplementation("curse.maven:ftb-library-forge-404465:8160272")
