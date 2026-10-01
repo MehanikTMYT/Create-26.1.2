@@ -1,7 +1,6 @@
 package com.simibubi.create.infrastructure.gui;
 
-import com.mojang.blaze3d.platform.GlStateManager;
-import com.mojang.blaze3d.systems.RenderSystem;
+import com.simibubi.create.foundation.gui.render.GuiScene;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.simibubi.create.AllBlocks;
 import com.simibubi.create.Create;
@@ -16,7 +15,6 @@ import net.createmod.catnip.api.data.Iterate;
 import com.simibubi.create.foundation.gui.AbstractSimiWindowScreen;
 import net.createmod.catnip.api.client.gui.ScreenOpener;
 import net.createmod.catnip.api.client.gui.element.BoxElement;
-import net.createmod.catnip.api.client.gui.element.GuiGameElement;
 import net.createmod.catnip.api.client.lang.FontHelper;
 import net.createmod.catnip.api.client.lang.FontHelper.Palette;
 import net.createmod.catnip.api.theme.Color;
@@ -29,21 +27,13 @@ import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.ConfirmLinkScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.TitleScreen;
-import net.minecraft.client.renderer.CubeMap;
-import net.minecraft.client.renderer.PanoramaRenderer;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import org.joml.Matrix3x2fStack;
 
 public class CreateMainMenuScreen extends AbstractSimiWindowScreen {
 
-	public static final CubeMap PANORAMA_RESOURCES =
-		new CubeMap(Create.asResource("textures/gui/title/background/panorama"));
-	public static final Identifier PANORAMA_OVERLAY_TEXTURES =
-		Identifier.withDefaultNamespace("textures/gui/title/background/panorama_overlay.png");
-	public static final PanoramaRenderer PANORAMA = new PanoramaRenderer(PANORAMA_RESOURCES);
 
 	private static final Component CURSEFORGE_TOOLTIP;
 
@@ -65,17 +55,12 @@ public class CreateMainMenuScreen extends AbstractSimiWindowScreen {
 	protected final Screen parent;
 	protected boolean returnOnClose;
 
-	private PanoramaRenderer vanillaPanorama;
 	private long firstRenderTime;
 	private Button gettingStarted;
 
 	public CreateMainMenuScreen(Screen parent) {
 		this.parent = parent;
 		returnOnClose = true;
-		if (parent instanceof TitleScreen)
-			vanillaPanorama = Screen.PANORAMA;
-		else
-			vanillaPanorama = new PanoramaRenderer(TitleScreen.CUBE_MAP);
 	}
 
 	@Override
@@ -89,37 +74,34 @@ public class CreateMainMenuScreen extends AbstractSimiWindowScreen {
 	protected void renderWindow(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
 		float f = (float) (Util.getMillis() - this.firstRenderTime) / 1000.0F;
 		float alpha = Mth.clamp(f, 0.0F, 1.0F);
-		float elapsedPartials = minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(false);
 
-		if (parent instanceof TitleScreen) {
-			if (alpha < 1)
-				vanillaPanorama.render(graphics, this.width, this.height, 1, elapsedPartials);
-			PANORAMA.render(graphics, this.width, this.height, 1, elapsedPartials);
-
-			RenderSystem.enableBlend();
-			RenderSystem.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA,
-				GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA);
-			graphics.blit(PANORAMA_OVERLAY_TEXTURES, 0, 0, this.width, this.height, 0.0F, 0.0F, 16, 128, 16, 128);
-		}
+		// PORT(26.1): the panorama (and its overlay) is extracted by Screen#extractBackground with vanilla's spin;
+		// Create's cube map is swapped in for the frame. 1.21 drew Create's panorama opaque over vanilla's, so the
+		// result is the same image.
+		if (parent instanceof TitleScreen && minecraft.level == null)
+			CreatePanorama.request();
 
 		Matrix3x2fStack ms = graphics.pose();
 
+		GuiScene cogs = GuiScene.of(graphics);
+		PoseStack cogPose = cogs.pose();
 		for (int side : Iterate.positiveAndNegative) {
-			ms.pushMatrix();
-			ms.translate(width / 2, 60);
-			ms.scale(24 * side, 24 * side);
-			ms.translate((float) (-1.75 * ((alpha * alpha) / 2f + .5f)), .25f);
-			TransformStack.of(ms)
+			cogPose.pushPose();
+			cogPose.translate(width / 2, 60, 0);
+			cogPose.scale(24 * side, 24 * side, 32);
+			cogPose.translate(-1.75 * ((alpha * alpha) / 2f + .5f), .25f, 0);
+			TransformStack.of(cogPose)
 				.rotateXDegrees(45);
-			GuiGameElement.of(AllBlocks.LARGE_COGWHEEL.getDefaultState())
+			cogs.block(AllBlocks.LARGE_COGWHEEL.getDefaultState())
 				.rotateBlock(0, Util.getMillis() / 32f * side, 0)
-				.submit(graphics);
-			ms.translate(-1f, 0f);
-			GuiGameElement.of(AllBlocks.COGWHEEL.getDefaultState())
+				.add();
+			cogPose.translate(-1, 0, -1);
+			cogs.block(AllBlocks.COGWHEEL.getDefaultState())
 				.rotateBlock(0, Util.getMillis() / -16f * side + 22.5f, 0)
-				.submit(graphics);
-			ms.popMatrix();
+				.add();
+			cogPose.popPose();
 		}
+		cogs.submit();
 
 		ms.pushMatrix();
 		ms.translate(width / 2 - 32, 32);
