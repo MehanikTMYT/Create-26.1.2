@@ -52,9 +52,9 @@ class MixinTargetLedgerTest {
 	private static final Pattern INJECTOR = Pattern.compile("@(Inject|Redirect|ModifyArg|ModifyArgs|ModifyVariable|ModifyConstant|"
 		+ "WrapOperation|WrapWithCondition|ModifyExpressionValue|ModifyReturnValue|ModifyReceiver)\\s*\\(");
 	private static final Pattern ACCESSOR = Pattern.compile("@(Accessor|Invoker)\\s*(?:\\(\\s*(?:value\\s*=\\s*)?\"([^\"]+)\"[^)]*\\))?\\s*"
-		+ "(?:@\\w+(?:\\([^)]*\\))?\\s*)*(?:public\\s+|static\\s+|abstract\\s+)*[\\w<>?,\\[\\]. ]+\\s+(\\w+)\\s*\\(");
+		+ "(?:@\\w+(?:\\([^)]*\\))?\\s*)*(?:public\\s+|static\\s+|abstract\\s+)*[\\w<>?,\\[\\]. $]+\\s+([\\w$]+)\\s*\\(");
 	private static final Pattern SHADOW = Pattern.compile("@Shadow(?:\\s*@\\w+(?:\\([^)]*\\))?)*\\s+"
-		+ "(?:(?:public|protected|private|static|final|abstract)\\s+)*[\\w<>?,\\[\\]. ]+?\\s+(\\w+)\\s*(\\(|;|=)");
+		+ "(?:(?:public|protected|private|static|final|abstract)\\s+)*[\\w<>?,\\[\\]. $]+?\\s+([\\w$]+)\\s*(\\(|;|=)");
 	private static final Pattern AT_TARGET = Pattern.compile("^L([\\w/$]+);([\\w$<>]+)(?::(.+)|(\\(.*))$");
 
 	private final Map<String, ClassNode> classes = new HashMap<>();

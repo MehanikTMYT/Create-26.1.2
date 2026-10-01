@@ -20,6 +20,6 @@ public interface GuiAccessor {
 	@Accessor("toolHighlightTimer")
 	int create$getToolHighlightTimer();
 
-	@Invoker("renderTextureOverlay")
+	@Invoker("extractTextureOverlay")
 	void create$renderTextureOverlay(GuiGraphicsExtractor guiGraphics, Identifier shaderLocation, float alpha);
 }

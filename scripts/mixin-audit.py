@@ -157,7 +157,7 @@ def audit_file(path, jh, cp):
                 problems.append(f"@At target not found: {tgt}")
 
     for kind, val, decl in re.findall(r'@(Accessor|Invoker)\s*(?:\(\s*(?:value\s*=\s*)?"([^"]+)"[^)]*\))?\s*(?:@\w+(?:\([^)]*\))?\s*)*'
-                                      r'(?:public\s+|static\s+|abstract\s+)*[\w<>?,\[\]. ]+\s+(\w+)\s*\(', src):
+                                      r'(?:public\s+|static\s+|abstract\s+)*[\w<>?,\[\]. $]+\s+([\w$]+)\s*\(', src):
         name = val or re.sub(r"^(get|set|is|call|invoke)", "", decl)
         if not val and not name.isupper():
             name = name[:1].lower() + name[1:]
@@ -168,7 +168,7 @@ def audit_file(path, jh, cp):
             problems.append(f"@Invoker method not found: {name}")
 
     for m in re.finditer(r"@Shadow(?:\s*@\w+(?:\([^)]*\))?)*\s+((?:(?:public|protected|private|static|final|abstract)\s+)*)"
-                         r"[\w<>?,\[\]. ]+?\s+(\w+)\s*(\(|;|=)", src):
+                         r"[\w<>?,\[\]. $]+?\s+([\w$]+)\s*(\(|;|=)", src):
         name, is_method = m.group(2), m.group(3) == "("
         checked += 1
         if not has(lambda n, d: n == name and d.startswith("(") == is_method):

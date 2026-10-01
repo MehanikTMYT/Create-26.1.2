@@ -56,7 +56,6 @@
     "accessor.HumanoidArmorLayerAccessor",
     "accessor.ItemStackLayerRenderStateAccessor",
     "accessor.ItemStackRenderStateAccessor",
-    "accessor.LevelRendererAccessor",
     "accessor.LivingEntityRendererAccessor",
     "accessor.MinecraftAccessor",
     "accessor.MouseHandlerAccessor",

@@ -4,7 +4,6 @@ import org.jetbrains.annotations.NotNull;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.simibubi.create.foundation.blockEntity.CachedRenderBBBlockEntity;
-import com.simibubi.create.foundation.mixin.accessor.LevelRendererAccessor;
 
 import net.createmod.ponder.api.client.level.PonderLevel;
 import net.minecraft.client.Minecraft;
@@ -84,10 +83,9 @@ public abstract class SafeBlockEntityRenderer<T extends BlockEntity, S extends C
 		if (level instanceof PonderLevel)
 			return false;
 
-		LevelRendererAccessor accessor = (LevelRendererAccessor) Minecraft.getInstance().levelRenderer;
-		Frustum frustum = accessor.create$getCapturedFrustum() != null ?
-			accessor.create$getCapturedFrustum() :
-			accessor.create$getCullingFrustum();
+		// PORT(26.1): the culling frustum lives on the camera, which already substitutes a captured frustum.
+		Frustum frustum = Minecraft.getInstance().gameRenderer.getMainCamera()
+			.getCullFrustum();
 
 		AABB itemBB = new AABB(
 				itemPos.x - 0.25,
