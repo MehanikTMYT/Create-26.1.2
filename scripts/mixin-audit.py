@@ -10,7 +10,9 @@ Minecraft jar and the dependency jars with `javap -p -s` and reports what does n
 
 Checked: @Mixin target classes; @Inject/@Redirect/@Modify*/@Wrap* `method` selectors (name, and descriptor when
 given); @At(target=...) member references (owner hierarchy searched); @Accessor/@Invoker names; @Shadow members.
-Not checked: injection-point *ordinals* and local captures - those still need a runtime apply (mixin.env.audit).
+With --code: also disassembles each injector's target method and checks that every @At(INVOKE/FIELD) target
+occurs in it at least ordinal+1 times (slices are not narrowed; that remains a runtime check).
+Not checked: local captures and slice bounds - those still need a runtime apply (mixin.env.audit).
 """
 import glob
 import os
@@ -38,6 +40,42 @@ def classpath():
 
 
 _cache = {}
+_code_cache = {}
+
+
+def method_code(cls, jh, cp):
+    """{(name, desc): [referenced member strings 'owner.name:desc']} from javap -c, for one class."""
+    cls = cls.replace("/", ".")
+    if cls in _code_cache:
+        return _code_cache[cls]
+    out = subprocess.run([os.path.join(jh, "bin/javap"), "-c", "-p", "-s", "-cp", cp, cls],
+                         capture_output=True, text=True).stdout
+    methods, current = {}, None
+    lines = out.splitlines()
+    for i, line in enumerate(lines):
+        stripped = line.strip()
+        if stripped.startswith("descriptor:") and i > 0 and not lines[i - 1].strip().startswith("//"):
+            decl = lines[i - 1].strip()
+            desc = stripped.split(":", 1)[1].strip()
+            if decl.startswith("static {}"):
+                current = ("<clinit>", "()V")
+            else:
+                m = re.search(r"([\w$<>]+)\(", decl.replace(cls + "(", "<init>("))
+                current = (m.group(1), desc) if m else None
+            if current:
+                methods[current] = []
+            continue
+        if current is None:
+            continue
+        ref = re.search(r"// (Method|InterfaceMethod|Field) ([\w/$]+)\.([\w$<>\"]+):(\S+)", stripped)
+        if ref:
+            name = ref.group(3).strip('"')
+            methods[current].append((ref.group(2), name, ref.group(4)))
+        elif re.search(r"// (Method|InterfaceMethod|Field) ([\w$<>\"]+):(\S+)", stripped):
+            r2 = re.search(r"// (Method|InterfaceMethod|Field) ([\w$<>\"]+):(\S+)", stripped)
+            methods[current].append((cls.replace(".", "/"), r2.group(2).strip('"'), r2.group(3)))
+    _code_cache[cls] = methods
+    return methods
 
 
 def javap(cls, jh, cp):
@@ -99,6 +137,59 @@ def resolve(simple, imps, pkg):
     return simple if "." in simple and simple[0].islower() else None
 
 
+PRIMS = {"void": "V", "boolean": "Z", "byte": "B", "char": "C", "short": "S", "int": "I", "long": "J", "float": "F",
+         "double": "D"}
+
+
+def erase(t):
+    while re.search(r"<[^<>]*>", t):
+        t = re.sub(r"<[^<>]*>", "", t)
+    return t
+
+
+def java_desc(t, imps, own_pkg):
+    """Descriptor for a Java source type, or None when it cannot be resolved (type variables, unknown simple names)."""
+    t = erase(t.strip()).replace("final ", "").strip()
+    t = re.sub(r"@\w+(\([^)]*\))?\s*", "", t).strip()
+    dims = t.count("[]") + (1 if t.endswith("...") else 0)
+    base = t.replace("[]", "").replace("...", "").strip()
+    if base in PRIMS:
+        return "[" * dims + PRIMS[base]
+    head, _, rest = base.partition(".")
+    if head in imps:
+        fq = imps[head]
+        parts = fq.split(".")
+        # nested classes: every segment after the first capitalised one is an inner class
+        idx = next((i for i, p in enumerate(parts) if p[:1].isupper()), len(parts) - 1)
+        name = "/".join(parts[:idx + 1]) + "".join("$" + p for p in parts[idx + 1:])
+        if rest:
+            name += "$" + rest.replace(".", "$")
+    elif base in ("String", "Object", "Integer", "Long", "Boolean", "Float", "Double", "Class", "Iterable", "Runnable",
+                  "Void", "Character", "Byte", "Short", "Number", "Enum", "Record", "Thread"):
+        name = "java/lang/" + base
+    elif "." in base and base[0].islower():
+        name = base.replace(".", "/")
+    else:
+        return None
+    return "[" * dims + "L" + name + ";"
+
+
+def split_params(params):
+    out, depth, cur = [], 0, ""
+    for ch in params:
+        depth += ch == "<"
+        depth -= ch == ">"
+        if ch == "," and depth == 0:
+            out.append(cur)
+            cur = ""
+        else:
+            cur += ch
+    if cur.strip():
+        out.append(cur)
+    # drop parameter names (last token)
+    return [re.sub(r"\s+[\w$]+\s*$", "", p.strip()) for p in out]
+
+
 def strings(blob):
     return re.findall(r'"((?:[^"\\]|\\.)*)"', blob)
 
@@ -145,6 +236,43 @@ def audit_file(path, jh, cp):
             checked += 1
             if not declares(lambda n, d, s=sel: selector_matches(s, n, d)):
                 problems.append(f"@{ann.group(1)} method not found: {sel}")
+        if ann.group(1) == "Inject" and meth:
+            handler = re.match(r"\s*(?:@\w+(?:\([^)]*\))?\s*)*(?:(?:public|protected|private|static|final)\s+)*"
+                               r"[\w<>?,\[\]. $]+?\s+[\w$]+\s*\(([^)]*)\)", src[i:])
+            if handler:
+                hparams = split_params(handler.group(1))
+                hdescs = [java_desc(p, imps, None) for p in hparams]
+                for sel in strings(meth.group(1)):
+                    descs = {d for t in targets if javap(t, jh, cp) for n, d in javap(t, jh, cp)[1]
+                             if selector_matches(sel, n, d) and d.startswith("(")}
+                    if len(descs) != 1:
+                        continue
+                    args = re.findall(r"\[*(?:L[^;]+;|[ZBCSIJFD])", next(iter(descs))[1:].split(")")[0])
+                    checked += 1
+                    got = hdescs[:len(args)]
+                    only_ci = hparams and hparams[0].split()[-1].startswith("CallbackInfo")
+                    if not only_ci and (len(hparams) < len(args) + 1
+                                        or any(g is not None and g != w for g, w in zip(got, args))):
+                        problems.append(f"@Inject handler for {sel} does not start with the target's args {args}")
+        if "--code" in sys.argv and meth:
+            for at in re.finditer(r'@At\s*\(\s*value\s*=\s*"(INVOKE|FIELD|INVOKE_ASSIGN)"\s*,\s*target\s*=\s*"([^"]+)"([^)]*)\)', body):
+                ref = re.match(r"^L([\w/$]+);([\w$<>]+)(?::(.+)|(\(.*))$", at.group(2))
+                if not ref:
+                    continue
+                owner, name, fdesc, mdesc = ref.groups()
+                ordinal = re.search(r"ordinal\s*=\s*(\d+)", at.group(3))
+                need = int(ordinal.group(1)) + 1 if ordinal else 1
+                for sel in strings(meth.group(1)):
+                    best = 0
+                    for t in targets:
+                        for (mn, md), refs in method_code(t, jh, cp).items():
+                            if not selector_matches(sel, mn, md):
+                                continue
+                            hits = sum(1 for o, n, d in refs if n == name and d == (fdesc or mdesc))
+                            best = max(best, hits)
+                    checked += 1
+                    if best < need:
+                        problems.append(f"@{ann.group(1)} in {sel}: {at.group(2)} occurs {best}x, needs {need}")
         for tgt in re.findall(r'target\s*=\s*"([^"]+)"', body):
             ref = re.match(r"^L([\w/$]+);([\w$<>]+)(?::(.+)|(\(.*))$", tgt)
             if not ref:
@@ -156,16 +284,30 @@ def audit_file(path, jh, cp):
             elif not hierarchy_has(owner.replace("/", "."), lambda n, d: n == name and d == (fdesc or mdesc), jh, cp):
                 problems.append(f"@At target not found: {tgt}")
 
-    for kind, val, decl in re.findall(r'@(Accessor|Invoker)\s*(?:\(\s*(?:value\s*=\s*)?"([^"]+)"[^)]*\))?\s*(?:@\w+(?:\([^)]*\))?\s*)*'
-                                      r'(?:public\s+|static\s+|abstract\s+)*[\w<>?,\[\]. $]+\s+([\w$]+)\s*\(', src):
+    for acc in re.finditer(r'@(Accessor|Invoker)\s*(?:\(\s*(?:value\s*=\s*)?"([^"]+)"[^)]*\))?\s*(?:@\w+(?:\([^)]*\))?\s*)*'
+                           r'(?:public\s+|static\s+|abstract\s+)*([\w<>?,\[\]. $]+)\s+([\w$]+)\s*\(([^)]*)\)', src):
+        kind, val, rtype, decl, params = acc.groups()
+        ptypes = [java_desc(p, imps, None) for p in split_params(params)]
+        rtoks = erase(rtype).split()
+        rdesc = java_desc(rtoks[-1], imps, None) if rtoks else None
+        if kind == "Invoker" and rdesc and all(ptypes):
+            want = "(" + "".join(ptypes) + ")" + rdesc
+        elif kind == "Accessor":
+            want = (ptypes[0] if ptypes else rdesc) if (ptypes and all(ptypes)) or (not ptypes and rdesc) else None
+        else:
+            want = None
         name = val or re.sub(r"^(get|set|is|call|invoke)", "", decl)
         if not val and not name.isupper():
             name = name[:1].lower() + name[1:]
         checked += 1
         if kind == "Accessor" and not has(lambda n, d: n == name and not d.startswith("(")):
             problems.append(f"@Accessor field not found: {name}")
+        elif kind == "Accessor" and want and not has(lambda n, d: n == name and d == want):
+            problems.append(f"@Accessor field {name} has no member of type {want}")
         if kind == "Invoker" and not has(lambda n, d: n == name and d.startswith("(")):
             problems.append(f"@Invoker method not found: {name}")
+        elif kind == "Invoker" and want and name != "<init>" and not has(lambda n, d: n == name and d == want):
+            problems.append(f"@Invoker {name} has no overload {want}")
 
     for m in re.finditer(r"@Shadow(?:\s*@\w+(?:\([^)]*\))?)*\s+((?:(?:public|protected|private|static|final|abstract)\s+)*)"
                          r"[\w<>?,\[\]. $]+?\s+([\w$]+)\s*(\(|;|=)", src):
@@ -173,6 +315,18 @@ def audit_file(path, jh, cp):
         checked += 1
         if not has(lambda n, d: n == name and d.startswith("(") == is_method):
             problems.append(f"@Shadow {'method' if is_method else 'field'} not found: {name}")
+    for m in re.finditer(r"@Shadow(?:\s*@\w+(?:\([^)]*\))?)*\s+(?:(?:public|protected|private|static|final|abstract)\s+)*"
+                         r"(?:<[^>]*>\s*)?([\w<>?,\[\]. $]+?)\s+([\w$]+)\s*\(([^)]*)\)", src):
+        rtype, name, params = m.groups()
+        ptypes = [java_desc(p, imps, None) for p in split_params(params)]
+        rtoks = erase(rtype).split()
+        rdesc = java_desc(rtoks[-1], imps, None) if rtoks else None
+        if not rdesc or not all(ptypes):
+            continue
+        want = "(" + "".join(ptypes) + ")" + rdesc
+        checked += 1
+        if has(lambda n, d: n == name and d.startswith("(")) and not has(lambda n, d: n == name and d == want):
+            problems.append(f"@Shadow method {name} has no overload {want}")
     return targets, problems, checked
 
 
