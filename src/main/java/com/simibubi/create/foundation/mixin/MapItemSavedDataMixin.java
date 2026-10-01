@@ -1,5 +1,8 @@
 package com.simibubi.create.foundation.mixin;
 
+import java.util.Collection;
+import com.mojang.serialization.Codec;
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
@@ -57,31 +60,17 @@ public class MapItemSavedDataMixin implements StationMapData {
 	@Unique
 	private final Map<String, StationMarker> create$stationMarkers = Maps.newHashMap();
 
-	@Inject(
-			method = "load",
-			at = @At("RETURN")
-	)
-	private static void create$onLoad(CompoundTag tag, HolderLookup.Provider levelRegistry, CallbackInfoReturnable<MapItemSavedData> cir) {
-		MapItemSavedData mapData = cir.getReturnValue();
-		StationMapData stationMapData = (StationMapData) mapData;
-
-		ListTag listTag = tag.getListOrEmpty(STATION_MARKERS_KEY);
-		for (int i = 0; i < listTag.size(); ++i) {
-			StationMarker stationMarker = StationMarker.load(listTag.getCompoundOrEmpty(i), levelRegistry);
-			stationMapData.addStationMarker(stationMarker);
-		}
+	// PORT(26.1): load/save are gone - map data is a codec. The station list is added to that codec once, as the
+	// class initialises, and read back into the instance it decodes (see StationMarker#withStationMarkers).
+	@ModifyExpressionValue(method = "<clinit>", at = @At(value = "INVOKE",
+		target = "Lcom/mojang/serialization/codecs/RecordCodecBuilder;create(Ljava/util/function/Function;)Lcom/mojang/serialization/Codec;"))
+	private static Codec<MapItemSavedData> create$withStationMarkers(Codec<MapItemSavedData> original) {
+		return StationMarker.withStationMarkers(original);
 	}
 
-	@Inject(
-			method = "save",
-			at = @At("RETURN")
-	)
-	private void create$onSave(CompoundTag tag, HolderLookup.Provider registries, CallbackInfoReturnable<CompoundTag> cir) {
-		ListTag listTag = new ListTag();
-		for (StationMarker stationMarker : create$stationMarkers.values()) {
-			listTag.add(stationMarker.save(registries));
-		}
-		tag.put(STATION_MARKERS_KEY, listTag);
+	@Override
+	public Collection<StationMarker> getStationMarkers() {
+		return create$stationMarkers.values();
 	}
 
 	@Override

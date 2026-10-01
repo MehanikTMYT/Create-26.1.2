@@ -28,11 +28,13 @@ public class SmithingMenuMixin {
 	}
 
 	// Only add enchantments to the backtank if it supports them
+	// PORT(26.1): createResult assembles inside a lambda (recipe lookup -> ifPresentOrElse), and assemble lost its
+	// registry argument. The lambda is the synthetic method javac emits for it.
 	@ModifyExpressionValue(
-		method = "createResult",
+		method = "lambda$createResult$0(Lnet/minecraft/world/item/crafting/SmithingRecipeInput;Lnet/minecraft/world/item/crafting/RecipeHolder;)V",
 		at = @At(
 			value = "INVOKE",
-			target = "Lnet/minecraft/world/item/crafting/SmithingRecipe;assemble(Lnet/minecraft/world/item/crafting/RecipeInput;Lnet/minecraft/core/HolderLookup$Provider;)Lnet/minecraft/world/item/ItemStack;"
+			target = "Lnet/minecraft/world/item/crafting/SmithingRecipe;assemble(Lnet/minecraft/world/item/crafting/RecipeInput;)Lnet/minecraft/world/item/ItemStack;"
 		)
 	)
 	private ItemStack create$preventUnbreakingOnBacktanks(ItemStack original) {

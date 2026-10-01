@@ -9,4 +9,6 @@ public interface StationMapData {
 
 	void addStationMarker(StationMarker marker);
 
+	java.util.Collection<StationMarker> getStationMarkers();
+
 }

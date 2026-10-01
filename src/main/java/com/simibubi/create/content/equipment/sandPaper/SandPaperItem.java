@@ -5,10 +5,8 @@ import javax.annotation.ParametersAreNonnullByDefault;
 
 import com.simibubi.create.AllDataComponents;
 import com.simibubi.create.AllSoundEvents;
-import com.simibubi.create.foundation.item.CustomUseEffectsItem;
 import com.simibubi.create.foundation.mixin.accessor.LivingEntityAccessor;
 
-import net.createmod.catnip.api.data.TriState;
 import net.createmod.catnip.api.math.VecHelper;
 import net.minecraft.world.item.ItemInstance;
 import net.minecraft.core.BlockPos;
@@ -38,7 +36,7 @@ import net.neoforged.neoforge.common.ItemAbilities;
 import net.neoforged.neoforge.common.ItemAbility;
 
 @ParametersAreNonnullByDefault
-public class SandPaperItem extends Item implements CustomUseEffectsItem {
+public class SandPaperItem extends Item {
 
 	public SandPaperItem(Properties properties) {
 		super(properties.durability(8));
@@ -195,14 +193,15 @@ public class SandPaperItem extends Item implements CustomUseEffectsItem {
 		return itemAbility == ItemAbilities.AXE_SCRAPE || itemAbility == ItemAbilities.AXE_WAX_OFF;
 	}
 
+	// PORT(26.1): LivingEntity#shouldTriggerItemUseEffects/triggerItemUseEffects are gone; per-tick use effects
+	// are Item#onUseTick (vanilla's own eating effects now come from the CONSUMABLE component, which sand paper
+	// does not have, so there is nothing to suppress). 1.21.1 forced the effects on every tick; so does this.
 	@Override
-	public TriState shouldTriggerUseEffects(ItemStack stack, LivingEntity entity) {
-		// Trigger every tick so that we have more fine grain control over the animation
-		return TriState.TRUE;
+	public void onUseTick(Level level, LivingEntity livingEntity, ItemStack stack, int ticksRemaining) {
+		triggerUseEffects(stack, livingEntity, livingEntity.getRandom());
 	}
 
-	@Override
-	public boolean triggerUseEffects(ItemStack stack, LivingEntity entity, int count, RandomSource random) {
+	private void triggerUseEffects(ItemStack stack, LivingEntity entity, RandomSource random) {
 		if (stack.has(AllDataComponents.SAND_PAPER_POLISHING)) {
 			ItemStack polishing = stack.get(AllDataComponents.SAND_PAPER_POLISHING).item();
 			if (!polishing.isEmpty())
@@ -213,8 +212,6 @@ public class SandPaperItem extends Item implements CustomUseEffectsItem {
 		if ((entity.getTicksUsingItem() - 6) % 7 == 0)
 			entity.playSound(AllSoundEvents.SANDING_SHORT.getMainEvent(), 0.9F + 0.2F * random.nextFloat(),
 				random.nextFloat() * 0.2F + 0.9F);
-
-		return true;
 	}
 
 	// PORT(26.1): Item#getEatingSound is gone (eating sounds belong to the consumable component); the sanding
