@@ -16,7 +16,8 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.client.resources.model.BakedModel;
+import com.simibubi.create.foundation.render.CachedBuffers;
+import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
@@ -107,14 +108,14 @@ public class SymmetryHandler {
 			ms.translate(pos.getX() - view.x(), pos.getY() - view.y(), pos.getZ() - view.z());
 			ms.translate(0, yShift + .2f, 0);
 			mirror.applyModelTransform(ms);
-			BakedModel model = mirror.getModel()
-				.get();
 			VertexConsumer builder = buffer.getBuffer(RenderTypes.solidMovingBlock());
 
-			mc.getBlockRenderer()
-				.getModelRenderer()
-				.tesselateBlock(player.level(), model, Blocks.AIR.defaultBlockState(), pos, ms, builder, true,
-					random, Mth.getSeed(pos), OverlayTexture.NO_OVERLAY, ModelData.EMPTY, RenderTypes.solidMovingBlock());
+			// PORT(26.1): BakedModel and the block renderer's tesselateBlock are gone; the mirror's partial
+			// is drawn as a Create buffer, lit at the mirror's position. Drawn immediately (endBatch below),
+			// so the shared cached buffer is safe here.
+			CachedBuffers.partial(mirror.getModel(), Blocks.AIR.defaultBlockState())
+				.light(LevelRenderer.getLightCoords(mc.level, pos))
+				.renderInto(ms, builder);
 
 			ms.popPose();
 			buffer.endBatch();
