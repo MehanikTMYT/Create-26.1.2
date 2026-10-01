@@ -1,5 +1,6 @@
 package com.simibubi.create.api.contraption.storage.item.menu;
 
+import net.minecraft.world.entity.ContainerUser;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
 
@@ -30,7 +31,9 @@ public class StorageInteractionWrapper extends ItemHandlerContainer {
 	}
 
 	@Override
-	public void stopOpen(Player player) {
-		this.onClose.accept(player);
+	public void stopOpen(ContainerUser user) {
+		// PORT(26.1): containers are opened/closed by a ContainerUser; only players close this menu.
+		if (user.getLivingEntity() instanceof Player player)
+			this.onClose.accept(player);
 	}
 }
