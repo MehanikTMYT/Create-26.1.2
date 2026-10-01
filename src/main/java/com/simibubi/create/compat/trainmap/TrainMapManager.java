@@ -1,5 +1,6 @@
 package com.simibubi.create.compat.trainmap;
 
+import java.util.Comparator;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -7,9 +8,7 @@ import java.util.Map;
 import java.util.Map.Entry;
 import java.util.UUID;
 
-import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.math.Axis;
 import com.simibubi.create.CreateClient;
 import com.simibubi.create.compat.Mods;
 import com.simibubi.create.compat.trainmap.TrainMapSync.SignalState;
@@ -77,12 +76,19 @@ public class TrainMapManager {
 		bounds.setWidth(bounds.getWidth() + 2 * offScreenMargin);
 		bounds.setHeight(bounds.getHeight() + 2 * offScreenMargin);
 
+		// PORT(26.1): 1.21 layered the overlay with z (map 0, stations 5, carriages 10 + a y-sort term, signals
+		// 20+) under a depth test. The 2D GUI layers by submission order, so the same stack is submitted in that
+		// order: trains are worked out first (they win hover, as before) but drawn after the stations,
+		// carriages sorted by their old z, then signals.
 		TrainMapRenderer.INSTANCE.render(graphics, linearFiltering, bounds);
-		hoveredElement = drawTrains(graphics, mouseX, mouseY, hoveredElement, bounds);
+		List<LayeredDraw> carriages = new ArrayList<>();
+		List<Runnable> signals = new ArrayList<>();
+		hoveredElement = drawTrains(graphics, mouseX, mouseY, hoveredElement, bounds, carriages, signals);
 		hoveredElement = drawPoints(graphics, mouseX, mouseY, hoveredElement, bounds);
-
-		graphics.bufferSource()
-			.endBatch();
+		carriages.sort(Comparator.comparingDouble(LayeredDraw::z));
+		carriages.forEach(draw -> draw.draw()
+			.run());
+		signals.forEach(Runnable::run);
 
 		if (hoveredElement instanceof GlobalStation station) {
             return List.of(Component.literal(station.name));
@@ -98,10 +104,8 @@ public class TrainMapManager {
 		boolean enabled = AllConfigs.client().showTrainMapOverlay.get();
 		if (CreateClient.RAILWAYS.trackNetworks.isEmpty())
 			return;
-		RenderSystem.enableBlend();
 		Matrix3x2fStack pose = graphics.pose();
 		pose.pushMatrix();
-		pose.translate(0, 0);
 		AllGuiTextures.TRAINMAP_TOGGLE_PANEL.render(graphics, x, y);
 		(enabled ? AllGuiTextures.TRAINMAP_TOGGLE_ON : AllGuiTextures.TRAINMAP_TOGGLE_OFF).render(graphics, x + 18,
 			y + 3);
@@ -244,7 +248,6 @@ public class TrainMapManager {
 	private static Object drawPoints(GuiGraphicsExtractor graphics, int mouseX, int mouseY, Object hoveredElement,
 		Rect2i bounds) {
 		Matrix3x2fStack pose = graphics.pose();
-		RenderSystem.enableDepthTest();
 
 		for (TrackGraph graph : CreateClient.RAILWAYS.trackNetworks.values()) {
 			for (GlobalStation station : graph.getPoints(EdgePointType.STATION)) {
@@ -289,15 +292,14 @@ public class TrainMapManager {
 				pose.pushMatrix();
 				pose.translate(x - 2, y - 2);
 
-				pose.translate(sprite.getWidth() / 2.0, sprite.getHeight() / 2.0);
-				pose.mulPose(Axis.ZP.rotationDegrees(90 * (rotation / 2)));
-				pose.translate(-sprite.getWidth() / 2.0, -sprite.getHeight() / 2.0);
+				pose.translate(sprite.getWidth() / 2f, sprite.getHeight() / 2f);
+				pose.rotate(Mth.DEG_TO_RAD * (90 * (rotation / 2)));
+				pose.translate(-sprite.getWidth() / 2f, -sprite.getHeight() / 2f);
 
 				sprite.render(graphics, 0, 0);
 				sprite.render(graphics, 0, 0);
 
 				if (highlight) {
-					pose.translate(0, 0);
 					highlightSprite.render(graphics, -1, -1);
 					hoveredElement = station;
 				}
@@ -309,11 +311,13 @@ public class TrainMapManager {
 		return hoveredElement;
 	}
 
+	/** One carriage's sprite submission and the z 1.21 drew it at (its y-sort key). */
+	private record LayeredDraw(double z, Runnable draw) {
+	}
+
 	private static Object drawTrains(GuiGraphicsExtractor graphics, int mouseX, int mouseY, Object hoveredElement,
-		Rect2i bounds) {
+		Rect2i bounds, List<LayeredDraw> carriageDraws, List<Runnable> signalDraws) {
 		Matrix3x2fStack pose = graphics.pose();
-		RenderSystem.enableDepthTest();
-		RenderSystem.enableBlend();
 
 		int spriteYOffset = -3;
 
@@ -399,33 +403,38 @@ public class TrainMapManager {
 
 				slices = Math.max(2, slices);
 
-				sprite.bind();
-				pose.pushMatrix();
-
 				float pivotX = 7.5f + (slices - 3) * sliceXShiftByRotationIndex[rotation] / 2.0f;
 				float pivotY = 6.5f + (slices - 3) * sliceYShiftByRotationIndex[rotation] / 2.0f;
 				// Ysort at home
-				pose.translate(pX - pivotX, pY - pivotY);
+				double ySort = 10 + (avgY / 512.0) + (1024.0 + center.z() % 8192.0) / 1024.0;
 
 				int trainColorIndex = train.mapColorIndex;
 				int colorRow = trainColorIndex / 4;
 				int colorCol = trainColorIndex % 4;
+				int carriageSlices = slices;
+				int carriageRotation = rotation;
+				AllGuiTextures carriageSprite = sprite;
 
-				for (int slice = 0; slice < slices; slice++) {
-					int row = slice == 0 ? 1 : slice == slices - 1 ? 2 : 3;
-					int sliceShifts = slice == 0 ? 0 : slice == slices - 1 ? slice - 2 : slice - 1;
-					int col = rotation;
+				carriageDraws.add(new LayeredDraw(ySort, () -> {
+					pose.pushMatrix();
+					pose.translate((float) (pX - pivotX), (float) (pY - pivotY));
 
-					int positionX = sliceShifts * sliceXShiftByRotationIndex[rotation];
-					int positionY = sliceShifts * sliceYShiftByRotationIndex[rotation] + spriteYOffset;
-					int sheetX = col * 16 + colorCol * 128;
-					int sheetY = row * 16 + colorRow * 64;
+					for (int slice = 0; slice < carriageSlices; slice++) {
+						int row = slice == 0 ? 1 : slice == carriageSlices - 1 ? 2 : 3;
+						int sliceShifts = slice == 0 ? 0 : slice == carriageSlices - 1 ? slice - 2 : slice - 1;
+						int col = carriageRotation;
 
-					graphics.blit(sprite.location, positionX, positionY, sheetX, sheetY, 16, 16, sprite.getWidth(),
-						sprite.getHeight());
-				}
+						int positionX = sliceShifts * sliceXShiftByRotationIndex[carriageRotation];
+						int positionY = sliceShifts * sliceYShiftByRotationIndex[carriageRotation] + spriteYOffset;
+						int sheetX = col * 16 + colorCol * 128;
+						int sheetY = row * 16 + colorRow * 64;
 
-				pose.popMatrix();
+						graphics.blit(carriageSprite.location, positionX, positionY, sheetX, sheetY, 16, 16,
+							carriageSprite.getWidth(), carriageSprite.getHeight());
+					}
+
+					pose.popMatrix();
+				}));
 
 				int margin = 1;
 				int sizeX = 8 + (slices - 3) * sliceXShiftByRotationIndex[rotation];
@@ -441,10 +450,13 @@ public class TrainMapManager {
 				continue;
 
 			if (trainEntry.signalState != SignalState.NOT_WAITING) {
-				pose.pushMatrix();
-				pose.translate(frontPos.x - 0.5, frontPos.z - 0.5);
-				AllGuiTextures.TRAINMAP_SIGNAL.render(graphics, 0, -3);
-				pose.popMatrix();
+				Vec3 signalPos = frontPos;
+				signalDraws.add(() -> {
+					pose.pushMatrix();
+					pose.translate((float) (signalPos.x - 0.5), (float) (signalPos.z - 0.5));
+					AllGuiTextures.TRAINMAP_SIGNAL.render(graphics, 0, -3);
+					pose.popMatrix();
+				});
 			}
 		}
 

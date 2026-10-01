@@ -1,33 +1,28 @@
 package com.simibubi.create.compat.trainmap;
 
+import net.minecraft.util.ARGB;
+import com.simibubi.create.Create;
+import com.mojang.blaze3d.textures.FilterMode;
+import com.mojang.blaze3d.systems.RenderSystem;
 import java.util.HashSet;
 import java.util.Set;
 
-import org.joml.Matrix4f;
 
 import com.mojang.blaze3d.platform.NativeImage;
-import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.simibubi.create.foundation.render.RenderTypes;
 import com.simibubi.create.infrastructure.config.CClient;
 
 import it.unimi.dsi.fastutil.objects.Object2ObjectMap;
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import net.createmod.catnip.api.data.Couple;
-import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.MultiBufferSource.BufferSource;
 import net.minecraft.client.renderer.Rect2i;
-import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.client.renderer.texture.TextureManager;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.Level;
-import org.joml.Matrix3x2fStack;
 
 public class TrainMapRenderer implements AutoCloseable {
 
@@ -62,7 +57,7 @@ public class TrainMapRenderer implements AutoCloseable {
 		xCoord = Mth.positiveModulo(xCoord, WIDTH);
 		zCoord = Mth.positiveModulo(zCoord, HEIGHT);
 		instance.getImage()
-			.setPixelRGBA(xCoord, zCoord, color);
+			.setPixelABGR(xCoord, zCoord, color);
 	}
 
 	public int getPixel(int xCoord, int zCoord) {
@@ -73,8 +68,8 @@ public class TrainMapRenderer implements AutoCloseable {
 		TrainMapInstance instance = getOrCreateAt(xCoord, zCoord);
 		xCoord = Mth.positiveModulo(xCoord, WIDTH);
 		zCoord = Mth.positiveModulo(zCoord, HEIGHT);
-		return instance.getImage()
-			.getPixelRGBA(xCoord, zCoord);
+		return ARGB.toABGR(instance.getImage()
+			.getPixel(xCoord, zCoord));
 	}
 
 	public void setPixels(int xCoordFrom, int zCoordFrom, int xCoordTo, int zCoordTo, int color) {
@@ -87,8 +82,28 @@ public class TrainMapRenderer implements AutoCloseable {
 		TrainMapInstance instance = getOrCreateAt(xCoord, zCoord);
 		xCoord = Mth.positiveModulo(xCoord, WIDTH);
 		zCoord = Mth.positiveModulo(zCoord, HEIGHT);
-		instance.getImage()
-			.blendPixel(xCoord, zCoord, ((alpha << 24) | (color & 0xFFFFFF)));
+		blendPixelABGR(instance.getImage(), xCoord, zCoord, ((alpha << 24) | (color & 0xFFFFFF)));
+	}
+
+	/**
+	 * PORT(26.1): NativeImage lost blendPixel, and its pixel accessors became ARGB. The map's colours have
+	 * always been raw ABGR words (1.21's setPixelRGBA/getPixelRGBA wrote and read memory as-is), so this keeps
+	 * them raw (setPixelABGR, and getPixel converted back) and blends exactly as 1.21's blendPixel did,
+	 * including its alpha formula (a*a + dstA*(1-a)).
+	 */
+	private static void blendPixelABGR(NativeImage image, int x, int y, int abgr) {
+		int dst = ARGB.toABGR(image.getPixel(x, y));
+		float a = (abgr >>> 24 & 0xFF) / 255f;
+		float inv = 1 - a;
+		int outA = channel(a * a + (dst >>> 24 & 0xFF) / 255f * inv);
+		int out2 = channel((abgr >> 16 & 0xFF) / 255f * a + (dst >> 16 & 0xFF) / 255f * inv);
+		int out1 = channel((abgr >> 8 & 0xFF) / 255f * a + (dst >> 8 & 0xFF) / 255f * inv);
+		int out0 = channel((abgr & 0xFF) / 255f * a + (dst & 0xFF) / 255f * inv);
+		image.setPixelABGR(x, y, outA << 24 | out2 << 16 | out1 << 8 | out0);
+	}
+
+	private static int channel(float value) {
+		return (int) (Mth.clamp(value, 0, 1) * 255);
 	}
 
 	public void blendPixels(int xCoordFrom, int zCoordFrom, int xCoordTo, int zCoordTo, int color, int alpha) {
@@ -131,17 +146,10 @@ public class TrainMapRenderer implements AutoCloseable {
 	//
 
 	public void render(GuiGraphicsExtractor graphics, boolean linearFiltering, Rect2i bounds) {
-		BufferSource bufferSource = graphics.bufferSource();
-		Matrix3x2fStack pose = graphics.pose();
 		maps.forEach((key, tmi) -> {
 			if (tmi.canBeSkipped(bounds))
 				return;
-			int x = key.getFirst();
-			int y = key.getSecond();
-			pose.pushMatrix();
-			pose.translate(x * WIDTH, y * HEIGHT);
-			tmi.draw(pose, bufferSource, linearFiltering);
-			pose.popMatrix();
+			tmi.draw(graphics, key.getFirst() * WIDTH, key.getSecond() * HEIGHT, linearFiltering);
 		});
 	}
 
@@ -169,9 +177,7 @@ public class TrainMapRenderer implements AutoCloseable {
 	public class TrainMapInstance implements AutoCloseable {
 
 		private DynamicTexture texture;
-		private RenderType renderType;
 		private boolean requiresUpload;
-		private boolean linearFiltering;
 		private Rect2i bounds;
 
 		private boolean untouched;
@@ -186,11 +192,11 @@ public class TrainMapRenderer implements AutoCloseable {
 			this.sectionKey = sectionKey;
 			untouched = false;
 			requiresUpload = true;
-			texture = new DynamicTexture(128, 128, true);
-			linearFiltering = false;
-			location = textureManager
-				.register("create_trainmap/" + sectionKey.getFirst() + "_" + sectionKey.getSecond(), texture);
-			renderType = RenderTypes.TRAIN_MAP.apply(location, linearFiltering);
+			String name = "trainmap/" + sectionKey.getFirst() + "_" + sectionKey.getSecond();
+			texture = new DynamicTexture(() -> "Create train map " + name, WIDTH, HEIGHT, true);
+			// PORT(26.1): dynamic textures are registered under an id the caller picks.
+			location = Create.asResource(name);
+			textureManager.register(location, texture);
 			bounds = new Rect2i(sectionKey.getFirst() * WIDTH, sectionKey.getSecond() * HEIGHT, WIDTH, HEIGHT);
 		}
 
@@ -207,7 +213,12 @@ public class TrainMapRenderer implements AutoCloseable {
 			return texture.getPixels();
 		}
 
-		public void draw(PoseStack pPoseStack, MultiBufferSource pBufferSource, boolean linearFiltering) {
+		/**
+		 * PORT(26.1): the GUI draws textured quads itself now, so the section is a plain blit of the dynamic
+		 * texture (GUI_TEXTURED, alpha-blended as the old text-style pipeline was) with the same clamp-to-edge
+		 * linear/nearest sampler choice; it lands in GUI order, under the stations and trains drawn after it.
+		 */
+		public void draw(GuiGraphicsExtractor graphics, int x, int y, boolean linearFiltering) {
 			if (texture.getPixels() == null)
 				return;
 
@@ -216,35 +227,9 @@ public class TrainMapRenderer implements AutoCloseable {
 				requiresUpload = false;
 			}
 
-			if (pPoseStack == null)
-				return;
-
-			if (linearFiltering != this.linearFiltering) {
-				this.linearFiltering = linearFiltering;
-				renderType = RenderTypes.TRAIN_MAP.apply(location, linearFiltering);
-			}
-
-			int pPackedLight = LightCoordsUtil.FULL_BRIGHT;
-
-			Matrix4f matrix4f = pPoseStack.last()
-				.pose();
-			VertexConsumer vertexconsumer = pBufferSource.getBuffer(renderType);
-			vertexconsumer.addVertex(matrix4f, 0.0F, HEIGHT, 0)
-				.setColor(255, 255, 255, 255)
-				.setUv(0.0F, 1.0F)
-				.setLight(pPackedLight);
-			vertexconsumer.addVertex(matrix4f, WIDTH, HEIGHT, 0)
-				.setColor(255, 255, 255, 255)
-				.setUv(1.0F, 1.0F)
-				.setLight(pPackedLight);
-			vertexconsumer.addVertex(matrix4f, WIDTH, 0.0F, 0)
-				.setColor(255, 255, 255, 255)
-				.setUv(1.0F, 0.0F)
-				.setLight(pPackedLight);
-			vertexconsumer.addVertex(matrix4f, 0.0F, 0.0F, 0)
-				.setColor(255, 255, 255, 255)
-				.setUv(0.0F, 0.0F)
-				.setLight(pPackedLight);
+			graphics.blit(texture.getTextureView(), RenderSystem.getSamplerCache()
+				.getClampToEdge(linearFiltering ? FilterMode.LINEAR : FilterMode.NEAREST), x, y, x + WIDTH, y + HEIGHT, 0, 1, 0,
+				1);
 		}
 
 		public void close() {

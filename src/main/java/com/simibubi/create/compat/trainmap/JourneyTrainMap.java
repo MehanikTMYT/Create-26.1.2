@@ -105,7 +105,7 @@ public class JourneyTrainMap implements IClientPlugin {
 
 		pose.translate(screen.width / 2.0f, screen.height / 2.0f);
 		pose.scale((float) scale, (float) scale);
-		pose.translate(-x, -z);
+		pose.translate((float) -x, (float) -z);
 
 		float mouseX = mX - screen.width / 2.0f;
 		float mouseY = mY - screen.height / 2.0f;
