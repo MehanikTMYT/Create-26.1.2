@@ -17,8 +17,11 @@ public abstract class XaeroFullscreenMapMixin {
 	@Unique
 	private boolean create$failedToRenderTrainMap = false;
 
-	@Inject(method = "render(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IIF)V", at = @At(value = "INVOKE",
-		target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blit(Lnet/minecraft/resources/Identifier;IIIIII)V"), require = 0)
+	// PORT(26.1): Xaero's 26.1 GuiMap draws in extractRenderState; the hook is the same point as in 1.21 - the
+	// top-right guiTextures blit after the map itself and before the screen's widgets - which now goes through
+	// the pipeline-taking blit overload.
+	@Inject(method = "extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IIF)V", at = @At(value = "INVOKE",
+		target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blit(Lcom/mojang/blaze3d/pipeline/RenderPipeline;Lnet/minecraft/resources/Identifier;IIFFIIII)V"), require = 0)
 	private void create$xaeroMapFullscreenRender(GuiGraphicsExtractor guiGraphics, int scaledMouseX, int scaledMouseY, float partialTicks, CallbackInfo ci) {
 		try {
 			if (!create$failedToRenderTrainMap)

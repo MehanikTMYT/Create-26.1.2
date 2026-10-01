@@ -42,11 +42,10 @@ class MixinTargetLedgerTest {
 	private static final Path MIXINS = Path.of("src/main/java/com/simibubi/create/foundation/mixin");
 
 	/**
-	 * Known unresolved references, by mixin, each with the reason it is allowed to stay.
-	 * Xaero's world map is an optional mod (CreateMixinPlugin skips these mixins when it is absent) whose 26.1
-	 * GuiMap changed shape; it is ported together with the rest of the train-map compat.
+	 * Known unresolved references, by mixin, each with the reason it is allowed to stay. Empty since the
+	 * train-map compat port retargeted XaeroFullscreenMapMixin to Xaero's 26.1 GuiMap.extractRenderState.
 	 */
-	private static final Map<String, Integer> KNOWN_STALE = Map.of("compat/xaeros/XaeroFullscreenMapMixin", 2);
+	private static final Map<String, Integer> KNOWN_STALE = Map.of();
 
 	private static final Pattern MIXIN = Pattern.compile("@Mixin\\s*\\((.*?)\\)\\s*(?:public|abstract|class|interface|@)", Pattern.DOTALL);
 	private static final Pattern INJECTOR = Pattern.compile("@(Inject|Redirect|ModifyArg|ModifyArgs|ModifyVariable|ModifyConstant|"
