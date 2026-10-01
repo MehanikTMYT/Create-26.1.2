@@ -201,8 +201,8 @@ public class AllItems {
 	public static final ItemEntry<ChromaticCompoundItem> CHROMATIC_COMPOUND =
 		REGISTRATE.item("chromatic_compound", ChromaticCompoundItem::new)
 			.properties(p -> p.rarity(Rarity.UNCOMMON))
-			.model(CreateItemModelProvider.of(AssetLookup.existingItemModel()))
-			.color(() -> ChromaticCompoundColor::new)
+			.model(CreateItemModelProvider.of((c, p) -> p.tinted(c.getEntry(), p.modLoc("item/chromatic_compound"),
+				new ChromaticCompoundColor(0), new ChromaticCompoundColor(1), new ChromaticCompoundColor(2))))
 			.register();
 
 	public static final ItemEntry<ShadowSteelItem> SHADOW_STEEL = REGISTRATE.item("shadow_steel", ShadowSteelItem::new)

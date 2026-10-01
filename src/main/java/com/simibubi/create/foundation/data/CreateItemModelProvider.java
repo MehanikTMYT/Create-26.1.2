@@ -163,6 +163,16 @@ public class CreateItemModelProvider extends RegistrateItemModelGenerator {
 		return flat;
 	}
 
+	/**
+	 * Binds an existing model with per-layer tint sources.
+	 *
+	 * <p>PORT(26.1): replaces Registrate's {@code ItemBuilder#color} - item colours live in the client item
+	 * definition now, so they are emitted by datagen rather than registered at runtime.
+	 */
+	public void tinted(Item item, Identifier model, net.minecraft.client.color.item.ItemTintSource... tints) {
+		itemModelOutput.accept(item, net.minecraft.client.data.models.model.ItemModelUtils.tintedModel(model, tints));
+	}
+
 	public ItemModelBuilder handheld(NonNullSupplier<? extends ItemLike> item) {
 		return handheld(item, modLoc("item/" + name(item)));
 	}

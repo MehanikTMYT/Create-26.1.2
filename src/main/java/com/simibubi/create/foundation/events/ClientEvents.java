@@ -1,5 +1,7 @@
 package com.simibubi.create.foundation.events;
 
+import com.simibubi.create.content.legacy.ChromaticCompoundColor;
+import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
 import java.util.function.Supplier;
 
 import com.mojang.blaze3d.systems.RenderSystem;
@@ -367,6 +369,11 @@ public class ClientEvents {
 		BacktankArmorLayer.registerOnAll(event);
 		CreateHatArmorLayer.registerOnAll(event);
 		LayeredArmorItem.bakeInnerModel(event.getEntityModels());
+	}
+
+	@SubscribeEvent
+	public static void registerItemTintSources(RegisterColorHandlersEvent.ItemTintSources event) {
+		event.register(Create.asResource("chromatic_compound"), ChromaticCompoundColor.CODEC);
 	}
 
 	@SubscribeEvent
