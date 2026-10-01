@@ -37,7 +37,8 @@ import com.tterrag.registrate.util.nullness.NonNullSupplier;
 
 import net.createmod.catnip.api.platform.CatnipServices;
 import net.createmod.catnip.api.registry.RegisteredObjectsHelper;
-import net.minecraft.client.resources.model.BakedModel;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
+import net.minecraft.client.renderer.item.ItemModel;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
@@ -120,12 +121,12 @@ public class CreateRegistrate extends AbstractRegistrate<CreateRegistrate> {
 	}
 
 	public static NonNullConsumer<? super Block> casingConnectivity(BiConsumer<Block, CasingConnectivity> consumer) { return entry -> CatnipServices.PLATFORM.executeOnClientOnly(() -> () -> registerCasingConnectivity(entry, consumer)); }
-	public static NonNullConsumer<? super Block> blockModel(Supplier<NonNullFunction<BakedModel, ? extends BakedModel>> func) { return entry -> CatnipServices.PLATFORM.executeOnClientOnly(() -> () -> registerBlockModel(entry, func)); }
-	public static NonNullConsumer<? super Item> itemModel(Supplier<NonNullFunction<BakedModel, ? extends BakedModel>> func) { return entry -> CatnipServices.PLATFORM.executeOnClientOnly(() -> () -> registerItemModel(entry, func)); }
+	public static NonNullConsumer<? super Block> blockModel(Supplier<NonNullFunction<BlockStateModel, ? extends BlockStateModel>> func) { return entry -> CatnipServices.PLATFORM.executeOnClientOnly(() -> () -> registerBlockModel(entry, func)); }
+	public static NonNullConsumer<? super Item> itemModel(Supplier<NonNullFunction<ItemModel, ? extends ItemModel>> func) { return entry -> CatnipServices.PLATFORM.executeOnClientOnly(() -> () -> registerItemModel(entry, func)); }
 	public static NonNullConsumer<? super Block> connectedTextures(Supplier<ConnectedTextureBehaviour> behavior) { return entry -> CatnipServices.PLATFORM.executeOnClientOnly(() -> () -> registerCTBehviour(entry, behavior)); }
 
 	@OnlyIn(Dist.CLIENT) private static <T extends Block> void registerCasingConnectivity(T entry, BiConsumer<T, CasingConnectivity> consumer) { consumer.accept(entry, CreateClient.CASING_CONNECTIVITY); }
-	@OnlyIn(Dist.CLIENT) private static void registerBlockModel(Block entry, Supplier<NonNullFunction<BakedModel, ? extends BakedModel>> func) { CreateClient.MODEL_SWAPPER.getCustomBlockModels().register(RegisteredObjectsHelper.getKeyOrThrow(entry), func.get()); }
-	@OnlyIn(Dist.CLIENT) private static void registerItemModel(Item entry, Supplier<NonNullFunction<BakedModel, ? extends BakedModel>> func) { CreateClient.MODEL_SWAPPER.getCustomItemModels().register(RegisteredObjectsHelper.getKeyOrThrow(entry), func.get()); }
+	@OnlyIn(Dist.CLIENT) private static void registerBlockModel(Block entry, Supplier<NonNullFunction<BlockStateModel, ? extends BlockStateModel>> func) { CreateClient.MODEL_SWAPPER.getCustomBlockModels().register(RegisteredObjectsHelper.getKeyOrThrow(entry), func.get()); }
+	@OnlyIn(Dist.CLIENT) private static void registerItemModel(Item entry, Supplier<NonNullFunction<ItemModel, ? extends ItemModel>> func) { CreateClient.MODEL_SWAPPER.getCustomItemModels().register(RegisteredObjectsHelper.getKeyOrThrow(entry), func.get()); }
 	@OnlyIn(Dist.CLIENT) private static void registerCTBehviour(Block entry, Supplier<ConnectedTextureBehaviour> behaviorSupplier) { ConnectedTextureBehaviour behavior = behaviorSupplier.get(); CreateClient.MODEL_SWAPPER.getCustomBlockModels().register(RegisteredObjectsHelper.getKeyOrThrow(entry), model -> new CTModel(model, behavior)); }
 }

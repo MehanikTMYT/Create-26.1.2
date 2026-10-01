@@ -147,6 +147,22 @@ public class CreateItemModelProvider extends RegistrateItemModelGenerator {
 		return builder;
 	}
 
+	/**
+	 * A flat item that switches to {@code headModel} while worn: a {@code minecraft:display_context} select.
+	 *
+	 * <p>PORT(26.1): replaces the {@code BakedModelWrapper} that swapped in the head model from
+	 * {@code applyTransform(HEAD)}. The head model's own {@code display.head} transform still applies.
+	 */
+	public ItemModelBuilder generatedWithHeadModel(NonNullSupplier<? extends Item> item, Identifier headModel) {
+		ItemModelBuilder flat = generated(item);
+		itemModelOutput.accept(item.get(), net.minecraft.client.data.models.model.ItemModelUtils.select(
+			new net.minecraft.client.renderer.item.properties.select.DisplayContext(),
+			net.minecraft.client.data.models.model.ItemModelUtils.plainModel(modLoc("item/" + name(item))),
+			net.minecraft.client.data.models.model.ItemModelUtils.when(net.minecraft.world.item.ItemDisplayContext.HEAD,
+				net.minecraft.client.data.models.model.ItemModelUtils.plainModel(headModel))));
+		return flat;
+	}
+
 	public ItemModelBuilder handheld(NonNullSupplier<? extends ItemLike> item) {
 		return handheld(item, modLoc("item/" + name(item)));
 	}

@@ -10,8 +10,8 @@ import java.util.function.Predicate;
 import net.createmod.catnip.api.platform.CatnipServices;
 import net.createmod.catnip.api.registry.RegisteredObjectsHelper;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.entity.ItemRenderer;
-import net.minecraft.client.resources.model.BakedModel;
+import com.simibubi.create.foundation.render.ItemDisplayTransforms;
+import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.network.chat.Component;
 
 import net.neoforged.neoforge.registries.DeferredHolder;
@@ -88,12 +88,7 @@ public class AllCreativeModeTabs {
 		static {
 			MutableObject<Predicate<Item>> isItem3d = new MutableObject<>(item -> false);
 			if (CatnipServices.PLATFORM.getEnv().isClient())
-				isItem3d.setValue(item -> {
-					ItemRenderer itemRenderer = Minecraft.getInstance()
-						.getItemRenderer();
-					BakedModel model = itemRenderer.getModel(new ItemStack(item), null, null, 0);
-					return model.isGui3d();
-				});
+				isItem3d.setValue(item -> ItemDisplayTransforms.isBlockLit(new ItemStack(item), ItemDisplayContext.GUI));
 			IS_ITEM_3D_PREDICATE = isItem3d.getValue();
 		}
 

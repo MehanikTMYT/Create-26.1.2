@@ -28,6 +28,15 @@ public final class ItemDisplayTransforms {
 		return state;
 	}
 
+	/** As {@link #isBlockLit(ItemStack, ItemDisplayContext, LivingEntity)}, for a stack nobody holds. */
+	public static boolean isBlockLit(ItemStack stack, ItemDisplayContext context) {
+		Minecraft mc = Minecraft.getInstance();
+		ItemStackRenderState state = new ItemStackRenderState();
+		mc.getItemModelResolver()
+			.updateForTopItem(state, stack, context, mc.level, null, 0);
+		return !state.isEmpty() && state.usesBlockLight();
+	}
+
 	/** What {@code BakedModel#isGui3d()} answered: block-style (side-lit) item models, as opposed to flat ones. */
 	public static boolean isBlockLit(ItemStack stack, ItemDisplayContext context, LivingEntity holder) {
 		ItemStackRenderState state = resolve(stack, context, holder);

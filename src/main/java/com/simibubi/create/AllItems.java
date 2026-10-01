@@ -37,7 +37,6 @@ import com.simibubi.create.content.equipment.armor.TrimmableArmorModelGenerator;
 import com.simibubi.create.content.equipment.blueprint.BlueprintItem;
 import com.simibubi.create.content.equipment.extendoGrip.ExtendoGripItem;
 import com.simibubi.create.content.equipment.goggles.GogglesItem;
-import com.simibubi.create.content.equipment.goggles.GogglesModel;
 import com.simibubi.create.content.equipment.potatoCannon.PotatoCannonItem;
 import com.simibubi.create.content.equipment.sandPaper.SandPaperItem;
 import com.simibubi.create.content.equipment.symmetryWand.SymmetryWandItem;
@@ -264,7 +263,7 @@ public class AllItems {
 	public static final ItemEntry<GogglesItem> GOGGLES = REGISTRATE.item("goggles", GogglesItem::new)
 		.properties(p -> p.stacksTo(1)
 			.equippable(EquipmentSlot.HEAD))
-		.onRegister(CreateRegistrate.itemModel(() -> GogglesModel::new))
+		.model(CreateItemModelProvider.of((c, p) -> p.generatedWithHeadModel(c::getEntry, p.modLoc("block/goggles"))))
 		.lang("Engineer's Goggles")
 		.register();
 
