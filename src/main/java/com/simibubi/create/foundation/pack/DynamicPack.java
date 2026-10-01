@@ -22,7 +22,8 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.PackLocationInfo;
 import net.minecraft.server.packs.PackResources;
 import net.minecraft.server.packs.PackType;
-import net.minecraft.server.packs.metadata.MetadataSectionSerializer;
+import net.minecraft.server.packs.metadata.MetadataSectionType;
+import net.minecraft.util.InclusiveRange;
 import net.minecraft.server.packs.metadata.pack.PackMetadataSection;
 import net.minecraft.server.packs.repository.PackSource;
 import net.minecraft.server.packs.resources.IoSupplier;
@@ -40,7 +41,9 @@ public class DynamicPack implements PackResources {
 		this.packId = packId;
 		this.packType = packType;
 
-		metadata = new PackMetadataSection(Component.empty(), SharedConstants.getCurrentVersion().getPackVersion(packType));
+		// PORT(26.1): packs declare a supported format range; a generated pack supports exactly the current one.
+		metadata = new PackMetadataSection(Component.empty(), new InclusiveRange<>(SharedConstants.getCurrentVersion()
+			.packVersion(packType)));
 		packLocationInfo = new PackLocationInfo(packId, Component.literal(packId), PackSource.BUILT_IN, Optional.empty());
 	}
 
@@ -106,8 +109,10 @@ public class DynamicPack implements PackResources {
 
 	@SuppressWarnings("unchecked")
 	@Override
-	public @Nullable <T> T getMetadataSection(@NotNull MetadataSectionSerializer<T> deserializer) throws IOException {
-		return deserializer == PackMetadataSection.TYPE ? (T) metadata : null;
+	public @Nullable <T> T getMetadataSection(@NotNull MetadataSectionType<T> deserializer) throws IOException {
+		boolean packSection = deserializer == PackMetadataSection.FALLBACK_TYPE
+			|| deserializer == (packType == PackType.CLIENT_RESOURCES ? PackMetadataSection.CLIENT_TYPE : PackMetadataSection.SERVER_TYPE);
+		return packSection ? (T) metadata : null;
 	}
 
 	@Override

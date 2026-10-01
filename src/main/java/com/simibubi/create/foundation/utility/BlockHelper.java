@@ -280,18 +280,19 @@ public class BlockHelper {
 		int idx = chunk.getSectionIndex(target.getY());
 		LevelChunkSection chunksection = chunk.getSection(idx);
 		if (chunksection == null) {
-			chunksection = new LevelChunkSection(world.registryAccess()
-				.lookupOrThrow(Registries.BIOME));
+			chunksection = new LevelChunkSection(world.palettedContainerFactory());
 			chunk.getSections()[idx] = chunksection;
 		}
 		BlockState old = chunksection.setBlockState(SectionPos.sectionRelative(target.getX()),
 			SectionPos.sectionRelative(target.getY()), SectionPos.sectionRelative(target.getZ()), state);
-		chunk.setUnsaved(true);
+		chunk.markUnsaved();
 		world.markAndNotifyBlock(target, chunk, old, state, 82, 512);
 
 		world.setBlock(target, state, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE | Block.UPDATE_MOVE_BY_PISTON);
+		// PORT(26.1): neighbour updates carry an Orientation instead of the source position; none is known
+		// here, which receivers treat permissively (see NeighborUpdate).
 		world.neighborChanged(target, world.getBlockState(target.below())
-			.getBlock(), target.below());
+			.getBlock(), null);
 	}
 
 	public static CompoundTag prepareBlockEntityData(Level level, BlockState blockState, BlockEntity blockEntity) {
@@ -459,7 +460,7 @@ public class BlockHelper {
 				player.getItemInHand(hand), level, player, hand, ray
 		);
 		if (iteminteractionresult.consumesAction()) {
-			return iteminteractionresult.result();
+			return iteminteractionresult;
 		}
 
 		if (iteminteractionresult instanceof InteractionResult.TryEmptyHandInteraction && hand == InteractionHand.MAIN_HAND) {
