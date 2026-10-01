@@ -282,18 +282,9 @@ public class ExtendoGripItem extends Item {
 
 	@SubscribeEvent
 	@OnlyIn(Dist.CLIENT)
-	public static void notifyServerOfLongRangeInteractions(PlayerInteractEvent.EntityInteract event) {
-		Entity entity = event.getEntity();
-		Entity target = event.getTarget();
-		if (!isUncaughtClientInteraction(entity, target))
-			return;
-		Player player = (Player) entity;
-		if (isHoldingExtendoGrip(player))
-			CreateNetwork.sendToServer(new ExtendoGripInteractionPacket(target, event.getHand()));
-	}
-
-	@SubscribeEvent
-	@OnlyIn(Dist.CLIENT)
+	// PORT(26.1): interactAt and interact merged into one location-carrying interaction. A client interaction
+	// fires this event and then, from inside Player#interactOn, EntityInteract - so only this one reports it;
+	// reporting both (as 1.21.1 did for its two packets) would interact twice on the server.
 	public static void notifyServerOfLongRangeSpecificInteractions(PlayerInteractEvent.EntityInteractSpecific event) {
 		Player entity = event.getEntity();
 		Entity target = event.getTarget();

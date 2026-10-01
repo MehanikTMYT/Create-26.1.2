@@ -53,10 +53,10 @@ public record ExtendoGripInteractionPacket(InteractionHand hand, int target, Vec
 				return;
 			if (this.hand == null)
 				sender.attack(entityByID);
-			else if (this.point == null)
-				sender.interactOn(entityByID, this.hand);
 			else
-				entityByID.interactAt(sender, this.point, this.hand);
+				// PORT(26.1): interactAt + interact merged into one location-carrying interaction (as vanilla's
+				// packet). A point-less packet (older senders) interacts at the entity's origin.
+				sender.interactOn(entityByID, this.hand, this.point == null ? Vec3.ZERO : this.point);
 		}
 	}
 }
