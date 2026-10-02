@@ -69,10 +69,7 @@
     "client.HumanoidModelMixin",
     "client.LevelRendererMixin",
     "client.LivingEntityRendererMixin",
-    "client.PlayerRendererMixin",
-    "compat.xaeros.XaeroFullscreenMapAccessor",
-    "compat.xaeros.XaeroFullscreenMapMixin",
-    "compat.xaeros.XaeroPauseScreenOverrideMixin"
+    "client.PlayerRendererMixin"
   ],
   "injectors": {
     "defaultRequire": 1

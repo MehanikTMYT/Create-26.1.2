@@ -42,8 +42,8 @@ class MixinTargetLedgerTest {
 	private static final Path MIXINS = Path.of("src/main/java/com/simibubi/create/foundation/mixin");
 
 	/**
-	 * Known unresolved references, by mixin, each with the reason it is allowed to stay. Empty since the
-	 * train-map compat port retargeted XaeroFullscreenMapMixin to Xaero's 26.1 GuiMap.extractRenderState.
+	 * Known unresolved references, by mixin, each with the reason it is allowed to stay. Empty (the last entry,
+	 * the Xaero's World Map train-map mixin, left with the Xaero integration).
 	 */
 	private static final Map<String, Integer> KNOWN_STALE = Map.of();
 
