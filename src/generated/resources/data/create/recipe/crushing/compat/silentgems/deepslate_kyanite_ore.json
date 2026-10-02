@@ -8,11 +8,9 @@
   "type": "create:crushing",
   "ingredients": [
     {
-      "type": "neoforge:compound",
+      "neoforge:ingredient_type": "neoforge:compound",
       "ingredients": [
-        {
-          "item": "silentgems:deepslate_kyanite_ore"
-        }
+        "silentgems:deepslate_kyanite_ore"
       ]
     }
   ],

@@ -4,17 +4,12 @@
   "on_entity_hit": {
     "type": "create:food_effects",
     "food_property": {
-      "can_always_eat": true,
       "effects": [
         {
           "effect": {
             "amplifier": 1,
             "duration": 400,
             "id": "minecraft:regeneration",
-            "neoforge:cures": [
-              "protected_by_totem",
-              "milk"
-            ],
             "show_icon": true
           }
         },
@@ -22,10 +17,6 @@
           "effect": {
             "duration": 6000,
             "id": "minecraft:resistance",
-            "neoforge:cures": [
-              "protected_by_totem",
-              "milk"
-            ],
             "show_icon": true
           }
         },
@@ -33,10 +24,6 @@
           "effect": {
             "duration": 6000,
             "id": "minecraft:fire_resistance",
-            "neoforge:cures": [
-              "protected_by_totem",
-              "milk"
-            ],
             "show_icon": true
           }
         },
@@ -45,16 +32,10 @@
             "amplifier": 3,
             "duration": 2400,
             "id": "minecraft:absorption",
-            "neoforge:cures": [
-              "protected_by_totem",
-              "milk"
-            ],
             "show_icon": true
           }
         }
-      ],
-      "nutrition": 4,
-      "saturation": 9.6
+      ]
     },
     "recoverable": false
   },

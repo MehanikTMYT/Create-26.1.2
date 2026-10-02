@@ -8,11 +8,9 @@
   "type": "create:milling",
   "ingredients": [
     {
-      "type": "neoforge:compound",
+      "neoforge:ingredient_type": "neoforge:compound",
       "ingredients": [
-        {
-          "item": "regions_unexplored:magenta_snowbelle"
-        }
+        "regions_unexplored:magenta_snowbelle"
       ]
     }
   ],

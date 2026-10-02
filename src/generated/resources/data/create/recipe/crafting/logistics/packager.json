@@ -2,15 +2,9 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "A": {
-      "item": "create:cardboard_block"
-    },
-    "C": {
-      "tag": "c:ingots/iron"
-    },
-    "R": {
-      "tag": "c:dusts/redstone"
-    }
+    "A": "create:cardboard_block",
+    "C": "#c:ingots/iron",
+    "R": "#c:dusts/redstone"
   },
   "pattern": [
     " C ",
@@ -18,7 +12,6 @@
     "RCR"
   ],
   "result": {
-    "count": 1,
     "id": "create:packager"
   }
 }

@@ -8,11 +8,9 @@
   "type": "create:cutting",
   "ingredients": [
     {
-      "type": "neoforge:compound",
+      "neoforge:ingredient_type": "neoforge:compound",
       "ingredients": [
-        {
-          "item": "autumnity:sappy_maple_log"
-        }
+        "autumnity:sappy_maple_log"
       ]
     }
   ],

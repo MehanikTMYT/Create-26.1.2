@@ -8,11 +8,9 @@
   "type": "create:crushing",
   "ingredients": [
     {
-      "type": "neoforge:compound",
+      "neoforge:ingredient_type": "neoforge:compound",
       "ingredients": [
-        {
-          "item": "silentgems:end_sapphire_ore"
-        }
+        "silentgems:end_sapphire_ore"
       ]
     }
   ],

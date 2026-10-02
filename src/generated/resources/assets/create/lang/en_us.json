@@ -3383,6 +3383,7 @@
   "item.create.zinc_nugget": "Zinc Nugget",
   "itemGroup.create.base": "Create",
   "itemGroup.create.palettes": "Create's Building Blocks",
+  "key.category.create.create": "Create",
   "tag.block.c.ores.aluminum": "Aluminum Ores",
   "tag.block.c.ores.copper": "Copper Ores",
   "tag.block.c.ores.gold": "Gold Ores",

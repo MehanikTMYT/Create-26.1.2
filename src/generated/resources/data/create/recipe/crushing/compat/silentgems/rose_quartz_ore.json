@@ -8,11 +8,9 @@
   "type": "create:crushing",
   "ingredients": [
     {
-      "type": "neoforge:compound",
+      "neoforge:ingredient_type": "neoforge:compound",
       "ingredients": [
-        {
-          "item": "silentgems:rose_quartz_ore"
-        }
+        "silentgems:rose_quartz_ore"
       ]
     }
   ],

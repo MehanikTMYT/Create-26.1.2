@@ -8,11 +8,9 @@
   "type": "create:pressing",
   "ingredients": [
     {
-      "type": "neoforge:compound",
+      "neoforge:ingredient_type": "neoforge:compound",
       "ingredients": [
-        {
-          "item": "biomeswevegone:sandy_dirt"
-        }
+        "biomeswevegone:sandy_dirt"
       ]
     }
   ],

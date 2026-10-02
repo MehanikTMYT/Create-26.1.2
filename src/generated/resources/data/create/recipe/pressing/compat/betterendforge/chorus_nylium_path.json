@@ -8,11 +8,9 @@
   "type": "create:pressing",
   "ingredients": [
     {
-      "type": "neoforge:compound",
+      "neoforge:ingredient_type": "neoforge:compound",
       "ingredients": [
-        {
-          "item": "betterendforge:chorus_nylium"
-        }
+        "betterendforge:chorus_nylium"
       ]
     }
   ],

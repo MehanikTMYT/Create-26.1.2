@@ -8,17 +8,14 @@
   "type": "create:filling",
   "ingredients": [
     {
-      "type": "neoforge:compound",
+      "neoforge:ingredient_type": "neoforge:compound",
       "ingredients": [
-        {
-          "item": "vampirism:cursed_earth"
-        }
+        "vampirism:cursed_earth"
       ]
     },
     {
-      "type": "neoforge:single",
       "amount": 500,
-      "fluid": "minecraft:water"
+      "ingredient": "minecraft:water"
     }
   ],
   "results": [

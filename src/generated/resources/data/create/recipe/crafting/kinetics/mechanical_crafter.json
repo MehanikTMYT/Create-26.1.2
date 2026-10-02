@@ -2,15 +2,9 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "B": {
-      "item": "create:electron_tube"
-    },
-    "C": {
-      "item": "create:brass_casing"
-    },
-    "R": {
-      "item": "minecraft:crafting_table"
-    }
+    "B": "create:electron_tube",
+    "C": "create:brass_casing",
+    "R": "#c:player_workstations/crafting_tables"
   },
   "pattern": [
     "B",

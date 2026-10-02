@@ -8,11 +8,9 @@
   "type": "create:splashing",
   "ingredients": [
     {
-      "type": "neoforge:compound",
+      "neoforge:ingredient_type": "neoforge:compound",
       "ingredients": [
-        {
-          "item": "endergetic:overworld_corrock_block"
-        }
+        "endergetic:overworld_corrock_block"
       ]
     }
   ],

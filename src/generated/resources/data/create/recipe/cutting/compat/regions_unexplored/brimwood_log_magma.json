@@ -8,11 +8,9 @@
   "type": "create:cutting",
   "ingredients": [
     {
-      "type": "neoforge:compound",
+      "neoforge:ingredient_type": "neoforge:compound",
       "ingredients": [
-        {
-          "item": "regions_unexplored:brimwood_log_magma"
-        }
+        "regions_unexplored:brimwood_log_magma"
       ]
     }
   ],

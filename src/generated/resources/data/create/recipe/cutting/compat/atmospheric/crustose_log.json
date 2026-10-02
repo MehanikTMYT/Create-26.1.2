@@ -8,11 +8,9 @@
   "type": "create:cutting",
   "ingredients": [
     {
-      "type": "neoforge:compound",
+      "neoforge:ingredient_type": "neoforge:compound",
       "ingredients": [
-        {
-          "item": "atmospheric:crustose_log"
-        }
+        "atmospheric:crustose_log"
       ]
     }
   ],

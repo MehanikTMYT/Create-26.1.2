@@ -8,11 +8,9 @@
   "type": "create:crushing",
   "ingredients": [
     {
-      "type": "neoforge:compound",
+      "neoforge:ingredient_type": "neoforge:compound",
       "ingredients": [
-        {
-          "item": "thermal:sulfur_ore"
-        }
+        "thermal:sulfur_ore"
       ]
     }
   ],

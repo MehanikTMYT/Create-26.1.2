@@ -8,11 +8,9 @@
   "type": "create:cutting",
   "ingredients": [
     {
-      "type": "neoforge:compound",
+      "neoforge:ingredient_type": "neoforge:compound",
       "ingredients": [
-        {
-          "item": "regions_unexplored:silver_birch_log"
-        }
+        "regions_unexplored:silver_birch_log"
       ]
     }
   ],

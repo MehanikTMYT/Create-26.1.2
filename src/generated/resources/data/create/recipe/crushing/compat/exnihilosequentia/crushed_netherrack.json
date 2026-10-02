@@ -8,11 +8,9 @@
   "type": "create:crushing",
   "ingredients": [
     {
-      "type": "neoforge:compound",
+      "neoforge:ingredient_type": "neoforge:compound",
       "ingredients": [
-        {
-          "item": "exnihilosequentia:crushed_netherrack"
-        }
+        "exnihilosequentia:crushed_netherrack"
       ]
     }
   ],
