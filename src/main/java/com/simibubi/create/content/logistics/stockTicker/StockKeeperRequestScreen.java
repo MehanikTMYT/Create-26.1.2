@@ -32,7 +32,7 @@ import com.simibubi.create.AllPartialModels;
 import com.simibubi.create.AllSoundEvents;
 import com.simibubi.create.AllTags.AllItemTags;
 import com.simibubi.create.compat.Mods;
-import com.simibubi.create.compat.jei.CreateJEI;
+import com.simibubi.create.compat.emi.EmiSearchSync;
 import com.simibubi.create.content.contraptions.actors.seat.SeatEntity;
 import com.simibubi.create.content.equipment.clipboard.ClipboardEntry;
 import com.simibubi.create.content.logistics.AddressEditBox;
@@ -50,7 +50,6 @@ import com.simibubi.create.foundation.utility.CreateLang;
 import com.simibubi.create.infrastructure.config.AllConfigs;
 
 import dev.engine_room.flywheel.lib.model.baked.PartialModel;
-import mezz.jei.api.runtime.IIngredientFilter;
 import net.createmod.catnip.api.client.animation.AnimationTickHolder;
 import net.createmod.catnip.api.animation.LerpedFloat;
 import net.createmod.catnip.api.animation.LerpedFloat.Chaser;
@@ -729,7 +728,7 @@ public class StockKeeperRequestScreen extends AbstractSimiContainerScreen<StockK
 		}
 
 		// Render Jei Sync Mode
-		if (Mods.JEI.isLoaded()) {
+		if (Mods.EMI.isLoaded()) {
 			AllConfigs.client().syncRecipeViewerSearch.get().buttonTexture
 				.render(graphics, jeiSyncX, besideSearchButtonY);
 		}
@@ -818,7 +817,7 @@ public class StockKeeperRequestScreen extends AbstractSimiContainerScreen<StockK
 
 		if (currentScroll < 1 && mouseY > besideSearchButtonY && mouseY <= besideSearchButtonY + 15) {
 			// Render tooltip of jei sync mode option
-			if (Mods.JEI.isLoaded() && mouseX > jeiSyncX && mouseX <= jeiSyncX + 15) {
+			if (Mods.EMI.isLoaded() && mouseX > jeiSyncX && mouseX <= jeiSyncX + 15) {
 				SearchSyncMode mode = AllConfigs.client().syncRecipeViewerSearch.get();
 				String langKey = "gui.stock_keeper.jei_sync." + mode.getSerializedName();
 				graphics.setComponentTooltipForNextFrame(font,
@@ -1784,27 +1783,27 @@ public class StockKeeperRequestScreen extends AbstractSimiContainerScreen<StockK
 	}
 
 	private boolean shouldSyncFromJEI() {
-		if (Mods.JEI.isLoaded()) {
-			boolean hasFocus = CreateJEI.runtime.getIngredientListOverlay().hasKeyboardFocus();
-			return hasFocus && !previousJEISearchText.equals(CreateJEI.runtime.getIngredientFilter().getFilterText());
+		if (Mods.EMI.isLoaded()) {
+			// PORT(26.1): JEI was replaced by EMI; its search box is synced the same way.
+			boolean hasFocus = EmiSearchSync.isSearchFocused();
+			return hasFocus && !previousJEISearchText.equals(EmiSearchSync.getSearchText());
 		}
 		return false;
 	}
 
 	private void syncJEI(boolean fromJei) {
-		if (!Mods.JEI.isLoaded())
+		if (!Mods.EMI.isLoaded())
 			return;
 
 		SearchSyncMode mode = AllConfigs.client().syncRecipeViewerSearch.get();
 		if (mode == SearchSyncMode.NONE)
 			return;
 
-		IIngredientFilter filter = CreateJEI.runtime.getIngredientFilter();
 		if (mode.isBothOr(SearchSyncMode.SYNC_FROM_JEI) && fromJei) {
-			previousJEISearchText = filter.getFilterText();
+			previousJEISearchText = EmiSearchSync.getSearchText();
 			searchBox.setValue(previousJEISearchText);
 		} else if (mode.isBothOr(SearchSyncMode.SYNC_FROM_STOCK_KEEPER) && !fromJei) {
-			filter.setFilterText(searchBox.getValue());
+			EmiSearchSync.setSearchText(searchBox.getValue());
 		}
 	}
 

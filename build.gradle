@@ -99,6 +99,7 @@ repositories {
             includeModule("net.createmod.ponder", "neoforge")
             includeModule("dev.engine-room.flywheel", "flywheel-neoforge")
             includeModule("dev.engine-room.vanillin", "vanillin-neoforge")
+            includeModule("dev.emi", "emi-neoforge")
         }
     }
 
@@ -162,7 +163,10 @@ dependencies {
 
     localRuntimeOnly("dev.engine-room.vanillin:vanillin-neoforge:$vanillin_version")
 
-    localImplementation("mezz.jei:jei-$minecraft_version-neoforge:$jei_version")
+    // Recipe viewer: EMI (no public 26.1.2 build; vendored from MehanikTMYT/emi@4524a4bf, see PORT_PROVENANCE.md).
+    // Compile against the API jar only, run with the full mod.
+    compileOnly("dev.emi:emi-neoforge:$emi_version:api") { version { strictly emi_version } }
+    localRuntimeOnly("dev.emi:emi-neoforge:$emi_version") { version { strictly emi_version } }
     compileOnly("top.theillusivec4.curios:curios-neoforge:$curios_version+$minecraft_version:api")
     localRuntimeOnly("top.theillusivec4.curios:curios-neoforge:$curios_version+$minecraft_version")
     // Sodium 0.9 ships its API classes only inside the nested jarjar jar of the Modrinth artifact; compile against

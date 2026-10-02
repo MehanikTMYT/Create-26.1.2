@@ -37,6 +37,25 @@ sources in Round 33 and installed to the local Maven repository:
 `IThundxr/Flywheel` carries a real 26.1.2 target (`libs.versions.toml`: `minecraft = "26.1.2"`,
 `neoforge = "26.1.2.78"`). Branch names were not trusted; every one was verified by reading its build files.
 
+### Recipe viewer: EMI (replaces JEI)
+
+Create's recipe-viewer integration targets **EMI**, the viewer the rest of the 26.1.2 mod set uses (EMI Compendium
+follows the same `@EmiEntrypoint` plugin pattern). There is no public EMI build for 26.1.2; it is built from the
+fleet's own port and vendored like the hard dependencies (exact version, `exclusiveContent`):
+
+| Dependency | Source | Vendored coordinate |
+|---|---|---|
+| EMI | `MehanikTMYT/emi` @ `work/26.1.2-native-emi` (`4524a4bfb4e8`, "port: update EMI for NeoForge 26.1.2") | `dev.emi:emi-neoforge:1.1.24-4524a4bf+26.1.2` (+ `api` classifier) |
+
+SHA-256 of the vendored files (`deps/maven/dev/emi/emi-neoforge/1.1.24-4524a4bf+26.1.2/`):
+
+- `emi-neoforge-1.1.24-4524a4bf+26.1.2.jar` — `e9d8ca6f4e80b97d1a070c11313b2118e030656cd245f6070e8d85e6afd009de`
+- `emi-neoforge-1.1.24-4524a4bf+26.1.2-api.jar` — `567eb081bae1ff05d2973312ef2af4cd8e3efb234fa0dd040df98ca7a1054e60`
+- `emi-neoforge-1.1.24-4524a4bf+26.1.2.pom` — `25c42fdcad3e4185a2f9f82bc334f0eb01a929465d23f56b7e177db7216bd1e5`
+
+Create compiles against the `api` jar only (`compileOnly`) and runs the full mod in dev (`localRuntimeOnly`); EMI is an
+optional runtime dependency, not declared in `neoforge.mods.toml`.
+
 ## Licence
 
 Create's `LICENSE.md` splits the work:
@@ -59,6 +78,9 @@ published dependency jar, so every rewritten import points at a type that provab
 - `build.gradle`: `mavenLocal()` added; Flywheel, Ponder and Vanillin coordinates corrected; Catnip declared
   explicitly, because the 26.1 Ponder publication no longer re-exports it.
 - 898 Java files: Catnip imports rewritten (Delta 1 in `CREATE_26_1_2_API_DELTA_2026-09-05.md`).
+- Recipe viewer: JEI integration (`compat/jei`) replaced by EMI (`compat/emi`). The categories moved, unchanged in
+  layout, to the viewer-neutral `compat/recipeViewerCommon` (own small layout API in place of JEI's).
+- Xaero's World Map integration removed; JourneyMap is the supported map mod for the train map.
 
 ## Status
 

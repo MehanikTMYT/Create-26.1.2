@@ -82,6 +82,15 @@ public class AllCreativeModeTabs {
 		REGISTER.register(modEventBus);
 	}
 
+	/**
+	 * Items kept out of Create's creative tabs (incomplete items, placeable variants, ...). PORT(26.1): EMI lists every
+	 * registered item, not only creative tab contents as JEI did, so the EMI plugin hides these too.
+	 */
+	@Internal
+	public static Predicate<Item> hiddenFromRecipeViewers() {
+		return RegistrateDisplayItemsGenerator.makeExclusionPredicate();
+	}
+
 	private static class RegistrateDisplayItemsGenerator implements DisplayItemsGenerator {
 		private static final Predicate<Item> IS_ITEM_3D_PREDICATE;
 
