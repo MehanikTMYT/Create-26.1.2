@@ -5,7 +5,7 @@
     {
       "amount": 25,
       "ingredient": {
-        "neoforge:ingredient_type": "neoforge:components",
+        "neoforge:ingredient_type": "create:fluid_components",
         "components": {
           "create:potion_fluid_bottle_type": "regular",
           "minecraft:potion_contents": {

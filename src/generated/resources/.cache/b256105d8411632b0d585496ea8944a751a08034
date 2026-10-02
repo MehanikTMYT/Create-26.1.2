@@ -1,4 +1,4 @@
-// 26.1.2	2026-10-01T20:23:53.81207468	Create's Processing Recipes
+// 26.1.2	2026-10-02T08:21:49.143127411	Create's Processing Recipes
 bd0018ca34014c1964308de2b79a4e936799dc10 data/create/recipe/compacting/andesite_from_flint.json
 103b77c2886de9afe43d3ede0240a839d1e50492 data/create/recipe/compacting/blaze_cake.json
 a72cf7585373a274bcd8edadd27ee897b22c775c data/create/recipe/compacting/chocolate.json
@@ -433,12 +433,12 @@ b38a1d094fecd834d21c85c58be4857b9abcaf8b data/create/recipe/filling/compat/aethe
 e80952c6070deaaaf3b0088338362b60a74c9f3c data/create/recipe/filling/compat/regions_unexplored/peat_grass_block.json
 e03aca78f997e7cc6c8cf9afd25a9b7b1c71feb2 data/create/recipe/filling/compat/regions_unexplored/silt_grass_block.json
 b67e58ea911714aedd8f9fbfbf56980e3ae53ae5 data/create/recipe/filling/compat/vampirism/cursed_grass.json
-26e06bcbe2ba3feeacf58752e8dc5100752d0d57 data/create/recipe/filling/glowstone.json
+acd090ba740aee5b118d4f77eeb6541589845dcc data/create/recipe/filling/glowstone.json
 976ce3fee11c93204b92a7c23c16c6d49b20a320 data/create/recipe/filling/grass_block.json
-5d8e9fa6b4ebcc3e9577a2f8e0ac03bb8e12fe82 data/create/recipe/filling/gunpowder.json
+c535c8fd3f4205155b6b4ea98b006eda8d7044e4 data/create/recipe/filling/gunpowder.json
 add71b9e8ce9d327625439aec163659ed45a8996 data/create/recipe/filling/honey_bottle.json
 f78f9aca8ad51d70ec5cb506dfdd9b110e159ffa data/create/recipe/filling/honeyed_apple.json
-2c615e550271618d67315a46cbfafbe3c4e78d60 data/create/recipe/filling/redstone.json
+f269dd46933e35cfbaf37c7ce02a483344cd77ec data/create/recipe/filling/redstone.json
 3733e51feaffc46cd66d5d2f0699b398f42a88a3 data/create/recipe/filling/sweet_roll.json
 0a02ede1422e7f731cae9cc448cbe38a9682f402 data/create/recipe/haunting/blackstone.json
 f29fff020b663d0252dec3f6a47b3707b893f7ca data/create/recipe/haunting/compat/farmersdelight/rotten_tomato.json
