@@ -27,9 +27,15 @@ public record GuiSceneRenderState(List<Element> elements, ILightingSettings ligh
 		return 1;
 	}
 
+	/**
+	 * The scene's screen area, which the GUI uses to choose its layer. Like vanilla's blits, the pixel bounds are mapped
+	 * through {@link #pose()} first; without that, scenes drawn under a translated pose were layered by a rectangle near
+	 * the screen origin and could end up below backgrounds drawn before them.
+	 */
 	@Override
 	public @Nullable ScreenRectangle bounds() {
-		return PictureInPictureRenderState.getBounds(x0, y0, x1, y1, scissorArea);
+		ScreenRectangle bounds = new ScreenRectangle(x0, y0, x1 - x0, y1 - y0).transformMaxBounds(pose);
+		return scissorArea != null ? scissorArea.intersection(bounds) : bounds;
 	}
 
 	/**
