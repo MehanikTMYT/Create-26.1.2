@@ -1,5 +1,6 @@
 package com.simibubi.create.content.logistics.stockTicker;
 
+import com.simibubi.create.foundation.gui.LegacyTextColor;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.input.KeyEvent;
 import java.util.ArrayList;
@@ -241,7 +242,7 @@ public class StockKeeperCategoryScreen extends AbstractSimiContainerScreen<Stock
 				+ (entry.getHoverName()
 				.getString()
 				.length() > 20 ? "..." : ""),
-			35, 5, 0x656565, false);
+			35, 5, LegacyTextColor.adjust(0x656565), false);
 
 		matrixStack.popMatrix();
 		return cardHeight;
@@ -476,7 +477,7 @@ public class StockKeeperCategoryScreen extends AbstractSimiContainerScreen<Stock
 
 		int center = leftPos + (AllGuiTextures.STOCK_KEEPER_CATEGORY.getWidth()) / 2;
 		graphics.text(font, formattedcharsequence, (int) (center - font.width(formattedcharsequence) / 2),
-			topPos + 4, 0x3D3C48, false);
+			topPos + 4, LegacyTextColor.adjust(0x3D3C48), false);
 
 		if (editingItem == null) {
 			renderCategories(graphics, pMouseX, pMouseY, pPartialTick);
@@ -498,7 +499,7 @@ public class StockKeeperCategoryScreen extends AbstractSimiContainerScreen<Stock
 			.component()
 			.getVisualOrderText();
 		graphics.text(font, formattedcharsequence, (int) (center - font.width(formattedcharsequence) / 2),
-			topPos - 1, 0x3D3C48, false);
+			topPos - 1, LegacyTextColor.adjust(0x3D3C48), false);
 	}
 
 	@Override

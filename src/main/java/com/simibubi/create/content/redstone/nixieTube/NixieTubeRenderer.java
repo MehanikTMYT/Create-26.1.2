@@ -1,5 +1,6 @@
 package com.simibubi.create.content.redstone.nixieTube;
 
+import com.simibubi.create.foundation.gui.LegacyTextColor;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -317,7 +318,7 @@ public class NixieTubeRenderer extends SafeBlockEntityRenderer<NixieTubeBlockEnt
 
 	public static void submitInWorldString(PoseStack ms, SubmitNodeCollector collector, String c, int color) {
 		collector.submitText(ms, 0, 0, FormattedCharSequence.forward(c, Style.EMPTY), false, Font.DisplayMode.NORMAL,
-			LightCoordsUtil.FULL_BRIGHT, color, 0, 0);
+			LightCoordsUtil.FULL_BRIGHT, LegacyTextColor.adjust(color), 0, 0);
 	}
 
 	/**

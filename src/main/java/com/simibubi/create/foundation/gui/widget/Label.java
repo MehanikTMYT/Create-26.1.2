@@ -1,5 +1,6 @@
 package com.simibubi.create.foundation.gui.widget;
 
+import com.simibubi.create.foundation.gui.LegacyTextColor;
 import org.jetbrains.annotations.NotNull;
 
 import com.mojang.blaze3d.systems.RenderSystem;
@@ -79,7 +80,7 @@ public class Label extends AbstractSimiWidget {
 		if (suffix != null && !suffix.isEmpty())
 			copy.append(suffix);
 
-		graphics.text(font, copy, getX(), getY(), color, hasShadow);
+		graphics.text(font, copy, getX(), getY(), LegacyTextColor.adjust(color), hasShadow);
 	}
 
 }

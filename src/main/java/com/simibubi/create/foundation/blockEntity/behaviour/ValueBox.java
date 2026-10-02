@@ -1,5 +1,6 @@
 package com.simibubi.create.foundation.blockEntity.behaviour;
 
+import com.simibubi.create.foundation.gui.LegacyTextColor;
 import java.lang.ref.WeakReference;
 
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -223,13 +224,13 @@ public class ValueBox extends ChasingAABBOutline {
 
 	private static void drawString(PoseStack ms, MultiBufferSource buffer, Component text, float x, float y,
 								   int color) {
-		Minecraft.getInstance().font.drawInBatch(text, x, y, color, false, ms.last()
+		Minecraft.getInstance().font.drawInBatch(text, x, y, LegacyTextColor.adjust(color), false, ms.last()
 			.pose(), buffer, Font.DisplayMode.NORMAL, 0, LightCoordsUtil.FULL_BRIGHT);
 	}
 
 	private static void drawString8x(PoseStack ms, MultiBufferSource buffer, Component text, float x, float y,
 									 int color) {
-		Minecraft.getInstance().font.drawInBatch8xOutline(text.getVisualOrderText(), x, y, color, 0xff333333, ms.last()
+		Minecraft.getInstance().font.drawInBatch8xOutline(text.getVisualOrderText(), x, y, LegacyTextColor.adjust(color), 0xff333333, ms.last()
 			.pose(), buffer, LightCoordsUtil.FULL_BRIGHT);
 	}
 

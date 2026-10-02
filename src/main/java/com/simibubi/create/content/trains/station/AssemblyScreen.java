@@ -1,5 +1,6 @@
 package com.simibubi.create.content.trains.station;
 
+import com.simibubi.create.foundation.gui.LegacyTextColor;
 import java.lang.ref.WeakReference;
 import java.util.List;
 
@@ -122,22 +123,22 @@ public class AssemblyScreen extends AbstractStationScreen {
 		int y = guiTop;
 
 		MutableComponent header = CreateLang.translateDirect("station.assembly_title");
-		graphics.text(font, header, x + background.getWidth() / 2 - font.width(header) / 2, y + 4, 0x0E2233, false);
+		graphics.text(font, header, x + background.getWidth() / 2 - font.width(header) / 2, y + 4, LegacyTextColor.adjust(0x0E2233), false);
 
 		AssemblyException lastAssemblyException = blockEntity.lastException;
 		if (lastAssemblyException != null) {
 			MutableComponent text = CreateLang.translateDirect("station.failed");
-			graphics.text(font, text, x + 97 - font.width(text) / 2, y + 47, 0x775B5B, false);
+			graphics.text(font, text, x + 97 - font.width(text) / 2, y + 47, LegacyTextColor.adjust(0x775B5B), false);
 			int offset = 0;
 			if (blockEntity.failedCarriageIndex != -1) {
 				graphics.text(font, CreateLang.translateDirect("station.carriage_number", blockEntity.failedCarriageIndex), x + 30,
-					y + 67, 0x7A7A7A, false);
+					y + 67, LegacyTextColor.adjust(0x7A7A7A), false);
 				offset += 10;
 			}
-			graphics.textWithWordWrap(font, lastAssemblyException.component, x + 30, y + 67 + offset, 134, 0x775B5B);
+			graphics.textWithWordWrap(font, lastAssemblyException.component, x + 30, y + 67 + offset, 134, LegacyTextColor.adjust(0x775B5B));
 			offset += font.split(lastAssemblyException.component, 134)
 				.size() * 9 + 5;
-			graphics.textWithWordWrap(font, CreateLang.translateDirect("station.retry"), x + 30, y + 67 + offset, 134, 0x7A7A7A);
+			graphics.textWithWordWrap(font, CreateLang.translateDirect("station.retry"), x + 30, y + 67 + offset, 134, LegacyTextColor.adjust(0x7A7A7A));
 			return;
 		}
 
@@ -146,11 +147,11 @@ public class AssemblyScreen extends AbstractStationScreen {
 		MutableComponent text = CreateLang.translateDirect(
 			bogeyCount == 0 ? "station.no_bogeys" : bogeyCount == 1 ? "station.one_bogey" : "station.more_bogeys",
 			bogeyCount);
-		graphics.text(font, text, x + 97 - font.width(text) / 2, y + 47, 0x7A7A7A, false);
+		graphics.text(font, text, x + 97 - font.width(text) / 2, y + 47, LegacyTextColor.adjust(0x7A7A7A), false);
 
-		graphics.textWithWordWrap(font, CreateLang.translateDirect("station.how_to"), x + 28, y + 62, 134, 0x7A7A7A);
-		graphics.textWithWordWrap(font, CreateLang.translateDirect("station.how_to_1"), x + 28, y + 94, 134, 0x7A7A7A);
-		graphics.textWithWordWrap(font, CreateLang.translateDirect("station.how_to_2"), x + 28, y + 117, 138, 0x7A7A7A);
+		graphics.textWithWordWrap(font, CreateLang.translateDirect("station.how_to"), x + 28, y + 62, 134, LegacyTextColor.adjust(0x7A7A7A));
+		graphics.textWithWordWrap(font, CreateLang.translateDirect("station.how_to_1"), x + 28, y + 94, 134, LegacyTextColor.adjust(0x7A7A7A));
+		graphics.textWithWordWrap(font, CreateLang.translateDirect("station.how_to_2"), x + 28, y + 117, 138, LegacyTextColor.adjust(0x7A7A7A));
 	}
 
 	@Override

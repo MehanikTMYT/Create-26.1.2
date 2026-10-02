@@ -1,5 +1,6 @@
 package com.simibubi.create.content.equipment.zapper;
 
+import com.simibubi.create.foundation.gui.LegacyTextColor;
 import com.simibubi.create.foundation.gui.render.GuiScene;
 import java.util.ArrayList;
 import java.util.List;
@@ -103,7 +104,7 @@ public abstract class ZapperScreen extends AbstractSimiWindowScreen {
 	}
 
 	protected void drawOnBackground(GuiGraphicsExtractor graphics, int x, int y) {
-		graphics.text(font, title, x + (background.getWidth() - font.width(title)) / 2, y + 4, 0x54214F, false);
+		graphics.text(font, title, x + (background.getWidth() - font.width(title)) / 2, y + 4, LegacyTextColor.adjust(0x54214F), false);
 	}
 
 	@Override

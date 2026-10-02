@@ -1,5 +1,6 @@
 package com.simibubi.create.content.equipment.blueprint;
 
+import com.simibubi.create.foundation.gui.LegacyTextColor;
 import com.simibubi.create.foundation.gui.render.GuiScene;
 import com.google.common.collect.ImmutableList;
 import com.simibubi.create.AllPartialModels;
@@ -74,7 +75,7 @@ public class BlueprintScreen extends AbstractSimiContainerScreen<BlueprintMenu> 
 		int y = topPos;
 
 		background.render(graphics, x, y);
-		graphics.text(font, title, x + 15, y + 4, 0xFFFFFF, false);
+		graphics.text(font, title, x + 15, y + 4, LegacyTextColor.adjust(0xFFFFFF), false);
 
 		// PORT(26.1): rotated partial model -> GuiScene.
 		GuiScene.of(graphics)

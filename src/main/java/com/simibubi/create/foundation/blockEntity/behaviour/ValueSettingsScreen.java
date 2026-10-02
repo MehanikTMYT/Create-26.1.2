@@ -1,5 +1,6 @@
 package com.simibubi.create.foundation.blockEntity.behaviour;
 
+import com.simibubi.create.foundation.gui.LegacyTextColor;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.input.KeyEvent;
 import java.util.function.Consumer;
@@ -169,9 +170,9 @@ public class ValueSettingsScreen extends AbstractSimiWindowScreen {
 
 		if (fadeInWidth > fattestLabel) {
 			int textX = x - 11 - fatTipOffset + bgWidth / 2;
-			graphics.text(font, title, textX - font.width(title) / 2, y - 14, 0xdddddd, false);
+			graphics.text(font, title, textX - font.width(title) / 2, y - 14, LegacyTextColor.adjust(0xdddddd), false);
 			graphics.text(font, tip, textX - font.width(tip) / 2, y + windowHeight + additionalHeight - 27,
-				0xdddddd, false);
+				LegacyTextColor.adjust(0xdddddd), false);
 		}
 
 		renderBrassFrame(graphics, x + maxLabelWidth + 14, y - 3, valueBarWidth + 8, board.rows()
@@ -190,7 +191,7 @@ public class ValueSettingsScreen extends AbstractSimiWindowScreen {
 					UIRenderHelper.drawCropped(graphics, valueBarX + w, y + 1,
 						Math.min(AllGuiTextures.VALUE_SETTINGS_BAR.getWidth() - 1, valueBarWidth - w), 8,
 						AllGuiTextures.VALUE_SETTINGS_BAR);
-				graphics.text(font, component, x, y + 1, 0x442000, false);
+				graphics.text(font, component, x, y + 1, LegacyTextColor.adjust(0x442000), false);
 			}
 
 			int milestoneX = valueBarX;
@@ -245,7 +246,7 @@ public class ValueSettingsScreen extends AbstractSimiWindowScreen {
 				new Color(ARGB.colorFromFloat(1, 0.265625f, 0.125f, 0), true));
 			if (fadeInWidth > fattestLabel)
 				graphics.text(font, cursorText, x - 11 - fatTipOffset + (bgWidth - font.width(cursorText)) / 2,
-					originalY + windowHeight + additionalHeight - 40, 0xFBDC7D, false);
+					originalY + windowHeight + additionalHeight - 40, LegacyTextColor.adjust(0xFBDC7D), false);
 			return;
 		}
 
@@ -254,7 +255,7 @@ public class ValueSettingsScreen extends AbstractSimiWindowScreen {
 			AllGuiTextures.VALUE_SETTINGS_CURSOR);
 		AllGuiTextures.VALUE_SETTINGS_CURSOR_RIGHT.render(graphics, cursorX + cursorWidth, cursorY);
 
-		graphics.text(font, cursorText, cursorX + 2, cursorY + 3, 0x442000, false);
+		graphics.text(font, cursorText, cursorX + 2, cursorY + 3, LegacyTextColor.adjust(0x442000), false);
 	}
 
 	protected void renderBrassFrame(GuiGraphicsExtractor graphics, int x, int y, int w, int h) {

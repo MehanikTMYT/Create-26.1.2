@@ -1,5 +1,6 @@
 package com.simibubi.create.content.contraptions.elevator;
 
+import com.simibubi.create.foundation.gui.LegacyTextColor;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.input.KeyEvent;
 import org.lwjgl.glfw.GLFW;
@@ -129,7 +130,7 @@ public class ElevatorContactScreen extends AbstractSimiWindowScreen {
 
 		FormattedCharSequence formattedcharsequence = title.getVisualOrderText();
 		graphics.text(font, formattedcharsequence,
-			x + (background.getWidth() - 8) / 2 - font.width(formattedcharsequence) / 2, y + 6, 0x2F3738, false);
+			x + (background.getWidth() - 8) / 2 - font.width(formattedcharsequence) / 2, y + 6, LegacyTextColor.adjust(0x2F3738), false);
 
 		GuiGameElement.of(AllBlocks.ELEVATOR_CONTACT.asStack()).<GuiGameElement
 				.GuiRenderBuilder>at(x + background.getWidth() + 6, y + background.getHeight() - 56, -200)

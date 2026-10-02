@@ -1,5 +1,6 @@
 package com.simibubi.create.content.schematics.table;
 
+import com.simibubi.create.foundation.gui.LegacyTextColor;
 import net.minecraft.client.renderer.RenderPipelines;
 import static com.simibubi.create.foundation.gui.AllGuiTextures.PLAYER_INVENTORY;
 import static com.simibubi.create.foundation.gui.AllGuiTextures.SCHEMATIC_TABLE_PROGRESS;
@@ -153,10 +154,10 @@ public class SchematicTableScreen extends AbstractSimiContainerScreen<SchematicT
 		else
 			titleText = title;
 
-		graphics.text(font, titleText, x + (background.getWidth() - 8 - font.width(titleText)) / 2, y + 4, 0x505050, false);
+		graphics.text(font, titleText, x + (background.getWidth() - 8 - font.width(titleText)) / 2, y + 4, LegacyTextColor.adjust(0x505050), false);
 
 		if (schematicsArea == null)
-			graphics.text(font, noSchematics, x + 54, y + 26, 0xD3D3D3);
+			graphics.text(font, noSchematics, x + 54, y + 26, LegacyTextColor.adjust(0xD3D3D3));
 
 		GuiGameElement.of(renderedItem)
 			.<GuiGameElement.GuiRenderBuilder>at(x + background.getWidth(), y + background.getHeight() - 40, -200)

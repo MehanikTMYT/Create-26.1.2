@@ -1,5 +1,6 @@
 package com.simibubi.create.content.kinetics.transmission.sequencer;
 
+import com.simibubi.create.foundation.gui.LegacyTextColor;
 import java.util.Vector;
 
 import com.simibubi.create.AllBlocks;
@@ -172,7 +173,7 @@ public class SequencedGearshiftScreen extends AbstractSimiWindowScreen {
 				label(graphics, 127, yOffset - 1, instruction.speedModifier.label);
 		}
 
-		graphics.text(font, title, x + (background.getWidth() - 8) / 2 - font.width(title) / 2, y + 4, 0x592424, false);
+		graphics.text(font, title, x + (background.getWidth() - 8) / 2 - font.width(title) / 2, y + 4, LegacyTextColor.adjust(0x592424), false);
 		renderAdditional(graphics, mouseX, mouseY, partialTicks, x, y, background);
 	}
 
@@ -185,7 +186,7 @@ public class SequencedGearshiftScreen extends AbstractSimiWindowScreen {
 	}
 
 	private void label(GuiGraphicsExtractor graphics, int x, int y, Component text) {
-		graphics.text(font, text, guiLeft + x, guiTop + 26 + y, 0xFFFFEE);
+		graphics.text(font, text, guiLeft + x, guiTop + 26 + y, LegacyTextColor.adjust(0xFFFFEE));
 	}
 
 	public void sendPacket() {

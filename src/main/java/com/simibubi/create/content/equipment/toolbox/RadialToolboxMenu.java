@@ -1,5 +1,6 @@
 package com.simibubi.create.content.equipment.toolbox;
 
+import com.simibubi.create.foundation.gui.LegacyTextColor;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.input.MouseButtonInfo;
 import net.minecraft.client.input.KeyEvent;
@@ -206,7 +207,7 @@ public class RadialToolboxMenu extends AbstractSimiWindowScreen {
 				int k1 = 16777215;
 				int k = i1 << 24 & -16777216;
 				int l = font.width(tip);
-				graphics.text(font, tip, Math.round(-l / 2f), -4, k1 | k, false);
+				graphics.text(font, tip, Math.round(-l / 2f), -4, LegacyTextColor.adjust(k1 | k), false);
 				ms.popMatrix();
 			}
 		}

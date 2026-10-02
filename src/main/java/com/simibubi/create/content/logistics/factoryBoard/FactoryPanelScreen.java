@@ -1,5 +1,6 @@
 package com.simibubi.create.content.logistics.factoryBoard;
 
+import com.simibubi.create.foundation.gui.LegacyTextColor;
 import java.util.Optional;
 import com.simibubi.create.foundation.recipe.RecipeData;
 import com.simibubi.create.foundation.recipe.CreateRecipes;
@@ -334,7 +335,7 @@ public class FactoryPanelScreen extends AbstractSimiWindowScreen {
 		Component title = CreateLang
 			.translate(restocker ? "gui.factory_panel.title_as_restocker" : "gui.factory_panel.title_as_recipe")
 			.component();
-		graphics.text(font, title, x + 97 - font.width(title) / 2, y + (restocker ? -12 : 4), 0x3D3C48, false);
+		graphics.text(font, title, x + 97 - font.width(title) / 2, y + (restocker ? -12 : 4), LegacyTextColor.adjust(0x3D3C48), false);
 
 		// ITEM PREVIEW
 		int previewY = restocker ? 0 : 60;

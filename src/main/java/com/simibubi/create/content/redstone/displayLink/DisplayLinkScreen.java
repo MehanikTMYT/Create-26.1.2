@@ -1,5 +1,6 @@
 package com.simibubi.create.content.redstone.displayLink;
 
+import com.simibubi.create.foundation.gui.LegacyTextColor;
 import com.simibubi.create.foundation.gui.render.GuiScene;
 import java.util.Collections;
 import java.util.List;
@@ -264,12 +265,12 @@ public class DisplayLinkScreen extends AbstractSimiWindowScreen {
 
 		background.render(graphics, x, y);
 		MutableComponent header = CreateLang.translateDirect("display_link.title");
-		graphics.text(font, header, x + background.getWidth() / 2 - font.width(header) / 2, y + 4, 0x592424, false);
+		graphics.text(font, header, x + background.getWidth() / 2 - font.width(header) / 2, y + 4, LegacyTextColor.adjust(0x592424), false);
 
 		if (sources.isEmpty())
-			graphics.text(font, CreateLang.translateDirect("display_link.no_source"), x + 65, y + 30, 0xD3D3D3);
+			graphics.text(font, CreateLang.translateDirect("display_link.no_source"), x + 65, y + 30, LegacyTextColor.adjust(0xD3D3D3));
 		if (target == null)
-			graphics.text(font, CreateLang.translateDirect("display_link.no_target"), x + 65, y + 109, 0xD3D3D3);
+			graphics.text(font, CreateLang.translateDirect("display_link.no_target"), x + 65, y + 109, LegacyTextColor.adjust(0xD3D3D3));
 
 		Matrix3x2fStack ms = graphics.pose();
 		ms.pushMatrix();

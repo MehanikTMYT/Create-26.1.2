@@ -1,5 +1,6 @@
 package com.simibubi.create.content.equipment.blueprint;
 
+import com.simibubi.create.foundation.gui.LegacyTextColor;
 import com.simibubi.create.foundation.recipe.CreateRecipes;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -346,7 +347,7 @@ public class BlueprintOverlayRenderer {
 			if (shopContext.purchases() > 0) {
 				guiGraphics.item(AllItems.SHOPPING_LIST.asStack(), guiGraphics.guiWidth() / 2 + 20, y - 20);
 				guiGraphics.text(mc.font, Component.literal("x" + shopContext.purchases()), guiGraphics.guiWidth() / 2 + 20 + 16,
-					y - 20 + 4, 0xff_eeeeee, true);
+					y - 20 + 4, LegacyTextColor.adjust(0xff_eeeeee), true);
 			}
 		}
 

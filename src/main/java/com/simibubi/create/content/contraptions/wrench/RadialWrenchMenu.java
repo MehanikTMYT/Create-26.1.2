@@ -1,5 +1,6 @@
 package com.simibubi.create.content.contraptions.wrench;
 
+import com.simibubi.create.foundation.gui.LegacyTextColor;
 import com.simibubi.create.foundation.gui.render.RadialPointerRenderState;
 import org.joml.Matrix3x2f;
 import net.createmod.catnip.api.client.gui.texture.CatnipGuiTextures;
@@ -217,18 +218,18 @@ public class RadialWrenchMenu extends AbstractSimiWindowScreen {
 		if (selectedPropertyIndex > 0) {
 			iconScroll.at(-14, -46).submit(graphics);
 			iconUp.at(-1, -46).submit(graphics);
-			graphics.centeredText(font, propertiesForState.get(selectedPropertyIndex - 1).getValue(), 0, -30, UIRenderHelper.COLOR_TEXT.getFirst().getRGB());
+			graphics.centeredText(font, propertiesForState.get(selectedPropertyIndex - 1).getValue(), 0, -30, LegacyTextColor.adjust(UIRenderHelper.COLOR_TEXT.getFirst().getRGB()));
 		}
 
 		if (selectedPropertyIndex < propertiesForState.size() - 1) {
 			iconScroll.at(-14, 30).submit(graphics);
 			iconDown.at(-1, 30).submit(graphics);
-			graphics.centeredText(font, propertiesForState.get(selectedPropertyIndex + 1).getValue(), 0, 22, UIRenderHelper.COLOR_TEXT.getFirst().getRGB());
+			graphics.centeredText(font, propertiesForState.get(selectedPropertyIndex + 1).getValue(), 0, 22, LegacyTextColor.adjust(UIRenderHelper.COLOR_TEXT.getFirst().getRGB()));
 		}
 
-		graphics.centeredText(font, "Currently", 0, -13, UIRenderHelper.COLOR_TEXT.getFirst().getRGB());
-		graphics.centeredText(font, "Changing:", 0, -3, UIRenderHelper.COLOR_TEXT.getFirst().getRGB());
-		graphics.centeredText(font, propertyLabel, 0, 7, UIRenderHelper.COLOR_TEXT.getFirst().getRGB());
+		graphics.centeredText(font, "Currently", 0, -13, LegacyTextColor.adjust(UIRenderHelper.COLOR_TEXT.getFirst().getRGB()));
+		graphics.centeredText(font, "Changing:", 0, -3, LegacyTextColor.adjust(UIRenderHelper.COLOR_TEXT.getFirst().getRGB()));
+		graphics.centeredText(font, propertyLabel, 0, 7, LegacyTextColor.adjust(UIRenderHelper.COLOR_TEXT.getFirst().getRGB()));
 
 		ms.popMatrix();
 
@@ -291,7 +292,7 @@ public class RadialWrenchMenu extends AbstractSimiWindowScreen {
 			poseStack.translate(0, 0);
 
 			if (i == selectedStateIndex) {
-				graphics.centeredText(font, blockState.getValue(property).toString(), 0, 15, UIRenderHelper.COLOR_TEXT.getFirst().getRGB());
+				graphics.centeredText(font, blockState.getValue(property).toString(), 0, 15, LegacyTextColor.adjust(UIRenderHelper.COLOR_TEXT.getFirst().getRGB()));
 			}
 
 			poseStack.popMatrix();

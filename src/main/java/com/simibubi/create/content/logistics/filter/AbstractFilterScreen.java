@@ -1,5 +1,6 @@
 package com.simibubi.create.content.logistics.filter;
 
+import com.simibubi.create.foundation.gui.LegacyTextColor;
 import static com.simibubi.create.foundation.gui.AllGuiTextures.PLAYER_INVENTORY;
 
 import java.util.Collections;
@@ -74,7 +75,7 @@ public abstract class AbstractFilterScreen<F extends AbstractFilterMenu> extends
 
 		background.render(graphics, x, y);
 		graphics.text(font, title, x + (background.getWidth() - 8) / 2 - font.width(title) / 2, y + 4,
-			getTitleColor(), false);
+			LegacyTextColor.adjust(getTitleColor()), false);
 
 		GuiGameElement.of(menu.contentHolder).<GuiGameElement
 			.GuiRenderBuilder>at(x + background.getWidth() + 8, y + background.getHeight() - 52, -200)

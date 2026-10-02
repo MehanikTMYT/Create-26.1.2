@@ -1,5 +1,6 @@
 package com.simibubi.create.content.logistics.stockTicker;
 
+import com.simibubi.create.foundation.gui.LegacyTextColor;
 import net.minecraft.world.level.block.state.BlockState;
 import net.createmod.catnip.api.client.render.SuperByteBuffer;
 import net.createmod.catnip.api.client.gui.ILightingSettings;
@@ -505,7 +506,7 @@ public class StockKeeperRequestScreen extends AbstractSimiContainerScreen<StockK
 			.isBlank() && !addressBox.isFocused()) {
 			graphics.text(Minecraft.getInstance().font, CreateLang.translate("gui.stock_keeper.package_address")
 				.style(ChatFormatting.ITALIC)
-				.component(), addressBox.getX(), addressBox.getY(), 0xff_CDBCA8, false);
+				.component(), addressBox.getX(), addressBox.getY(), LegacyTextColor.adjust(0xff_CDBCA8), false);
 		}
 
 		// Render keeper
@@ -589,7 +590,7 @@ public class StockKeeperRequestScreen extends AbstractSimiContainerScreen<StockK
 
 		if (itemsToOrder.size() > 9) {
 			graphics.text(font, Component.literal("[+" + (itemsToOrder.size() - 9) + "]"), x + windowWidth - 40,
-				orderY + 21, 0xF8F8EC);
+				orderY + 21, LegacyTextColor.adjust(0xF8F8EC));
 		}
 
 		boolean justSent = itemsToOrder.isEmpty() && successTicks > 0;
@@ -599,7 +600,7 @@ public class StockKeeperRequestScreen extends AbstractSimiContainerScreen<StockK
 
 		MutableComponent headerTitle = CreateLang.translate("gui.stock_keeper.title")
 			.component();
-		graphics.text(font, headerTitle, x + windowWidth / 2 - font.width(headerTitle) / 2, y + 4, 0x714A40,
+		graphics.text(font, headerTitle, x + windowWidth / 2 - font.width(headerTitle) / 2, y + 4, LegacyTextColor.adjust(0x714A40),
 			false);
 		MutableComponent component =
 			CreateLang.translate(encodeRequester ? "gui.stock_keeper.configure" : "gui.stock_keeper.send")
@@ -611,14 +612,14 @@ public class StockKeeperRequestScreen extends AbstractSimiContainerScreen<StockK
 			ms.translate(alpha * alpha * 50, 0);
 			if (successTicks < 10)
 				graphics.text(font, component, x + windowWidth - 42 - font.width(component) / 2,
-					y + windowHeight - 35, new Color(0x252525).setAlpha(1 - alpha * alpha)
-						.getRGB(),
+					y + windowHeight - 35, LegacyTextColor.adjust(new Color(0x252525).setAlpha(1 - alpha * alpha)
+						.getRGB()),
 					false);
 			ms.popMatrix();
 
 		} else {
 			graphics.text(font, component, x + windowWidth - 42 - font.width(component) / 2,
-				y + windowHeight - 35, 0x252525, false);
+				y + windowHeight - 35, LegacyTextColor.adjust(0x252525), false);
 		}
 
 		// Request just sent
@@ -635,7 +636,7 @@ public class StockKeeperRequestScreen extends AbstractSimiContainerScreen<StockK
 				UIRenderHelper.drawStretched(graphics, msgX, msgY - 4, w, 16,
 					AllGuiTextures.STOCK_KEEPER_REQUEST_BANNER_M);
 				AllGuiTextures.STOCK_KEEPER_REQUEST_BANNER_R.render(graphics, msgX + font.width(msg) + 10, msgY - 4);
-				graphics.text(font, msg, msgX + 5, msgY, c3, false);
+				graphics.text(font, msg, msgX + 5, msgY, LegacyTextColor.adjust(c3), false);
 			}
 		}
 
@@ -680,12 +681,12 @@ public class StockKeeperRequestScreen extends AbstractSimiContainerScreen<StockK
 					FormattedCharSequence sequence = split.get(i);
 					int lineWidth = font.width(sequence);
 					graphics.text(font, sequence, x + windowWidth / 2 - lineWidth / 2 + 1,
-						itemsY + 20 + 1 + i * (font.lineHeight + 1), new Color(0x4A2D31).setAlpha(alpha)
-							.getRGB(),
+						itemsY + 20 + 1 + i * (font.lineHeight + 1), LegacyTextColor.adjust(new Color(0x4A2D31).setAlpha(alpha)
+							.getRGB()),
 						false);
 					graphics.text(font, sequence, x + windowWidth / 2 - lineWidth / 2,
-						itemsY + 20 + i * (font.lineHeight + 1), new Color(0xF8F8EC).setAlpha(alpha)
-							.getRGB(),
+						itemsY + 20 + i * (font.lineHeight + 1), LegacyTextColor.adjust(new Color(0xF8F8EC).setAlpha(alpha)
+							.getRGB()),
 						false);
 				}
 			}
@@ -702,8 +703,8 @@ public class StockKeeperRequestScreen extends AbstractSimiContainerScreen<StockK
 			if (!categories.isEmpty()) {
 				(categoryEntry.hidden ? AllGuiTextures.STOCK_KEEPER_CATEGORY_HIDDEN
 					: AllGuiTextures.STOCK_KEEPER_CATEGORY_SHOWN).render(graphics, itemsX, itemsY + categoryY + 6);
-				graphics.text(font, categoryEntry.name, itemsX + 10, itemsY + categoryY + 8, 0x4A2D31, false);
-				graphics.text(font, categoryEntry.name, itemsX + 9, itemsY + categoryY + 7, 0xF8F8EC, false);
+				graphics.text(font, categoryEntry.name, itemsX + 10, itemsY + categoryY + 8, LegacyTextColor.adjust(0x4A2D31), false);
+				graphics.text(font, categoryEntry.name, itemsX + 9, itemsY + categoryY + 7, LegacyTextColor.adjust(0xF8F8EC), false);
 				if (categoryEntry.hidden)
 					continue;
 			}

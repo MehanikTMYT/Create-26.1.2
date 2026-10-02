@@ -1,5 +1,6 @@
 package com.simibubi.create.content.equipment.armor;
 
+import com.simibubi.create.foundation.gui.LegacyTextColor;
 import com.simibubi.create.foundation.item.ItemHelper;
 import java.util.List;
 
@@ -62,7 +63,7 @@ public class RemainingAirOverlay implements GuiLayer {
 		if (timeLeft < 60 && timeLeft % 2 == 0) {
 			color = Color.mixColors(0xFF_FF0000, color, Math.max(timeLeft / 60f, .25f));
 		}
-		guiGraphics.text(mc.font, text, 16, 5, color);
+		guiGraphics.text(mc.font, text, 16, 5, LegacyTextColor.adjust(color));
 
 		poseStack.popMatrix();
 	}

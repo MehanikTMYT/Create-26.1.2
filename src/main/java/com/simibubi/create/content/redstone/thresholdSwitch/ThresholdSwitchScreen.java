@@ -1,5 +1,6 @@
 package com.simibubi.create.content.redstone.thresholdSwitch;
 
+import com.simibubi.create.foundation.gui.LegacyTextColor;
 import com.simibubi.create.foundation.gui.render.GuiScene;
 import net.minecraft.client.input.MouseButtonEvent;
 import java.util.ArrayList;
@@ -146,7 +147,7 @@ public class ThresholdSwitchScreen extends AbstractSimiWindowScreen {
 		int y = guiTop;
 
 		background.render(graphics, x, y);
-		graphics.text(font, title, x + background.getWidth() / 2 - font.width(title) / 2, y + 4, 0x592424, false);
+		graphics.text(font, title, x + background.getWidth() / 2 - font.width(title) / 2, y + 4, LegacyTextColor.adjust(0x592424), false);
 
 		ThresholdType typeOfCurrentTarget = blockEntity.getTypeOfCurrentTarget();
 		boolean forItems = typeOfCurrentTarget == ThresholdType.ITEM;

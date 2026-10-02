@@ -1,5 +1,6 @@
 package com.simibubi.create.content.equipment.clipboard;
 
+import com.simibubi.create.foundation.gui.LegacyTextColor;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.CharacterEvent;
@@ -279,7 +280,7 @@ public class ClipboardScreen extends AbstractSimiWindowScreen {
 
 		AllGuiTextures.CLIPBOARD.render(graphics, x, y);
 		graphics.text(font, Component.translatable("book.pageIndicator", currentPage + 1, getNumPages()),
-			x + 150, y + 9, 0x43ffffff, false);
+			x + 150, y + 9, LegacyTextColor.adjust(0x43ffffff), false);
 
 		for (int i = 0; i < currentEntries.size(); i++) {
 			ClipboardEntry clipboardEntry = currentEntries.get(i);
@@ -297,9 +298,9 @@ public class ClipboardScreen extends AbstractSimiWindowScreen {
 				text = Component.literal(string.substring(1)
 					.stripLeading());
 			} else {
-				graphics.text(font, "\u25A1", x + 45, y + 51, checked ? 0x668D7F6B : 0xff8D7F6B, false);
+				graphics.text(font, "\u25A1", x + 45, y + 51, LegacyTextColor.adjust(checked ? 0x668D7F6B : 0xff8D7F6B), false);
 				if (checked)
-					graphics.text(font, "\u2714", x + 45, y + 50, 0x31B25D, false);
+					graphics.text(font, "\u2714", x + 45, y + 50, LegacyTextColor.adjust(0x31B25D), false);
 			}
 
 			List<FormattedCharSequence> split = font.split(text, 150 - iconOffset);
@@ -314,7 +315,7 @@ public class ClipboardScreen extends AbstractSimiWindowScreen {
 			for (FormattedCharSequence sequence : split) {
 				if (i != editingIndex)
 					graphics.text(font, sequence, x + 58 + iconOffset, y + 50,
-						checked ? isAddress ? 0x668D7F6B : 0x31B25D : 0x311A00, false);
+						LegacyTextColor.adjust(checked ? isAddress ? 0x668D7F6B : 0x31B25D : 0x311A00), false);
 				y += 9;
 			}
 			y += 3;
@@ -327,7 +328,7 @@ public class ClipboardScreen extends AbstractSimiWindowScreen {
 		DisplayCache cache = getDisplayCache();
 
 		for (LineInfo line : cache.lines)
-			graphics.text(font, line.asComponent, line.x, line.y, 0x311A00, false);
+			graphics.text(font, line.asComponent, line.x, line.y, LegacyTextColor.adjust(0x311A00), false);
 
 		renderHighlight(graphics, cache.selection);
 		renderCursor(graphics, cache.cursor, cache.cursorAtEnd);
@@ -537,7 +538,7 @@ public class ClipboardScreen extends AbstractSimiWindowScreen {
 		if (!pIsEndOfText) {
 			graphics.fill(pCursorPos.x, pCursorPos.y - 1, pCursorPos.x + 1, pCursorPos.y + 9, -16777216);
 		} else {
-			graphics.text(font, "_", pCursorPos.x, pCursorPos.y, 0, false);
+			graphics.text(font, "_", pCursorPos.x, pCursorPos.y, LegacyTextColor.adjust(0), false);
 		}
 	}
 

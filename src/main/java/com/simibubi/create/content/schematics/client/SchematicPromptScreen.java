@@ -1,5 +1,6 @@
 package com.simibubi.create.content.schematics.client;
 
+import com.simibubi.create.foundation.gui.LegacyTextColor;
 import net.minecraft.client.input.KeyEvent;
 import org.lwjgl.glfw.GLFW;
 
@@ -81,7 +82,7 @@ public class SchematicPromptScreen extends AbstractSimiWindowScreen {
 		int y = guiTop;
 
 		background.render(graphics, x, y);
-		graphics.text(font, title, x + (background.getWidth() - 8 - font.width(title)) / 2, y + 4, 0x505050, false);
+		graphics.text(font, title, x + (background.getWidth() - 8 - font.width(title)) / 2, y + 4, LegacyTextColor.adjust(0x505050), false);
 
 		GuiGameElement.of(AllItems.SCHEMATIC.asStack())
 			.at(x + 22, y + 24, 0)

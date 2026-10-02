@@ -1,5 +1,6 @@
 package com.simibubi.create.compat.jei.category;
 
+import com.simibubi.create.foundation.gui.LegacyTextColor;
 import mezz.jei.api.gui.builder.IRecipeSlotBuilder;
 import java.util.Optional;
 import com.simibubi.create.foundation.recipe.RecipeData;
@@ -135,7 +136,7 @@ public class MechanicalCraftingCategory extends CreateRecipeCategory<CraftingRec
 		int amount = RecipeData.ingredients(recipe)
 			.size();
 
-		graphics.text(Minecraft.getInstance().font, amount + "", 142, 39, 0xFFFFFF);
+		graphics.text(Minecraft.getInstance().font, amount + "", 142, 39, LegacyTextColor.adjust(0xFFFFFF));
 		matrixStack.popMatrix();
 	}
 

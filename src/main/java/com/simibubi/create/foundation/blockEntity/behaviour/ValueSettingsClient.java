@@ -1,5 +1,6 @@
 package com.simibubi.create.foundation.blockEntity.behaviour;
 
+import com.simibubi.create.foundation.gui.LegacyTextColor;
 import java.util.List;
 
 import com.simibubi.create.AllBlocks;
@@ -136,7 +137,7 @@ public class ValueSettingsClient implements GuiLayer {
 		for (int i = 0; i < lastHoverTip.size(); i++) {
 			MutableComponent mutableComponent = lastHoverTip.get(i);
 			guiGraphics.text(mc.font, mutableComponent, x - mc.font.width(mutableComponent) / 2, y,
-				(i == 0 ? titleColor : color).getRGB());
+				LegacyTextColor.adjust((i == 0 ? titleColor : color).getRGB()));
 			y += 12;
 		}
 	}

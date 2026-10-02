@@ -1,5 +1,6 @@
 package com.simibubi.create.foundation.gui.menu;
 
+import com.simibubi.create.foundation.gui.LegacyTextColor;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
@@ -137,7 +138,7 @@ public abstract class AbstractSimiContainerScreen<T extends AbstractContainerMen
 
 	public void renderPlayerInventory(GuiGraphicsExtractor graphics, int x, int y) {
 		AllGuiTextures.PLAYER_INVENTORY.render(graphics, x, y);
-		graphics.text(font, playerInventoryTitle, x + 8, y + 6, 0x404040, false);
+		graphics.text(font, playerInventoryTitle, x + 8, y + 6, LegacyTextColor.adjust(0x404040), false);
 	}
 
 	@Override

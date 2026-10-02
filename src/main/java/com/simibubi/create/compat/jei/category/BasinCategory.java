@@ -1,5 +1,6 @@
 package com.simibubi.create.compat.jei.category;
 
+import com.simibubi.create.foundation.gui.LegacyTextColor;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -124,7 +125,7 @@ public class BasinCategory extends CreateRecipeCategory<BasinRecipe> {
 		AllGuiTextures heatBar = noHeat ? AllGuiTextures.JEI_NO_HEAT_BAR : AllGuiTextures.JEI_HEAT_BAR;
 		heatBar.render(graphics, 4, 80);
 		graphics.text(Minecraft.getInstance().font, CreateLang.translateDirect(requiredHeat.getTranslationKey()), 9,
-				86, requiredHeat.getColor(), false);
+				86, LegacyTextColor.adjust(requiredHeat.getColor()), false);
 	}
 
 }

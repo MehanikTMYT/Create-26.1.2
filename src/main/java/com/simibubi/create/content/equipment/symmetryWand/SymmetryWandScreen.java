@@ -1,5 +1,6 @@
 package com.simibubi.create.content.equipment.symmetryWand;
 
+import com.simibubi.create.foundation.gui.LegacyTextColor;
 import com.simibubi.create.foundation.gui.render.GuiScene;
 import net.createmod.catnip.api.platform.CatnipServices;
 
@@ -128,7 +129,7 @@ public class SymmetryWandScreen extends AbstractSimiWindowScreen {
 
 		background.render(graphics, x, y);
 		graphics.text(font, wand.getHoverName(),
-			x + (background.getWidth() - font.width(wand.getHoverName())) / 2, y + 4, 0x592424, false);
+			x + (background.getWidth() - font.width(wand.getHoverName())) / 2, y + 4, LegacyTextColor.adjust(0x592424), false);
 
 		renderBlock(graphics, x, y);
 		// PORT(26.1): rotated 3D elements go through GuiScene (Catnip's 2D elements drop rotations).

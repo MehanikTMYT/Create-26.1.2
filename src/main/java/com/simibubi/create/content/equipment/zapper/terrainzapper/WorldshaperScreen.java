@@ -1,5 +1,6 @@
 package com.simibubi.create.content.equipment.zapper.terrainzapper;
 
+import com.simibubi.create.foundation.gui.LegacyTextColor;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -242,9 +243,9 @@ public class WorldshaperScreen extends ZapperScreen {
 		for (int index = 2; index >= currentBrush.amtParams; index--)
 			AllGuiTextures.TERRAINZAPPER_INACTIVE_PARAM.render(graphics, x + 56 + 20 * index, y + 40);
 
-		graphics.text(font, toolSection, x + 7, y + 69, fontColor, false);
+		graphics.text(font, toolSection, x + 7, y + 69, LegacyTextColor.adjust(fontColor), false);
 		if (currentBrush.hasPlacementOptions())
-			graphics.text(font, placementSection, x + 136, y + 69, fontColor, false);
+			graphics.text(font, placementSection, x + 136, y + 69, LegacyTextColor.adjust(fontColor), false);
 	}
 
 	@Override

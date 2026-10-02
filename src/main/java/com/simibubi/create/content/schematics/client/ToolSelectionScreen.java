@@ -1,5 +1,6 @@
 package com.simibubi.create.content.schematics.client;
 
+import com.simibubi.create.foundation.gui.LegacyTextColor;
 import net.minecraft.client.renderer.RenderPipelines;
 import java.util.List;
 import java.util.function.Consumer;
@@ -90,13 +91,13 @@ public class ToolSelectionScreen extends Screen {
 				ARGB.colorFromFloat(toolTipAlpha, .7f, .7f, .8f));
 
 			if (toolTip.size() > 0)
-				graphics.text(font, toolTip.get(0), x - 10, y + 38, 0xEEEEEE + stringAlphaComponent, false);
+				graphics.text(font, toolTip.get(0), x - 10, y + 38, LegacyTextColor.adjust(0xEEEEEE + stringAlphaComponent), false);
 			if (toolTip.size() > 1)
-				graphics.text(font, toolTip.get(1), x - 10, y + 50, 0xCCDDFF + stringAlphaComponent, false);
+				graphics.text(font, toolTip.get(1), x - 10, y + 50, LegacyTextColor.adjust(0xCCDDFF + stringAlphaComponent), false);
 			if (toolTip.size() > 2)
-				graphics.text(font, toolTip.get(2), x - 10, y + 60, 0xCCDDFF + stringAlphaComponent, false);
+				graphics.text(font, toolTip.get(2), x - 10, y + 60, LegacyTextColor.adjust(0xCCDDFF + stringAlphaComponent), false);
 			if (toolTip.size() > 3)
-				graphics.text(font, toolTip.get(3), x - 10, y + 72, 0xCCCCDD + stringAlphaComponent, false);
+				graphics.text(font, toolTip.get(3), x - 10, y + 72, LegacyTextColor.adjust(0xCCCCDD + stringAlphaComponent), false);
 		}
 
 		if (tools.size() > 1) {
@@ -105,9 +106,9 @@ public class ToolSelectionScreen extends Screen {
 				.getGuiScaledWidth();
 			if (!focused)
 				graphics.centeredText(minecraft.font, CreateLang.translateDirect(holdToFocus, keyName), width / 2,
-					y - 10, 0xCCDDFF);
+					y - 10, LegacyTextColor.adjust(0xCCDDFF));
 			else
-				graphics.centeredText(minecraft.font, scrollToCycle, width / 2, y - 10, 0xCCDDFF);
+				graphics.centeredText(minecraft.font, scrollToCycle, width / 2, y - 10, LegacyTextColor.adjust(0xCCDDFF));
 		} else {
 			x += 65;
 		}
@@ -121,7 +122,7 @@ public class ToolSelectionScreen extends Screen {
 				matrixStack.translate(0, -10);
 				graphics.centeredText(minecraft.font, tools.get(i)
 					.getDisplayName()
-					.getString(), x + i * 50 + 24, y + 28, 0xCCDDFF);
+					.getString(), x + i * 50 + 24, y + 28, LegacyTextColor.adjust(0xCCDDFF));
 				alpha = 1;
 			}
 			// Drop shadow one pixel below, then the icon itself; both were tinted through the

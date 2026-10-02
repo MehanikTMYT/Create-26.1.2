@@ -1,5 +1,6 @@
 package com.simibubi.create.content.trains.track;
 
+import com.simibubi.create.foundation.gui.LegacyTextColor;
 import com.mojang.blaze3d.platform.Window;
 import com.simibubi.create.foundation.mixin.accessor.GuiAccessor;
 import com.simibubi.create.foundation.utility.CreateLang;
@@ -41,7 +42,7 @@ public class TrackPlacementOverlay implements GuiLayer {
 		int x = (window.getGuiScaledWidth() - mc.font.width(text)) / 2;
 		int y = window.getGuiScaledHeight() - 61;
 		Color color = new Color(0x4ADB4A).setAlpha(Mth.clamp((TrackPlacement.extraTipWarmup - 4) / 3f, 0.1f, 1));
-		guiGraphics.text(mc.font, text, x, y, color.getRGB(), false);
+		guiGraphics.text(mc.font, text, x, y, LegacyTextColor.adjust(color.getRGB()), false);
 
 	}
 

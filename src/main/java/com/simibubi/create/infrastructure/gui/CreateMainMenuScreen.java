@@ -1,5 +1,6 @@
 package com.simibubi.create.infrastructure.gui;
 
+import com.simibubi.create.foundation.gui.LegacyTextColor;
 import com.simibubi.create.foundation.gui.render.GuiScene;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.simibubi.create.AllBlocks;
@@ -121,7 +122,7 @@ public class CreateMainMenuScreen extends AbstractSimiWindowScreen {
 		graphics.centeredText(font, Component.literal(Create.NAME).withStyle(ChatFormatting.BOLD)
 				.append(
 					Component.literal(" v" + CreateBuildInfo.VERSION).withStyle(ChatFormatting.BOLD, ChatFormatting.WHITE)),
-			width / 2, 89, 0xFF_E4BB67);
+			width / 2, 89, LegacyTextColor.adjust(0xFF_E4BB67));
 		ms.popMatrix();
 	}
 

@@ -1,5 +1,6 @@
 package com.simibubi.create.content.schematics.cannon;
 
+import com.simibubi.create.foundation.gui.LegacyTextColor;
 import net.minecraft.client.renderer.RenderPipelines;
 import static net.minecraft.ChatFormatting.BLUE;
 import static net.minecraft.ChatFormatting.DARK_PURPLE;
@@ -299,7 +300,7 @@ public class SchematicannonScreen extends AbstractSimiContainerScreen<Schematica
 			.scale(5)
 			.submit(graphics);
 
-		graphics.text(font, title, x + (BG_TOP.getWidth() - 8 - font.width(title)) / 2, y + 2, 0x505050, false);
+		graphics.text(font, title, x + (BG_TOP.getWidth() - 8 - font.width(title)) / 2, y + 2, LegacyTextColor.adjust(0x505050), false);
 
 		Component msg = CreateLang.translateDirect("schematicannon.status." + be.statusMsg);
 		int stringWidth = font.width(msg);
@@ -312,11 +313,11 @@ public class SchematicannonScreen extends AbstractSimiContainerScreen<Schematica
 				.submit(graphics);
 		}
 
-		graphics.text(font, msg, x + 103 - stringWidth / 2, y + 53, 0xDDEEFF);
+		graphics.text(font, msg, x + 103 - stringWidth / 2, y + 53, LegacyTextColor.adjust(0xDDEEFF));
 
 		if ("schematicErrored".equals(be.statusMsg))
 			graphics.text(font, CreateLang.translateDirect("schematicannon.status.schematicErroredCheckLogs"),
-				x + 103 - stringWidth / 2, y + 65, 0xDDEEFF);
+				x + 103 - stringWidth / 2, y + 65, LegacyTextColor.adjust(0xDDEEFF));
 	}
 
 	protected void renderBlueprintHighlight(GuiGraphicsExtractor graphics, int x, int y) {

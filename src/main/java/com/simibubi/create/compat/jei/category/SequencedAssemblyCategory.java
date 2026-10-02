@@ -1,5 +1,6 @@
 package com.simibubi.create.compat.jei.category;
 
+import com.simibubi.create.foundation.gui.LegacyTextColor;
 import com.simibubi.create.foundation.fluid.FluidHelper;
 import com.simibubi.create.foundation.item.ItemHelper;
 import java.util.ArrayList;
@@ -125,7 +126,7 @@ public class SequencedAssemblyCategory extends CreateRecipeCategory<SequencedAss
 			AllGuiTextures.JEI_CHANCE_SLOT.render(graphics, 150 + xOffset, 75);
             Component component = Component.literal("?").withStyle(ChatFormatting.BOLD);
 			graphics.text(font, component, font.width(component) / -2 + 8 + 150 + xOffset, 2 + 78,
-				0xefefef);
+				LegacyTextColor.adjust(0xefefef));
 		}
 
 		if (recipe.getLoops() > 1) {
@@ -133,7 +134,7 @@ public class SequencedAssemblyCategory extends CreateRecipeCategory<SequencedAss
 			matrixStack.translate(15, 9);
 			AllIcons.I_SEQ_REPEAT.render(graphics, 50 + xOffset, 75);
             Component repeat = Component.literal("x" + recipe.getLoops());
-			graphics.text(font, repeat, 66 + xOffset, 80, 0x888888, false);
+			graphics.text(font, repeat, 66 + xOffset, 80, LegacyTextColor.adjust(0x888888), false);
 			matrixStack.popMatrix();
 		}
 
@@ -153,7 +154,7 @@ public class SequencedAssemblyCategory extends CreateRecipeCategory<SequencedAss
 			SequencedAssemblySubCategory subCategory = getSubCategory(sequencedRecipe);
 			int subWidth = subCategory.getWidth();
             MutableComponent component = Component.literal("" + romans[Math.min(i, 6)]);
-			graphics.text(font, component, font.width(component) / -2 + subWidth / 2, 2, 0x888888, false);
+			graphics.text(font, component, font.width(component) / -2 + subWidth / 2, 2, LegacyTextColor.adjust(0x888888), false);
 			subCategory.draw(sequencedRecipe, graphics, mouseX, mouseY, i);
 			matrixStack.translate(subWidth + margin, 0);
 		}
