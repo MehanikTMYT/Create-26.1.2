@@ -1,5 +1,11 @@
 package com.simibubi.create;
 
+import com.tterrag.registrate.util.nullness.NonNullSupplier;
+import net.minecraft.world.level.block.Block;
+import com.tterrag.registrate.util.nullness.NonNullBiConsumer;
+import com.tterrag.registrate.providers.generators.RegistrateBlockModelGenerator;
+import com.tterrag.registrate.providers.DataGenContext;
+import com.simibubi.create.foundation.data.CreateBlockstateProvider;
 import java.util.function.Supplier;
 
 import org.joml.Vector3f;
@@ -68,6 +74,7 @@ public class AllFluids {
 			.source(BaseFlowingFluid.Source::new)
 			.block()
 			.properties(p -> p.mapColor(MapColor.TERRACOTTA_YELLOW))
+			.blockstate(fluidBlockState())
 			.build()
 			.bucket()
 			.onRegister(AllFluids::registerFluidDispenseBehavior)
@@ -86,6 +93,7 @@ public class AllFluids {
 			.source(BaseFlowingFluid.Source::new)
 			.block()
 			.properties(p -> p.mapColor(MapColor.TERRACOTTA_BROWN))
+			.blockstate(fluidBlockState())
 			.build()
 			.bucket()
 			.onRegister(AllFluids::registerFluidDispenseBehavior)
@@ -94,6 +102,17 @@ public class AllFluids {
 			.register();
 
 	public static void register() {}
+
+	/**
+	 * PORT(26.1): Registrate's fluid blocks now only get a blockstate pointing at block/<name> (vanilla's
+	 * createNonTemplateModelBlock, which expects a hand-made model like block/water). 1.21 also generated that model -
+	 * a particle-only model with the still texture - so it is generated here again.
+	 */
+	private static <T extends Block> NonNullSupplier<NonNullBiConsumer<DataGenContext<Block, T>, RegistrateBlockModelGenerator>> fluidBlockState() {
+		return CreateBlockstateProvider.of((c, p) -> p.simpleBlock(c.get(), p.models()
+			.getBuilder(c.getName())
+			.texture("particle", p.modLoc("fluid/" + c.getName() + "_still"))));
+	}
 
 	public static void registerFluidInteractions() {
 		FluidInteractionRegistry.addInteraction(NeoForgeMod.LAVA_TYPE.value(), new InteractionInformation(HONEY.get().getFluidType(),

@@ -1,6 +1,8 @@
 
 package com.simibubi.create.foundation.data;
 
+import com.google.gson.JsonObject;
+import com.google.gson.JsonArray;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.IdentityHashMap;
@@ -436,34 +438,27 @@ public class BlockStateGen {
 				for (String s : orientations) {
 					Pair<String, Axis> key = Pair.of(s, axis);
 					String modelName = path + "/" + s + "_" + axis.getSerializedName();
+					// PORT(26.1): written as JSON - the vendored Registrate's element builder drops elements. Same
+					// element as 1.21: the 8px core, with only the two faces along the axis; faces() only touched
+					// those existing faces (NeoForge semantics), setting the orientation's uvs and texture #0.
+					Pair<Integer, Integer> pair = uvs.get(s);
+					float u = pair.getKey();
+					float v = pair.getValue();
+					JsonObject faces = new JsonObject();
+					for (Direction d : new Direction[] { Direction.get(AxisDirection.POSITIVE, axis),
+						Direction.get(AxisDirection.NEGATIVE, axis) })
+						faces.add(d.getSerializedName(), pipeCoreFace(d, u, v));
+					JsonObject element = new JsonObject();
+					element.add("from", intTriple(4));
+					element.add("to", intTriple(12));
+					element.add("faces", faces);
+					JsonArray elements = new JsonArray();
+					elements.add(element);
+					JsonObject model = new JsonObject();
+					model.addProperty("parent", parent.toString());
+					model.add("elements", elements);
 					coreModels.put(key, p.models()
-						.withExistingParent(modelName, parent)
-						.element()
-						.from(4, 4, 4)
-						.to(12, 12, 12)
-						.face(Direction.get(AxisDirection.POSITIVE, axis))
-						.end()
-						.face(Direction.get(AxisDirection.NEGATIVE, axis))
-						.end()
-						.faces((d, builder) -> {
-							Pair<Integer, Integer> pair = uvs.get(s);
-							float u = pair.getKey();
-							float v = pair.getValue();
-							if (d == Direction.UP)
-								builder.uvs(u + 4, v + 4, u, v);
-							if (d == Direction.DOWN)
-								builder.uvs(u + 4, v, u, v + 4);
-							if (d == Direction.NORTH)
-								builder.uvs(u, v, u + 4, v + 4);
-							if (d == Direction.SOUTH)
-								builder.uvs(u + 4, v, u, v + 4);
-							if (d == Direction.EAST)
-								builder.uvs(u, v, u + 4, v + 4);
-							if (d == Direction.WEST)
-								builder.uvs(u + 4, v, u, v + 4);
-							builder.texture("#0");
-						})
-						.end());
+						.rawModel(modelName, model));
 				}
 			}
 
@@ -515,4 +510,26 @@ public class BlockStateGen {
 			.build();
 	}
 
+
+	private static JsonObject pipeCoreFace(Direction d, float u, float v) {
+		float[] uv = switch (d) {
+			case UP -> new float[] { u + 4, v + 4, u, v };
+			case DOWN, SOUTH, WEST -> new float[] { u + 4, v, u, v + 4 };
+			case NORTH, EAST -> new float[] { u, v, u + 4, v + 4 };
+		};
+		JsonArray uvs = new JsonArray();
+		for (float f : uv)
+			uvs.add(f);
+		JsonObject face = new JsonObject();
+		face.addProperty("texture", "#0");
+		face.add("uv", uvs);
+		return face;
+	}
+
+	private static JsonArray intTriple(int value) {
+		JsonArray array = new JsonArray();
+		for (int i = 0; i < 3; i++)
+			array.add(value);
+		return array;
+	}
 }

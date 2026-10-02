@@ -1,5 +1,6 @@
 package com.simibubi.create.foundation.data;
 
+import java.util.Optional;
 import com.simibubi.create.foundation.block.DeclaredRenderLayers;
 import static com.simibubi.create.api.behaviour.interaction.MovingInteractionBehaviour.interactionBehaviour;
 import static com.simibubi.create.api.behaviour.movement.MovementBehaviour.movementBehaviour;
@@ -61,6 +62,7 @@ import com.tterrag.registrate.util.nullness.NonNullSupplier;
 import com.tterrag.registrate.util.nullness.NonNullUnaryOperator;
 
 import net.createmod.catnip.api.registry.RegisteredObjectsHelper;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.client.renderer.rendertype.RenderType;
@@ -228,6 +230,24 @@ public class BuilderTransformers {
 			.properties(BlockBehaviour.Properties::noOcclusion)
 			.transform(CStress.setNoImpact())
 			.loot((p, lb) -> p.dropOther(lb, drop.get()));
+	}
+
+	/**
+	 * PORT(26.1): technical blocks without an item. 1.21 generated a default table dropping minecraft:air for them
+	 * (i.e. nothing), which 26.1's item codec rejects; an explicit empty table keeps "drops nothing".
+	 */
+	/**
+	 * PORT(26.1): Registrate's initialProperties copies with ofFullCopy, which now carries the source block's loot
+	 * table setting too. Copying from a vanilla block with noLootTable() (e.g. the piston head) would leave the Create
+	 * block without drops; this restores its own create:blocks/<name> table, as 1.21 generated it.
+	 */
+	public static <B extends Block, P> NonNullUnaryOperator<BlockBuilder<B, P>> ownLootTable(String name) {
+		return b -> b.properties(p -> p.overrideLootTable(
+			Optional.of(ResourceKey.create(Registries.LOOT_TABLE, Create.asResource("blocks/" + name)))));
+	}
+
+	public static <B extends Block, P> NonNullUnaryOperator<BlockBuilder<B, P>> dropsNothing() {
+		return b -> b.loot((lt, block) -> lt.add(block, LootTable.lootTable()));
 	}
 
 	public static <B extends Block, P> NonNullUnaryOperator<BlockBuilder<B, P>> cuckooClock() {
@@ -511,7 +531,7 @@ public class BuilderTransformers {
 				.recipe((c, p) -> p.shapeless(RecipeCategory.MISC, c.get())
 					.requires(c.get())
 					.unlockedBy("has_" + c.getName(), p.has(c.get()))
-					.save(p, p.safeKey(Create.asResource("crafting/logistics/" + c.getName() + "_clear"))))
+					.save(p, ResourceKey.create(Registries.RECIPE, Create.asResource("crafting/logistics/" + c.getName() + "_clear"))))
 				.build();
 		};
 	}

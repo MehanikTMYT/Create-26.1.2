@@ -64,7 +64,9 @@ neoForge {
         }
 
         data {
-            data()
+            // 26.1: the single data run type is split into clientData/serverData. Create's providers listen to
+            // GatherDataEvent.Client (the client run also gathers server data), so the run is clientData.
+            clientData()
             programArguments.addAll(
                 "--mod", mod_id as String,
                 "--all",

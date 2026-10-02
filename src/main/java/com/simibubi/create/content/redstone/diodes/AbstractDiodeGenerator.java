@@ -28,7 +28,9 @@ public abstract class AbstractDiodeGenerator extends SpecialBlockStateGen {
 		String name = c.getName();
 		String path = "block/diodes/";
 		ItemModelBuilder builder = p.withExistingParent(name, p.modLoc(path + name));
-		builder.texture("top", path + name + "/item");
+		// PORT(26.1): Registrate's string texture() writes the path verbatim (NeoForge 1.21 resolved it in the model's
+		// namespace), so the texture id is given explicitly.
+		builder.texture("top", p.modLoc(path + name + "/item"));
 	}
 
 	@Override

@@ -141,8 +141,10 @@ public class MechanicalCraftingRecipeBuilder {
 	 */
 	public void build(RecipeOutput output, Identifier id) {
 		validate(id);
+		// PORT(26.1): 1.21's MechanicalCraftingRecipe handed acceptMirrored to ShapedRecipe's showNotification slot,
+		// so the generated JSON had show_notification == accept_mirrored. Kept as is (recipe unlock toasts).
 		MechanicalCraftingRecipe recipe = new MechanicalCraftingRecipe(
-			new Recipe.CommonInfo(true),
+			new Recipe.CommonInfo(acceptMirrored),
 			new CraftingRecipe.CraftingBookInfo(CraftingBookCategory.MISC, ""),
 			ShapedRecipePattern.of(key, pattern),
 			new ItemStackTemplate(result, count),

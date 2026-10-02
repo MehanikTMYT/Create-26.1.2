@@ -22,6 +22,14 @@ import com.simibubi.create.foundation.ponder.CreatePonderPlugin;
 import com.simibubi.create.foundation.utility.FilesHelper;
 import com.tterrag.registrate.providers.ProviderType;
 
+import net.minecraft.core.registries.Registries;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.level.block.entity.BannerPattern;
+import net.minecraft.core.HolderOwner;
+import net.minecraft.core.HolderSet;
+import net.neoforged.neoforge.common.CommonHooks;
+import net.minecraft.core.component.DataComponentInitializers;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.createmod.ponder.api.client.PonderIndex;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.DataGenerator;
@@ -35,8 +43,26 @@ public class CreateDatagen {
 	// and server data from GatherDataEvent.Client.
 
 	public static void gatherDataHighPriority(GatherDataEvent.Client event) {
-		if (Create.ID.equals(event.getModContainer().getModId()))
-			addExtraRegistrateData();
+		if (!Create.ID.equals(event.getModContainer().getModId()))
+			return;
+		bindDefaultItemComponents(event.getLookupProvider());
+		addExtraRegistrateData();
+	}
+
+	/**
+	 * PORT(26.1): default item components are bound only when server resources (re)load, which a data run never
+	 * does, so any {@code ItemStack} built during datagen throws "Components not bound yet". Vanilla's generators avoid
+	 * stacks; Create's (Ponder tag icons, advancement icons, recipe results via Registrate) still build them, as they
+	 * did in 1.21. Binds them once, the same way ReloadableServerResources does, from the datagen registry lookup.
+	 */
+	private static void bindDefaultItemComponents(CompletableFuture<HolderLookup.Provider> lookupProvider) {
+		// Datagen lookups hand out unbound tags as HolderSet.emptyNamed - an anonymous HolderSet.Named subclass.
+		// NeoForge's dev-only component check already accepts HolderSet.Named (identity semantics); this subclass is
+		// the same thing, so it is accepted too (vanilla banner patterns hold one directly).
+		CommonHooks.markComponentClassAsValid(HolderSet.emptyNamed(new HolderOwner<BannerPattern>() {},
+			TagKey.create(Registries.BANNER_PATTERN, Create.asResource("datagen"))).getClass());
+		BuiltInRegistries.DATA_COMPONENT_INITIALIZERS.build(lookupProvider.join())
+			.forEach(DataComponentInitializers.PendingComponents::apply);
 	}
 
 	public static void gatherData(GatherDataEvent.Client event) {

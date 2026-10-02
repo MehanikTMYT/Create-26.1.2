@@ -1,5 +1,6 @@
 package com.simibubi.create.foundation.data;
 
+import com.google.gson.JsonObject;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
@@ -177,10 +178,23 @@ public class CreateBlockstateProvider extends RegistrateBlockModelGenerator {
 	public static class Models extends BlockModelProvider {
 		private final Map<Identifier, BlockModelBuilder> builders = new HashMap<>();
 		private final String modid;
+		private final java.util.function.BiConsumer<Identifier, ModelInstance> output;
 
 		Models(String modid, java.util.function.BiConsumer<Identifier, ModelInstance> output) {
 			super(modid, output);
 			this.modid = modid;
+			this.output = output;
+		}
+
+		/**
+		 * Writes a block model given as finished JSON. PORT(26.1): the vendored Registrate's ModelBuilder element
+		 * builder records nothing (from/to/face are no-ops, its toJson writes only parent and textures), so models
+		 * with custom elements are assembled by the caller and written here.
+		 */
+		public ModelFile.ExistingModelFile rawModel(String name, JsonObject json) {
+			Identifier location = Identifier.fromNamespaceAndPath(modid, name.startsWith("block/") ? name : "block/" + name);
+			output.accept(location, () -> json);
+			return new ModelFile.ExistingModelFile(location);
 		}
 
 		private BlockModelBuilder sideBottomTop(String name, String parent, Identifier side, Identifier bottom,
@@ -262,6 +276,26 @@ public class CreateBlockstateProvider extends RegistrateBlockModelGenerator {
 				: Identifier.fromNamespaceAndPath(modid,
 					name.startsWith("block/") || name.startsWith("item/") ? name : "block/" + name);
 			return builders.computeIfAbsent(location, $ -> super.getBuilder(name));
+		}
+
+		/**
+		 * NeoForge 1.21's model provider put a bare model id (no folder, e.g. {@code mcLoc("air")},
+		 * {@code modLoc("cut_andesite")}) under {@code block/} - "extendWithFolder". Create's generators rely on that;
+		 * Registrate 26.1 takes the id as is, which wrote model refs like {@code minecraft:air}.
+		 */
+		@Override
+		public ModelFile.ExistingModelFile getExistingFile(Identifier location) {
+			return super.getExistingFile(extendWithFolder(location));
+		}
+
+		@Override
+		public BlockModelBuilder withExistingParent(String name, Identifier parent) {
+			return super.withExistingParent(name, extendWithFolder(parent));
+		}
+
+		private static Identifier extendWithFolder(Identifier location) {
+			return location.getPath()
+				.contains("/") ? location : location.withPrefix("block/");
 		}
 	}
 

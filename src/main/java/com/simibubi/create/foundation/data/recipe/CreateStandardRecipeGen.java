@@ -1205,7 +1205,8 @@ public final class CreateStandardRecipeGen extends BaseRecipeProvider {
 		.viaShapeless(b -> b.requires(I.wheatFlour())
 			.requires(Items.WATER_BUCKET)),
 
-	CHAIN_FROM_ZINC = create(() -> Items.IRON_CHAIN).withSuffix("_from_zinc")
+	// PORT(26.1): vanilla's chain is iron_chain now; the recipe keeps its 1.21 id (crafting/appliances/chain_from_zinc).
+	CHAIN_FROM_ZINC = create(() -> Items.IRON_CHAIN).withIdName("chain").withSuffix("_from_zinc")
 		.unlockedByTag(I::zinc)
 		.viaShaped(b -> b.define('C', I.zinc())
 			.define('S', I.zincNugget())
@@ -1522,6 +1523,7 @@ public final class CreateStandardRecipeGen extends BaseRecipeProvider {
 
 		private String path;
 		private String suffix;
+		private String idName;
 		private Supplier<? extends ItemLike> result;
 		private Identifier compatDatagenOutput;
 		List<ICondition> recipeConditions;
@@ -1583,6 +1585,12 @@ public final class CreateStandardRecipeGen extends BaseRecipeProvider {
 			return this;
 		}
 
+		/** Names the recipe id after {@code idName} instead of the result item (keeps ids stable across item renames). */
+		GeneratedRecipeBuilder withIdName(String idName) {
+			this.idName = idName;
+			return this;
+		}
+
 		// FIXME 5.1 refactor - recipe categories as markers instead of sections?
 		GeneratedRecipe viaShaped(UnaryOperator<ShapedRecipeBuilder> builder) {
 			return register(consumer -> {
@@ -1621,11 +1629,15 @@ public final class CreateStandardRecipeGen extends BaseRecipeProvider {
 		}
 
 		private Identifier createSimpleLocation(String recipeType) {
-			return Create.asResource(recipeType + "/" + getRegistryName().getPath() + suffix);
+			return Create.asResource(recipeType + "/" + idPath() + suffix);
 		}
 
 		private Identifier createLocation(String recipeType) {
-			return Create.asResource(recipeType + "/" + path + "/" + getRegistryName().getPath() + suffix);
+			return Create.asResource(recipeType + "/" + path + "/" + idPath() + suffix);
+		}
+
+		private String idPath() {
+			return idName != null ? idName : getRegistryName().getPath();
 		}
 
 		private Identifier getRegistryName() {

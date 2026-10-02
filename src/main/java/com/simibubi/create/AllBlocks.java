@@ -1,5 +1,6 @@
 package com.simibubi.create;
 
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.state.properties.Property;
@@ -611,6 +612,7 @@ public class AllBlocks {
 
 	public static final BlockEntry<WaterWheelStructuralBlock> WATER_WHEEL_STRUCTURAL =
 		REGISTRATE.block("water_wheel_structure", WaterWheelStructuralBlock::new)
+			.transform(BuilderTransformers.dropsNothing())
 			.initialProperties(SharedProperties::wooden)
 			.clientExtension(() -> () -> new WaterWheelStructuralBlock.RenderProperties())
 			.blockstate(CreateBlockstateProvider.of((c, p) -> p.getVariantBuilder(c.get())
@@ -977,7 +979,7 @@ public class AllBlocks {
 				.requires(colour.getTag())
 				.requires(AllItemTags.VALVE_HANDLES.tag)
 				.unlockedBy("has_valve", p.has(AllItemTags.VALVE_HANDLES.tag))
-				.save(p, p.safeKey(Create.asResource("crafting/kinetics/" + c.getName() + "_from_other_valve_handle"))))
+				.save(p, ResourceKey.create(Registries.RECIPE, Create.asResource("crafting/kinetics/" + c.getName() + "_from_other_valve_handle"))))
 			.register();
 	});
 
@@ -1076,6 +1078,7 @@ public class AllBlocks {
 
 	public static final BlockEntry<WhistleExtenderBlock> STEAM_WHISTLE_EXTENSION =
 		REGISTRATE.block("steam_whistle_extension", WhistleExtenderBlock::new)
+			.transform(BuilderTransformers.dropsNothing())
 			.initialProperties(SharedProperties::copperMetal)
 			.properties(p -> p.mapColor(MapColor.GOLD)
 				.forceSolidOn())
@@ -1114,6 +1117,7 @@ public class AllBlocks {
 	public static final BlockEntry<PistonExtensionPoleBlock> PISTON_EXTENSION_POLE =
 		REGISTRATE.block("piston_extension_pole", PistonExtensionPoleBlock::new)
 			.initialProperties(() -> Blocks.PISTON_HEAD)
+			.transform(BuilderTransformers.ownLootTable("piston_extension_pole"))
 			.properties(p -> p.sound(SoundType.SCAFFOLDING)
 				.mapColor(MapColor.DIRT)
 				.forceSolidOn())
@@ -1125,6 +1129,7 @@ public class AllBlocks {
 	public static final BlockEntry<MechanicalPistonHeadBlock> MECHANICAL_PISTON_HEAD =
 		REGISTRATE.block("mechanical_piston_head", MechanicalPistonHeadBlock::new)
 			.initialProperties(() -> Blocks.PISTON_HEAD)
+			.transform(BuilderTransformers.ownLootTable("mechanical_piston_head"))
 			.properties(p -> p.mapColor(MapColor.DIRT))
 			.transform(axeOrPickaxe())
 			.loot((p, b) -> p.dropOther(b, PISTON_EXTENSION_POLE.get()))
@@ -1213,6 +1218,7 @@ public class AllBlocks {
 		.register();
 
 	public static final BlockEntry<PulleyBlock.RopeBlock> ROPE = REGISTRATE.block("rope", PulleyBlock.RopeBlock::new)
+			.transform(BuilderTransformers.dropsNothing())
 		.properties(p -> p.sound(SoundType.WOOL)
 			.mapColor(MapColor.COLOR_BROWN))
 		.tag(AllBlockTags.BRITTLE.tag)
@@ -1223,6 +1229,7 @@ public class AllBlocks {
 
 	public static final BlockEntry<PulleyBlock.MagnetBlock> PULLEY_MAGNET =
 		REGISTRATE.block("pulley_magnet", PulleyBlock.MagnetBlock::new)
+			.transform(BuilderTransformers.dropsNothing())
 			.initialProperties(SharedProperties::stone)
 			.tag(AllBlockTags.BRITTLE.tag)
 			.tag(BlockTags.CLIMBABLE)
@@ -1284,6 +1291,7 @@ public class AllBlocks {
 	public static final BlockEntry<MinecartAnchorBlock> MINECART_ANCHOR =
 		REGISTRATE.block("minecart_anchor", MinecartAnchorBlock::new)
 			.initialProperties(SharedProperties::stone)
+			.transform(BuilderTransformers.dropsNothing())
 			.blockstate(CreateBlockstateProvider.of((c, p) -> p.simpleBlock(c.get(), p.models()
 				.getExistingFile(p.modLoc("block/cart_assembler/" + c.getName())))))
 			.register();
@@ -1629,6 +1637,7 @@ public class AllBlocks {
 		.register();
 
 	public static final BlockEntry<FakeTrackBlock> FAKE_TRACK = REGISTRATE.block("fake_track", FakeTrackBlock::new)
+			.transform(BuilderTransformers.dropsNothing())
 		.properties(p -> p.mapColor(MapColor.METAL)
 			.noCollision()
 			.noOcclusion()
@@ -1902,12 +1911,12 @@ public class AllBlocks {
 					.pattern("B")
 					.pattern("A")
 					.unlockedBy("has_barrel", p.has(Items.BARREL))
-					.save(p, p.safeKey(Create.asResource("crafting/logistics/" + c.getName())));
+					.save(p, ResourceKey.create(Registries.RECIPE, Create.asResource("crafting/logistics/" + c.getName())));
 				p.shapeless(RecipeCategory.BUILDING_BLOCKS, c.get())
 					.requires(colour.getTag())
 					.requires(AllItemTags.POSTBOXES.tag)
 					.unlockedBy("has_postbox", p.has(AllItemTags.POSTBOXES.tag))
-					.save(p, p.safeKey(Create.asResource("crafting/logistics/" + c.getName() + "_from_other_postbox")));
+					.save(p, ResourceKey.create(Registries.RECIPE, Create.asResource("crafting/logistics/" + c.getName() + "_from_other_postbox")));
 			})
 			.model(CreateItemModelProvider.of((c, p) -> p.withExistingParent(colourName + "_postbox", p.modLoc("block/package_postbox/item"))
 				.texture("0", p.modLoc("block/post_box/post_box_" + colourName))
@@ -1973,12 +1982,12 @@ public class AllBlocks {
 					.requires(DyeHelper.getWoolOfDye(colour))
 					.requires(AllItems.ANDESITE_ALLOY)
 					.unlockedBy("has_wool", p.has(ItemTags.WOOL))
-					.save(p, p.safeKey(Create.asResource("crafting/logistics/" + c.getName())));
+					.save(p, ResourceKey.create(Registries.RECIPE, Create.asResource("crafting/logistics/" + c.getName())));
 				p.shapeless(RecipeCategory.BUILDING_BLOCKS, c.get())
 					.requires(colour.getTag())
 					.requires(AllItemTags.DYED_TABLE_CLOTHS.tag)
 					.unlockedBy("has_postbox", p.has(AllItemTags.DYED_TABLE_CLOTHS.tag))
-					.save(p, p.safeKey(Create.asResource("crafting/logistics/" + c.getName() + "_from_other_table_cloth")));
+					.save(p, ResourceKey.create(Registries.RECIPE, Create.asResource("crafting/logistics/" + c.getName() + "_from_other_table_cloth")));
 			})
 			.register();
 	});
@@ -2333,6 +2342,7 @@ public class AllBlocks {
 			.register();
 
 	public static final BlockEntry<Block> COPYCAT_BASE = REGISTRATE.block("copycat_base", Block::new)
+			.transform(BuilderTransformers.dropsNothing())
 		.initialProperties(SharedProperties::softMetal)
 		.properties(p -> p.mapColor(MapColor.GLOW_LICHEN))
 		.tag(AllBlockTags.FAN_TRANSPARENT.tag)
@@ -2363,6 +2373,7 @@ public class AllBlocks {
 
 	public static final BlockEntry<WrenchableDirectionalBlock> COPYCAT_BARS =
 		REGISTRATE.block("copycat_bars", WrenchableDirectionalBlock::new)
+			.transform(BuilderTransformers.dropsNothing())
 			.blockstate(CreateBlockstateProvider.of(new SpecialCopycatPanelBlockState("bars")::generate))
 			.onRegister(CreateRegistrate.blockModel(() -> CopycatBarsModel::new))
 			.register();
@@ -2389,12 +2400,12 @@ public class AllBlocks {
 					.requires(DyeHelper.getWoolOfDye(colour))
 					.requires(ItemTags.WOODEN_SLABS)
 					.unlockedBy("has_wool", p.has(ItemTags.WOOL))
-					.save(p, p.safeKey(Create.asResource("crafting/kinetics/" + c.getName())));
+					.save(p, ResourceKey.create(Registries.RECIPE, Create.asResource("crafting/kinetics/" + c.getName())));
 				p.shapeless(RecipeCategory.BUILDING_BLOCKS, c.get())
 					.requires(colour.getTag())
 					.requires(AllItemTags.SEATS.tag)
 					.unlockedBy("has_seat", p.has(AllItemTags.SEATS.tag))
-					.save(p, p.safeKey(Create.asResource("crafting/kinetics/" + c.getName() + "_from_other_seat")));
+					.save(p, ResourceKey.create(Registries.RECIPE, Create.asResource("crafting/kinetics/" + c.getName() + "_from_other_seat")));
 			})
 			.onRegisterAfter(Registries.ITEM, v -> ItemDescription.useKey(v, "block.create.seat"))
 			.tag(AllBlockTags.SEATS.tag)
