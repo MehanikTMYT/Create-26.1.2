@@ -40,6 +40,8 @@ public class ProcessingOutput {
 	private Item getItem() { return datagenOutput != null ? BuiltInRegistries.ITEM.getValue(datagenOutput) : item; }
 	private ItemStack getStack(int count) { var stack = new ItemStack(getItem(), count); if (!patch.isEmpty()) stack.applyComponents(patch); return stack; }
 	public ItemStack getStack() { return getStack(count); }
+	/** The output item without building a stack (recipes are decoded before item components are bound). */
+	public Item getItemType() { return getItem(); }
 	public ItemStackTemplate getTemplate() { return new ItemStackTemplate(getItem().builtInRegistryHolder(), count, patch); }
 	public float getChance() { return chance; }
 	public ItemStack rollOutput(RandomSource randomSource) {
@@ -47,13 +49,14 @@ public class ProcessingOutput {
 		return getStack();
 	}
 	@ScheduledForRemoval(inVersion = "1.21.1+ Port") @Deprecated(since = "6.0.3", forRemoval = true)
-	private static final Codec<Either<ItemStack, Pair<Identifier, Integer>>> ITEM_CODEC_OLD = Codec.either(ItemStack.CODEC,
+	// PORT(26.1): read as a template - recipes are parsed before item components are bound, so no ItemStack here.
+	private static final Codec<Either<ItemStackTemplate, Pair<Identifier, Integer>>> ITEM_CODEC_OLD = Codec.either(ItemStackTemplate.CODEC,
 		Identifier.CODEC.comapFlatMap(loc -> DataResult.error(() -> "Compat cannot be deserialized"), Pair::getFirst));
 	@ScheduledForRemoval(inVersion = "1.21.1+ Port") @Deprecated(since = "6.0.3", forRemoval = true)
 	public static final Codec<ProcessingOutput> CODEC_OLD = RecordCodecBuilder.create(i -> i.group(
-		ITEM_CODEC_OLD.fieldOf("item").forGetter(s -> s.datagenOutput != null ? Either.right(Pair.of(s.datagenOutput, s.count)) : Either.left(s.item.getDefaultInstance())),
+		ITEM_CODEC_OLD.fieldOf("item").forGetter(s -> s.datagenOutput != null ? Either.right(Pair.of(s.datagenOutput, s.count)) : Either.left(new ItemStackTemplate(s.item))),
 		ExtraCodecs.intRange(1, 99).optionalFieldOf("count", 1).forGetter(s -> s.count), ExtraCodecs.POSITIVE_FLOAT.optionalFieldOf("chance", 1F).forGetter(s -> s.chance)
-	).apply(i, (item, count, chance) -> item.map(stack -> new ProcessingOutput(stack.getItem(), count, stack.getComponentsPatch(), chance), compat -> new ProcessingOutput(compat.getFirst(), compat.getSecond(), chance))));
+	).apply(i, (item, count, chance) -> item.map(template -> new ProcessingOutput(template.item().value(), count, template.components(), chance), compat -> new ProcessingOutput(compat.getFirst(), compat.getSecond(), chance))));
 	public static final Codec<ProcessingOutput> CODEC_NEW = RecordCodecBuilder.create(i -> i.group(
 		Identifier.CODEC.fieldOf("id").forGetter(s -> s.datagenOutput != null ? s.datagenOutput : BuiltInRegistries.ITEM.getKey(s.item)),
 		ExtraCodecs.intRange(1, 99).optionalFieldOf("count", 1).forGetter(s -> s.count), DataComponentPatch.CODEC.optionalFieldOf("components", DataComponentPatch.EMPTY).forGetter(s -> s.patch),

@@ -25,6 +25,7 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.crafting.Ingredient;
@@ -202,6 +203,7 @@ public class SequencedAssemblyRecipe implements Recipe<RecipeWrapper> {
 	public Ingredient getIngredient() { return ingredient; }
 	public List<SequencedRecipe<?>> getSequence() { return sequence; }
 	public ItemStack getTransitionalItem() { return transitionalItem.getStack(); }
+	public Item getTransitionalItemType() { return transitionalItem.getItemType(); }
 
 	public record SequencedAssembly(Identifier id, int step, float progress) {
 		public static final Codec<SequencedAssembly> CODEC = RecordCodecBuilder.create(i -> i.group(

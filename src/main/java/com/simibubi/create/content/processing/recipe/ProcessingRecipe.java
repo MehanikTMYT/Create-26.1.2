@@ -28,6 +28,7 @@ import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.RecipeType;
 
 import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.fluids.FluidStackTemplate;
 import net.neoforged.neoforge.fluids.crafting.SizedFluidIngredient;
 
 @ParametersAreNonnullByDefault
@@ -37,7 +38,8 @@ public abstract class ProcessingRecipe<I extends RecipeInput, P extends Processi
 	protected NonNullList<Ingredient> ingredients;
 	protected NonNullList<ProcessingOutput> results;
 	protected NonNullList<SizedFluidIngredient> fluidIngredients;
-	protected NonNullList<FluidStack> fluidResults;
+	protected NonNullList<FluidStackTemplate> fluidResultTemplates;
+	private NonNullList<FluidStack> fluidResults;
 	protected int processingDuration;
 	protected HeatCondition requiredHeat;
 
@@ -51,7 +53,7 @@ public abstract class ProcessingRecipe<I extends RecipeInput, P extends Processi
 		this.ingredients = params.ingredients;
 		this.fluidIngredients = params.fluidIngredients;
 		this.results = params.results;
-		this.fluidResults = params.fluidResults;
+		this.fluidResultTemplates = params.fluidResultTemplates;
 		this.processingDuration = params.processingDuration;
 		this.requiredHeat = params.requiredHeat;
 		this.type = typeInfo.getType();
@@ -74,7 +76,7 @@ public abstract class ProcessingRecipe<I extends RecipeInput, P extends Processi
 		if (ingredientCount > getMaxInputCount()) errors.add("Recipe has more item inputs (" + ingredientCount + ") than supported (" + getMaxInputCount() + ").");
 		if (outputCount > getMaxOutputCount()) errors.add("Recipe has more item outputs (" + outputCount + ") than supported (" + getMaxOutputCount() + ").");
 		ingredientCount = fluidIngredients.size();
-		outputCount = fluidResults.size();
+		outputCount = fluidResultTemplates.size();
 		if (ingredientCount > getMaxFluidInputCount()) errors.add("Recipe has more fluid inputs (" + ingredientCount + ") than supported (" + getMaxFluidInputCount() + ").");
 		if (outputCount > getMaxFluidOutputCount()) errors.add("Recipe has more fluid outputs (" + outputCount + ") than supported (" + getMaxFluidOutputCount() + ").");
 		if (processingDuration > 0 && !canSpecifyDuration()) errors.add("Recipe specified a duration. Durations have no impact on this type of recipe.");
@@ -86,7 +88,15 @@ public abstract class ProcessingRecipe<I extends RecipeInput, P extends Processi
 	public NonNullList<Ingredient> getIngredients() { return ingredients; }
 	public NonNullList<SizedFluidIngredient> getFluidIngredients() { return fluidIngredients; }
 	public List<ProcessingOutput> getRollableResults() { return results; }
-	public NonNullList<FluidStack> getFluidResults() { return fluidResults; }
+	/** PORT(26.1): built from the templates on first use - recipes are decoded before data components are bound. */
+	public NonNullList<FluidStack> getFluidResults() {
+		if (fluidResults == null) {
+			NonNullList<FluidStack> stacks = NonNullList.create();
+			fluidResultTemplates.forEach(template -> stacks.add(template.create()));
+			fluidResults = stacks;
+		}
+		return fluidResults;
+	}
 	public List<ItemStack> getRollableResultsAsItemStacks() { return getRollableResults().stream().map(ProcessingOutput::getStack).collect(Collectors.toList()); }
 	public void enforceNextResult(Supplier<ItemStack> stack) { forcedResult = stack; }
 	public List<ItemStack> rollResults(RandomSource randomSource) { return rollResults(this.getRollableResults(), randomSource); }

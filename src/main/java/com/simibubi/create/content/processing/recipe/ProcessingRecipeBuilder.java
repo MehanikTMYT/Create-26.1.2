@@ -30,6 +30,7 @@ import net.neoforged.neoforge.common.conditions.ModLoadedCondition;
 import net.neoforged.neoforge.common.conditions.NotCondition;
 import net.neoforged.neoforge.common.crafting.ICustomIngredient;
 import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.fluids.FluidStackTemplate;
 import net.neoforged.neoforge.fluids.crafting.FluidIngredient;
 import net.neoforged.neoforge.fluids.crafting.SizedFluidIngredient;
 
@@ -55,7 +56,7 @@ public abstract class ProcessingRecipeBuilder<P extends ProcessingRecipeParams, 
 	public S withFluidIngredients(SizedFluidIngredient... ingredients) { return withFluidIngredients(NonNullList.copyOf(java.util.Arrays.asList(ingredients))); }
 	public S withFluidIngredients(NonNullList<SizedFluidIngredient> ingredients) { params.fluidIngredients = ingredients; return self(); }
 	public S withFluidOutputs(FluidStack... outputs) { return withFluidOutputs(NonNullList.of(FluidStack.EMPTY, outputs)); }
-	public S withFluidOutputs(NonNullList<FluidStack> outputs) { params.fluidResults = outputs; return self(); }
+	public S withFluidOutputs(NonNullList<FluidStack> outputs) { params.fluidResultTemplates = NonNullList.create(); outputs.forEach(this::output); return self(); }
 	public S duration(int ticks) { params.processingDuration = ticks; return self(); }
 	public S averageProcessingDuration() { return duration(100); }
 	public S requiresHeat(HeatCondition condition) { params.requiredHeat = condition; return self(); }
@@ -99,7 +100,7 @@ public abstract class ProcessingRecipeBuilder<P extends ProcessingRecipeParams, 
 	public S output(float chance, Identifier registryName, int amount) { return output(new ProcessingOutput(registryName, amount, chance)); }
 	public S output(ProcessingOutput output) { params.results.add(output); return self(); }
 	public S output(Fluid fluid, int amount) { fluid = FluidHelper.convertToStill(fluid); return output(new FluidStack(fluid, amount)); }
-	public S output(FluidStack fluidStack) { params.fluidResults.add(fluidStack); return self(); }
+	public S output(FluidStack fluidStack) { params.fluidResultTemplates.add(FluidStackTemplate.fromNonEmptyStack(fluidStack)); return self(); }
 	public S whenModLoaded(String modid) { return withCondition(new ModLoadedCondition(modid)); }
 	public S whenModMissing(String modid) { return withCondition(new NotCondition(new ModLoadedCondition(modid))); }
 	public S withCondition(ICondition condition) { recipeConditions.add(condition); return self(); }

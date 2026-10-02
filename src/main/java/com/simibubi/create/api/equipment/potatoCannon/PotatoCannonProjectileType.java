@@ -20,6 +20,7 @@ import net.minecraft.core.RegistryCodecs;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.phys.BlockHitResult;
@@ -28,7 +29,7 @@ import net.minecraft.world.phys.EntityHitResult;
 // TODO: 1.21.1+ - Move into api package
 public record PotatoCannonProjectileType(HolderSet<Item> items, int reloadTicks, int damage, int split, float knockback,
 										 float drag, float velocityMultiplier, float gravityMultiplier,
-										 float soundPitch, boolean sticky, ItemStack dropStack,
+										 float soundPitch, boolean sticky, Optional<ItemStackTemplate> drop,
 										 PotatoProjectileRenderMode renderMode,
 										 Optional<PotatoProjectileEntityHitAction> preEntityHit,
 										 Optional<PotatoProjectileEntityHitAction> onEntityHit,
@@ -44,7 +45,9 @@ public record PotatoCannonProjectileType(HolderSet<Item> items, int reloadTicks,
 		Codec.FLOAT.optionalFieldOf("gravity_multiplier", 1f).forGetter(PotatoCannonProjectileType::gravityMultiplier),
 		Codec.FLOAT.optionalFieldOf("sound_pitch", 1f).forGetter(PotatoCannonProjectileType::soundPitch),
 		Codec.BOOL.optionalFieldOf("sticky", false).forGetter(PotatoCannonProjectileType::sticky),
-		ItemStack.CODEC.optionalFieldOf("drop_stack", ItemStack.EMPTY).forGetter(PotatoCannonProjectileType::dropStack),
+		// PORT(26.1): datapack registries load before item components are bound, so the drop is decoded as a
+		// template (same "drop_stack" JSON: id / count / components) and turned into a stack when it drops.
+		ItemStackTemplate.CODEC.optionalFieldOf("drop_stack").forGetter(PotatoCannonProjectileType::drop),
 		PotatoProjectileRenderMode.CODEC.optionalFieldOf("render_mode", Billboard.INSTANCE).forGetter(PotatoCannonProjectileType::renderMode),
 		PotatoProjectileEntityHitAction.CODEC.optionalFieldOf("pre_entity_hit").forGetter(p -> p.preEntityHit),
 		PotatoProjectileEntityHitAction.CODEC.optionalFieldOf("on_entity_hit").forGetter(p -> p.onEntityHit),
@@ -71,10 +74,20 @@ public record PotatoCannonProjectileType(HolderSet<Item> items, int reloadTicks,
 		return onBlockHit.map(i -> i.execute(level, stack, ray)).orElse(false);
 	}
 
-	// Copy the stack so it's not mutated and lost
-	@Override
+	/** A 1.21-shaped constructor: the drop as an ItemStack (empty = no drop). */
+	public PotatoCannonProjectileType(HolderSet<Item> items, int reloadTicks, int damage, int split, float knockback,
+		float drag, float velocityMultiplier, float gravityMultiplier, float soundPitch, boolean sticky,
+		ItemStack dropStack, PotatoProjectileRenderMode renderMode, Optional<PotatoProjectileEntityHitAction> preEntityHit,
+		Optional<PotatoProjectileEntityHitAction> onEntityHit, Optional<PotatoProjectileBlockHitAction> onBlockHit) {
+		this(items, reloadTicks, damage, split, knockback, drag, velocityMultiplier, gravityMultiplier, soundPitch, sticky,
+			dropStack.isEmpty() ? Optional.empty() : Optional.of(ItemStackTemplate.fromNonEmptyStack(dropStack)), renderMode,
+			preEntityHit, onEntityHit, onBlockHit);
+	}
+
+	// A fresh stack every time, so it is never mutated and lost
 	public ItemStack dropStack() {
-		return dropStack.copy();
+		return drop.map(ItemStackTemplate::create)
+			.orElse(ItemStack.EMPTY);
 	}
 
 	public static class Builder {
@@ -88,7 +101,7 @@ public record PotatoCannonProjectileType(HolderSet<Item> items, int reloadTicks,
 		private float gravityMultiplier = 1f;
 		private float soundPitch = 1f;
 		private boolean sticky = false;
-		private ItemStack dropStack = ItemStack.EMPTY;
+		private Optional<ItemStackTemplate> drop = Optional.empty();
 		private PotatoProjectileRenderMode renderMode = Billboard.INSTANCE;
 		private PotatoProjectileEntityHitAction preEntityHit = null;
 		private PotatoProjectileEntityHitAction onEntityHit = null;
@@ -140,7 +153,12 @@ public record PotatoCannonProjectileType(HolderSet<Item> items, int reloadTicks,
 		}
 
 		public Builder dropStack(ItemStack stack) {
-			this.dropStack = stack;
+			this.drop = stack.isEmpty() ? Optional.empty() : Optional.of(ItemStackTemplate.fromNonEmptyStack(stack));
+			return this;
+		}
+
+		public Builder dropStack(ItemStackTemplate template) {
+			this.drop = Optional.of(template);
 			return this;
 		}
 
@@ -197,7 +215,7 @@ public record PotatoCannonProjectileType(HolderSet<Item> items, int reloadTicks,
 				gravityMultiplier,
 				soundPitch,
 				sticky,
-				dropStack,
+				drop,
 				renderMode,
 				Optional.ofNullable(preEntityHit),
 				Optional.ofNullable(onEntityHit),

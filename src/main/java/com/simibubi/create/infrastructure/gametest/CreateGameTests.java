@@ -73,12 +73,15 @@ public class CreateGameTests {
 	public static void registerTests(RegisterGameTestsEvent event) {
 		// One environment per distinct name, registered once. Registering the same identifier per test
 		// would be a duplicate registration, and every Create test currently asks for the default one.
+		// PORT(26.1): vanilla's bootstrap already registers minecraft:default (an empty AllOf) and the event offers
+		// no lookup for it, so tests without an environment get create:default - the same empty definition.
 		Map<Identifier, Holder<TestEnvironmentDefinition<?>>> environments = new HashMap<>();
 
 		for (Discovered test : DISCOVERED) {
 			TestData<Holder<TestEnvironmentDefinition<?>>> data = test.data()
 				.map(name -> environments.computeIfAbsent(
-					name == null ? GameTestEnvironments.DEFAULT_KEY.identifier() : name,
+					name == null ? Create.asResource(GameTestEnvironments.DEFAULT_KEY.identifier()
+						.getPath()) : name,
 					id -> event.registerEnvironment(id, new TestEnvironmentDefinition.AllOf(List.of()))));
 			event.registerTest(test.id(), new FunctionGameTestInstance(FUNCTION_KEYS.get(test.id()), data));
 		}

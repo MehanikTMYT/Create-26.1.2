@@ -1,5 +1,6 @@
 package com.simibubi.create.content.fluids.potion;
 
+import com.simibubi.create.foundation.fluid.ComponentsFluidIngredient;
 import com.simibubi.create.foundation.item.ItemHelper;
 import java.util.List;
 import java.util.function.Consumer;
@@ -38,7 +39,6 @@ import net.minecraft.world.level.material.Fluids;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.crafting.DataComponentFluidIngredient;
 import net.neoforged.neoforge.fluids.crafting.SizedFluidIngredient;
 
 public class PotionFluidHandler {
@@ -60,7 +60,8 @@ public class PotionFluidHandler {
 	public static SizedFluidIngredient potionIngredient(Holder<Potion> potion, int amount) {
 		FluidStack stack = FluidHelper.copyStackWithAmount(PotionFluidHandler
 			.getFluidFromPotionItem(PotionContents.createItemStack(Items.POTION, potion)), amount);
-		return new SizedFluidIngredient(DataComponentFluidIngredient.of(false, stack), amount);
+		// PORT(26.1): Create's components ingredient - NeoForge's fails to load from datapack recipes (see class doc).
+		return new SizedFluidIngredient(ComponentsFluidIngredient.of(false, stack), amount);
 	}
 
 	public static FluidStack getFluidFromPotionItem(ItemStack stack) {
