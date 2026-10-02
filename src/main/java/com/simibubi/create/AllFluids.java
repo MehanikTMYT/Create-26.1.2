@@ -1,6 +1,8 @@
 package com.simibubi.create;
 
 import com.tterrag.registrate.util.nullness.NonNullSupplier;
+import net.minecraft.client.resources.model.sprite.Material;
+import net.minecraft.client.renderer.block.FluidModel;
 import net.minecraft.world.level.block.Block;
 import com.tterrag.registrate.util.nullness.NonNullBiConsumer;
 import com.tterrag.registrate.providers.generators.RegistrateBlockModelGenerator;
@@ -56,6 +58,10 @@ public class AllFluids {
 	public static final FluidEntry<PotionFluid> POTION =
 		REGISTRATE.virtualFluid("potion", PotionFluidType::new, PotionFluid::createSource, PotionFluid::createFlowing)
 			.lang("Potion")
+			// PORT(26.1): Registrate registers each fluid's model (source and flowing); the potion's carries the
+			// potion colour tint, so it replaces Registrate's untinted default here.
+			.model(() -> () -> new FluidModel.Unbaked(new Material(Create.asResource("fluid/potion_still")),
+				new Material(Create.asResource("fluid/potion_flow")), null, PotionFluid.TINT_SOURCE))
 			.register();
 
 	public static final FluidEntry<VirtualFluid> TEA = REGISTRATE.virtualFluid("tea")

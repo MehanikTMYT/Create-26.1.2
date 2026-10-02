@@ -41,7 +41,6 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.fog.FogData;
 import net.minecraft.client.renderer.fog.environment.FogEnvironment;
 import net.minecraft.client.renderer.block.FluidModel;
-import net.minecraft.client.resources.model.sprite.Material;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
@@ -53,7 +52,6 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
-import net.neoforged.neoforge.client.event.RegisterFluidModelsEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
 import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
@@ -85,7 +83,7 @@ public class CreateClient {
 		IEventBus neoEventBus = NeoForge.EVENT_BUS;
 
 		modEventBus.addListener(CreateClient::clientInit);
-		modEventBus.addListener(CreateClient::registerFluidModels);
+		// Fluid models are registered by Registrate's fluid builders (see AllFluids.POTION for the tinted one).
 		modEventBus.addListener(CreateClient::registerFluidExtensions);
 		modEventBus.addListener(AllParticleTypes::registerFactories);
 
@@ -93,6 +91,7 @@ public class CreateClient {
 
 		MODEL_SWAPPER.registerListeners(modEventBus);
 
+		neoEventBus.addListener(CreatePonderPlugin::onDefaultComponentsBound);
 		ZAPPER_RENDER_HANDLER.registerListeners(neoEventBus);
 		POTATO_CANNON_RENDER_HANDLER.registerListeners(neoEventBus);
 
@@ -126,29 +125,6 @@ public class CreateClient {
 				}
 			}, type);
 		}
-	}
-
-	private static void registerFluidModels(RegisterFluidModelsEvent event) {
-		event.register(new FluidModel.Unbaked(
-			new Material(Create.asResource("fluid/potion_still")),
-			new Material(Create.asResource("fluid/potion_flow")),
-			null,
-			PotionFluid.TINT_SOURCE), AllFluids.POTION.get(), AllFluids.POTION.get().getFlowing());
-		event.register(new FluidModel.Unbaked(
-			new Material(Create.asResource("fluid/tea_still")),
-			new Material(Create.asResource("fluid/tea_flow")),
-			null,
-			null), AllFluids.TEA.get(), AllFluids.TEA.get().getFlowing());
-		event.register(new FluidModel.Unbaked(
-			new Material(Create.asResource("fluid/honey_still")),
-			new Material(Create.asResource("fluid/honey_flow")),
-			null,
-			null), AllFluids.HONEY.get(), AllFluids.HONEY.get().getFlowing());
-		event.register(new FluidModel.Unbaked(
-			new Material(Create.asResource("fluid/chocolate_still")),
-			new Material(Create.asResource("fluid/chocolate_flow")),
-			null,
-			null), AllFluids.CHOCOLATE.get(), AllFluids.CHOCOLATE.get().getFlowing());
 	}
 
 	public static void clientInit(final FMLClientSetupEvent event) {
