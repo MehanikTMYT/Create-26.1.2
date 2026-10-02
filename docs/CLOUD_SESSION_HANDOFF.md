@@ -4,6 +4,107 @@ Most recent session first. Each entry: commands, compile result, counts, commits
 
 ---
 
+## 2026-10-02 — local VPS round: compile green → first runClient, datagen, EMI (branch `cloud/create-26.1.2-prep`)
+
+### Start / end
+- Start HEAD `ea77adbc1` (docs of the 2026-10-01 session). End HEAD: the docs commit after `abeafc9bd`.
+- All commits pushed to `cloud/create-26.1.2-prep` (`ff4568d55..abeafc9bd` in the last push); working tree clean
+  apart from `run/` (local, uncommitted: `run/config/flywheel-client.toml` sets `backend = "flywheel:instancing"`).
+
+### Commands
+```bash
+scripts/port-compile.sh ; python3 scripts/error-census.py build/port-compile.log
+./gradlew serializationTest          # JAVA_HOME / GRADLE_USER_HOME as in CLAUDE.md
+python3 scripts/mixin-audit.py --code
+./gradlew runData                    # 26.1 data run type: clientData()
+./gradlew runClient                  # Xvfb :99, llvmpipe (GL 4.5)
+```
+
+### Result
+| | raw | unique | files | signatures | sites |
+|---|---|---|---|---|---|
+| start (`ea77adbc1`) | 434 | 217 | 46 | 90 | 142 |
+| end (`abeafc9bd`) | 0 | 0 | 0 | 0 | 0 |
+
+- `compileJava` **green** since `10e0b4e48`; every later commit kept it at 0.
+- `serializationTest` **143/143** (142 + `MixinTargetLedgerTest`). `runtimeClasspath` resolves fully (`2428dc7a9`
+  dropped the unresolvable 1.21-era architectury runtime dependency).
+- **Mixin audit:** `scripts/mixin-audit.py --code` checks targets, INVOKE/FIELD occurrence counts, Invoker/Accessor/
+  Shadow descriptors and `@Inject` handler arguments: **0 unresolved**; `MixinTargetLedgerTest` ledger empty. Four
+  injections that only failed at runtime were retargeted (`5c211b30c`: lava swimming → `travelInLava`, contraption
+  entity interaction → `applyMovementEmissionAndPlaySound`, `HumanoidModelMixin` → `setupAnim(HumanoidRenderState)`,
+  `FlowingFluidAccessor` → `ServerLevel`).
+- **Datagen:** first green `runData` (`6a5803846`), output regenerated and committed separately (`3548a7cb2`,
+  `c8dc6be5a`). The diff against the 1.21 output was audited file family by file family; every recipe / blockstate /
+  model / loot difference is explained (26.1 formats, Registrate 26.1 quirks fixed in Create: recipe ids no longer
+  flattened, model folders kept, pipe elements as JSON, diode textures via `modLoc`, piston loot restored, fluid blocks
+  get a particle-only model). Window-pane multipart part order is **nondeterministic** between runs (equivalent sets);
+  those files were restored to the committed order — expect that churn after every data run.
+- **runClient:** boots to the title screen (Create menu: panorama swap, GuiScene cogs), creates and joins the Create
+  test world, HUD / JourneyMap minimap / creative inventory work, Create blocks render through Flywheel (instancing
+  backend; see note below), Ponder index reloads once item components are bound, **EMI** shows Create's categories
+  with their 3D animations. No crash in any run of this round.
+
+### Commits (oldest first)
+`d4fad9928` mixin retargets · `75ae07956` ledger test + audit tool · `2428dc7a9` runtimeClasspath resolves ·
+`b8d991530`/`116587067` edit-box shadow, station map markers, ledger · `30392b257` accessor audit ($ names) ·
+`2b6563c60` stealth blur / air HUD · `493648b19` clipboard item model property · `5f7318664` Sodium 0.9 API ·
+`31286275b` **GuiScene facade** · `b8d717a03` JEI animations on GuiScene · `5c03bcca9` tooltips / goggle overlay ·
+`35e1be7bb` main menu · `246db4cd7` screen previews · `8962d7041` schematic preview, ponder scenes, blueprint overlay ·
+`0d11af7d1` nested map APIs · `10e0b4e48` train map → **compileJava green** · `c411e8050` Xaero mixin ·
+`5c211b30c` runtime-only mixin failures + audit v2 · `09afc2ed4` mod construction / registration ·
+`6a5803846` first green runData · `3548a7cb2` generated output · `b0b77782a` GuiScene blocks as 1.21 GUI blocks ·
+`0fb427411` first title screen (Ponder, fluid models, atlases, UVs) · `3de70159c` world creation ·
+`c8dc6be5a` datagen follow-up · `ff4568d55` Flywheel AT workaround · `3473d675e` **Xaero's World Map removed** ·
+`e825e3916` GuiScene layering by posed bounds · `9dff7ffca` **text colours (1.21 `adjustColor`)** ·
+`abeafc9bd` **JEI → EMI**.
+
+### Behaviour-sensitive decisions (review these)
+1. **Item/fluid components are bound only when datapack data loads.** Nothing may build an `ItemStack`/`FluidStack`
+   before that (mod construction, registration, datagen, datapack decoding, title screen). Templates
+   (`ItemStackTemplate`/`FluidStackTemplate`, lazy `create()`) and deferral are used: advancement icons and criteria,
+   potato projectile drops, processing fluid results, sequenced assembly transitional item, Ponder index
+   (`DefaultDataComponentsBoundEvent`), title-screen button (blits `goggles.png`).
+2. **`create:fluid_components`** (`ComponentsFluidIngredient`): NeoForge 26.1.2.100's `DataComponentFluidIngredient`
+   builds FluidStacks in its constructor and cannot be decoded with recipes; potion fluid ingredients use Create's own
+   type. Datagen output changed accordingly.
+3. **Gametest environment** is `create:default` (vanilla's `minecraft:default` is now a registry entry).
+4. **Flywheel:** the vendored jar's `mods.toml` points at a wrong AT path, so its AT is never applied; Create's AT
+   adds `public com.mojang.blaze3d.opengl.GlDevice`. Under llvmpipe (GL 4.5) the indirect backend needs GLSL 4.60 —
+   environment-only; local runs use the instancing backend (`run/`, not committed).
+5. **Atlases / UVs:** 26.1 checks the blocks atlas first and an item model must use one atlas. `blocks.json` /
+   `items.json` / `armor_trims.json` were adjusted and a few item/block model UVs shifted into 0..16 (creative motor,
+   goggles, extendo grip) — **visual check of those models still pending**.
+6. **GuiScene** draws blocks like 1.21 `ModelBlockRenderer#renderModel` (white/element colour, full bright, no
+   overlay, quad's item render type); its PiP bounds now include the GUI pose (layering).
+7. **Text colours:** `LegacyTextColor.adjust` = 1.21 `Font.adjustColor` on every Create text call; colours with an
+   explicit alpha are unchanged.
+8. **Xaero's World Map** integration removed at the user's request; the train map supports JourneyMap and FTB Chunks.
+9. **JEI → EMI** at the user's request (the mod set uses EMI). Categories keep their layout; recipes repeated by
+   automation categories or generated (spout/drain, toolbox colouring) carry EMI synthetic ids; hidden items follow
+   Create's creative-tab exclusions (EMI lists every registered item). Stock keeper search sync uses EMI's search.
+   Not exercised at runtime: ghost-slot drag and drop, blueprint / stock keeper transfer.
+10. Kept from earlier analysis: mechanical crafting keeps `show_notification`; the chain recipe id stays `chain`;
+    piston loot restored; `RenderTooltipEvent.Color` is no longer posted; `en_ud` glyphs; Neapolitan milk handling
+    matches upstream `1d0af12`.
+
+### Remaining
+- Runtime verification gaps: ghost drag-and-drop (filters, schedule, linked controller), blueprint and stock keeper
+  recipe transfer in EMI; UV-shifted models; Create's own screens one by one now that their text is visible.
+- EMI dev-mode warnings: untranslated tags `c:buckets/chocolate`, `c:drinks/tea`, `c:foods/chocolate`,
+  `create:repairs_cardboard_armor` (need `tag.item.*` lang entries via datagen).
+- Indirect Flywheel backend on real GL 4.6 hardware (only instancing was tested).
+- Optional compat (phase 7) not started: Curios / ComputerCraft / FTB in a running client.
+
+### Recommended next batch
+1. Walk Create's screens and HUDs in runClient (schematic table/cannon, station, schedule, stock keeper, filters,
+   clipboard, value settings) — the text-colour fix makes many of them readable for the first time.
+2. EMI interactions: drag-drop onto filters, blueprint fill, stock keeper ordering.
+3. Lang entries for the untranslated tags; re-run datagen.
+4. Visual check of the UV-shifted models; then gameplay smoke tests (kinetics, contraptions, trains).
+
+---
+
 ## 2026-10-01 — local VPS session after Cloud + Codex (branch `cloud/create-26.1.2-prep`)
 
 ### Checkpoint found

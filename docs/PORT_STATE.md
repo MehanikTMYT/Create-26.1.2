@@ -18,8 +18,10 @@ Living document. Update the numbers table and the family list at the end of ever
 
 ### Known non-compile dependency issue
 
-- `dev.architectury:architectury-neoforge:20.0.7+neoforge` (`localRuntimeOnly`, needed only by the FTB map compat at
-  runtime) **fails to resolve** on `runtimeClasspath`. It does not affect `compileJava`. Fix before `runClient`.
+- Resolved 2026-10-02 (`2428dc7a9`): the 1.21-era `architectury-neoforge` runtime dependency was dropped;
+  `runtimeClasspath` resolves fully.
+- EMI (`dev.emi:emi-neoforge:1.1.24-4524a4bf+26.1.2`, + `api`) is vendored in `deps/maven/` like the hard
+  dependencies (exact version, `exclusiveContent`); JEI is no longer a dependency.
 
 ## Error census history
 
@@ -65,6 +67,9 @@ suppressed, so a batch may occasionally raise the count. Judge batches by famili
 | `95d4711b5` …gameplay renames, extendo grip | 590 | 295 | 85 | |
 | `6c2ee8572` keys, arm pose, mixin renames | 512 | 256 | 60 | |
 | `d919ec7d5` Flywheel visuals, debug info | 434 | 217 | 46 | 90 sigs / 142 sites; 142/142 |
+| `b8d717a03` GuiScene facade, JEI animations | 284 | 142 | — | 143/143 (ledger test) |
+| `10e0b4e48` train map — **compileJava green** | 0 | 0 | 0 | 0 sigs / 0 sites |
+| `abeafc9bd` runtime round (datagen, runClient, EMI) | 0 | 0 | 0 | 143/143; mixin audit 0 unresolved |
 
 ## Baseline error families (cloud baseline, unique diagnostics)
 
@@ -137,7 +142,25 @@ mismatches (mostly downstream of changed functional-interface signatures).
 | `StandardProcessingRecipe.Serializer.of/isStandard` | getting Create's serializer/factory back from a registered `RecipeSerializer` |
 | `CreateCodecs.SIZED_FLUID_INGREDIENT` (legacy-reading) | NeoForge 1.21 flat sized fluid ingredient format |
 
-## Remaining dominant families (at `d919ec7d5`, 217 unique) — see CLOUD_SESSION_HANDOFF for the list
+## Facades added 2026-10-02 (local round)
+
+| Facade | Replaces |
+|---|---|
+| `foundation/gui/render/GuiScene` (+ `GuiSceneRenderState`/`GuiSceneRenderer`, PiP renderer) | 3D-in-GUI drawing (`mulPose` on the GUI pose, Catnip `GuiGameElement` rotations / partial models) |
+| `foundation/gui/LegacyTextColor` | 1.21 `Font.adjustColor` (alpha-less colours drawn opaque) |
+| `infrastructure/gui/CreatePanorama` + `GuiRendererMixin` | 1.21 per-screen `PanoramaRenderer` |
+| `foundation/fluid/ComponentsFluidIngredient` (`create:fluid_components`) | NeoForge `DataComponentFluidIngredient` (builds stacks at decode time) |
+| `ItemStackTemplate` / `FluidStackTemplate` in recipe params, projectile drops, advancement icons | stacks built before components are bound |
+| `compat/recipeViewerCommon` (`layout/*`, `CreateRecipeCategories`, `RecipeViewerRecipes`) | JEI category API; viewer-neutral categories |
+| `compat/emi` (`CreateEmiPlugin`, `CreateEmiRecipe`, handlers) | `compat/jei` |
+
+## Remaining work (at `abeafc9bd`, 0 compile errors)
+
+Compilation is done; what remains is runtime: screen-by-screen and gameplay verification, EMI interactions
+(drag-drop, transfers), untranslated tag lang entries, UV-shifted model check, optional compat in a running client.
+See the 2026-10-02 handoff entry.
+
+## Remaining dominant families (at `d919ec7d5`, 217 unique, historical) — see CLOUD_SESSION_HANDOFF for the list
 
 ## Remaining dominant families (at `cd7f659`, 734 unique diagnostics, historical)
 
@@ -178,3 +201,8 @@ mismatches (mostly downstream of changed functional-interface signatures).
   sends one merged interaction; deployer inventories keep the 1.21 slot layout; fan smoking/splashing restored from
   upstream after an earlier invented rewrite; goggles head model / chromatic tint / keybind category moved to data and
   need a datagen re-run.
+- 2026-10-02 behaviour notes (details in the handoff): nothing builds item/fluid stacks before components are bound
+  (templates / deferral); potion fluid ingredients use `create:fluid_components`; gametests use `create:default`;
+  Flywheel AT workaround for `GlDevice`; atlas files and a few model UVs changed (visual check pending); GUI text keeps
+  1.21 colour semantics; window-pane blockstate part order is nondeterministic across data runs; Xaero's World Map
+  integration removed; JEI replaced by EMI.
