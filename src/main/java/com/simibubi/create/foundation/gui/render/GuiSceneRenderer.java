@@ -1,20 +1,24 @@
 package com.simibubi.create.foundation.gui.render;
 
+import net.minecraft.util.RandomSource;
+import net.minecraft.core.Direction;
+import net.minecraft.client.resources.model.geometry.BakedQuad;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
+import com.mojang.blaze3d.vertex.QuadInstance;
+import java.util.List;
+import java.util.ArrayList;
 import com.mojang.blaze3d.vertex.PoseStack;
 
 import net.createmod.catnip.api.client.level.SinglePosVirtualBlockGetter;
 import net.createmod.catnip.api.client.platform.ModClientHooksHelper;
-import net.createmod.catnip.api.client.render.model.BakedModelBufferer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.render.pip.PictureInPictureRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
-import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
 import net.minecraft.client.renderer.feature.FeatureRenderDispatcher;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.core.BlockPos;
 import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -24,7 +28,7 @@ import net.minecraft.world.level.block.state.BlockState;
  * <p>The base class leaves the stack at the texture's top centre, scaled to GUI pixels with z flipped; this undoes
  * the flip (so the scene keeps the 1.21 GUI convention: x right, y down, z towards the viewer) and moves the
  * scene's bounds onto the texture. Block models are buffered the way Catnip's own GUI block renderer does
- * (cutout / translucent block-item sheets, full-bright virtual level); items and block entities go through the
+ * (cutout / translucent block-item sheets - the item pipeline - and a full-bright virtual level); items and block entities go through the
  * feature dispatcher, as vanilla's GUI entity renderer does, so everything shares the texture's depth buffer.
  */
 public class GuiSceneRenderer extends PictureInPictureRenderer<GuiSceneRenderState> {
@@ -77,6 +81,15 @@ public class GuiSceneRenderer extends PictureInPictureRenderer<GuiSceneRenderSta
 		features.renderAllFeatures();
 	}
 
+	private static final Direction[] FACES_AND_GENERAL = { Direction.DOWN, Direction.UP, Direction.NORTH, Direction.SOUTH,
+		Direction.WEST, Direction.EAST, null };
+
+	/**
+	 * Draws a block model the way 1.21's GUI block elements did (ModelBlockRenderer#renderModel): every quad at full
+	 * brightness, no overlay, coloured only by the element colour - shading comes from the scene's GUI lighting, not
+	 * from world-style face shade and ambient occlusion (which a level-lighting bufferer would bake into the
+	 * vertex colours). Each quad goes to its own item render type, as vanilla's item renderer does.
+	 */
 	private void drawModel(GuiSceneRenderState.Element element, BlockState state, SinglePosVirtualBlockGetter level,
 		PoseStack ms) {
 		BlockStateModel model = element.partial() != null ? element.partial()
@@ -85,17 +98,27 @@ public class GuiSceneRenderer extends PictureInPictureRenderer<GuiSceneRenderSta
 				.getModelManager()
 				.getBlockStateModelSet()
 				.get(state);
-		level.blockState(state);
-		int color = element.color();
-		BakedModelBufferer.bufferModel(model, BlockPos.ZERO, level, state, ms, (layer, shade) -> {
-			var buffer = bufferSource.getBuffer(layer == ChunkSectionLayer.TRANSLUCENT ? Sheets.translucentBlockItemSheet()
-				: Sheets.cutoutBlockSheet());
-			return color == -1 ? buffer : new TintingVertexConsumer(buffer, color);
-		});
+		List<BlockStateModelPart> parts = new ArrayList<>();
+		model.collectParts(RandomSource.create(42L), parts);
+
+		QuadInstance instance = new QuadInstance();
+		instance.setColor(element.color());
+		instance.setLightCoords(LightCoordsUtil.FULL_BRIGHT);
+		instance.setOverlayCoords(OverlayTexture.NO_OVERLAY);
+		for (BlockStateModelPart part : parts)
+			for (Direction face : FACES_AND_GENERAL)
+				for (BakedQuad quad : part.getQuads(face))
+					bufferSource.getBuffer(quad.materialInfo()
+							.itemRenderType())
+						.putBakedQuad(ms.last(), quad, instance);
+
 		if (element.partial() == null && !state.getFluidState()
-			.isEmpty())
+			.isEmpty()) {
+			level.blockState(state);
 			ModClientHooksHelper.INSTANCE.renderFullFluidState(ms, bufferSource, state.getFluidState());
+		}
 	}
+
 
 	@Override
 	protected String getTextureLabel() {

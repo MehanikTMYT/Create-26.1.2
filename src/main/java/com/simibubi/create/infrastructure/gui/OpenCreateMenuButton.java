@@ -1,12 +1,13 @@
 package com.simibubi.create.infrastructure.gui;
 
+import com.simibubi.create.Create;
+import net.minecraft.resources.Identifier;
 import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Collectors;
 
 import org.apache.commons.lang3.mutable.MutableObject;
 
-import com.simibubi.create.AllItems;
 import com.simibubi.create.infrastructure.config.AllConfigs;
 
 import net.createmod.catnip.api.client.gui.ScreenOpener;
@@ -33,15 +34,21 @@ public class OpenCreateMenuButton extends Button {
 		super(x, y, 20, 20, CommonComponents.EMPTY, OpenCreateMenuButton::click, DEFAULT_NARRATION);
 	}
 
+	private static final Identifier GOGGLES_ICON = Create.asResource("textures/item/goggles.png");
+
 	/**
-	 * Draws the button frame and then the goggles item in place of a label. 26.1 renamed the
-	 * AbstractButton hook; the baked-model lookup this used to do only fed a null check that the
-	 * draw below never consulted, and there is no resolved-item state that can be absent.
+	 * Draws the button frame and then the goggles icon in place of a label.
+	 *
+	 * <p>PORT(26.1): the button sits on the title screen, where item components are not bound yet (they are bound
+	 * when datapack data loads), so no ItemStack can exist there. The goggles' GUI model is the flat
+	 * item/generated sprite create:item/goggles, so the same 16x16 texture is drawn directly.
 	 */
 	@Override
 	protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
 		extractDefaultSprite(graphics);
-		graphics.item(AllItems.GOGGLES.asStack(), getX() + 2, getY() + 2);
+		int x = getX() + 2;
+		int y = getY() + 2;
+		graphics.blit(GOGGLES_ICON, x, y, x + 16, y + 16, 0, 1, 0, 1);
 	}
 
 	public static void click(Button b) {
