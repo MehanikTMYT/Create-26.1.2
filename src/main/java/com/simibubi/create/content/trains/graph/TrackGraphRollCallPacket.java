@@ -20,8 +20,6 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 import com.simibubi.create.foundation.networking.CreateNetwork;
 import net.minecraft.world.entity.player.Player;
 
@@ -39,7 +37,6 @@ public record TrackGraphRollCallPacket(List<Entry> entries) implements Clientbou
 	}
 
 	@Override
-	@OnlyIn(Dist.CLIENT)
 	public void handle(Player player) {
 		GlobalRailwayManager manager = Create.RAILWAYS.sided(null);
 		Set<UUID> unusedIds = new HashSet<>(manager.trackNetworks.keySet());

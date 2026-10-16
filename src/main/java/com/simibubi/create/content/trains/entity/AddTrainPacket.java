@@ -7,15 +7,12 @@ import net.createmod.catnip.net.base.ClientboundPacketPayload;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 import net.minecraft.world.entity.player.Player;
 
 public record AddTrainPacket(Train train) implements ClientboundPacketPayload {
 	public static final StreamCodec<RegistryFriendlyByteBuf, AddTrainPacket> STREAM_CODEC = Train.STREAM_CODEC.map(AddTrainPacket::new, AddTrainPacket::train);
 
 	@Override
-	@OnlyIn(Dist.CLIENT)
 	public void handle(Player player) {
 		CreateClient.RAILWAYS.trains.put(train.id, train);
 	}

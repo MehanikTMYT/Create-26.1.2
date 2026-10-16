@@ -1,5 +1,6 @@
 package com.simibubi.create.foundation.block;
 
+import com.simibubi.create.foundation.data.CreateDataProviders;
 import com.simibubi.create.foundation.data.CreateBlockstateProvider;
 import java.util.EnumMap;
 import java.util.HashMap;
@@ -131,7 +132,7 @@ public class CopperBlockSet {
 		BlockBuilder<T, ?> builder = registrate.block(name, variant.getFactory(this, state, waxed))
 			.initialProperties(() -> baseBlock.get())
 			.loot((lt, block) -> variant.generateLootTable(lt, block, this, state, waxed))
-			.blockstate(CreateBlockstateProvider.of((ctx, prov) -> variant.generateBlockState(ctx, prov, this, state, waxed)))
+			.blockstate(CreateDataProviders.blockstate(() -> (ctx, prov) -> variant.generateBlockState(ctx, prov, this, state, waxed)))
 			.transform(TagGen.pickaxeOnly())
 			.onRegister(block -> onRegister.accept(state, block))
 			.tag(BlockTags.NEEDS_STONE_TOOL)

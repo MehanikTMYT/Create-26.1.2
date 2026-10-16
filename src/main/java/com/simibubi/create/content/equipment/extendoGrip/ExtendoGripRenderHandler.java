@@ -1,5 +1,6 @@
 package com.simibubi.create.content.equipment.extendoGrip;
 
+import net.minecraft.world.entity.player.Player;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.simibubi.create.AllItems;
 import com.simibubi.create.AllPartialModels;
@@ -55,7 +56,7 @@ public class ExtendoGripRenderHandler {
 	public static void onRenderPlayerHand(RenderHandEvent event) {
 		ItemStack heldItem = event.getItemStack();
 		Minecraft mc = Minecraft.getInstance();
-		LocalPlayer player = mc.player;
+		LocalPlayer player = Minecraft.getInstance().player;
 		boolean rightHand = event.getHand() == InteractionHand.MAIN_HAND ^ player.getMainArm() == HumanoidArm.LEFT;
 
 		ItemStack offhandItem = getRenderedOffHandStack();
@@ -113,7 +114,7 @@ public class ExtendoGripRenderHandler {
 			ItemInHandRenderer firstPersonRenderer = mc.getEntityRenderDispatcher().getItemInHandRenderer();
 			ItemDisplayContext transform =
 				rightHand ? ItemDisplayContext.FIRST_PERSON_RIGHT_HAND : ItemDisplayContext.FIRST_PERSON_LEFT_HAND;
-			firstPersonRenderer.renderItem(mc.player, notInOffhand ? heldItem : offhandItem, transform,
+			firstPersonRenderer.renderItem(Minecraft.getInstance().player, notInOffhand ? heldItem : offhandItem, transform,
 				event.getPoseStack(), event.getSubmitNodeCollector(), event.getPackedLight());
 
 			if (!notInOffhand) {
@@ -126,7 +127,7 @@ public class ExtendoGripRenderHandler {
 					ms.scale(1.25f, 1.25f, 1.25f);
 				}
 
-				firstPersonRenderer.renderItem(mc.player, heldItem, transform, event.getPoseStack(),
+				firstPersonRenderer.renderItem(Minecraft.getInstance().player, heldItem, transform, event.getPoseStack(),
 					event.getSubmitNodeCollector(), event.getPackedLight());
 			}
 

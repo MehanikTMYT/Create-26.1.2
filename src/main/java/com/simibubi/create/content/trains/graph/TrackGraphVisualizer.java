@@ -1,5 +1,6 @@
 package com.simibubi.create.content.trains.graph;
 
+import com.simibubi.create.foundation.utility.CreateClientAccess;
 import java.util.Iterator;
 import java.util.Map;
 import java.util.Map.Entry;
@@ -29,7 +30,7 @@ public class TrackGraphVisualizer {
 		Entity cameraEntity = mc.getCameraEntity();
 		if (cameraEntity == null)
 			return;
-		AABB box = graph.getBounds(mc.level).box;
+		AABB box = graph.getBounds(CreateClientAccess.level()).box;
 		if (box == null || !box.intersects(cameraEntity.getBoundingBox()
 			.inflate(50)))
 			return;
@@ -216,7 +217,7 @@ public class TrackGraphVisualizer {
 		Entity cameraEntity = mc.getCameraEntity();
 		if (cameraEntity == null)
 			return;
-		AABB box = graph.getBounds(mc.level).box;
+		AABB box = graph.getBounds(CreateClientAccess.level()).box;
 		if (box == null || !box.intersects(cameraEntity.getBoundingBox()
 			.inflate(50)))
 			return;

@@ -111,6 +111,7 @@ import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import com.simibubi.create.foundation.item.LayeredArmorItem;
+import com.simibubi.create.foundation.item.LayeredArmorRenderer;
 import net.neoforged.neoforge.client.event.RegisterClientCommandsEvent;
 import net.neoforged.neoforge.client.event.AddClientReloadListenersEvent;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
@@ -194,7 +195,7 @@ public class ClientEvents {
 		CameraDistanceModifier.tick();
 		CameraAngleAnimationService.tick();
 		TrainHUD.tick();
-		ClipboardValueSettingsHandler.clientTick();
+		com.simibubi.create.content.equipment.clipboard.ClipboardValueSettingsClientHandler.clientTick();
 		CreateClient.VALUE_SETTINGS_HANDLER.tick();
 		ScrollValueHandler.tick();
 		NetheriteBacktankFirstPersonRenderer.clientTick();
@@ -316,6 +317,11 @@ public class ClientEvents {
 		CameraDistanceModifier.zoomOut();
 	}
 
+	@SubscribeEvent
+	public static void onLogOut(ClientPlayerNetworkEvent.LoggingOut event) {
+		CameraDistanceModifier.reset();
+	}
+
 	protected static boolean isGameActive() {
 		return !(Minecraft.getInstance().level == null || Minecraft.getInstance().player == null);
 	}
@@ -373,7 +379,7 @@ public class ClientEvents {
 	public static void addEntityRendererLayers(EntityRenderersEvent.AddLayers event) {
 		BacktankArmorLayer.registerOnAll(event);
 		CreateHatArmorLayer.registerOnAll(event);
-		LayeredArmorItem.bakeInnerModel(event.getEntityModels());
+		LayeredArmorRenderer.bakeInnerModel(event.getEntityModels());
 	}
 
 	@SubscribeEvent
@@ -393,7 +399,7 @@ public class ClientEvents {
 
 	@SubscribeEvent
 	public static void registerLayerDefinitions(EntityRenderersEvent.RegisterLayerDefinitions event) {
-		event.registerLayerDefinition(LayeredArmorItem.INNER_CHEST_LAYER, LayeredArmorItem::createInnerChestLayer);
+		event.registerLayerDefinition(LayeredArmorRenderer.INNER_CHEST_LAYER, LayeredArmorRenderer::createInnerChestLayer);
 	}
 
 	@SubscribeEvent

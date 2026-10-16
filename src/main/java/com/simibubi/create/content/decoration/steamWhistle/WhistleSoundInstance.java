@@ -64,4 +64,10 @@ public class WhistleSoundInstance extends AbstractTickableSoundInstance {
 			stop();
 	}
 
+
+	public static void play(WhistleSoundInstance instance) {
+		net.minecraft.client.Minecraft.getInstance()
+			.getSoundManager()
+			.play(instance);
+	}
 }

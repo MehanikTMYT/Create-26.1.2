@@ -163,7 +163,7 @@ dependencies {
 
     localRuntimeOnly("dev.engine-room.vanillin:vanillin-neoforge:$vanillin_version")
 
-    // Recipe viewer: EMI (no public 26.1.2 build; vendored from MehanikTMYT/emi@4524a4bf, see PORT_PROVENANCE.md).
+    // Recipe viewer: EMI (no public 26.1.2 build; was MehanikTMYT/emi@4524a4bf; since 2026-10-10 SEMI (Pandaismyname1/SEMI 26.1 @ 151a6c88, forks/SEMI) published as dev.emi:emi-neoforge:1.1.24-semi151a6c88+26.1.2).
     // Compile against the API jar only, run with the full mod.
     compileOnly("dev.emi:emi-neoforge:$emi_version:api") { version { strictly emi_version } }
     localRuntimeOnly("dev.emi:emi-neoforge:$emi_version") { version { strictly emi_version } }
@@ -186,11 +186,7 @@ dependencies {
         localImplementation("maven.modrinth:farmers-delight:${farmers_delight_version}")
     }
 
-    // 26.1: FTB Chunks/Teams/Library no longer depend on Architectury (no mods.toml dependency, no class references);
-    // the 1.21.1-era architectury-neoforge runtime dependency did not resolve and is not needed.
-    localImplementation("curse.maven:ftb-chunks-forge-314906:8216858")
-    localImplementation("curse.maven:ftb-teams-forge-404468:8074003")
-    localImplementation("curse.maven:ftb-library-forge-404465:8160272")
+    // Fleet policy: JourneyMap is the only map integration (FTB Chunks train map and its FTB Teams/Library dev runtime removed).
 
     localImplementation("maven.modrinth:journeymap:26.1.2-6.0.7+neoforge")
 

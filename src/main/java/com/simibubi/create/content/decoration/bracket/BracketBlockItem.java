@@ -1,5 +1,8 @@
 package com.simibubi.create.content.decoration.bracket;
 
+import com.tterrag.registrate.util.nullness.NonNullFunction;
+import com.tterrag.registrate.builders.ItemBuilder;
+import com.simibubi.create.foundation.data.CreateDataProviders;
 import java.util.Optional;
 
 import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
@@ -75,4 +78,13 @@ public class BracketBlockItem extends BlockItem {
 		return (BracketBlock) getBlock();
 	}
 
+
+	// PORT(26.1): moved from BracketGenerator - AllBlocks calls this during static init, and the generator class
+	// itself cannot be linked on a dedicated server (its datagen code touches client-only model generators).
+	public static <I extends BlockItem, P> NonNullFunction<ItemBuilder<I, P>, P> itemModel(String material) {
+		return b -> b.model(CreateDataProviders.itemModel(() -> (c, p) -> p.withExistingParent(c.getName(), p.modLoc("block/bracket/item"))
+			.texture("bracket", p.modLoc("block/bracket_" + material))
+			.texture("plate", p.modLoc("block/bracket_plate_" + material))))
+			.build();
+	}
 }

@@ -1,5 +1,7 @@
 package com.simibubi.create.content.schematics.client;
 
+import com.simibubi.create.foundation.utility.CreateClientAccess;
+import net.minecraft.world.entity.player.Player;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -83,7 +85,7 @@ public class SchematicAndQuillHandler {
 
 		firstPos = BlockPos.containing(bb.minX, bb.minY, bb.minZ);
 		secondPos = BlockPos.containing(bb.maxX, bb.maxY, bb.maxZ);
-		LocalPlayer player = Minecraft.getInstance().player;
+		Player player = CreateClientAccess.player();
 		CreateLang.translate("schematicAndQuill.dimensions", (int) bb.getXsize() + 1, (int) bb.getYsize() + 1,
 				(int) bb.getZsize() + 1)
 			.sendStatus(player);
@@ -97,7 +99,7 @@ public class SchematicAndQuillHandler {
 		if (!isActive())
 			return false;
 
-		LocalPlayer player = Minecraft.getInstance().player;
+		Player player = CreateClientAccess.player();
 
 		if (player.isShiftKeyDown()) {
 			discard();
@@ -129,7 +131,7 @@ public class SchematicAndQuillHandler {
 	}
 
 	public void discard() {
-		LocalPlayer player = Minecraft.getInstance().player;
+		Player player = CreateClientAccess.player();
 		firstPos = null;
 		secondPos = null;
 		CreateLang.translate("schematicAndQuill.abort")
@@ -140,7 +142,7 @@ public class SchematicAndQuillHandler {
 		if (!isActive())
 			return;
 
-		LocalPlayer player = Minecraft.getInstance().player;
+		Player player = CreateClientAccess.player();
 		if (AllKeys.ACTIVATE_TOOL.isPressed()) {
 			float pt = AnimationTickHolder.getPartialTicks();
 			Vec3 targetVec = player.getEyePosition(pt)
@@ -201,16 +203,16 @@ public class SchematicAndQuillHandler {
 	}
 
 	private boolean isPresent() {
-		return Minecraft.getInstance() != null && Minecraft.getInstance().level != null
+		return Minecraft.getInstance() != null && CreateClientAccess.level() != null
 			&& Minecraft.getInstance().screen == null;
 	}
 
 	public void saveSchematic(String string, boolean convertImmediately) {
 		SchematicExportResult result = SchematicExport.saveSchematic(
 			CreatePaths.SCHEMATICS_DIR, string, false,
-			Minecraft.getInstance().level, firstPos, secondPos
+			CreateClientAccess.level(), firstPos, secondPos
 		);
-		LocalPlayer player = Minecraft.getInstance().player;
+		Player player = CreateClientAccess.player();
 		if (result == null) {
 			CreateLang.translate("schematicAndQuill.failed")
 				.style(ChatFormatting.RED)

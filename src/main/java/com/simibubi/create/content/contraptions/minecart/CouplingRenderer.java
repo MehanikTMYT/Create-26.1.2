@@ -1,5 +1,7 @@
 package com.simibubi.create.content.contraptions.minecart;
 
+import com.simibubi.create.foundation.utility.CreateClientAccess;
+import net.minecraft.world.level.Level;
 import static net.minecraft.util.Mth.lerp;
 
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -33,7 +35,7 @@ import net.minecraft.client.renderer.rendertype.RenderTypes;
 public class CouplingRenderer {
 
 	public static void renderAll(PoseStack ms, MultiBufferSource buffer, Vec3 camera) {
-		CouplingHandler.forEachLoadedCoupling(Minecraft.getInstance().level, c -> {
+		CouplingHandler.forEachLoadedCoupling(CreateClientAccess.level(), c -> {
 			if (c.getFirst()
 				.hasContraptionCoupling(true))
 				return;
@@ -43,11 +45,11 @@ public class CouplingRenderer {
 
 	public static void tickDebugModeRenders() {
 		if (KineticDebugger.isActive())
-			CouplingHandler.forEachLoadedCoupling(Minecraft.getInstance().level, CouplingRenderer::doDebugRender);
+			CouplingHandler.forEachLoadedCoupling(CreateClientAccess.level(), CouplingRenderer::doDebugRender);
 	}
 
 	public static void renderCoupling(PoseStack ms, MultiBufferSource buffer, Vec3 camera, Couple<AbstractMinecart> carts) {
-		ClientLevel world = Minecraft.getInstance().level;
+		Level world = CreateClientAccess.level();
 
 		if (carts.getFirst() == null || carts.getSecond() == null)
 			return;

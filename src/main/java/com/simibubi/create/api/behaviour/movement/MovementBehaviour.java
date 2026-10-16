@@ -21,8 +21,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.phys.Vec3;
 
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 import net.neoforged.neoforge.items.ItemHandlerHelper;
 
 /**
@@ -128,7 +126,6 @@ public interface MovementBehaviour {
 	 *
 	 * @param frame the contraption's moving frame, already translated to this actor's block position
 	 */
-	@OnlyIn(Dist.CLIENT)
 	@Nullable
 	default ActorRenderState extractRenderState(MovementContext context, VirtualRenderWorld renderWorld,
 		ContraptionRenderFrame frame) {
@@ -143,10 +140,8 @@ public interface MovementBehaviour {
 	 * {@code MovementBehaviour} is looked up from a registry keyed by block, and making the interface
 	 * generic would push a type argument through every registration for no added safety here.
 	 */
-	@OnlyIn(Dist.CLIENT)
 	default void submitInContraption(ActorRenderState state, PoseStack ms, SubmitNodeCollector collector) {}
 
-	@OnlyIn(Dist.CLIENT)
 	@Nullable
 	default ActorVisual createVisual(VisualizationContext visualizationContext, VirtualRenderWorld simulationWorld,
 		MovementContext movementContext) {

@@ -1,5 +1,6 @@
 package com.simibubi.create.content.equipment.armor;
 
+import net.minecraft.world.entity.player.Player;
 import com.simibubi.create.foundation.gui.LegacyTextColor;
 import com.simibubi.create.foundation.item.ItemHelper;
 import java.util.List;
@@ -33,7 +34,7 @@ public class RemainingAirOverlay implements GuiLayer {
 		if (mc.options.hideGui || mc.gameMode.getPlayerMode() == GameType.SPECTATOR)
 			return;
 
-		LocalPlayer player = mc.player;
+		LocalPlayer player = Minecraft.getInstance().player;
 		if (player == null)
 			return;
 		if (player.isCreative())

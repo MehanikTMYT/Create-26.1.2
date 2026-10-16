@@ -88,7 +88,7 @@ public class ToolboxHandler {
 		if (player.getPersistentData()
 			.contains("CreateToolboxData")
 			&& !player.getPersistentData()
-			.getCompound("CreateToolboxData")
+			.getCompoundOrEmpty("CreateToolboxData")
 			.isEmpty()) {
 			syncData(player);
 		}

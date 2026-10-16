@@ -1,5 +1,6 @@
 package com.simibubi.create.content.kinetics;
 
+import com.simibubi.create.foundation.utility.CreateClientAccess;
 import com.simibubi.create.content.kinetics.base.IRotate;
 import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
 import com.simibubi.create.content.kinetics.base.KineticBlockEntityRenderer;
@@ -38,7 +39,7 @@ public class KineticDebugger {
 		if (be == null)
 			return;
 
-		Level world = Minecraft.getInstance().level;
+		Level world = CreateClientAccess.level();
 		BlockPos toOutline = be.hasSource() ? be.source : be.getBlockPos();
 		BlockState state = be.getBlockState();
 		VoxelShape shape = world.getBlockState(toOutline)
@@ -71,7 +72,7 @@ public class KineticDebugger {
 
 	public static KineticBlockEntity getSelectedBE() {
 		HitResult obj = Minecraft.getInstance().hitResult;
-		ClientLevel world = Minecraft.getInstance().level;
+		Level world = CreateClientAccess.level();
 		if (obj == null)
 			return null;
 		if (world == null)

@@ -1,5 +1,6 @@
 package com.simibubi.create.compat.recipeViewerCommon;
 
+import com.simibubi.create.foundation.utility.CreateClientAccess;
 import com.simibubi.create.AllBlocks;
 import com.simibubi.create.AllItems;
 import com.simibubi.create.AllRecipeTypes;
@@ -160,7 +161,7 @@ public final class CreateRecipeCategories {
 
 			brewing = builder(categories, BasinRecipe.class)
 				.enableWhen(AllConfigs.server().recipes.allowBrewingInMixer)
-				.addRecipes(() -> RecipeGenericsUtil.cast(PotionMixingRecipes.createRecipes(Minecraft.getInstance().level)))
+				.addRecipes(() -> RecipeGenericsUtil.cast(PotionMixingRecipes.createRecipes(CreateClientAccess.level())))
 				.catalyst(AllBlocks.MECHANICAL_MIXER::get)
 				.catalyst(AllBlocks.BASIN::get)
 				.doubleItemIcon(AllBlocks.MECHANICAL_MIXER.get(), Blocks.BREWING_STAND)

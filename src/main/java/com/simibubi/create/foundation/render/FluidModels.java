@@ -3,8 +3,6 @@ package com.simibubi.create.foundation.render;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.block.FluidModel;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 import net.neoforged.neoforge.client.fluid.FluidTintSource;
 import net.neoforged.neoforge.fluids.FluidStack;
 
@@ -15,7 +13,6 @@ import net.neoforged.neoforge.fluids.FluidStack;
  * appearance is a baked {@link FluidModel} (still/flowing materials plus a {@link FluidTintSource}) looked up from the
  * model manager, so the sprites no longer need an atlas lookup.
  */
-@OnlyIn(Dist.CLIENT)
 public final class FluidModels {
 
 	private FluidModels() {

@@ -1,5 +1,6 @@
 package com.simibubi.create.content.logistics;
 
+import com.simibubi.create.foundation.utility.CreateClientAccess;
 import java.lang.ref.WeakReference;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -30,7 +31,7 @@ public class AddressEditBoxHelper {
 
 	public static void advertiseClipboard(ClipboardBlockEntity blockEntity) {
 		Minecraft mc = Minecraft.getInstance();
-		Player player = mc.player;
+		Player player = CreateClientAccess.player();
 		if (player == null)
 			return;
 		BlockPos blockPos = blockEntity.getBlockPos();
@@ -41,7 +42,7 @@ public class AddressEditBoxHelper {
 
 	public static DestinationSuggestions createSuggestions(Screen screen, EditBox pInput, boolean anchorToBottom, String localAddress) {
 		Minecraft mc = Minecraft.getInstance();
-		Player player = mc.player;
+		Player player = CreateClientAccess.player();
 		List<IntAttached<String>> options = new ArrayList<>();
 		Set<String> alreadyAdded = new HashSet<>();
 

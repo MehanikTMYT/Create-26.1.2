@@ -1,5 +1,6 @@
 package com.simibubi.create.content.trains.entity;
 
+import com.simibubi.create.foundation.utility.CreateClientAccess;
 import java.util.Collection;
 import java.util.List;
 
@@ -32,7 +33,7 @@ public class CarriageCouplingRenderer {
 		VertexConsumer vb = buffer.getBuffer(RenderTypes.solidMovingBlock());
 		BlockState air = Blocks.AIR.defaultBlockState();
 		float partialTicks = AnimationTickHolder.getPartialTicks();
-		Level level = Minecraft.getInstance().level;
+		Level level = CreateClientAccess.level();
 
 		for (Train train : trains) {
 			List<Carriage> carriages = train.carriages;

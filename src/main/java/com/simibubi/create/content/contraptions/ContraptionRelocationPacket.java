@@ -7,8 +7,6 @@ import io.netty.buffer.ByteBuf;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 import net.minecraft.world.entity.player.Player;
 
 public record ContraptionRelocationPacket(int entityId) implements ClientboundPacketPayload {
@@ -17,7 +15,6 @@ public record ContraptionRelocationPacket(int entityId) implements ClientboundPa
 	);
 
 	@Override
-	@OnlyIn(Dist.CLIENT)
 	public void handle(Player player) {
 		OrientedContraptionEntity.handleRelocationPacket(this);
 	}

@@ -1,5 +1,6 @@
 package com.simibubi.create.content.kinetics.chainConveyor;
 
+import com.simibubi.create.foundation.utility.CreateClientAccess;
 import com.simibubi.create.AllBlocks;
 import com.simibubi.create.AllSoundEvents;
 import com.simibubi.create.content.equipment.blueprint.BlueprintOverlayRenderer;
@@ -59,7 +60,7 @@ public class ChainConveyorConnectionHandler {
 			return false;
 		firstPos = null;
 		CreateLang.translate("chain_conveyor.selection_cleared")
-			.sendStatus(mc.player);
+			.sendStatus(CreateClientAccess.player());
 		return true;
 	}
 
@@ -121,7 +122,7 @@ public class ChainConveyorConnectionHandler {
 		if (firstPos == null)
 			return;
 
-		LocalPlayer player = Minecraft.getInstance().player;
+		Player player = CreateClientAccess.player();
 		BlockEntity sourceLift = player.level()
 			.getBlockEntity(firstPos);
 
@@ -275,7 +276,7 @@ public class ChainConveyorConnectionHandler {
 	private static boolean fail(String message) {
 		CreateLang.translate(message)
 			.style(ChatFormatting.RED)
-			.sendStatus(Minecraft.getInstance().player);
+			.sendStatus(CreateClientAccess.player());
 		return false;
 	}
 

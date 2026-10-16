@@ -171,7 +171,7 @@ public class FactoryPanelScreen extends AbstractSimiWindowScreen {
 			addressBox = new AddressEditBox(this, font, x + 36, y + windowHeight - 51, 108, 10, false, frogAddress);
 			addressBox.setTextShadow(false);
 			addressBox.setValue(behaviour.recipeAddress);
-			addressBox.setTextColor(0x555555);
+			addressBox.setTextColor(LegacyTextColor.adjust(0x555555));
 		}
 		addressBox.setX(x + 36);
 		addressBox.setY(y + windowHeight - 51);

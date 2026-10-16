@@ -10,8 +10,6 @@ import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.Identifier;
 import io.netty.buffer.ByteBuf;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 
 public class TrainIconType {
 	public static final StreamCodec<ByteBuf, TrainIconType> STREAM_CODEC = Identifier.STREAM_CODEC.map(
@@ -57,7 +55,6 @@ public class TrainIconType {
 	public static final int ENGINE = -1;
 	public static final int FLIPPED_ENGINE = -2;
 
-	@OnlyIn(Dist.CLIENT)
 	public int render(int lengthOrEngine, GuiGraphicsExtractor graphics, int x, int y) {
 		return render(lengthOrEngine, graphics, x, y, -1);
 	}

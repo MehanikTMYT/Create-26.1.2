@@ -11,14 +11,12 @@ import net.minecraft.core.particles.ParticleType;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 import net.neoforged.neoforge.fluids.FluidStack;
 
 public class FluidParticleData implements ParticleOptions, ICustomParticleData<FluidParticleData> {
 
-	private ParticleType<FluidParticleData> type;
-	private FluidStack fluid;
+	ParticleType<FluidParticleData> type;
+	FluidStack fluid;
 
 	public FluidParticleData() {
 	}
@@ -30,10 +28,10 @@ public class FluidParticleData implements ParticleOptions, ICustomParticleData<F
 	}
 
 	@Override
-	@OnlyIn(Dist.CLIENT)
 	public ParticleProvider<FluidParticleData> getFactory() {
-		return (data, world, x, y, z, vx, vy, vz, random) -> FluidStackParticle.create(data.type, world, data.fluid, x, y, z,
-			vx, vy, vz);
+		// PORT(26.1): built in the client class - returning a FluidStackParticle as Particle from a lambda here made the
+		// verifier load client particle classes when this (common) particle data was linked on a dedicated server.
+		return FluidStackParticle.provider();
 	}
 
 	@Override

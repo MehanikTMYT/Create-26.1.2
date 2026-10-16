@@ -1,5 +1,6 @@
 package com.simibubi.create.foundation.blockEntity.behaviour.filtering;
 
+import com.simibubi.create.foundation.utility.CreateClientAccess;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -46,7 +47,7 @@ public class FilteringRenderer {
 		if (!(target instanceof BlockHitResult result))
 			return;
 
-		ClientLevel world = mc.level;
+		Level world = CreateClientAccess.level();
 		BlockPos pos = result.getBlockPos();
 		BlockState state = world.getBlockState(pos);
 
@@ -73,7 +74,7 @@ public class FilteringRenderer {
 				((Sided) behaviour.slotPositioning).fromSide(result.getDirection());
 			if (!behaviour.slotPositioning.shouldRender(world, pos, state))
 				continue;
-			if (!behaviour.mayInteract(mc.player))
+			if (!behaviour.mayInteract(CreateClientAccess.player()))
 				continue;
 
 			ItemStack filter = behaviour.getFilter();

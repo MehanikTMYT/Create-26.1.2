@@ -1,5 +1,6 @@
 package com.simibubi.create.content.trains.station;
 
+import com.simibubi.create.foundation.gui.CreateScreens;
 import com.simibubi.create.AllBlockEntityTypes;
 import com.simibubi.create.AllItems;
 import com.simibubi.create.AllShapes;
@@ -38,8 +39,6 @@ import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.util.RandomSource;
@@ -146,7 +145,6 @@ public class StationBlock extends Block implements IBE<StationBlockEntity>, IWre
 		return InteractionResult.SUCCESS;
 	}
 
-	@OnlyIn(value = Dist.CLIENT)
 	protected void displayScreen(StationBlockEntity be, Player player) {
 		if (!(player instanceof LocalPlayer))
 			return;
@@ -155,7 +153,10 @@ public class StationBlock extends Block implements IBE<StationBlockEntity>, IWre
 		if (station == null || blockState == null)
 			return;
 		boolean assembling = blockState.getBlock() == this && blockState.getValue(ASSEMBLING);
-		ScreenOpener.open(assembling ? new AssemblyScreen(be, station) : new StationScreen(be, station));
+		if (assembling)
+			CreateScreens.open(() -> new AssemblyScreen(be, station));
+		else
+			CreateScreens.open(() -> new StationScreen(be, station));
 	}
 
 	@Override

@@ -1,5 +1,7 @@
 package com.simibubi.create.content.equipment.toolbox;
 
+import com.simibubi.create.foundation.utility.CreateClientAccess;
+import com.simibubi.create.foundation.gui.CreateScreens;
 import static com.simibubi.create.foundation.gui.AllGuiTextures.TOOLBELT_HOTBAR_OFF;
 import static com.simibubi.create.foundation.gui.AllGuiTextures.TOOLBELT_HOTBAR_ON;
 import static com.simibubi.create.foundation.gui.AllGuiTextures.TOOLBELT_SELECTED_OFF;
@@ -50,7 +52,7 @@ public class ToolboxHandlerClient {
 
 	public static boolean onPickItem() {
 		Minecraft mc = Minecraft.getInstance();
-		LocalPlayer player = mc.player;
+		Player player = CreateClientAccess.player();
 		if (player == null)
 			return false;
 		Level level = player.level();
@@ -112,7 +114,7 @@ public class ToolboxHandlerClient {
 			return;
 		if (COOLDOWN > 0)
 			return;
-		LocalPlayer player = mc.player;
+		Player player = CreateClientAccess.player();
 		if (player == null)
 			return;
 		Level level = player.level();
@@ -143,7 +145,7 @@ public class ToolboxHandlerClient {
 				}
 			}
 
-			ScreenOpener.open(new RadialToolboxMenu(ImmutableList.of(), RadialToolboxMenu.State.DETACH, null));
+			CreateScreens.open(() -> new RadialToolboxMenu(ImmutableList.of(), RadialToolboxMenu.State.DETACH, null));
 			return;
 		}
 
@@ -151,9 +153,9 @@ public class ToolboxHandlerClient {
 			return;
 
 		if (toolboxes.size() == 1)
-			ScreenOpener.open(new RadialToolboxMenu(toolboxes, RadialToolboxMenu.State.SELECT_ITEM, toolboxes.get(0)));
+			CreateScreens.open(() -> new RadialToolboxMenu(toolboxes, RadialToolboxMenu.State.SELECT_ITEM, toolboxes.get(0)));
 		else
-			ScreenOpener.open(new RadialToolboxMenu(toolboxes, RadialToolboxMenu.State.SELECT_BOX, null));
+			CreateScreens.open(() -> new RadialToolboxMenu(toolboxes, RadialToolboxMenu.State.SELECT_BOX, null));
 	}
 
 	public static void renderOverlay(GuiGraphicsExtractor guiGraphics, DeltaTracker deltaTracker) {
@@ -166,7 +168,7 @@ public class ToolboxHandlerClient {
 		int x = width / 2 - 90;
 		int y = height - 23;
 
-		Player player = mc.player;
+		Player player = CreateClientAccess.player();
 		CompoundTag persistentData = player.getPersistentData();
 		if (!persistentData.contains("CreateToolboxData"))
 			return;

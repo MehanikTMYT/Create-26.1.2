@@ -7,8 +7,6 @@ import net.minecraft.client.renderer.entity.layers.HumanoidArmorLayer;
 import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 
 /**
  * Lets an armor item take over its own piece in {@link HumanoidArmorLayer} (see HumanoidArmorLayerMixin).
@@ -17,7 +15,6 @@ import net.neoforged.api.distmarker.OnlyIn;
  * buffer source; there is no entity any more. Return {@code false} to let vanilla draw it instead.
  */
 public interface CustomRenderedArmorItem {
-	@OnlyIn(Dist.CLIENT)
 	boolean renderArmorPiece(HumanoidArmorLayer<?, ?, ?> layer, PoseStack poseStack, SubmitNodeCollector collector,
 		ItemStack stack, EquipmentSlot slot, int light, HumanoidRenderState state);
 }

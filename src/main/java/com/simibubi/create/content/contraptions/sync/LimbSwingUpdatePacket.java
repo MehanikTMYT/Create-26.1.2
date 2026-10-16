@@ -12,8 +12,6 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
 
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 import net.minecraft.world.entity.player.Player;
 
 public record LimbSwingUpdatePacket(int entityId, Vec3 position, float limbSwing) implements ClientboundPacketPayload {
@@ -25,7 +23,6 @@ public record LimbSwingUpdatePacket(int entityId, Vec3 position, float limbSwing
 	);
 
 	@Override
-	@OnlyIn(Dist.CLIENT)
 	public void handle(Player player) {
 		LocalPlayer localPlayer = (LocalPlayer) player;
 		Entity entity = localPlayer.level().getEntity(entityId);

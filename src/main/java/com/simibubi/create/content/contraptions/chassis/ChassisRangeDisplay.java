@@ -1,5 +1,6 @@
 package com.simibubi.create.content.contraptions.chassis;
 
+import com.simibubi.create.foundation.utility.CreateClientAccess;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
@@ -87,8 +88,8 @@ public class ChassisRangeDisplay {
 	static List<GroupEntry> groupEntries = new ArrayList<>();
 
 	public static void tick() {
-		Player player = Minecraft.getInstance().player;
-		Level world = Minecraft.getInstance().level;
+		Player player = CreateClientAccess.player();
+		Level world = CreateClientAccess.level();
 		boolean hasWrench = AllItems.WRENCH.isIn(player.getMainHandItem());
 
 		for (Iterator<BlockPos> iterator = entries.keySet()
@@ -146,7 +147,7 @@ public class ChassisRangeDisplay {
 	private static boolean tickEntry(Entry entry, boolean hasWrench) {
 		ChassisBlockEntity chassisBlockEntity = entry.be;
 		Level beWorld = chassisBlockEntity.getLevel();
-		Level world = Minecraft.getInstance().level;
+		Level world = CreateClientAccess.level();
 
 		if (chassisBlockEntity.isRemoved() || beWorld == null || beWorld != world
 			|| !world.isLoaded(chassisBlockEntity.getBlockPos())) {

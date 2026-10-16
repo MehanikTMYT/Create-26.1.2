@@ -52,8 +52,6 @@ import net.minecraft.world.level.block.BaseRailBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.RailShape;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 import com.simibubi.create.foundation.utility.CreateNbt;
 
 /**
@@ -522,7 +520,6 @@ public class OrientedContraptionEntity extends AbstractContraptionEntity {
 	}
 
 	@Override
-	@OnlyIn(Dist.CLIENT)
 	public void applyLocalTransforms(PoseStack matrixStack, float partialTicks) {
 		float angleInitialYaw = getInitialYaw();
 		float angleYaw = getViewYRot(partialTicks);
@@ -549,7 +546,6 @@ public class OrientedContraptionEntity extends AbstractContraptionEntity {
 			.uncenter();
 	}
 
-	@OnlyIn(Dist.CLIENT)
 	private void repositionOnContraption(PoseStack matrixStack, float partialTicks, Entity ridingEntity) {
 		Vec3 pos = getContraptionOffset(partialTicks, ridingEntity);
 		matrixStack.translate(pos.x, pos.y, pos.z);
@@ -557,7 +553,6 @@ public class OrientedContraptionEntity extends AbstractContraptionEntity {
 
 	// Minecarts do not always render at their exact location, so the contraption
 	// has to adjust aswell
-	@OnlyIn(Dist.CLIENT)
 	private void repositionOnCart(PoseStack matrixStack, float partialTicks, Entity ridingEntity) {
 		Vec3 cartPos = getCartOffset(partialTicks, ridingEntity);
 
@@ -567,7 +562,6 @@ public class OrientedContraptionEntity extends AbstractContraptionEntity {
 		matrixStack.translate(cartPos.x, cartPos.y, cartPos.z);
 	}
 
-	@OnlyIn(Dist.CLIENT)
 	private Vec3 getContraptionOffset(float partialTicks, Entity ridingEntity) {
 		AbstractContraptionEntity parent = (AbstractContraptionEntity) ridingEntity;
 		Vec3 passengerPosition = parent.getPassengerPosition(this, partialTicks);
@@ -581,7 +575,6 @@ public class OrientedContraptionEntity extends AbstractContraptionEntity {
 		return new Vec3(x, y, z);
 	}
 
-	@OnlyIn(Dist.CLIENT)
 	private Vec3 getCartOffset(float partialTicks, Entity ridingEntity) {
 		AbstractMinecart cart = (AbstractMinecart) ridingEntity;
 		double cartX = Mth.lerp(partialTicks, cart.xOld, cart.getX());
@@ -607,7 +600,6 @@ public class OrientedContraptionEntity extends AbstractContraptionEntity {
 		return Vec3.ZERO;
 	}
 
-	@OnlyIn(Dist.CLIENT)
 	public static void handleRelocationPacket(ContraptionRelocationPacket packet) {
 		if (Minecraft.getInstance().level.getEntity(packet.entityId()) instanceof OrientedContraptionEntity oce)
 			oce.nonDamageTicks = 10;

@@ -1,5 +1,8 @@
 package com.simibubi.create.content.trains.track;
 
+import com.simibubi.create.foundation.utility.CreateClientAccess;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Level;
 import com.simibubi.create.AllItems;
 import com.simibubi.create.AllTags;
 import com.simibubi.create.content.trains.track.TrackBlockOutline.BezierPointSelection;
@@ -37,8 +40,8 @@ public class CurvedTrackInteraction {
 	public static void clientTick() {
 		BezierPointSelection result = TrackBlockOutline.result;
 		Minecraft mc = Minecraft.getInstance();
-		LocalPlayer player = mc.player;
-		ClientLevel level = mc.level;
+		Player player = CreateClientAccess.player();
+		Level level = CreateClientAccess.level();
 
 		if (!player.getAbilities().mayBuild)
 			return;
@@ -92,7 +95,7 @@ public class CurvedTrackInteraction {
 
 	private static void resetBreakProgress() {
 		Minecraft mc = Minecraft.getInstance();
-		ClientLevel level = mc.level;
+		Level level = CreateClientAccess.level();
 
 		if (breakPos != null && level != null)
 			level.destroyBlockProgress(mc.player.getId(), breakPos, -1);
@@ -108,8 +111,8 @@ public class CurvedTrackInteraction {
 			return false;
 
 		Minecraft mc = Minecraft.getInstance();
-		LocalPlayer player = mc.player;
-		ClientLevel level = mc.level;
+		Player player = CreateClientAccess.player();
+		Level level = CreateClientAccess.level();
 
 		if (player == null || level == null)
 			return false;

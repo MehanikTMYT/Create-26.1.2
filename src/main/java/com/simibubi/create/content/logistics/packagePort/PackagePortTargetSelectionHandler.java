@@ -1,5 +1,8 @@
 package com.simibubi.create.content.logistics.packagePort;
 
+import com.simibubi.create.foundation.utility.CreateClientAccess;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Level;
 import com.simibubi.create.AllBlocks;
 import com.simibubi.create.AllTags.AllItemTags;
 import com.simibubi.create.content.trains.station.StationBlockEntity;
@@ -34,7 +37,7 @@ public class PackagePortTargetSelectionHandler {
 	public static void flushSettings(BlockPos pos) {
 		if (activePackageTarget == null) {
 			CreateLang.translate("gui.package_port.not_targeting_anything")
-				.sendStatus(Minecraft.getInstance().player);
+				.sendStatus(CreateClientAccess.player());
 			return;
 		}
 
@@ -74,7 +77,7 @@ public class PackagePortTargetSelectionHandler {
 
 	public static void tick() {
 		Minecraft mc = Minecraft.getInstance();
-		LocalPlayer player = mc.player;
+		Player player = CreateClientAccess.player();
 		boolean isPostbox = AllItemTags.POSTBOXES.matches(player.getMainHandItem());
 		boolean isWrench = player.getMainHandItem().is(Items.TOOLS_WRENCH);
 
@@ -98,7 +101,7 @@ public class PackagePortTargetSelectionHandler {
 			if (ppbe.target == null)
 				return;
 			Vec3 source = Vec3.atBottomCenterOf(pos);
-			Vec3 target = ppbe.target.getExactTargetLocation(ppbe, mc.level, pos);
+			Vec3 target = ppbe.target.getExactTargetLocation(ppbe, CreateClientAccess.level(), pos);
 			if (target == Vec3.ZERO)
 				return;
 			Color color = new Color(0x9ede73);
@@ -154,7 +157,7 @@ public class PackagePortTargetSelectionHandler {
 
 	public static void animateConnection(Minecraft mc, Vec3 source, Vec3 target, Color color) {
 		DustParticleOptions data = new DustParticleOptions(color.getRGB() & 0xFFFFFF, 1);
-		ClientLevel world = mc.level;
+		Level world = CreateClientAccess.level();
 		double totalFlyingTicks = 10;
 		int segments = (((int) totalFlyingTicks) / 3) + 1;
 		double tickOffset = totalFlyingTicks / segments;

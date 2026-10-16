@@ -6,6 +6,8 @@ import java.util.List;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
+import net.minecraft.core.component.DataComponentType;
+
 import org.jetbrains.annotations.Nullable;
 
 import com.simibubi.create.api.schematic.requirement.SchematicRequirementRegistries;

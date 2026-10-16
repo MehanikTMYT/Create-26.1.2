@@ -7,8 +7,6 @@ import com.simibubi.create.CreateClient;
 import net.createmod.catnip.net.base.ClientboundPacketPayload;
 
 import io.netty.buffer.ByteBuf;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.network.codec.StreamCodec;
@@ -22,7 +20,6 @@ public record RemoveTrainPacket(UUID id) implements ClientboundPacketPayload {
 	}
 
 	@Override
-	@OnlyIn(Dist.CLIENT)
 	public void handle(Player player) {
 		CreateClient.RAILWAYS.trains.remove(this.id);
 	}

@@ -1,5 +1,6 @@
 package com.simibubi.create.content.equipment.goggles;
 
+import com.simibubi.create.foundation.utility.CreateClientAccess;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -81,7 +82,7 @@ public class GoggleOverlayRenderer {
 				return;
 		}
 
-		ClientLevel world = mc.level;
+		Level world = CreateClientAccess.level();
 		BlockPos pos = result.getBlockPos();
 
 		int prevHoverTicks = hoverTicks;
@@ -91,7 +92,7 @@ public class GoggleOverlayRenderer {
 		pos = proxiedOverlayPosition(world, pos);
 
 		BlockEntity be = world.getBlockEntity(pos);
-		boolean wearingGoggles = GogglesItem.isWearingGoggles(mc.player);
+		boolean wearingGoggles = GogglesItem.isWearingGoggles(CreateClientAccess.player());
 
 		boolean isShifting = mc.player.isShiftKeyDown();
 

@@ -39,7 +39,9 @@ public final class SuperBufferSubmit {
 			PoseStack snapshot = new PoseStack();
 			snapshot.last()
 				.set(pose);
-			buffer.renderInto(snapshot, vertexConsumer);
+			// Catnip writes block-format vertices; entity-format types also need overlay and normal.
+			BlockToEntityVertexConsumer.write(renderType.format(), vertexConsumer, pose.pose(),
+				consumer -> buffer.renderInto(snapshot, consumer));
 		});
 	}
 }

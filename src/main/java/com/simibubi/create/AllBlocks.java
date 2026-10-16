@@ -1,5 +1,6 @@
 package com.simibubi.create;
 
+import com.simibubi.create.foundation.data.CreateDataProviders;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.core.BlockPos;
@@ -354,7 +355,7 @@ public class AllBlocks {
 			.initialProperties(() -> Blocks.DISPENSER)
 			.properties(p -> p.mapColor(MapColor.COLOR_GRAY))
 			.transform(pickaxeOnly())
-			.blockstate(CreateBlockstateProvider.of((ctx, prov) -> prov.simpleBlock(ctx.getEntry(), AssetLookup.partialBaseModel(ctx, prov))))
+			.blockstate(CreateDataProviders.blockstate(() -> (ctx, prov) -> prov.simpleBlock(ctx.getEntry(), AssetLookup.partialBaseModel(ctx, prov))))
 			.loot((lt, block) -> {
 				Builder builder = LootTable.lootTable();
 				LootItemCondition.Builder survivesExplosion = ExplosionCondition.survivesExplosion();
@@ -376,7 +377,7 @@ public class AllBlocks {
 			.properties(p -> p.mapColor(MapColor.PODZOL)
 				.forceSolidOn())
 			.transform(axeOrPickaxe())
-			.blockstate(CreateBlockstateProvider.of((ctx, prov) -> prov.horizontalBlock(ctx.getEntry(), prov.models()
+			.blockstate(CreateDataProviders.blockstate(() -> (ctx, prov) -> prov.horizontalBlock(ctx.getEntry(), prov.models()
 				.getExistingFile(ctx.getId()), 0)))
 			.simpleItem()
 			.register();
@@ -388,7 +389,7 @@ public class AllBlocks {
 		.properties(p -> p.mapColor(MapColor.METAL).forceSolidOff())
 		.transform(CStress.setNoImpact())
 		.transform(pickaxeOnly())
-		.blockstate(CreateBlockstateProvider.of(BlockStateGen.axisBlockProvider(false)))
+		.blockstate(CreateDataProviders.blockstate(() -> BlockStateGen.axisBlockProvider(false)))
 		.onRegister(CreateRegistrate.blockModel(() -> BracketedKineticBlockModel::new))
 		.simpleItem()
 		.register();
@@ -399,7 +400,7 @@ public class AllBlocks {
 			.mapColor(MapColor.DIRT))
 		.transform(CStress.setNoImpact())
 		.transform(axeOrPickaxe())
-		.blockstate(CreateBlockstateProvider.of(BlockStateGen.axisBlockProvider(false)))
+		.blockstate(CreateDataProviders.blockstate(() -> BlockStateGen.axisBlockProvider(false)))
 		.onRegister(CreateRegistrate.blockModel(() -> BracketedKineticBlockModel::new))
 		.item(CogwheelBlockItem::new)
 		.build()
@@ -412,7 +413,7 @@ public class AllBlocks {
 				.mapColor(MapColor.DIRT))
 			.transform(axeOrPickaxe())
 			.transform(CStress.setNoImpact())
-			.blockstate(CreateBlockstateProvider.of(BlockStateGen.axisBlockProvider(false)))
+			.blockstate(CreateDataProviders.blockstate(() -> BlockStateGen.axisBlockProvider(false)))
 			.onRegister(CreateRegistrate.blockModel(() -> BracketedKineticBlockModel::new))
 			.item(CogwheelBlockItem::new)
 			.build()
@@ -482,7 +483,7 @@ public class AllBlocks {
 		.onRegister(CreateRegistrate.connectedTextures(() -> new EncasedCTBehaviour(AllSpriteShifts.ANDESITE_CASING)))
 		.onRegister(CreateRegistrate.casingConnectivity((block, cc) -> cc.make(block, AllSpriteShifts.ANDESITE_CASING,
 			(s, f) -> f.getAxis() == s.getValue(GearboxBlock.AXIS))))
-		.blockstate(CreateBlockstateProvider.of((c, p) -> axisBlock(c, p, $ -> AssetLookup.partialBaseModel(c, p), true)))
+		.blockstate(CreateDataProviders.blockstate(() -> (c, p) -> axisBlock(c, p, $ -> AssetLookup.partialBaseModel(c, p), true)))
 		.item()
 		.transform(customItemModel())
 		.register();
@@ -493,7 +494,7 @@ public class AllBlocks {
 			.mapColor(MapColor.PODZOL))
 		.transform(CStress.setNoImpact())
 		.transform(axeOrPickaxe())
-		.blockstate(CreateBlockstateProvider.of((c, p) -> BlockStateGen.axisBlock(c, p, AssetLookup.forPowered(c, p))))
+		.blockstate(CreateDataProviders.blockstate(() -> (c, p) -> BlockStateGen.axisBlock(c, p, AssetLookup.forPowered(c, p))))
 		.item()
 		.transform(customItemModel())
 		.register();
@@ -504,7 +505,7 @@ public class AllBlocks {
 			.mapColor(MapColor.PODZOL))
 		.transform(CStress.setNoImpact())
 		.transform(axeOrPickaxe())
-		.blockstate(CreateBlockstateProvider.of((c, p) -> BlockStateGen.axisBlock(c, p, AssetLookup.forPowered(c, p))))
+		.blockstate(CreateDataProviders.blockstate(() -> (c, p) -> BlockStateGen.axisBlock(c, p, AssetLookup.forPowered(c, p))))
 		.item()
 		.transform(customItemModel())
 		.register();
@@ -516,7 +517,7 @@ public class AllBlocks {
 				.mapColor(MapColor.PODZOL))
 			.transform(CStress.setNoImpact())
 			.transform(axeOrPickaxe())
-			.blockstate(CreateBlockstateProvider.of((c, p) -> new ChainDriveGenerator((state, suffix) -> CreateBlockStateModels.model(
+			.blockstate(CreateDataProviders.blockstate(() -> (c, p) -> new ChainDriveGenerator((state, suffix) -> CreateBlockStateModels.model(
 				p.modLoc("block/" + c.getName() + "/" + suffix))).generate(c, p)))
 			.item()
 			.transform(customItemModel())
@@ -529,7 +530,7 @@ public class AllBlocks {
 				.mapColor(MapColor.NETHER))
 			.transform(CStress.setNoImpact())
 			.transform(axeOrPickaxe())
-			.blockstate(CreateBlockstateProvider.of((c, p) -> new ChainDriveGenerator((state, suffix) -> {
+			.blockstate(CreateDataProviders.blockstate(() -> (c, p) -> new ChainDriveGenerator((state, suffix) -> {
 				String powered = state.getValue(ChainGearshiftBlock.POWERED) ? "_powered" : "";
 				return CreateBlockstateProvider.toMultiVariant(p.models()
 					.withExistingParent(c.getName() + "_" + suffix + powered,
@@ -537,7 +538,7 @@ public class AllBlocks {
 					.texture("side", p.modLoc("block/" + c.getName() + powered)));
 			}).generate(c, p)))
 			.item()
-			.model(CreateItemModelProvider.of((c, p) -> p.withExistingParent(c.getName(), p.modLoc("block/encased_chain_drive/item"))
+			.model(CreateDataProviders.itemModel(() -> (c, p) -> p.withExistingParent(c.getName(), p.modLoc("block/encased_chain_drive/item"))
 				.texture("side", p.modLoc("block/" + c.getName()))))
 			.build()
 			.register();
@@ -547,7 +548,7 @@ public class AllBlocks {
 			.strength(0.8f)
 			.mapColor(MapColor.COLOR_GRAY))
 		.transform(axeOrPickaxe())
-		.blockstate(CreateBlockstateProvider.of(new BeltGenerator()::generate))
+		.blockstate(CreateDataProviders.blockstate(() -> new BeltGenerator()::generate))
 		.transform(CStress.setNoImpact())
 		.transform(displaySource(AllDisplaySources.ITEM_NAMES))
 		.onRegister(CreateRegistrate.blockModel(() -> BeltModel::new))
@@ -562,7 +563,7 @@ public class AllBlocks {
 			.transform(axeOrPickaxe())
 			.transform(CStress.setImpact(1))
 			.transform(CStress.setImpact(1))
-			.blockstate(CreateBlockstateProvider.of((c, p) -> p.simpleBlock(c.getEntry(), AssetLookup.partialBaseModel(c, p))))
+			.blockstate(CreateDataProviders.blockstate(() -> (c, p) -> p.simpleBlock(c.getEntry(), AssetLookup.partialBaseModel(c, p))))
 			.item()
 			.transform(customItemModel())
 			.register();
@@ -574,7 +575,7 @@ public class AllBlocks {
 				.forceSolidOn())
 			.tag(AllBlockTags.SAFE_NBT.tag)
 			.transform(pickaxeOnly())
-			.blockstate(CreateBlockstateProvider.of(new CreativeMotorGenerator()::generate))
+			.blockstate(CreateDataProviders.blockstate(() -> new CreativeMotorGenerator()::generate))
 			.transform(CStress.setCapacity(16384.0))
 			.onRegister(BlockStressValues.setGeneratorSpeed(256, true))
 			.item()
@@ -587,7 +588,7 @@ public class AllBlocks {
 		.properties(p -> p.noOcclusion()
 			.mapColor(MapColor.DIRT))
 		.transform(axeOrPickaxe())
-		.blockstate(CreateBlockstateProvider.of(
+		.blockstate(CreateDataProviders.blockstate(() -> 
 			(c, p) -> BlockStateGen.directionalBlockIgnoresWaterlogged(c, p, s -> AssetLookup.partialBaseModel(c, p))))
 		.transform(CStress.setCapacity(32))
 		.onRegister(BlockStressValues.setGeneratorSpeed(8))
@@ -601,7 +602,7 @@ public class AllBlocks {
 			.properties(p -> p.noOcclusion()
 				.mapColor(MapColor.DIRT))
 			.transform(axeOrPickaxe())
-			.blockstate(CreateBlockstateProvider.of((c, p) -> axisBlock(c, p,
+			.blockstate(CreateDataProviders.blockstate(() -> (c, p) -> axisBlock(c, p,
 				s -> s.getValue(LargeWaterWheelBlock.EXTENSION) ? AssetLookup.partialBaseModel(c, p, "extension")
 					: AssetLookup.partialBaseModel(c, p))))
 			.transform(CStress.setCapacity(128.0))
@@ -615,7 +616,7 @@ public class AllBlocks {
 			.transform(BuilderTransformers.dropsNothing())
 			.initialProperties(SharedProperties::wooden)
 			.clientExtension(() -> () -> new WaterWheelStructuralBlock.RenderProperties())
-			.blockstate(CreateBlockstateProvider.of((c, p) -> p.getVariantBuilder(c.get())
+			.blockstate(CreateDataProviders.blockstate(() -> (c, p) -> p.getVariantBuilder(c.get())
 				.forAllStatesExcept(BlockStateGen.mapToAir(p), WaterWheelStructuralBlock.FACING)))
 			.properties(p -> p.noOcclusion()
 				.mapColor(MapColor.DIRT))
@@ -626,7 +627,7 @@ public class AllBlocks {
 	public static final BlockEntry<EncasedFanBlock> ENCASED_FAN = REGISTRATE.block("encased_fan", EncasedFanBlock::new)
 		.initialProperties(SharedProperties::stone)
 		.properties(p -> p.mapColor(MapColor.PODZOL))
-		.blockstate(CreateBlockstateProvider.of(BlockStateGen.directionalBlockProvider(true)))
+		.blockstate(CreateDataProviders.blockstate(() -> BlockStateGen.directionalBlockProvider(true)))
 		.transform(axeOrPickaxe())
 		.transform(CStress.setImpact(2.0))
 		.item()
@@ -638,7 +639,7 @@ public class AllBlocks {
 		.properties(p -> p.mapColor(MapColor.COLOR_LIGHT_GRAY))
 		.tag(AllBlockTags.BRITTLE.tag)
 		.transform(axeOrPickaxe())
-		.blockstate(CreateBlockstateProvider.of(BlockStateGen.directionalBlockProvider(true)))
+		.blockstate(CreateDataProviders.blockstate(() -> BlockStateGen.directionalBlockProvider(true)))
 		.item()
 		.transform(customItemModel())
 		.register();
@@ -647,7 +648,7 @@ public class AllBlocks {
 		.initialProperties(SharedProperties::wooden)
 		.properties(p -> p.mapColor(MapColor.PODZOL))
 		.transform(axeOrPickaxe())
-		.blockstate(CreateBlockstateProvider.of((c, p) -> p.simpleBlock(c.getEntry(), AssetLookup.standardModel(c, p))))
+		.blockstate(CreateDataProviders.blockstate(() -> (c, p) -> p.simpleBlock(c.getEntry(), AssetLookup.standardModel(c, p))))
 		.transform(CStress.setImpact(4.0))
 		.simpleItem()
 		.register();
@@ -656,7 +657,7 @@ public class AllBlocks {
 		.initialProperties(SharedProperties::wooden)
 		.properties(p -> p.mapColor(MapColor.PODZOL))
 		.transform(axeOrPickaxe())
-		.blockstate(CreateBlockstateProvider.of(BlockStateGen.directionalBlockProvider(true)))
+		.blockstate(CreateDataProviders.blockstate(() -> BlockStateGen.directionalBlockProvider(true)))
 		.transform(CStress.setCapacity(8.0))
 		.onRegister(BlockStressValues.setGeneratorSpeed(32))
 		.tag(AllBlockTags.BRITTLE.tag)
@@ -687,7 +688,7 @@ public class AllBlocks {
 		.initialProperties(SharedProperties::stone)
 		.properties(p -> p.mapColor(MapColor.METAL))
 		.transform(pickaxeOnly())
-		.blockstate(CreateBlockstateProvider.of((c, p) -> p.simpleBlock(c.getEntry(), AssetLookup.partialBaseModel(c, p))))
+		.blockstate(CreateDataProviders.blockstate(() -> (c, p) -> p.simpleBlock(c.getEntry(), AssetLookup.partialBaseModel(c, p))))
 		.transform(CStress.setImpact(4.0))
 		.item()
 		.transform(customItemModel())
@@ -699,7 +700,7 @@ public class AllBlocks {
 			.initialProperties(SharedProperties::stone)
 			.properties(BlockBehaviour.Properties::noOcclusion)
 			.transform(pickaxeOnly())
-			.blockstate(CreateBlockstateProvider.of((c, p) -> BlockStateGen.axisBlock(c, p, s -> AssetLookup.partialBaseModel(c, p))))
+			.blockstate(CreateDataProviders.blockstate(() -> (c, p) -> BlockStateGen.axisBlock(c, p, s -> AssetLookup.partialBaseModel(c, p))))
 			.transform(CStress.setImpact(8.0))
 			.item()
 			.transform(customItemModel())
@@ -713,7 +714,7 @@ public class AllBlocks {
 				.air()
 				.noCollision()
 				.pushReaction(PushReaction.BLOCK))
-			.blockstate(CreateBlockstateProvider.of((c, p) -> p.getVariantBuilder(c.get())
+			.blockstate(CreateDataProviders.blockstate(() -> (c, p) -> p.getVariantBuilder(c.get())
 				.forAllStatesExcept(BlockStateGen.mapToAir(p), CrushingWheelControllerBlock.FACING)))
 			.register();
 
@@ -723,7 +724,7 @@ public class AllBlocks {
 			.properties(p -> p.noOcclusion()
 				.mapColor(MapColor.PODZOL))
 			.transform(axeOrPickaxe())
-			.blockstate(CreateBlockstateProvider.of(BlockStateGen.horizontalBlockProvider(true)))
+			.blockstate(CreateDataProviders.blockstate(() -> BlockStateGen.horizontalBlockProvider(true)))
 			.transform(CStress.setImpact(8.0))
 			.item(AssemblyOperatorBlockItem::new)
 			.transform(customItemModel())
@@ -735,7 +736,7 @@ public class AllBlocks {
 			.properties(p -> p.noOcclusion()
 				.mapColor(MapColor.STONE))
 			.transform(axeOrPickaxe())
-			.blockstate(CreateBlockstateProvider.of((c, p) -> p.simpleBlock(c.getEntry(), AssetLookup.partialBaseModel(c, p))))
+			.blockstate(CreateDataProviders.blockstate(() -> (c, p) -> p.simpleBlock(c.getEntry(), AssetLookup.partialBaseModel(c, p))))
 			.transform(CStress.setImpact(4.0))
 			.item(AssemblyOperatorBlockItem::new)
 			.transform(customItemModel())
@@ -746,7 +747,7 @@ public class AllBlocks {
 		.properties(p -> p.mapColor(MapColor.COLOR_GRAY)
 			.sound(SoundType.NETHERITE_BLOCK))
 		.transform(pickaxeOnly())
-		.blockstate(CreateBlockstateProvider.of(new BasinGenerator()::generate))
+		.blockstate(CreateDataProviders.blockstate(() -> new BasinGenerator()::generate))
 		.onRegister(movementBehaviour(new BasinMovementBehaviour()))
 		.item()
 		.transform(customItemModel("_", "block"))
@@ -761,11 +762,11 @@ public class AllBlocks {
 			.tag(AllBlockTags.FAN_PROCESSING_CATALYSTS_BLASTING.tag, AllBlockTags.FAN_PROCESSING_CATALYSTS_SMOKING.tag,
 				AllBlockTags.FAN_TRANSPARENT.tag, AllBlockTags.PASSIVE_BOILER_HEATERS.tag)
 			.loot((lt, block) -> lt.add(block, BlazeBurnerBlock.buildLootTable()))
-			.blockstate(CreateBlockstateProvider.of((c, p) -> p.simpleBlock(c.getEntry(), AssetLookup.partialBaseModel(c, p))))
+			.blockstate(CreateDataProviders.blockstate(() -> (c, p) -> p.simpleBlock(c.getEntry(), AssetLookup.partialBaseModel(c, p))))
 			.onRegister(movementBehaviour(new BlazeBurnerMovementBehaviour()))
 			.onRegister(interactionBehaviour(new ConductorBlockInteractionBehavior.BlazeBurner()))
 			.item(BlazeBurnerBlockItem::withBlaze)
-			.model(CreateItemModelProvider.of(AssetLookup.customBlockItemModel("blaze_burner", "block_with_blaze")))
+			.model(CreateDataProviders.itemModel(() -> AssetLookup.customBlockItemModel("blaze_burner", "block_with_blaze")))
 			.build()
 			.register();
 
@@ -778,7 +779,7 @@ public class AllBlocks {
 			.tag(AllBlockTags.FAN_PROCESSING_CATALYSTS_HAUNTING.tag, AllBlockTags.FAN_PROCESSING_CATALYSTS_SMOKING.tag,
 				AllBlockTags.FAN_TRANSPARENT.tag, AllBlockTags.PASSIVE_BOILER_HEATERS.tag)
 			.loot((lt, block) -> lt.dropOther(block, AllItems.EMPTY_BLAZE_BURNER.get()))
-			.blockstate(CreateBlockstateProvider.of((c, p) -> p.getVariantBuilder(c.get())
+			.blockstate(CreateDataProviders.blockstate(() -> (c, p) -> p.getVariantBuilder(c.get())
 				.forAllStates(state -> ConfiguredModel.builder()
 					.modelFile(p.models()
 						.getExistingFile(p.modLoc("block/blaze_burner/"
@@ -792,7 +793,7 @@ public class AllBlocks {
 		.initialProperties(SharedProperties::stone)
 		.properties(p -> p.mapColor(MapColor.COLOR_GRAY))
 		.transform(axeOrPickaxe())
-		.blockstate(CreateBlockstateProvider.of((c, p) -> p.simpleBlock(c.getEntry(), AssetLookup.partialBaseModel(c, p))))
+		.blockstate(CreateDataProviders.blockstate(() -> (c, p) -> p.simpleBlock(c.getEntry(), AssetLookup.partialBaseModel(c, p))))
 		.transform(displaySource(AllDisplaySources.ITEM_NAMES))
 		.onRegister(interactionBehaviour(new MountedDepotInteractionBehaviour()))
 		.transform(mountedItemStorage(AllMountedStorageTypes.DEPOT))
@@ -806,7 +807,7 @@ public class AllBlocks {
 			.properties(p -> p.noOcclusion()
 				.mapColor(MapColor.COLOR_GRAY))
 			.transform(axeOrPickaxe())
-			.blockstate(CreateBlockstateProvider.of((c, p) -> p.horizontalBlock(c.getEntry(), AssetLookup.partialBaseModel(c, p), 180)))
+			.blockstate(CreateDataProviders.blockstate(() -> (c, p) -> p.horizontalBlock(c.getEntry(), AssetLookup.partialBaseModel(c, p), 180)))
 			.transform(CStress.setImpact(2.0))
 			.transform(displaySource(AllDisplaySources.ITEM_NAMES))
 			.item(EjectorItem::new)
@@ -821,7 +822,7 @@ public class AllBlocks {
 			.isSuffocating((state, level, pos) -> false))
 		.transform(pickaxeOnly())
 		.clientExtension(() -> () -> new ReducedDestroyEffects())
-		.blockstate(CreateBlockstateProvider.of(new ChuteGenerator()::generate))
+		.blockstate(CreateDataProviders.blockstate(() -> new ChuteGenerator()::generate))
 		.item(ChuteItem::new)
 		.transform(customItemModel("_", "block"))
 		.register();
@@ -835,7 +836,7 @@ public class AllBlocks {
 			.isRedstoneConductor((state, level, pos) -> false))
 		.clientExtension(() -> () -> new ReducedDestroyEffects())
 		.transform(pickaxeOnly())
-		.blockstate(CreateBlockstateProvider.of((c, p) -> BlockStateGen.simpleBlock(c, p, AssetLookup.forPowered(c, p))))
+		.blockstate(CreateDataProviders.blockstate(() -> (c, p) -> BlockStateGen.simpleBlock(c, p, AssetLookup.forPowered(c, p))))
 		.item()
 		.transform(customItemModel("_", "block"))
 		.register();
@@ -845,7 +846,7 @@ public class AllBlocks {
 		.properties(p -> p.mapColor(MapColor.PODZOL))
 		.transform(axeOrPickaxe())
 		.transform(CStress.setNoImpact())
-		.blockstate(CreateBlockstateProvider.of(new GaugeGenerator()::generate))
+		.blockstate(CreateDataProviders.blockstate(() -> new GaugeGenerator()::generate))
 		.transform(displaySource(AllDisplaySources.KINETIC_SPEED))
 		.item()
 		.transform(ModelGen.customItemModel("gauge", "_", "item"))
@@ -856,28 +857,28 @@ public class AllBlocks {
 		.properties(p -> p.mapColor(MapColor.PODZOL))
 		.transform(axeOrPickaxe())
 		.transform(CStress.setNoImpact())
-		.blockstate(CreateBlockstateProvider.of(new GaugeGenerator()::generate))
+		.blockstate(CreateDataProviders.blockstate(() -> new GaugeGenerator()::generate))
 		.transform(displaySource(AllDisplaySources.KINETIC_STRESS))
 		.item()
 		.transform(ModelGen.customItemModel("gauge", "_", "item"))
 		.register();
 
 	public static final BlockEntry<BracketBlock> WOODEN_BRACKET = REGISTRATE.block("wooden_bracket", BracketBlock::new)
-		.blockstate(CreateBlockstateProvider.of(new BracketGenerator("wooden")::generate))
+		.blockstate(CreateDataProviders.blockstate(() -> new BracketGenerator("wooden")::generate))
 		.properties(p -> p.sound(SoundType.SCAFFOLDING))
 		.transform(axeOrPickaxe())
 		.item(BracketBlockItem::new)
 		.tag(AllItemTags.INVALID_FOR_TRACK_PAVING.tag)
-		.transform(BracketGenerator.itemModel("wooden"))
+		.transform(BracketBlockItem.itemModel("wooden"))
 		.register();
 
 	public static final BlockEntry<BracketBlock> METAL_BRACKET = REGISTRATE.block("metal_bracket", BracketBlock::new)
-		.blockstate(CreateBlockstateProvider.of(new BracketGenerator("metal")::generate))
+		.blockstate(CreateDataProviders.blockstate(() -> new BracketGenerator("metal")::generate))
 		.properties(p -> p.sound(SoundType.NETHERITE_BLOCK))
 		.transform(pickaxeOnly())
 		.item(BracketBlockItem::new)
 		.tag(AllItemTags.INVALID_FOR_TRACK_PAVING.tag)
-		.transform(BracketGenerator.itemModel("metal"))
+		.transform(BracketBlockItem.itemModel("metal"))
 		.register();
 
 	// Fluids
@@ -886,7 +887,7 @@ public class AllBlocks {
 		.initialProperties(SharedProperties::copperMetal)
 		.properties(p -> p.forceSolidOff())
 		.transform(pickaxeOnly())
-		.blockstate(CreateBlockstateProvider.of(BlockStateGen.pipe()))
+		.blockstate(CreateDataProviders.blockstate(() -> BlockStateGen.pipe()))
 		.onRegister(CreateRegistrate.blockModel(() -> PipeAttachmentModel::withAO))
 		.item()
 		.transform(customItemModel())
@@ -898,7 +899,7 @@ public class AllBlocks {
 			.properties(p -> p.noOcclusion()
 				.mapColor(MapColor.TERRACOTTA_LIGHT_GRAY))
 			.transform(axeOrPickaxe())
-			.blockstate(CreateBlockstateProvider.of(BlockStateGen.encasedPipe()))
+			.blockstate(CreateDataProviders.blockstate(() -> BlockStateGen.encasedPipe()))
 			.onRegister(CreateRegistrate.connectedTextures(() -> new EncasedCTBehaviour(AllSpriteShifts.COPPER_CASING)))
 			.onRegister(CreateRegistrate.casingConnectivity((block, cc) -> cc.make(block, AllSpriteShifts.COPPER_CASING,
 				(s, f) -> !s.getValue(EncasedPipeBlock.FACING_TO_PROPERTY_MAP.get(f)))))
@@ -912,7 +913,7 @@ public class AllBlocks {
 			.initialProperties(SharedProperties::copperMetal)
 			.properties(p -> p.noOcclusion())
 			.transform(pickaxeOnly())
-			.blockstate(CreateBlockstateProvider.of((c, p) -> {
+			.blockstate(CreateDataProviders.blockstate(() -> (c, p) -> {
 				p.getVariantBuilder(c.getEntry())
 					.forAllStatesExcept(state -> {
 						Axis axis = state.getValue(BlockStateProperties.AXIS);
@@ -933,7 +934,7 @@ public class AllBlocks {
 		.initialProperties(SharedProperties::copperMetal)
 		.properties(p -> p.mapColor(MapColor.STONE))
 		.transform(pickaxeOnly())
-		.blockstate(CreateBlockstateProvider.of(BlockStateGen.directionalBlockProviderIgnoresWaterlogged(true)))
+		.blockstate(CreateDataProviders.blockstate(() -> BlockStateGen.directionalBlockProviderIgnoresWaterlogged(true)))
 		.onRegister(CreateRegistrate.blockModel(() -> PipeAttachmentModel::withAO))
 		.transform(CStress.setImpact(4.0))
 		.item()
@@ -945,7 +946,7 @@ public class AllBlocks {
 			.initialProperties(SharedProperties::copperMetal)
 			.properties(p -> p.mapColor(MapColor.TERRACOTTA_YELLOW))
 			.transform(pickaxeOnly())
-			.blockstate(CreateBlockstateProvider.of(new SmartFluidPipeGenerator()::generate))
+			.blockstate(CreateDataProviders.blockstate(() -> new SmartFluidPipeGenerator()::generate))
 			.onRegister(CreateRegistrate.blockModel(() -> PipeAttachmentModel::withAO))
 			.item()
 			.transform(customItemModel())
@@ -954,7 +955,7 @@ public class AllBlocks {
 	public static final BlockEntry<FluidValveBlock> FLUID_VALVE = REGISTRATE.block("fluid_valve", FluidValveBlock::new)
 		.initialProperties(SharedProperties::copperMetal)
 		.transform(pickaxeOnly())
-		.blockstate(CreateBlockstateProvider.of((c, p) -> BlockStateGen.directionalAxisBlock(c, p,
+		.blockstate(CreateDataProviders.blockstate(() -> (c, p) -> BlockStateGen.directionalAxisBlock(c, p,
 			(state, vertical) -> AssetLookup.partialBaseModel(c, p, vertical ? "vertical" : "horizontal",
 				state.getValue(FluidValveBlock.ENABLED) ? "open" : "closed"))))
 		.onRegister(CreateRegistrate.blockModel(() -> PipeAttachmentModel::withAO))
@@ -988,13 +989,13 @@ public class AllBlocks {
 		.properties(p -> p.noOcclusion()
 			.isRedstoneConductor((p1, p2, p3) -> true))
 		.transform(pickaxeOnly())
-		.blockstate(CreateBlockstateProvider.of(new FluidTankGenerator()::generate))
+		.blockstate(CreateDataProviders.blockstate(() -> new FluidTankGenerator()::generate))
 		.onRegister(CreateRegistrate.blockModel(() -> FluidTankModel::standard))
 		.transform(displaySource(AllDisplaySources.BOILER))
 		.transform(mountedFluidStorage(AllMountedStorageTypes.FLUID_TANK))
 		.onRegister(movementBehaviour(new FluidTankMovementBehavior()))
 		.item(FluidTankItem::new)
-		.model(CreateItemModelProvider.of(AssetLookup.customBlockItemModel("_", "block_single_window")))
+		.model(CreateDataProviders.itemModel(() -> AssetLookup.customBlockItemModel("_", "block_single_window")))
 		.build()
 		.register();
 
@@ -1005,12 +1006,12 @@ public class AllBlocks {
 				.mapColor(MapColor.COLOR_PURPLE))
 			.transform(pickaxeOnly())
 			.tag(AllBlockTags.SAFE_NBT.tag)
-			.blockstate(CreateBlockstateProvider.of(new FluidTankGenerator("creative_")::generate))
+			.blockstate(CreateDataProviders.blockstate(() -> new FluidTankGenerator("creative_")::generate))
 			.onRegister(CreateRegistrate.blockModel(() -> FluidTankModel::creative))
 			.transform(mountedFluidStorage(AllMountedStorageTypes.CREATIVE_FLUID_TANK))
 			.item(FluidTankItem::new)
 			.properties(p -> p.rarity(Rarity.EPIC))
-			.model(CreateItemModelProvider.of((c, p) -> p.withExistingParent(c.getName(), p.modLoc("block/fluid_tank/block_single_window"))
+			.model(CreateDataProviders.itemModel(() -> (c, p) -> p.withExistingParent(c.getName(), p.modLoc("block/fluid_tank/block_single_window"))
 				.texture("5", p.modLoc("block/creative_fluid_tank_window_single"))
 				.texture("1", p.modLoc("block/creative_fluid_tank"))
 				.texture("particle", p.modLoc("block/creative_fluid_tank"))
@@ -1023,7 +1024,7 @@ public class AllBlocks {
 		.initialProperties(SharedProperties::copperMetal)
 		.properties(BlockBehaviour.Properties::noOcclusion)
 		.transform(pickaxeOnly())
-		.blockstate(CreateBlockstateProvider.of(BlockStateGen.horizontalBlockProvider(true)))
+		.blockstate(CreateDataProviders.blockstate(() -> BlockStateGen.horizontalBlockProvider(true)))
 		.transform(CStress.setImpact(4.0))
 		.item()
 		.transform(customItemModel())
@@ -1032,14 +1033,14 @@ public class AllBlocks {
 	public static final BlockEntry<ItemDrainBlock> ITEM_DRAIN = REGISTRATE.block("item_drain", ItemDrainBlock::new)
 		.initialProperties(SharedProperties::copperMetal)
 		.transform(pickaxeOnly())
-		.blockstate(CreateBlockstateProvider.of((c, p) -> p.simpleBlock(c.get(), AssetLookup.standardModel(c, p))))
+		.blockstate(CreateDataProviders.blockstate(() -> (c, p) -> p.simpleBlock(c.get(), AssetLookup.standardModel(c, p))))
 		.simpleItem()
 		.register();
 
 	public static final BlockEntry<SpoutBlock> SPOUT = REGISTRATE.block("spout", SpoutBlock::new)
 		.initialProperties(SharedProperties::copperMetal)
 		.transform(pickaxeOnly())
-		.blockstate(CreateBlockstateProvider.of((ctx, prov) -> prov.simpleBlock(ctx.getEntry(), AssetLookup.partialBaseModel(ctx, prov))))
+		.blockstate(CreateDataProviders.blockstate(() -> (ctx, prov) -> prov.simpleBlock(ctx.getEntry(), AssetLookup.partialBaseModel(ctx, prov))))
 		.item(AssemblyOperatorBlockItem::new)
 		.transform(customItemModel())
 		.register();
@@ -1049,7 +1050,7 @@ public class AllBlocks {
 			.initialProperties(SharedProperties::copperMetal)
 			.properties(p -> p.mapColor(MapColor.TERRACOTTA_LIGHT_GRAY))
 			.transform(axeOrPickaxe())
-			.blockstate(CreateBlockstateProvider.of((c, p) -> p.directionalBlock(c.get(), AssetLookup.partialBaseModel(c, p))))
+			.blockstate(CreateDataProviders.blockstate(() -> (c, p) -> p.directionalBlock(c.get(), AssetLookup.partialBaseModel(c, p))))
 			.onRegister(movementBehaviour(new PortableStorageInterfaceMovement()))
 			.item()
 			.tag(AllItemTags.CONTRAPTION_CONTROLLED.tag)
@@ -1060,7 +1061,7 @@ public class AllBlocks {
 		REGISTRATE.block("steam_engine", SteamEngineBlock::new)
 			.initialProperties(SharedProperties::copperMetal)
 			.transform(pickaxeOnly())
-			.blockstate(CreateBlockstateProvider.of((c, p) -> p.horizontalFaceBlock(c.get(), AssetLookup.partialBaseModel(c, p))))
+			.blockstate(CreateDataProviders.blockstate(() -> (c, p) -> p.horizontalFaceBlock(c.get(), AssetLookup.partialBaseModel(c, p))))
 			.transform(CStress.setCapacity(1024.0))
 			.onRegister(BlockStressValues.setGeneratorSpeed(64, true))
 			.item()
@@ -1071,7 +1072,7 @@ public class AllBlocks {
 		.initialProperties(SharedProperties::copperMetal)
 		.properties(p -> p.mapColor(MapColor.GOLD))
 		.transform(pickaxeOnly())
-		.blockstate(CreateBlockstateProvider.of(new WhistleGenerator()::generate))
+		.blockstate(CreateDataProviders.blockstate(() -> new WhistleGenerator()::generate))
 		.item()
 		.transform(customItemModel())
 		.register();
@@ -1083,7 +1084,7 @@ public class AllBlocks {
 			.properties(p -> p.mapColor(MapColor.GOLD)
 				.forceSolidOn())
 			.transform(pickaxeOnly())
-			.blockstate(CreateBlockstateProvider.of(BlockStateGen.whistleExtender()))
+			.blockstate(CreateDataProviders.blockstate(() -> BlockStateGen.whistleExtender()))
 			.register();
 
 	public static final BlockEntry<PoweredShaftBlock> POWERED_SHAFT =
@@ -1092,7 +1093,7 @@ public class AllBlocks {
 			.properties(p -> p.mapColor(MapColor.METAL)
 				.forceSolidOn())
 			.transform(pickaxeOnly())
-			.blockstate(CreateBlockstateProvider.of(BlockStateGen.axisBlockProvider(false)))
+			.blockstate(CreateDataProviders.blockstate(() -> BlockStateGen.axisBlockProvider(false)))
 			.loot((lt, block) -> lt.dropOther(block, AllBlocks.SHAFT.get()))
 			.register();
 
@@ -1122,7 +1123,7 @@ public class AllBlocks {
 				.mapColor(MapColor.DIRT)
 				.forceSolidOn())
 			.transform(axeOrPickaxe())
-			.blockstate(CreateBlockstateProvider.of(BlockStateGen.directionalBlockProviderIgnoresWaterlogged(false)))
+			.blockstate(CreateDataProviders.blockstate(() -> BlockStateGen.directionalBlockProviderIgnoresWaterlogged(false)))
 			.simpleItem()
 			.register();
 
@@ -1133,7 +1134,7 @@ public class AllBlocks {
 			.properties(p -> p.mapColor(MapColor.DIRT))
 			.transform(axeOrPickaxe())
 			.loot((p, b) -> p.dropOther(b, PISTON_EXTENSION_POLE.get()))
-			.blockstate(CreateBlockstateProvider.of((c, p) -> BlockStateGen.directionalBlockIgnoresWaterlogged(c, p, state -> CreateBlockstateProvider.toMultiVariant(p.models()
+			.blockstate(CreateDataProviders.blockstate(() -> (c, p) -> BlockStateGen.directionalBlockIgnoresWaterlogged(c, p, state -> CreateBlockstateProvider.toMultiVariant(p.models()
 				.getExistingFile(p.modLoc("block/mechanical_piston/" + state.getValue(MechanicalPistonHeadBlock.TYPE)
 					.getSerializedName() + "/head"))))))
 			.register();
@@ -1144,7 +1145,7 @@ public class AllBlocks {
 			.properties(p -> p.noOcclusion()
 				.mapColor(MapColor.PODZOL))
 			.transform(axeOrPickaxe())
-			.blockstate(CreateBlockstateProvider.of(BlockStateGen.directionalAxisBlockProvider()))
+			.blockstate(CreateDataProviders.blockstate(() -> BlockStateGen.directionalAxisBlockProvider()))
 			.item()
 			.transform(customItemModel())
 			.register();
@@ -1155,7 +1156,7 @@ public class AllBlocks {
 			.properties(p -> p.mapColor(MapColor.NETHER)
 				.forceSolidOn())
 			.transform(axeOrPickaxe())
-			.blockstate(CreateBlockstateProvider.of((c, p) -> p.directionalBlock(c.get(), s -> {
+			.blockstate(CreateDataProviders.blockstate(() -> (c, p) -> p.directionalBlock(c.get(), s -> {
 				boolean isPowered = s.getValue(GantryShaftBlock.POWERED);
 				boolean isFlipped = s.getValue(GantryShaftBlock.FACING)
 					.getAxisDirection() == AxisDirection.NEGATIVE;
@@ -1211,7 +1212,7 @@ public class AllBlocks {
 		.properties(p -> p.noOcclusion())
 		.transform(axeOrPickaxe())
 		.tag(AllBlockTags.SAFE_NBT.tag)
-		.blockstate(CreateBlockstateProvider.of(BlockStateGen.horizontalAxisBlockProvider(true)))
+		.blockstate(CreateDataProviders.blockstate(() -> BlockStateGen.horizontalAxisBlockProvider(true)))
 		.transform(CStress.setImpact(4.0))
 		.item()
 		.transform(customItemModel())
@@ -1223,7 +1224,7 @@ public class AllBlocks {
 			.mapColor(MapColor.COLOR_BROWN))
 		.tag(AllBlockTags.BRITTLE.tag)
 		.tag(BlockTags.CLIMBABLE)
-		.blockstate(CreateBlockstateProvider.of((c, p) -> p.simpleBlock(c.get(), p.models()
+		.blockstate(CreateDataProviders.blockstate(() -> (c, p) -> p.simpleBlock(c.get(), p.models()
 			.getExistingFile(p.modLoc("block/rope_pulley/" + c.getName())))))
 		.register();
 
@@ -1233,7 +1234,7 @@ public class AllBlocks {
 			.initialProperties(SharedProperties::stone)
 			.tag(AllBlockTags.BRITTLE.tag)
 			.tag(BlockTags.CLIMBABLE)
-			.blockstate(CreateBlockstateProvider.of((c, p) -> p.simpleBlock(c.get(), p.models()
+			.blockstate(CreateDataProviders.blockstate(() -> (c, p) -> p.simpleBlock(c.get(), p.models()
 				.getExistingFile(p.modLoc("block/rope_pulley/" + c.getName())))))
 			.register();
 
@@ -1242,7 +1243,7 @@ public class AllBlocks {
 			.initialProperties(SharedProperties::softMetal)
 			.properties(p -> p.mapColor(MapColor.TERRACOTTA_BROWN))
 			.transform(axeOrPickaxe())
-			.blockstate(CreateBlockstateProvider.of(BlockStateGen.horizontalBlockProvider(true)))
+			.blockstate(CreateDataProviders.blockstate(() -> BlockStateGen.horizontalBlockProvider(true)))
 			.transform(CStress.setImpact(4.0))
 			.item()
 			.transform(customItemModel())
@@ -1254,7 +1255,7 @@ public class AllBlocks {
 			.properties(p -> p.noOcclusion()
 				.mapColor(MapColor.COLOR_GRAY))
 			.transform(axeOrPickaxe())
-			.blockstate(CreateBlockstateProvider.of(BlockStateGen.cartAssembler()))
+			.blockstate(CreateDataProviders.blockstate(() -> BlockStateGen.cartAssembler()))
 			.tag(BlockTags.RAILS, AllBlockTags.SAFE_NBT.tag)
 			.item(CartAssemblerBlockItem::new)
 			.transform(customItemModel())
@@ -1264,7 +1265,7 @@ public class AllBlocks {
 		REGISTRATE.block("controller_rail", ControllerRailBlock::new)
 			.initialProperties(() -> Blocks.POWERED_RAIL)
 			.transform(pickaxeOnly())
-			.blockstate(CreateBlockstateProvider.of(new ControllerRailGenerator()::generate))
+			.blockstate(CreateDataProviders.blockstate(() -> new ControllerRailGenerator()::generate))
 			// PORT(26.1): one tint layer; without a world position the old color used power 0.
 			.color(() -> () -> List.of(new BlockTintSource() {
 				@Override
@@ -1284,7 +1285,7 @@ public class AllBlocks {
 			}))
 			.tag(BlockTags.RAILS)
 			.item()
-			.model(CreateItemModelProvider.of((c, p) -> p.generated(c, new Identifier[] { Create.asResource("block/" + c.getName()) })))
+			.model(CreateDataProviders.itemModel(() -> (c, p) -> p.generated(c, new Identifier[] { Create.asResource("block/" + c.getName()) })))
 			.build()
 			.register();
 
@@ -1292,7 +1293,7 @@ public class AllBlocks {
 		REGISTRATE.block("minecart_anchor", MinecartAnchorBlock::new)
 			.initialProperties(SharedProperties::stone)
 			.transform(BuilderTransformers.dropsNothing())
-			.blockstate(CreateBlockstateProvider.of((c, p) -> p.simpleBlock(c.get(), p.models()
+			.blockstate(CreateDataProviders.blockstate(() -> (c, p) -> p.simpleBlock(c.get(), p.models()
 				.getExistingFile(p.modLoc("block/cart_assembler/" + c.getName())))))
 			.register();
 
@@ -1302,7 +1303,7 @@ public class AllBlocks {
 			.properties(p -> p.mapColor(MapColor.TERRACOTTA_BROWN))
 			.transform(axeOrPickaxe())
 			.tag(AllBlockTags.SAFE_NBT.tag)
-			.blockstate(CreateBlockstateProvider.of(BlockStateGen.linearChassis()))
+			.blockstate(CreateDataProviders.blockstate(() -> BlockStateGen.linearChassis()))
 			.onRegister(connectedTextures(ChassisCTBehaviour::new))
 			.lang("Linear Chassis")
 			.simpleItem()
@@ -1314,7 +1315,7 @@ public class AllBlocks {
 			.properties(p -> p.mapColor(MapColor.PODZOL))
 			.transform(axeOrPickaxe())
 			.tag(AllBlockTags.SAFE_NBT.tag)
-			.blockstate(CreateBlockstateProvider.of(BlockStateGen.linearChassis()))
+			.blockstate(CreateDataProviders.blockstate(() -> BlockStateGen.linearChassis()))
 			.onRegister(connectedTextures(ChassisCTBehaviour::new))
 			.simpleItem()
 			.register();
@@ -1325,9 +1326,9 @@ public class AllBlocks {
 			.properties(p -> p.mapColor(MapColor.DIRT))
 			.transform(axeOrPickaxe())
 			.tag(AllBlockTags.SAFE_NBT.tag)
-			.blockstate(CreateBlockstateProvider.of(BlockStateGen.radialChassis()))
+			.blockstate(CreateDataProviders.blockstate(() -> BlockStateGen.radialChassis()))
 			.item()
-			.model(CreateItemModelProvider.of((c, p) -> {
+			.model(CreateDataProviders.itemModel(() -> (c, p) -> {
 				String path = "block/" + c.getName();
 				p.cubeColumn(c.getName(), p.modLoc(path + "_side"), p.modLoc(path + "_end"));
 			}))
@@ -1338,7 +1339,7 @@ public class AllBlocks {
 		.initialProperties(SharedProperties::stone)
 		.transform(pickaxeOnly())
 		.properties(BlockBehaviour.Properties::noOcclusion)
-		.blockstate(CreateBlockstateProvider.of((c, p) -> p.directionalBlock(c.get(), AssetLookup.forPowered(c, p))))
+		.blockstate(CreateDataProviders.blockstate(() -> (c, p) -> p.directionalBlock(c.get(), AssetLookup.forPowered(c, p))))
 		.item()
 		.transform(customItemModel())
 		.register();
@@ -1348,7 +1349,7 @@ public class AllBlocks {
 			.initialProperties(SharedProperties::stone)
 			.properties(p -> p.mapColor(MapColor.PODZOL))
 			.transform(axeOrPickaxe())
-			.blockstate(CreateBlockstateProvider.of((c, p) -> p.horizontalBlock(c.get(), s -> AssetLookup.partialBaseModel(c, p))))
+			.blockstate(CreateDataProviders.blockstate(() -> (c, p) -> p.horizontalBlock(c.get(), s -> AssetLookup.partialBaseModel(c, p))))
 			.onRegister(movementBehaviour(new ContraptionControlsMovement()))
 			.onRegister(interactionBehaviour(new ContraptionControlsMovingInteraction()))
 			.item()
@@ -1359,7 +1360,7 @@ public class AllBlocks {
 		.initialProperties(SharedProperties::stone)
 		.properties(p -> p.mapColor(MapColor.PODZOL))
 		.transform(axeOrPickaxe())
-		.blockstate(CreateBlockstateProvider.of(BlockStateGen.directionalBlockProvider(true)))
+		.blockstate(CreateDataProviders.blockstate(() -> BlockStateGen.directionalBlockProvider(true)))
 		.transform(CStress.setImpact(4.0))
 		.onRegister(movementBehaviour(new DrillMovementBehaviour()))
 		.item()
@@ -1371,7 +1372,7 @@ public class AllBlocks {
 		.initialProperties(SharedProperties::stone)
 		.properties(p -> p.mapColor(MapColor.PODZOL))
 		.transform(axeOrPickaxe())
-		.blockstate(CreateBlockstateProvider.of(new SawGenerator()::generate))
+		.blockstate(CreateDataProviders.blockstate(() -> new SawGenerator()::generate))
 		.transform(CStress.setImpact(4.0))
 		.onRegister(movementBehaviour(new SawMovementBehaviour()))
 		.item()
@@ -1383,7 +1384,7 @@ public class AllBlocks {
 		.initialProperties(SharedProperties::stone)
 		.properties(p -> p.mapColor(MapColor.PODZOL))
 		.transform(axeOrPickaxe())
-		.blockstate(CreateBlockstateProvider.of(BlockStateGen.directionalAxisBlockProvider()))
+		.blockstate(CreateDataProviders.blockstate(() -> BlockStateGen.directionalAxisBlockProvider()))
 		.transform(CStress.setImpact(4.0))
 		.onRegister(movementBehaviour(new DeployerMovementBehaviour()))
 		.onRegister(interactionBehaviour(new DeployerMovingInteraction()))
@@ -1397,7 +1398,7 @@ public class AllBlocks {
 			.initialProperties(SharedProperties::stone)
 			.properties(p -> p.mapColor(MapColor.PODZOL))
 			.transform(axeOrPickaxe())
-			.blockstate(CreateBlockstateProvider.of((c, p) -> p.directionalBlock(c.get(), AssetLookup.partialBaseModel(c, p))))
+			.blockstate(CreateDataProviders.blockstate(() -> (c, p) -> p.directionalBlock(c.get(), AssetLookup.partialBaseModel(c, p))))
 			.onRegister(movementBehaviour(new PortableStorageInterfaceMovement()))
 			.item()
 			.tag(AllItemTags.CONTRAPTION_CONTROLLED.tag)
@@ -1410,7 +1411,7 @@ public class AllBlocks {
 			.properties(p -> p.mapColor(MapColor.COLOR_GRAY))
 			.transform(axeOrPickaxe())
 			.onRegister(movementBehaviour(new ContactMovementBehaviour()))
-			.blockstate(CreateBlockstateProvider.of((c, p) -> p.directionalBlock(c.get(), AssetLookup.forPowered(c, p))))
+			.blockstate(CreateDataProviders.blockstate(() -> (c, p) -> p.directionalBlock(c.get(), AssetLookup.forPowered(c, p))))
 			.item(RedstoneContactItem::new)
 			.tag(AllItemTags.CONTRAPTION_CONTROLLED.tag)
 			.transform(customItemModel("_", "block"))
@@ -1422,7 +1423,7 @@ public class AllBlocks {
 			.properties(p -> p.mapColor(MapColor.TERRACOTTA_YELLOW)
 				.lightLevel(ElevatorContactBlock::getLight))
 			.transform(axeOrPickaxe())
-			.blockstate(CreateBlockstateProvider.of((c, p) -> p.directionalBlock(c.get(), state -> {
+			.blockstate(CreateDataProviders.blockstate(() -> (c, p) -> p.directionalBlock(c.get(), state -> {
 				Boolean calling = state.getValue(ElevatorContactBlock.CALLING);
 				Boolean powering = state.getValue(ElevatorContactBlock.POWERING);
 				return powering ? AssetLookup.partialBaseModel(c, p, "powered")
@@ -1441,7 +1442,7 @@ public class AllBlocks {
 				.forceSolidOn())
 			.transform(axeOrPickaxe())
 			.onRegister(movementBehaviour(new HarvesterMovementBehaviour()))
-			.blockstate(CreateBlockstateProvider.of(BlockStateGen.horizontalBlockProvider(true)))
+			.blockstate(CreateDataProviders.blockstate(() -> BlockStateGen.horizontalBlockProvider(true)))
 			.item()
 			.tag(AllItemTags.CONTRAPTION_CONTROLLED.tag)
 			.transform(customItemModel())
@@ -1454,7 +1455,7 @@ public class AllBlocks {
 				.forceSolidOn())
 			.transform(axeOrPickaxe())
 			.onRegister(movementBehaviour(new PloughMovementBehaviour()))
-			.blockstate(CreateBlockstateProvider.of(BlockStateGen.horizontalBlockProvider(false)))
+			.blockstate(CreateDataProviders.blockstate(() -> BlockStateGen.horizontalBlockProvider(false)))
 			.item()
 			.tag(AllItemTags.CONTRAPTION_CONTROLLED.tag)
 			.build()
@@ -1467,7 +1468,7 @@ public class AllBlocks {
 				.noOcclusion())
 			.transform(axeOrPickaxe())
 			.onRegister(movementBehaviour(new RollerMovementBehaviour()))
-			.blockstate(CreateBlockstateProvider.of(BlockStateGen.horizontalBlockProvider(true)))
+			.blockstate(CreateDataProviders.blockstate(() -> BlockStateGen.horizontalBlockProvider(true)))
 			.item(RollerBlockItem::new)
 			.tag(AllItemTags.CONTRAPTION_CONTROLLED.tag)
 			.transform(customItemModel())
@@ -1479,7 +1480,7 @@ public class AllBlocks {
 			.sound(SoundType.SCAFFOLDING)
 			.noOcclusion())
 		.transform(axeOnly())
-		.blockstate(CreateBlockstateProvider.of(BlockStateGen.directionalBlockProvider(false)))
+		.blockstate(CreateDataProviders.blockstate(() -> BlockStateGen.directionalBlockProvider(false)))
 		.lang("Windmill Sail Frame")
 		.tag(AllBlockTags.WINDMILL_SAILS.tag)
 		.tag(AllBlockTags.FAN_TRANSPARENT.tag)
@@ -1493,7 +1494,7 @@ public class AllBlocks {
 				.sound(SoundType.SCAFFOLDING)
 				.noOcclusion())
 			.transform(axeOnly())
-			.blockstate(CreateBlockstateProvider.of(BlockStateGen.directionalBlockProvider(false)))
+			.blockstate(CreateDataProviders.blockstate(() -> BlockStateGen.directionalBlockProvider(false)))
 			.lang("Windmill Sail")
 			.tag(AllBlockTags.WINDMILL_SAILS.tag)
 			.item(BlankSailBlockItem::new)
@@ -1511,7 +1512,7 @@ public class AllBlocks {
 				.sound(SoundType.SCAFFOLDING)
 				.noOcclusion())
 			.transform(axeOnly())
-			.blockstate(CreateBlockstateProvider.of((c, p) -> p.directionalBlock(c.get(), p.models()
+			.blockstate(CreateDataProviders.blockstate(() -> (c, p) -> p.directionalBlock(c.get(), p.models()
 				.withExistingParent(colourName + "_sail", p.modLoc("block/white_sail"))
 				.texture("0", p.modLoc("block/sail/canvas_" + colourName)))))
 			.tag(AllBlockTags.WINDMILL_SAILS.tag)
@@ -1556,7 +1557,7 @@ public class AllBlocks {
 			.properties(p -> p.noOcclusion()
 				.mapColor(MapColor.TERRACOTTA_YELLOW))
 			.transform(axeOrPickaxe())
-			.blockstate(CreateBlockstateProvider.of(BlockStateGen.horizontalBlockProvider(true)))
+			.blockstate(CreateDataProviders.blockstate(() -> BlockStateGen.horizontalBlockProvider(true)))
 			.transform(CStress.setImpact(2.0))
 			.onRegister(CreateRegistrate.connectedTextures(CrafterCTBehaviour::new))
 			.item()
@@ -1571,7 +1572,7 @@ public class AllBlocks {
 			.tag(AllBlockTags.SAFE_NBT.tag)
 			.properties(BlockBehaviour.Properties::noOcclusion)
 			.transform(CStress.setNoImpact())
-			.blockstate(CreateBlockstateProvider.of(new SequencedGearshiftGenerator()::generate))
+			.blockstate(CreateDataProviders.blockstate(() -> new SequencedGearshiftGenerator()::generate))
 			.item()
 			.transform(customItemModel())
 			.register();
@@ -1582,7 +1583,7 @@ public class AllBlocks {
 			.mapColor(MapColor.TERRACOTTA_YELLOW))
 		.transform(axeOrPickaxe())
 		.transform(CStress.setNoImpact())
-		.blockstate(CreateBlockstateProvider.of(BlockStateGen.axisBlockProvider(true)))
+		.blockstate(CreateDataProviders.blockstate(() -> BlockStateGen.axisBlockProvider(true)))
 		.item()
 		.transform(customItemModel())
 		.register();
@@ -1594,7 +1595,7 @@ public class AllBlocks {
 			.transform(axeOrPickaxe())
 			.tag(AllBlockTags.SAFE_NBT.tag)
 			.transform(CStress.setNoImpact())
-			.blockstate(CreateBlockstateProvider.of(BlockStateGen.horizontalAxisBlockProvider(true)))
+			.blockstate(CreateDataProviders.blockstate(() -> BlockStateGen.horizontalAxisBlockProvider(true)))
 			.item()
 			.transform(customItemModel())
 			.register();
@@ -1605,7 +1606,7 @@ public class AllBlocks {
 		.initialProperties(SharedProperties::softMetal)
 		.properties(p -> p.mapColor(MapColor.TERRACOTTA_YELLOW))
 		.transform(axeOrPickaxe())
-		.blockstate(CreateBlockstateProvider.of((c, p) -> p.getVariantBuilder(c.get())
+		.blockstate(CreateDataProviders.blockstate(() -> (c, p) -> p.getVariantBuilder(c.get())
 			.forAllStates(s -> ConfiguredModel.builder()
 				.modelFile(CreateBlockstateProvider.file(AssetLookup.partialBaseModel(c, p)))
 				.rotationX(s.getValue(ArmBlock.CEILING) ? 180 : 0)
@@ -1625,14 +1626,14 @@ public class AllBlocks {
 		.transform(pickaxeOnly())
 		.clientExtension(() -> () -> new TrackBlock.RenderProperties())
 		.onRegister(CreateRegistrate.blockModel(() -> TrackModel::new))
-		.blockstate(CreateBlockstateProvider.of(new TrackBlockStateGenerator()::generate))
+		.blockstate(CreateDataProviders.blockstate(() -> new TrackBlockStateGenerator()::generate))
 		.tag(Tags.Blocks.RELOCATION_NOT_SUPPORTED)
 		.tag(AllBlockTags.TRACKS.tag)
 		.tag(AllBlockTags.GIRDABLE_TRACKS.tag)
 		.lang("Train Track")
 		.item(TrackBlockItem::new)
 		.tag(AllItemTags.TRACKS.tag)
-		.model(CreateItemModelProvider.of((c, p) -> p.generated(c, new Identifier[] { Create.asResource("item/" + c.getName()) })))
+		.model(CreateDataProviders.itemModel(() -> (c, p) -> p.generated(c, new Identifier[] { Create.asResource("item/" + c.getName()) })))
 		.build()
 		.register();
 
@@ -1642,7 +1643,7 @@ public class AllBlocks {
 			.noCollision()
 			.noOcclusion()
 			.replaceable())
-		.blockstate(CreateBlockstateProvider.of((c, p) -> p.simpleBlock(c.get(), p.models()
+		.blockstate(CreateDataProviders.blockstate(() -> (c, p) -> p.simpleBlock(c.get(), p.models()
 			.withExistingParent(c.getName(), p.mcLoc("block/air")))))
 		.lang("Track Marker for Maps")
 		.register();
@@ -1660,7 +1661,7 @@ public class AllBlocks {
 		.properties(p -> p.mapColor(MapColor.PODZOL)
 			.sound(SoundType.NETHERITE_BLOCK))
 		.transform(pickaxeOnly())
-		.blockstate(CreateBlockstateProvider.of((c, p) -> p.simpleBlock(c.get(), AssetLookup.partialBaseModel(c, p))))
+		.blockstate(CreateDataProviders.blockstate(() -> (c, p) -> p.simpleBlock(c.get(), AssetLookup.partialBaseModel(c, p))))
 		.transform(displaySource(AllDisplaySources.STATION_SUMMARY))
 		.transform(displaySource(AllDisplaySources.TRAIN_STATUS))
 		.lang("Train Station")
@@ -1674,7 +1675,7 @@ public class AllBlocks {
 			.noOcclusion()
 			.sound(SoundType.NETHERITE_BLOCK))
 		.transform(pickaxeOnly())
-		.blockstate(CreateBlockstateProvider.of((c, p) -> p.getVariantBuilder(c.get())
+		.blockstate(CreateDataProviders.blockstate(() -> (c, p) -> p.getVariantBuilder(c.get())
 			.forAllStates(state -> ConfiguredModel.builder()
 				.modelFile(CreateBlockstateProvider.file(AssetLookup.partialBaseModel(c, p, state.getValue(SignalBlock.TYPE)
 					.getSerializedName())))
@@ -1690,7 +1691,7 @@ public class AllBlocks {
 			.properties(p -> p.mapColor(MapColor.PODZOL)
 				.noOcclusion()
 				.sound(SoundType.NETHERITE_BLOCK))
-			.blockstate(CreateBlockstateProvider.of((c, p) -> BlockStateGen.simpleBlock(c, p, AssetLookup.forPowered(c, p))))
+			.blockstate(CreateDataProviders.blockstate(() -> (c, p) -> BlockStateGen.simpleBlock(c, p, AssetLookup.forPowered(c, p))))
 			.transform(pickaxeOnly())
 			.transform(displaySource(AllDisplaySources.OBSERVED_TRAIN_NAME))
 			.lang("Train Observer")
@@ -1715,7 +1716,7 @@ public class AllBlocks {
 		.properties(p -> p.mapColor(MapColor.TERRACOTTA_BROWN)
 			.sound(SoundType.NETHERITE_BLOCK))
 		.transform(pickaxeOnly())
-		.blockstate(CreateBlockstateProvider.of((c, p) -> p.horizontalBlock(c.get(),
+		.blockstate(CreateDataProviders.blockstate(() -> (c, p) -> p.horizontalBlock(c.get(),
 			s -> AssetLookup.partialBaseModel(c, p,
 				s.getValue(ControlsBlock.VIRTUAL) ? "virtual" : s.getValue(ControlsBlock.OPEN) ? "open" : "closed"))))
 		.onRegister(movementBehaviour(new ControlsMovementBehaviour()))
@@ -1733,10 +1734,10 @@ public class AllBlocks {
 			.tag(AllBlockTags.SAFE_NBT.tag)
 			.clientExtension(() -> () -> new ReducedDestroyEffects())
 			.onRegister(movementBehaviour(FunnelMovementBehaviour.andesite()))
-			.blockstate(CreateBlockstateProvider.of(new FunnelGenerator("andesite", false)::generate))
+			.blockstate(CreateDataProviders.blockstate(() -> new FunnelGenerator("andesite", false)::generate))
 			.item(FunnelItem::new)
 			.tag(AllItemTags.CONTRAPTION_CONTROLLED.tag)
-			.model(CreateItemModelProvider.of(FunnelGenerator.itemModel("andesite")))
+			.model(CreateDataProviders.itemModel(() -> FunnelGenerator.itemModel("andesite")))
 			.build()
 			.register();
 
@@ -1747,7 +1748,7 @@ public class AllBlocks {
 			.transform(pickaxeOnly())
 			.tag(AllBlockTags.SAFE_NBT.tag)
 			.clientExtension(() -> () -> new ReducedDestroyEffects())
-			.blockstate(CreateBlockstateProvider.of(new BeltFunnelGenerator("andesite")::generate))
+			.blockstate(CreateDataProviders.blockstate(() -> new BeltFunnelGenerator("andesite")::generate))
 			.loot((p, b) -> p.dropOther(b, ANDESITE_FUNNEL.get()))
 			.register();
 
@@ -1759,10 +1760,10 @@ public class AllBlocks {
 			.tag(AllBlockTags.SAFE_NBT.tag)
 			.clientExtension(() -> () -> new ReducedDestroyEffects())
 			.onRegister(movementBehaviour(FunnelMovementBehaviour.brass()))
-			.blockstate(CreateBlockstateProvider.of(new FunnelGenerator("brass", true)::generate))
+			.blockstate(CreateDataProviders.blockstate(() -> new FunnelGenerator("brass", true)::generate))
 			.item(FunnelItem::new)
 			.tag(AllItemTags.CONTRAPTION_CONTROLLED.tag)
-			.model(CreateItemModelProvider.of(FunnelGenerator.itemModel("brass")))
+			.model(CreateDataProviders.itemModel(() -> FunnelGenerator.itemModel("brass")))
 			.build()
 			.register();
 
@@ -1773,7 +1774,7 @@ public class AllBlocks {
 			.transform(pickaxeOnly())
 			.tag(AllBlockTags.SAFE_NBT.tag)
 			.clientExtension(() -> () -> new ReducedDestroyEffects())
-			.blockstate(CreateBlockstateProvider.of(new BeltFunnelGenerator("brass")::generate))
+			.blockstate(CreateDataProviders.blockstate(() -> new BeltFunnelGenerator("brass")::generate))
 			.loot((p, b) -> p.dropOther(b, BRASS_FUNNEL.get()))
 			.register();
 
@@ -1801,7 +1802,7 @@ public class AllBlocks {
 				.noOcclusion())
 			.properties(p -> p.isRedstoneConductor(($1, $2, $3) -> false))
 			.transform(axeOrPickaxe())
-			.blockstate(CreateBlockstateProvider.of(new SmartObserverGenerator()::generate))
+			.blockstate(CreateDataProviders.blockstate(() -> new SmartObserverGenerator()::generate))
 			.transform(displaySource(AllDisplaySources.COUNT_ITEMS))
 			.transform(displaySource(AllDisplaySources.LIST_ITEMS))
 			.transform(displaySource(AllDisplaySources.COUNT_FLUIDS))
@@ -1819,7 +1820,7 @@ public class AllBlocks {
 				.noOcclusion())
 			.properties(p -> p.isRedstoneConductor(($1, $2, $3) -> false))
 			.transform(axeOrPickaxe())
-			.blockstate(CreateBlockstateProvider.of(new ThresholdSwitchGenerator()::generate))
+			.blockstate(CreateDataProviders.blockstate(() -> new ThresholdSwitchGenerator()::generate))
 			.transform(displaySource(AllDisplaySources.FILL_LEVEL))
 			.lang("Threshold Switch")
 			.item()
@@ -1839,7 +1840,7 @@ public class AllBlocks {
 			.sound(SoundType.NETHERITE_BLOCK)
 			.explosionResistance(1200))
 		.transform(pickaxeOnly())
-		.blockstate(CreateBlockstateProvider.of((c, p) -> p.getVariantBuilder(c.get())
+		.blockstate(CreateDataProviders.blockstate(() -> (c, p) -> p.getVariantBuilder(c.get())
 			.forAllStates(s -> ConfiguredModel.builder()
 				.modelFile(CreateBlockstateProvider.file(AssetLookup.standardModel(c, p)))
 				.rotationY(s.getValue(ItemVaultBlock.HORIZONTAL_AXIS) == Axis.X ? 90 : 0)
@@ -1855,7 +1856,7 @@ public class AllBlocks {
 		.properties(p -> p.mapColor(MapColor.TERRACOTTA_BLUE)
 			.sound(SoundType.NETHERITE_BLOCK))
 		.transform(pickaxeOnly())
-		.blockstate(CreateBlockstateProvider.of((c, p) -> p.horizontalBlock(c.get(),
+		.blockstate(CreateDataProviders.blockstate(() -> (c, p) -> p.horizontalBlock(c.get(),
 			s -> AssetLookup.partialBaseModel(c, p, s.getValue(ItemHatchBlock.OPEN) ? "open" : "closed"))))
 		.item()
 		.transform(customItemModel("_", "block_closed"))
@@ -1877,9 +1878,9 @@ public class AllBlocks {
 			.properties(p -> p.mapColor(MapColor.TERRACOTTA_BLUE)
 				.sound(SoundType.NETHERITE_BLOCK))
 			.transform(pickaxeOnly())
-			.blockstate(CreateBlockstateProvider.of((c, p) -> p.simpleBlock(c.getEntry(), AssetLookup.partialBaseModel(c, p))))
+			.blockstate(CreateDataProviders.blockstate(() -> (c, p) -> p.simpleBlock(c.getEntry(), AssetLookup.partialBaseModel(c, p))))
 			.item(PackagePortItem::new)
-			.model(CreateItemModelProvider.of(AssetLookup::customItemModel))
+			.model(CreateDataProviders.itemModel(() -> AssetLookup::customItemModel))
 			.build()
 			.register();
 
@@ -1889,7 +1890,7 @@ public class AllBlocks {
 			.initialProperties(SharedProperties::wooden)
 			.properties(p -> p.mapColor(colour))
 			.transform(axeOnly())
-			.blockstate(CreateBlockstateProvider.of((c, p) -> {
+			.blockstate(CreateDataProviders.blockstate(() -> (c, p) -> {
 				p.horizontalBlock(c.get(), s -> {
 					String suffix = s.getValue(PostboxBlock.OPEN) ? "open" : "closed";
 					return CreateBlockstateProvider.toMultiVariant(p.models()
@@ -1918,7 +1919,7 @@ public class AllBlocks {
 					.unlockedBy("has_postbox", p.has(AllItemTags.POSTBOXES.tag))
 					.save(p, ResourceKey.create(Registries.RECIPE, Create.asResource("crafting/logistics/" + c.getName() + "_from_other_postbox")));
 			})
-			.model(CreateItemModelProvider.of((c, p) -> p.withExistingParent(colourName + "_postbox", p.modLoc("block/package_postbox/item"))
+			.model(CreateDataProviders.itemModel(() -> (c, p) -> p.withExistingParent(colourName + "_postbox", p.modLoc("block/package_postbox/item"))
 				.texture("0", p.modLoc("block/post_box/post_box_" + colourName))
 				.texture("1", p.modLoc("block/post_box/post_box_" + colourName + "_closed"))))
 			.tag(AllItemTags.POSTBOXES.tag)
@@ -1932,7 +1933,7 @@ public class AllBlocks {
 			.properties(p -> p.mapColor(MapColor.TERRACOTTA_BLUE)
 				.sound(SoundType.NETHERITE_BLOCK))
 			.transform(pickaxeOnly())
-			.blockstate(CreateBlockstateProvider.of(new PackagerLinkGenerator()::generate))
+			.blockstate(CreateDataProviders.blockstate(() -> new PackagerLinkGenerator()::generate))
 			.item(LogisticallyLinkedBlockItem::new)
 			.transform(customItemModel("_", "block_vertical"))
 			.register();
@@ -1942,7 +1943,7 @@ public class AllBlocks {
 			.initialProperties(SharedProperties::softMetal)
 			.properties(p -> p.sound(SoundType.GLASS))
 			.transform(axeOrPickaxe())
-			.blockstate(CreateBlockstateProvider.of((c, p) -> p.horizontalBlock(c.get(), AssetLookup.standardModel(c, p))))
+			.blockstate(CreateDataProviders.blockstate(() -> (c, p) -> p.horizontalBlock(c.get(), AssetLookup.standardModel(c, p))))
 			.item(LogisticallyLinkedBlockItem::new)
 			.build()
 			.register();
@@ -1953,7 +1954,7 @@ public class AllBlocks {
 			.properties(p -> p.sound(SoundType.NETHERITE_BLOCK))
 			.properties(p -> p.noOcclusion())
 			.transform(pickaxeOnly())
-			.blockstate(CreateBlockstateProvider.of((c, p) -> BlockStateGen.horizontalAxisBlock(c, p, AssetLookup.forPowered(c, p))))
+			.blockstate(CreateDataProviders.blockstate(() -> (c, p) -> BlockStateGen.horizontalAxisBlock(c, p, AssetLookup.forPowered(c, p))))
 			.item(RedstoneRequesterBlockItem::new)
 			.transform(customItemModel("_", "block"))
 			.register();
@@ -1964,11 +1965,11 @@ public class AllBlocks {
 			.properties(p -> p.noOcclusion())
 			.properties(p -> p.forceSolidOn())
 			.transform(pickaxeOnly())
-			.blockstate(CreateBlockstateProvider.of((c, p) -> p.horizontalFaceBlock(c.get(), AssetLookup.partialBaseModel(c, p))))
+			.blockstate(CreateDataProviders.blockstate(() -> (c, p) -> p.horizontalFaceBlock(c.get(), AssetLookup.partialBaseModel(c, p))))
 			.onRegister(CreateRegistrate.blockModel(() -> FactoryPanelModel::new))
 			.transform(displaySource(AllDisplaySources.GAUGE_STATUS))
 			.item(FactoryPanelBlockItem::new)
-			.model(CreateItemModelProvider.of((c, p) -> p.generateBlockItem((BlockItem) c.get(), "/item")))
+			.model(CreateDataProviders.itemModel(() -> (c, p) -> p.generateBlockItem((BlockItem) c.get(), "/item")))
 			.build()
 			.register();
 
@@ -2030,7 +2031,7 @@ public class AllBlocks {
 			.properties(p -> p.mapColor(MapColor.TERRACOTTA_BROWN))
 			.transform(DeclaredRenderLayers.translucent())
 			.transform(axeOrPickaxe())
-			.blockstate(CreateBlockstateProvider.of((c, p) -> p.directionalBlock(c.get(), AssetLookup.forPowered(c, p))))
+			.blockstate(CreateDataProviders.blockstate(() -> (c, p) -> p.directionalBlock(c.get(), AssetLookup.forPowered(c, p))))
 			.item(DisplayLinkBlockItem::new)
 			.transform(customItemModel("_", "block"))
 			.register();
@@ -2041,7 +2042,7 @@ public class AllBlocks {
 			.properties(p -> p.mapColor(MapColor.COLOR_GRAY))
 			.transform(pickaxeOnly())
 			.transform(CStress.setNoImpact())
-			.blockstate(CreateBlockstateProvider.of((c, p) -> p.horizontalBlock(c.get(), AssetLookup.partialBaseModel(c, p))))
+			.blockstate(CreateDataProviders.blockstate(() -> (c, p) -> p.horizontalBlock(c.get(), AssetLookup.partialBaseModel(c, p))))
 			.transform(displayTarget(AllDisplayTargets.DISPLAY_BOARD))
 			.lang("Display Board")
 			.item()
@@ -2055,7 +2056,7 @@ public class AllBlocks {
 				.mapColor(DyeColor.ORANGE)
 				.forceSolidOn())
 			.transform(pickaxeOnly())
-			.blockstate(CreateBlockstateProvider.of(new NixieTubeGenerator()::generate))
+			.blockstate(CreateDataProviders.blockstate(() -> new NixieTubeGenerator()::generate))
 			.transform(DeclaredRenderLayers.translucent())
 			.item()
 			.transform(customItemModel())
@@ -2071,7 +2072,7 @@ public class AllBlocks {
 				.mapColor(colour)
 				.forceSolidOn())
 			.transform(pickaxeOnly())
-			.blockstate(CreateBlockstateProvider.of(new NixieTubeGenerator()::generate))
+			.blockstate(CreateDataProviders.blockstate(() -> new NixieTubeGenerator()::generate))
 			.loot((p, b) -> p.dropOther(b, ORANGE_NIXIE_TUBE.get()))
 			.transform(DeclaredRenderLayers.translucent())
 			.register();
@@ -2082,7 +2083,7 @@ public class AllBlocks {
 			.initialProperties(() -> Blocks.REDSTONE_LAMP)
 			.properties(p -> p.mapColor(MapColor.TERRACOTTA_PINK)
 				.lightLevel(s -> s.getValue(RoseQuartzLampBlock.POWERING) ? 15 : 0))
-			.blockstate(CreateBlockstateProvider.of((c, p) -> BlockStateGen.simpleBlock(c, p, s -> {
+			.blockstate(CreateDataProviders.blockstate(() -> (c, p) -> BlockStateGen.simpleBlock(c, p, s -> {
 				boolean powered = s.getValue(RoseQuartzLampBlock.POWERING);
 				String name = c.getName() + (powered ? "_powered" : "");
 				return CreateBlockstateProvider.toMultiVariant(p.models()
@@ -2099,7 +2100,7 @@ public class AllBlocks {
 				.forceSolidOn())
 			.transform(axeOrPickaxe())
 			.tag(AllBlockTags.BRITTLE.tag, AllBlockTags.SAFE_NBT.tag)
-			.blockstate(CreateBlockstateProvider.of(new RedstoneLinkGenerator()::generate))
+			.blockstate(CreateDataProviders.blockstate(() -> new RedstoneLinkGenerator()::generate))
 			.item()
 			.transform(customItemModel("_", "transmitter"))
 			.register();
@@ -2109,7 +2110,7 @@ public class AllBlocks {
 			.initialProperties(() -> Blocks.LEVER)
 			.transform(axeOrPickaxe())
 			.tag(AllBlockTags.SAFE_NBT.tag)
-			.blockstate(CreateBlockstateProvider.of((c, p) -> p.horizontalFaceBlock(c.get(), AssetLookup.partialBaseModel(c, p))))
+			.blockstate(CreateDataProviders.blockstate(() -> (c, p) -> p.horizontalFaceBlock(c.get(), AssetLookup.partialBaseModel(c, p))))
 			.onRegister(ItemUseOverrides::addBlock)
 			.item()
 			.transform(customItemModel())
@@ -2120,7 +2121,7 @@ public class AllBlocks {
 		.properties(p -> p.forceSolidOn())
 		.transform(pickaxeOnly())
 		.tag(AllBlockTags.SAFE_NBT.tag)
-		.blockstate(CreateBlockstateProvider.of((c, p) -> p.horizontalFaceBlock(c.get(), AssetLookup.standardModel(c, p))))
+		.blockstate(CreateDataProviders.blockstate(() -> (c, p) -> p.horizontalFaceBlock(c.get(), AssetLookup.standardModel(c, p))))
 		.simpleItem()
 		.register();
 
@@ -2128,9 +2129,9 @@ public class AllBlocks {
 		REGISTRATE.block("pulse_repeater", BrassDiodeBlock::new)
 			.initialProperties(() -> Blocks.REPEATER)
 			.tag(AllBlockTags.SAFE_NBT.tag)
-			.blockstate(CreateBlockstateProvider.of(new BrassDiodeGenerator()::generate))
+			.blockstate(CreateDataProviders.blockstate(() -> new BrassDiodeGenerator()::generate))
 			.item()
-			.model(CreateItemModelProvider.of(AbstractDiodeGenerator::diodeItemModel))
+			.model(CreateDataProviders.itemModel(() -> AbstractDiodeGenerator::diodeItemModel))
 			.build()
 			.register();
 
@@ -2138,32 +2139,32 @@ public class AllBlocks {
 		REGISTRATE.block("pulse_extender", BrassDiodeBlock::new)
 			.initialProperties(() -> Blocks.REPEATER)
 			.tag(AllBlockTags.SAFE_NBT.tag)
-			.blockstate(CreateBlockstateProvider.of(new BrassDiodeGenerator()::generate))
+			.blockstate(CreateDataProviders.blockstate(() -> new BrassDiodeGenerator()::generate))
 			.item()
-			.model(CreateItemModelProvider.of(AbstractDiodeGenerator::diodeItemModel))
+			.model(CreateDataProviders.itemModel(() -> AbstractDiodeGenerator::diodeItemModel))
 			.build()
 			.register();
 
 	public static final BlockEntry<BrassDiodeBlock> PULSE_TIMER = REGISTRATE.block("pulse_timer", BrassDiodeBlock::new)
 		.initialProperties(() -> Blocks.REPEATER)
 		.tag(AllBlockTags.SAFE_NBT.tag)
-		.blockstate(CreateBlockstateProvider.of(new BrassDiodeGenerator()::generate))
+		.blockstate(CreateDataProviders.blockstate(() -> new BrassDiodeGenerator()::generate))
 		.item()
-		.model(CreateItemModelProvider.of(AbstractDiodeGenerator::diodeItemModel))
+		.model(CreateDataProviders.itemModel(() -> AbstractDiodeGenerator::diodeItemModel))
 		.build()
 		.register();
 
 	public static final BlockEntry<PoweredLatchBlock> POWERED_LATCH =
 		REGISTRATE.block("powered_latch", PoweredLatchBlock::new)
 			.initialProperties(() -> Blocks.REPEATER)
-			.blockstate(CreateBlockstateProvider.of(new PoweredLatchGenerator()::generate))
+			.blockstate(CreateDataProviders.blockstate(() -> new PoweredLatchGenerator()::generate))
 			.simpleItem()
 			.register();
 
 	public static final BlockEntry<ToggleLatchBlock> POWERED_TOGGLE_LATCH =
 		REGISTRATE.block("powered_toggle_latch", ToggleLatchBlock::new)
 			.initialProperties(() -> Blocks.REPEATER)
-			.blockstate(CreateBlockstateProvider.of(new ToggleLatchGenerator()::generate))
+			.blockstate(CreateDataProviders.blockstate(() -> new ToggleLatchGenerator()::generate))
 			.item()
 			.transform(customItemModel("diodes", "latch_off"))
 			.register();
@@ -2172,7 +2173,7 @@ public class AllBlocks {
 		REGISTRATE.block("lectern_controller", LecternControllerBlock::new)
 			.initialProperties(() -> Blocks.LECTERN)
 			.transform(axeOnly())
-			.blockstate(CreateBlockstateProvider.of((c, p) -> p.horizontalBlock(c.get(), p.models()
+			.blockstate(CreateDataProviders.blockstate(() -> (c, p) -> p.horizontalBlock(c.get(), p.models()
 				.getExistingFile(p.mcLoc("block/lectern")))))
 			.loot((lt, block) -> lt.dropOther(block, Blocks.LECTERN))
 			.register();
@@ -2209,7 +2210,7 @@ public class AllBlocks {
 
 	public static final BlockEntry<DeskBellBlock> DESK_BELL = REGISTRATE.block("desk_bell", DeskBellBlock::new)
 		.properties(p -> p.mapColor(MapColor.SAND))
-		.blockstate(CreateBlockstateProvider.of((c, p) -> p.directionalBlock(c.get(), AssetLookup.forPowered(c, p))))
+		.blockstate(CreateDataProviders.blockstate(() -> (c, p) -> p.directionalBlock(c.get(), AssetLookup.forPowered(c, p))))
 		.item()
 		.transform(customItemModel("_", "block"))
 		.onRegister(movementBehaviour(new BellMovementBehaviour()))
@@ -2235,7 +2236,7 @@ public class AllBlocks {
 						)
 				));
 			})
-			.blockstate(CreateBlockstateProvider.of((c, p) -> {
+			.blockstate(CreateDataProviders.blockstate(() -> (c, p) -> {
 				p.horizontalBlock(c.get(), p.models()
 					.withExistingParent(colourName + "_toolbox", p.modLoc("block/toolbox/block"))
 					.texture("0", p.modLoc("block/toolbox/" + colourName)));
@@ -2244,7 +2245,7 @@ public class AllBlocks {
 			.transform(mountedItemStorage(AllMountedStorageTypes.TOOLBOX))
 			.tag(AllBlockTags.TOOLBOXES.tag)
 			.item(UncontainableBlockItem::new)
-			.model(CreateItemModelProvider.of((c, p) -> p.withExistingParent(colourName + "_toolbox", p.modLoc("block/toolbox/item"))
+			.model(CreateDataProviders.itemModel(() -> (c, p) -> p.withExistingParent(colourName + "_toolbox", p.modLoc("block/toolbox/item"))
 				.texture("0", p.modLoc("block/toolbox/" + colourName))))
 			.tag(AllItemTags.TOOLBOXES.tag)
 			.build()
@@ -2256,11 +2257,11 @@ public class AllBlocks {
 		.properties(p -> p.forceSolidOn())
 		.transform(axeOrPickaxe())
 		.tag(AllBlockTags.SAFE_NBT.tag)
-		.blockstate(CreateBlockstateProvider.of((c, p) -> p.horizontalFaceBlock(c.get(),
+		.blockstate(CreateDataProviders.blockstate(() -> (c, p) -> p.horizontalFaceBlock(c.get(),
 			s -> AssetLookup.partialBaseModel(c, p, s.getValue(ClipboardBlock.WRITTEN) ? "written" : "empty"))))
 		.loot((lt, b) -> lt.add(b, BlockLootSubProvider.noDrop()))
 		.item(ClipboardBlockItem::new)
-		.model(CreateItemModelProvider.of((c, p) -> ClipboardOverrides.addOverrideModels(c, p)))
+		.model(CreateDataProviders.itemModel(() -> (c, p) -> ClipboardOverrides.addOverrideModels(c, p)))
 		.build()
 		.register();
 
@@ -2321,7 +2322,7 @@ public class AllBlocks {
 		.properties(p -> p.mapColor(MapColor.COLOR_GRAY)
 			.sound(SoundType.NETHERITE_BLOCK))
 		.transform(pickaxeOnly())
-		.blockstate(CreateBlockstateProvider.of(GirderBlockStateGenerator::blockState))
+		.blockstate(CreateDataProviders.blockstate(() -> GirderBlockStateGenerator::blockState))
 		.onRegister(CreateRegistrate.blockModel(() -> ConnectedGirderModel::new))
 		.item()
 		.transform(customItemModel())
@@ -2333,7 +2334,7 @@ public class AllBlocks {
 			.properties(p -> p.mapColor(MapColor.COLOR_GRAY)
 				.sound(SoundType.NETHERITE_BLOCK))
 			.transform(pickaxeOnly())
-			.blockstate(CreateBlockstateProvider.of(GirderBlockStateGenerator::blockStateWithShaft))
+			.blockstate(CreateDataProviders.blockstate(() -> GirderBlockStateGenerator::blockStateWithShaft))
 			.loot((p, b) -> p.add(b, p.createSingleItemTable(METAL_GIRDER.get())
 				.withPool(p.applyExplosionCondition(SHAFT.get(), LootPool.lootPool()
 					.setRolls(ConstantValue.exactly(1.0F))
@@ -2347,7 +2348,7 @@ public class AllBlocks {
 		.properties(p -> p.mapColor(MapColor.GLOW_LICHEN))
 		.tag(AllBlockTags.FAN_TRANSPARENT.tag)
 		.transform(pickaxeOnly())
-		.blockstate(CreateBlockstateProvider.of((c, p) -> p.simpleBlock(c.get(), AssetLookup.partialBaseModel(c, p))))
+		.blockstate(CreateDataProviders.blockstate(() -> (c, p) -> p.simpleBlock(c.get(), AssetLookup.partialBaseModel(c, p))))
 		.register();
 
 	public static final BlockEntry<CopycatStepBlock> COPYCAT_STEP =
@@ -2374,7 +2375,7 @@ public class AllBlocks {
 	public static final BlockEntry<WrenchableDirectionalBlock> COPYCAT_BARS =
 		REGISTRATE.block("copycat_bars", WrenchableDirectionalBlock::new)
 			.transform(BuilderTransformers.dropsNothing())
-			.blockstate(CreateBlockstateProvider.of(new SpecialCopycatPanelBlockState("bars")::generate))
+			.blockstate(CreateDataProviders.blockstate(() -> new SpecialCopycatPanelBlockState("bars")::generate))
 			.onRegister(CreateRegistrate.blockModel(() -> CopycatBarsModel::new))
 			.register();
 
@@ -2389,7 +2390,7 @@ public class AllBlocks {
 			.onRegister(movementBehaviour(movementBehaviour))
 			.onRegister(interactionBehaviour(interactionBehaviour))
 			.transform(displaySource(AllDisplaySources.ENTITY_NAME))
-			.blockstate(CreateBlockstateProvider.of((c, p) -> {
+			.blockstate(CreateDataProviders.blockstate(() -> (c, p) -> {
 				p.simpleBlock(c.get(), p.models()
 					.withExistingParent(colourName + "_seat", p.modLoc("block/seat"))
 					.texture("1", p.modLoc("block/seat/top_" + colourName))
@@ -2546,7 +2547,7 @@ public class AllBlocks {
 		.properties(p -> p.mapColor(MapColor.STONE)
 			.requiresCorrectToolForDrops())
 		.transform(pickaxeOnly())
-		.blockstate(CreateBlockstateProvider.of(simpleCubeAll("andesite_block")))
+		.blockstate(CreateDataProviders.blockstate(() -> simpleCubeAll("andesite_block")))
 		.tag(Tags.Blocks.STORAGE_BLOCKS)
 		.transform(tagBlockAndItem(AllBlockTags.ANDESITE_ALLOY_STORAGE_BLOCKS.tag, AllItemTags.ANDESITE_ALLOY_STORAGE_BLOCKS.tag))
 		.tag(Tags.Items.STORAGE_BLOCKS)
@@ -2569,7 +2570,7 @@ public class AllBlocks {
 		.properties(p -> p.mapColor(MapColor.TERRACOTTA_YELLOW)
 			.requiresCorrectToolForDrops())
 		.transform(pickaxeOnly())
-		.blockstate(CreateBlockstateProvider.of(simpleCubeAll("brass_block")))
+		.blockstate(CreateDataProviders.blockstate(() -> simpleCubeAll("brass_block")))
 		.tag(BlockTags.NEEDS_IRON_TOOL)
 		.tag(Tags.Blocks.STORAGE_BLOCKS)
 		.tag(BlockTags.BEACON_BASE_BLOCKS)
@@ -2586,7 +2587,7 @@ public class AllBlocks {
 				.sound(SoundType.CHISELED_BOOKSHELF)
 				.ignitedByLava())
 			.transform(axeOnly())
-			.blockstate(CreateBlockstateProvider.of(BlockStateGen.horizontalAxisBlockProvider(false)))
+			.blockstate(CreateDataProviders.blockstate(() -> BlockStateGen.horizontalAxisBlockProvider(false)))
 			.tag(Tags.Blocks.STORAGE_BLOCKS)
 			.tag(AllBlockTags.CARDBOARD_STORAGE_BLOCKS.tag)
 			.item()
@@ -2604,7 +2605,7 @@ public class AllBlocks {
 				.sound(SoundType.CHISELED_BOOKSHELF)
 				.ignitedByLava())
 			.transform(axeOnly())
-			.blockstate(CreateBlockstateProvider.of(BlockStateGen.horizontalAxisBlockProvider(false)))
+			.blockstate(CreateDataProviders.blockstate(() -> BlockStateGen.horizontalAxisBlockProvider(false)))
 			.loot((r, b) -> r.add(b, LootTable.lootTable()
 				.withPool(LootPool.lootPool()
 					.setRolls(ConstantValue.exactly(1.0F))
@@ -2630,7 +2631,7 @@ public class AllBlocks {
 					() -> SoundEvents.AMETHYST_BLOCK_HIT, () -> SoundEvents.AMETHYST_BLOCK_FALL))
 				.requiresCorrectToolForDrops()
 				.lightLevel(s -> 15))
-			.blockstate(CreateBlockstateProvider.of((c, p) -> p.simpleBlock(c.get(), AssetLookup.standardModel(c, p))))
+			.blockstate(CreateDataProviders.blockstate(() -> (c, p) -> p.simpleBlock(c.get(), AssetLookup.standardModel(c, p))))
 			.transform(pickaxeOnly())
 			.lang("Block of Experience")
 			.tag(Tags.Blocks.STORAGE_BLOCKS)
@@ -2648,7 +2649,7 @@ public class AllBlocks {
 				.requiresCorrectToolForDrops()
 				.sound(SoundType.DEEPSLATE))
 			.transform(pickaxeOnly())
-			.blockstate(CreateBlockstateProvider.of((c, p) -> p.axisBlock(c.get(), p.modLoc("block/palettes/rose_quartz_side"),
+			.blockstate(CreateDataProviders.blockstate(() -> (c, p) -> p.axisBlock(c.get(), p.modLoc("block/palettes/rose_quartz_side"),
 				p.modLoc("block/palettes/rose_quartz_top"))))
 			.recipe((c, p) -> p.stonecutting(DataIngredient.items(AllItems.ROSE_QUARTZ.get()),
 				RecipeCategory.BUILDING_BLOCKS, c::get, 2))
@@ -2661,7 +2662,7 @@ public class AllBlocks {
 		.properties(p -> p.mapColor(MapColor.TERRACOTTA_PINK)
 			.requiresCorrectToolForDrops())
 		.transform(pickaxeOnly())
-		.blockstate(CreateBlockstateProvider.of(simpleCubeAll("palettes/rose_quartz_tiles")))
+		.blockstate(CreateDataProviders.blockstate(() -> simpleCubeAll("palettes/rose_quartz_tiles")))
 		.recipe((c, p) -> p.stonecutting(DataIngredient.items(AllItems.POLISHED_ROSE_QUARTZ.get()),
 			RecipeCategory.BUILDING_BLOCKS, c::get, 2))
 		.simpleItem()
@@ -2673,7 +2674,7 @@ public class AllBlocks {
 			.properties(p -> p.mapColor(MapColor.TERRACOTTA_PINK)
 				.requiresCorrectToolForDrops())
 			.transform(pickaxeOnly())
-			.blockstate(CreateBlockstateProvider.of(simpleCubeAll("palettes/small_rose_quartz_tiles")))
+			.blockstate(CreateDataProviders.blockstate(() -> simpleCubeAll("palettes/small_rose_quartz_tiles")))
 			.recipe((c, p) -> p.stonecutting(DataIngredient.items(AllItems.POLISHED_ROSE_QUARTZ.get()),
 				RecipeCategory.BUILDING_BLOCKS, c::get, 2))
 			.simpleItem()

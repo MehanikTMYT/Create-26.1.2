@@ -34,7 +34,7 @@ public class SchematicAndQuillItem extends Item {
 			.toString();
 
 		NBTHelper.iterateCompoundList(nbt.getListOrEmpty("palette"), c -> {
-			if (c.contains("Name") && c.getString("Name")
+			if (c.contains("Name") && c.getStringOr("Name", "")
 				.equals(structureVoid)) {
 				c.putString("Name", air);
 			}

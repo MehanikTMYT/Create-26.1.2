@@ -1,5 +1,6 @@
 package com.simibubi.create.foundation.render;
 
+import com.simibubi.create.foundation.utility.CreateClientAccess;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.simibubi.create.foundation.mixin.accessor.ItemStackLayerRenderStateAccessor;
 import com.simibubi.create.foundation.mixin.accessor.ItemStackRenderStateAccessor;
@@ -33,7 +34,7 @@ public final class ItemDisplayTransforms {
 		Minecraft mc = Minecraft.getInstance();
 		ItemStackRenderState state = new ItemStackRenderState();
 		mc.getItemModelResolver()
-			.updateForTopItem(state, stack, context, mc.level, null, 0);
+			.updateForTopItem(state, stack, context, CreateClientAccess.level(), null, 0);
 		return !state.isEmpty() && state.usesBlockLight();
 	}
 

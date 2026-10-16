@@ -1,5 +1,6 @@
 package com.simibubi.create.content.decoration.palettes;
 
+import com.simibubi.create.foundation.data.CreateDataProviders;
 import com.simibubi.create.foundation.block.DeclaredRenderLayers;
 import com.simibubi.create.foundation.data.CreateIngredients;
 import com.simibubi.create.foundation.data.CreateBlockstateProvider;
@@ -39,7 +40,7 @@ public class PalettesVariantEntry {
 				REGISTRATE.block(pattern.createName(name), pattern.getBlockFactory())
 					.initialProperties(baseBlock)
 					.transform(pickaxeOnly())
-					.blockstate(CreateBlockstateProvider.of(pattern.getBlockStateGenerator()
+					.blockstate(CreateDataProviders.blockstate(() -> pattern.getBlockStateGenerator()
 						.apply(pattern)
 						.apply(name)::accept));
 

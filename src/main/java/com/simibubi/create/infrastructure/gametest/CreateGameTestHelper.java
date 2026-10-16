@@ -82,6 +82,36 @@ public class CreateGameTestHelper extends GameTestHelper {
 		return helper;
 	}
 
+	// coordinates
+
+	/*
+	 * PORT(26.1): Create's tests and structures use 1.21 relative coordinates, which were measured from the structure
+	 * block one block BELOW the structure (the template sat at structure block + (0, 1, 0), so y = 1 was the template's
+	 * bottom layer). 26.1 measures from the structure's own corner. Rotation is about the Y axis and both origins share
+	 * X/Z, so shifting Y by one restores the 1.21 meaning exactly; the vanilla helper methods (block, entity, AABB)
+	 * all go through these four.
+	 */
+
+	@Override
+	public BlockPos absolutePos(BlockPos relativePos) {
+		return super.absolutePos(relativePos.below());
+	}
+
+	@Override
+	public BlockPos relativePos(BlockPos absolutePos) {
+		return super.relativePos(absolutePos).above();
+	}
+
+	@Override
+	public Vec3 absoluteVec(Vec3 relativeVec) {
+		return super.absoluteVec(relativeVec.subtract(0, 1, 0));
+	}
+
+	@Override
+	public Vec3 relativeVec(Vec3 absoluteVec) {
+		return super.relativeVec(absoluteVec).add(0, 1, 0);
+	}
+
 	// blocks
 
 	/**

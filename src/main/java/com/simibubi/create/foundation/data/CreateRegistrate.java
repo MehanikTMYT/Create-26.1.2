@@ -12,7 +12,6 @@ import java.util.function.Supplier;
 
 import org.jetbrains.annotations.Nullable;
 
-import com.simibubi.create.CreateClient;
 import com.simibubi.create.api.behaviour.display.DisplaySource;
 import com.simibubi.create.api.behaviour.display.DisplayTarget;
 import com.simibubi.create.api.contraption.storage.fluid.MountedFluidStorageType;
@@ -22,7 +21,6 @@ import com.simibubi.create.api.registry.CreateRegistries;
 import com.simibubi.create.api.registry.registrate.SimpleBuilder;
 import com.simibubi.create.content.decoration.encasing.CasingConnectivity;
 import com.simibubi.create.content.fluids.VirtualFluid;
-import com.simibubi.create.foundation.block.connected.CTModel;
 import com.simibubi.create.foundation.block.connected.ConnectedTextureBehaviour;
 import com.simibubi.create.foundation.item.TooltipModifier;
 import com.tterrag.registrate.AbstractRegistrate;
@@ -36,7 +34,6 @@ import com.tterrag.registrate.util.nullness.NonNullFunction;
 import com.tterrag.registrate.util.nullness.NonNullSupplier;
 
 import net.createmod.catnip.api.platform.CatnipServices;
-import net.createmod.catnip.api.registry.RegisteredObjectsHelper;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
 import net.minecraft.client.renderer.item.ItemModel;
 import net.minecraft.core.Registry;
@@ -53,8 +50,6 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockBehaviour.Properties;
 
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.fluids.BaseFlowingFluid;
 import net.neoforged.neoforge.fluids.FluidType;
@@ -101,9 +96,9 @@ public class CreateRegistrate extends AbstractRegistrate<CreateRegistrate> {
 
 	public <T extends Block> BlockBuilder<T, CreateRegistrate> paletteStoneBlock(String name, NonNullFunction<Properties, T> factory, NonNullSupplier<Block> propertiesFrom, boolean worldGenStone, boolean hasNaturalVariants) {
 		BlockBuilder<T, CreateRegistrate> builder = super.block(name, factory).initialProperties(propertiesFrom).transform(pickaxeOnly())
-			.blockstate(CreateBlockstateProvider.of(hasNaturalVariants ? BlockStateGen.naturalStoneTypeBlock(name) : (c, p) -> p.simpleBlock(c.get(), p.models().cubeAll(c.getName(), p.modLoc("block/palettes/stone_types/" + c.getName())))))
+			.blockstate(CreateDataProviders.blockstate(() -> hasNaturalVariants ? BlockStateGen.naturalStoneTypeBlock(name) : (c, p) -> p.simpleBlock(c.get(), p.models().cubeAll(c.getName(), p.modLoc("block/palettes/stone_types/" + c.getName())))))
 			.tag(BlockTags.DRIPSTONE_REPLACEABLE).tag(BlockTags.AZALEA_ROOT_REPLACEABLE).tag(BlockTags.MOSS_REPLACEABLE).tag(BlockTags.LUSH_GROUND_REPLACEABLE)
-			.item().model(CreateItemModelProvider.of((c, p) -> p.cubeAll(c.getName(), p.modLoc(hasNaturalVariants ? "block/palettes/stone_types/natural/" + name + "_1" : "block/palettes/stone_types/" + c.getName())))).build();
+			.item().model(CreateDataProviders.itemModel(() -> (c, p) -> p.cubeAll(c.getName(), p.modLoc(hasNaturalVariants ? "block/palettes/stone_types/natural/" + name + "_1" : "block/palettes/stone_types/" + c.getName())))).build();
 		return builder;
 	}
 	public BlockBuilder<Block, CreateRegistrate> paletteStoneBlock(String name, NonNullSupplier<Block> propertiesFrom, boolean worldGenStone, boolean hasNaturalVariants) { return paletteStoneBlock(name, Block::new, propertiesFrom, worldGenStone, hasNaturalVariants); }
@@ -123,13 +118,12 @@ public class CreateRegistrate extends AbstractRegistrate<CreateRegistrate> {
 		return new FluidType(properties);
 	}
 
-	public static NonNullConsumer<? super Block> casingConnectivity(BiConsumer<Block, CasingConnectivity> consumer) { return entry -> CatnipServices.PLATFORM.executeOnClientOnly(() -> () -> registerCasingConnectivity(entry, consumer)); }
-	public static NonNullConsumer<? super Block> blockModel(Supplier<NonNullFunction<BlockStateModel, ? extends BlockStateModel>> func) { return entry -> CatnipServices.PLATFORM.executeOnClientOnly(() -> () -> registerBlockModel(entry, func)); }
-	public static NonNullConsumer<? super Item> itemModel(Supplier<NonNullFunction<ItemModel, ? extends ItemModel>> func) { return entry -> CatnipServices.PLATFORM.executeOnClientOnly(() -> () -> registerItemModel(entry, func)); }
-	public static NonNullConsumer<? super Block> connectedTextures(Supplier<ConnectedTextureBehaviour> behavior) { return entry -> CatnipServices.PLATFORM.executeOnClientOnly(() -> () -> registerCTBehviour(entry, behavior)); }
+	public static NonNullConsumer<? super Block> casingConnectivity(BiConsumer<Block, CasingConnectivity> consumer) { return entry -> CatnipServices.PLATFORM.executeOnClientOnly(() -> () -> CreateRegistrateClient.registerCasingConnectivity(entry, consumer)); }
+	public static NonNullConsumer<? super Block> blockModel(Supplier<NonNullFunction<BlockStateModel, ? extends BlockStateModel>> func) { return entry -> CatnipServices.PLATFORM.executeOnClientOnly(() -> () -> CreateRegistrateClient.registerBlockModel(entry, func)); }
+	public static NonNullConsumer<? super Item> itemModel(Supplier<NonNullFunction<ItemModel, ? extends ItemModel>> func) { return entry -> CatnipServices.PLATFORM.executeOnClientOnly(() -> () -> CreateRegistrateClient.registerItemModel(entry, func)); }
+	public static NonNullConsumer<? super Block> connectedTextures(Supplier<ConnectedTextureBehaviour> behavior) { return entry -> CatnipServices.PLATFORM.executeOnClientOnly(() -> () -> CreateRegistrateClient.registerCTBehviour(entry, behavior)); }
+	// PORT(26.1): @OnlyIn no longer strips members, and the verifier loads client types it finds in method bodies
+	// (e.g. CTModel returned as BlockStateModel) when this class loads on a dedicated server. The client halves live
+	// in CreateRegistrateClient; the lambdas above only reference it by name.
 
-	@OnlyIn(Dist.CLIENT) private static <T extends Block> void registerCasingConnectivity(T entry, BiConsumer<T, CasingConnectivity> consumer) { consumer.accept(entry, CreateClient.CASING_CONNECTIVITY); }
-	@OnlyIn(Dist.CLIENT) private static void registerBlockModel(Block entry, Supplier<NonNullFunction<BlockStateModel, ? extends BlockStateModel>> func) { CreateClient.MODEL_SWAPPER.getCustomBlockModels().register(RegisteredObjectsHelper.getKeyOrThrow(entry), func.get()); }
-	@OnlyIn(Dist.CLIENT) private static void registerItemModel(Item entry, Supplier<NonNullFunction<ItemModel, ? extends ItemModel>> func) { CreateClient.MODEL_SWAPPER.getCustomItemModels().register(RegisteredObjectsHelper.getKeyOrThrow(entry), func.get()); }
-	@OnlyIn(Dist.CLIENT) private static void registerCTBehviour(Block entry, Supplier<ConnectedTextureBehaviour> behaviorSupplier) { ConnectedTextureBehaviour behavior = behaviorSupplier.get(); CreateClient.MODEL_SWAPPER.getCustomBlockModels().register(RegisteredObjectsHelper.getKeyOrThrow(entry), model -> new CTModel(model, behavior)); }
 }

@@ -1,5 +1,6 @@
 package com.simibubi.create.content.trains.entity;
 
+import com.simibubi.create.foundation.utility.CreateClientAccess;
 import com.simibubi.create.AllSoundEvents;
 import com.simibubi.create.AllSoundEvents.SoundEntry;
 import com.simibubi.create.content.trains.entity.Carriage.DimensionalCarriageEntity;
@@ -201,9 +202,9 @@ public class CarriageSounds {
 			!low ? AllSoundEvents.WHISTLE_TRAIN_MANUAL : AllSoundEvents.WHISTLE_TRAIN_MANUAL_LOW;
 
 		if (train.honkTicks == 5)
-			endSound.playAt(mc.level, soundLocation, 1, honkPitch, false);
+			endSound.playAt(CreateClientAccess.level(), soundLocation, 1, honkPitch, false);
 		if (train.honkTicks == 19)
-			endSound.playAt(mc.level, soundLocation, .5f, honkPitch, false);
+			endSound.playAt(CreateClientAccess.level(), soundLocation, .5f, honkPitch, false);
 
 		sharedHonkSound = playIfMissing(mc, sharedHonkSound, continuousSound.getMainEvent(), true);
 		sharedHonkSound.setLocation(soundLocation);

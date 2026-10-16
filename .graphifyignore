@@ -1,0 +1,6 @@
+# Graphify scan exclusions (workspace layer, see /root/home/forks/.graphify-workspace/README.md)
+# run/ build/ .gradle/ are already excluded via .gitignore.
+logs/
+work/
+deps/
+scripts/__pycache__/

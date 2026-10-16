@@ -28,8 +28,6 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 
 public class PortableStorageInterfaceMovement implements MovementBehaviour {
 
@@ -56,7 +54,6 @@ public class PortableStorageInterfaceMovement implements MovementBehaviour {
 	}
 
 	@Override
-	@OnlyIn(Dist.CLIENT)
 	public ActorRenderState extractRenderState(MovementContext context, VirtualRenderWorld renderWorld,
 		ContraptionRenderFrame frame) {
 		// Flywheel owns this geometry when visualisation is on.
@@ -66,7 +63,6 @@ public class PortableStorageInterfaceMovement implements MovementBehaviour {
 	}
 
 	@Override
-	@OnlyIn(Dist.CLIENT)
 	public void submitInContraption(ActorRenderState state, PoseStack ms, SubmitNodeCollector collector) {
 		if (state instanceof PortableStorageInterfaceRenderer.PsiActorState actor)
 			PortableStorageInterfaceRenderer.submitInContraption(actor, ms, collector);

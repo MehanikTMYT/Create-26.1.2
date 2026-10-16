@@ -1,5 +1,6 @@
 package com.simibubi.create.content.redstone.displayLink;
 
+import com.simibubi.create.foundation.gui.CreateScreens;
 import com.simibubi.create.foundation.gui.LegacyTextColor;
 import com.simibubi.create.foundation.gui.render.GuiScene;
 import java.util.Collections;
@@ -162,7 +163,7 @@ public class DisplayLinkScreen extends AbstractSimiWindowScreen {
 		sourceWidget = new ElementWidget(x + 37, y + 26)
 			.showingElement(GuiGameElement.of(sourceIcon))
 			.withCallback((mX, mY) -> {
-				ScreenOpener.open(new PonderTagScreen(AllCreatePonderTags.DISPLAY_SOURCES));
+				CreateScreens.open(() -> new PonderTagScreen(AllCreatePonderTags.DISPLAY_SOURCES));
 			});
 
 		sourceWidget.getToolTip().addAll(List.of(
@@ -179,7 +180,7 @@ public class DisplayLinkScreen extends AbstractSimiWindowScreen {
 		targetWidget = new ElementWidget(x + 37, y + 105)
 			.showingElement(GuiGameElement.of(targetIcon))
 			.withCallback((mX, mY) -> {
-				ScreenOpener.open(new PonderTagScreen(AllCreatePonderTags.DISPLAY_TARGETS));
+				CreateScreens.open(() -> new PonderTagScreen(AllCreatePonderTags.DISPLAY_TARGETS));
 			});
 
 		targetWidget.getToolTip().addAll(List.of(

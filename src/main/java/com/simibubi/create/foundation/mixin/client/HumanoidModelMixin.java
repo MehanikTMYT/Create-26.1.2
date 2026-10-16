@@ -1,5 +1,7 @@
 package com.simibubi.create.foundation.mixin.client;
 
+import com.simibubi.create.foundation.utility.CreateClientAccess;
+import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
@@ -43,7 +45,7 @@ public class HumanoidModelMixin {
 
 	@Unique
 	private static @Nullable AbstractClientPlayer create$player(HumanoidRenderState state) {
-		ClientLevel level = Minecraft.getInstance().level;
+		Level level = CreateClientAccess.level();
 		if (!(state instanceof AvatarRenderState avatar) || level == null)
 			return null;
 		return level.getEntity(avatar.id) instanceof AbstractClientPlayer player ? player : null;

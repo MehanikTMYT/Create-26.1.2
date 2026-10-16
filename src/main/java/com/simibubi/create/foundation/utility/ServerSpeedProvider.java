@@ -11,8 +11,6 @@ import io.netty.buffer.ByteBuf;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.codec.StreamCodec;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 import net.minecraft.world.entity.player.Player;
 
 public class ServerSpeedProvider {
@@ -30,7 +28,6 @@ public class ServerSpeedProvider {
 		}
 	}
 
-	@OnlyIn(Dist.CLIENT)
 	public static void clientTick() {
 		if (Minecraft.getInstance()
 			.hasSingleplayerServer()
@@ -55,7 +52,6 @@ public class ServerSpeedProvider {
 		public static final StreamCodec<ByteBuf, Packet> STREAM_CODEC = StreamCodec.unit(INSTANCE);
 
 		@Override
-		@OnlyIn(Dist.CLIENT)
 		public void handle(Player player) {
 			if (!initialized) {
 				initialized = true;

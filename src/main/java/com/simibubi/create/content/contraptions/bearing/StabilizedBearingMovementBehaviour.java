@@ -31,8 +31,6 @@ import net.minecraft.core.Direction;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 
 public class StabilizedBearingMovementBehaviour implements MovementBehaviour {
@@ -48,7 +46,6 @@ public class StabilizedBearingMovementBehaviour implements MovementBehaviour {
 	}
 
 	@Override
-	@OnlyIn(Dist.CLIENT)
 	public ActorRenderState extractRenderState(MovementContext context, VirtualRenderWorld renderWorld,
 		ContraptionRenderFrame frame) {
 		// Flywheel owns this top when visualisation is on.
@@ -74,7 +71,6 @@ public class StabilizedBearingMovementBehaviour implements MovementBehaviour {
 	}
 
 	@Override
-	@OnlyIn(Dist.CLIENT)
 	public void submitInContraption(ActorRenderState state, PoseStack ms, SubmitNodeCollector collector) {
 		if (!(state instanceof StabilizedBearingActorState bearing))
 			return;

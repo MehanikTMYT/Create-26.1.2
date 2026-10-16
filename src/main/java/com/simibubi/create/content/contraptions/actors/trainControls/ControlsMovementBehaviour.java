@@ -19,8 +19,6 @@ import net.minecraft.core.Direction;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate.StructureBlockInfo;
 
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 
 public class ControlsMovementBehaviour implements MovementBehaviour {
 
@@ -56,7 +54,6 @@ public class ControlsMovementBehaviour implements MovementBehaviour {
 	}
 
 	@Override
-	@OnlyIn(Dist.CLIENT)
 	public ActorRenderState extractRenderState(MovementContext context, VirtualRenderWorld renderWorld,
 		ContraptionRenderFrame frame) {
 		if (!(context.temporaryData instanceof LeverAngles angles))
@@ -97,7 +94,6 @@ public class ControlsMovementBehaviour implements MovementBehaviour {
 	}
 
 	@Override
-	@OnlyIn(Dist.CLIENT)
 	public void submitInContraption(ActorRenderState state, PoseStack ms, SubmitNodeCollector collector) {
 		if (state instanceof ControlsRenderer.ControlsActorState controls)
 			ControlsRenderer.submit(controls, ms, collector);

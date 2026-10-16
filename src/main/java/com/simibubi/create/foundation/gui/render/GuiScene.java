@@ -1,5 +1,6 @@
 package com.simibubi.create.foundation.gui.render;
 
+import com.simibubi.create.foundation.utility.CreateClientAccess;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -9,6 +10,7 @@ import org.joml.Matrix4f;
 import org.joml.Vector3f;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.simibubi.create.foundation.render.BlockToEntityVertexConsumer;
 
 import dev.engine_room.flywheel.lib.model.baked.PartialModel;
 import net.createmod.catnip.api.client.gui.ILightingSettings;
@@ -124,7 +126,9 @@ public final class GuiScene {
 	 * ({@code CachedBuffers.deferredPartial}) and not be changed afterwards.
 	 */
 	public GuiScene buffer(SuperByteBuffer buffer) {
-		return draw((ms, buffers) -> buffer.renderInto(ms, buffers.getBuffer(Sheets.cutoutBlockSheet())));
+		return draw((ms, buffers) -> BlockToEntityVertexConsumer.write(Sheets.cutoutBlockSheet()
+			.format(), buffers.getBuffer(Sheets.cutoutBlockSheet()), ms.last()
+			.pose(), consumer -> buffer.renderInto(ms, consumer)));
 	}
 
 	public boolean isEmpty() {
@@ -278,7 +282,7 @@ public final class GuiScene {
 			Minecraft mc = Minecraft.getInstance();
 			ItemStackRenderState item = new ItemStackRenderState();
 			mc.getItemModelResolver()
-				.updateForTopItem(item, stack, ItemDisplayContext.GUI, mc.level, mc.player, 0);
+				.updateForTopItem(item, stack, ItemDisplayContext.GUI, CreateClientAccess.level(), CreateClientAccess.player(), 0);
 			return item;
 		}
 	}

@@ -29,12 +29,12 @@ public class ModelGen {
 	}
 
 	public static <I extends BlockItem, P> NonNullFunction<ItemBuilder<I, P>, P> customItemModel() {
-		return b -> b.model(CreateItemModelProvider.of(AssetLookup::customItemModel))
+		return b -> b.model(CreateDataProviders.itemModel(() -> AssetLookup::customItemModel))
 			.build();
 	}
 
 	public static <I extends BlockItem, P> NonNullFunction<ItemBuilder<I, P>, P> customItemModel(String... path) {
-		return b -> b.model(CreateItemModelProvider.of(AssetLookup.customBlockItemModel(path)))
+		return b -> b.model(CreateDataProviders.itemModel(() -> AssetLookup.customBlockItemModel(path)))
 			.build();
 	}
 

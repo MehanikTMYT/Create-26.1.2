@@ -83,6 +83,23 @@
     {
       "type": "single",
       "resource": "create:item/potato_cannon"
+    },
+    {
+      "type": "single",
+      "resource": "create:item/wrench"
+    },
+    {
+      "type": "single",
+      "resource": "create:item/cardboard_sword_in_hand"
+    },
+    {
+      "type": "single",
+      "resource": "create:item/linked_controller_powered"
+    },
+    {
+      "type": "directory",
+      "source": "item/package",
+      "prefix": "item/package/"
     }
   ]
 }

@@ -28,8 +28,6 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 
 public class BlazeBurnerMovementBehaviour implements MovementBehaviour {
 
@@ -121,7 +119,6 @@ public class BlazeBurnerMovementBehaviour implements MovementBehaviour {
 	}
 
 	@Override
-	@OnlyIn(Dist.CLIENT)
 	public ActorRenderState extractRenderState(MovementContext context, VirtualRenderWorld renderWorld,
 		ContraptionRenderFrame frame) {
 		if (!shouldRender(context))
@@ -131,7 +128,6 @@ public class BlazeBurnerMovementBehaviour implements MovementBehaviour {
 	}
 
 	@Override
-	@OnlyIn(Dist.CLIENT)
 	public void submitInContraption(ActorRenderState state, PoseStack ms, SubmitNodeCollector collector) {
 		if (state instanceof BlazeBurnerRenderer.BurnerActorState burner)
 			BlazeBurnerRenderer.submitInContraption(burner, ms, collector);

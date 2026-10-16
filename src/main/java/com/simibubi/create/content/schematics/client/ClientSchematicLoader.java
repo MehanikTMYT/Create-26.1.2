@@ -28,11 +28,8 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
 
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 import com.simibubi.create.foundation.networking.CreateNetwork;
 
-@OnlyIn(Dist.CLIENT)
 public class ClientSchematicLoader {
 
 	public static final int PACKET_DELAY = 10;

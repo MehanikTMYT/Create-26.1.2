@@ -1,5 +1,7 @@
 package com.simibubi.create.content.equipment.potatoCannon;
 
+import com.simibubi.create.foundation.utility.CreateClientAccess;
+import net.minecraft.world.level.Level;
 import com.simibubi.create.foundation.item.ItemHelper;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.simibubi.create.content.equipment.zapper.ShootableGadgetRenderHandler;
@@ -21,7 +23,7 @@ public class PotatoCannonRenderHandler extends ShootableGadgetRenderHandler {
 
 	@Override
 	protected void playSound(InteractionHand hand, Vec3 position) {
-		PotatoProjectileEntity.playLaunchSound(Minecraft.getInstance().level, position, nextPitch);
+		PotatoProjectileEntity.playLaunchSound(CreateClientAccess.level(), position, nextPitch);
 	}
 
 	@Override
@@ -33,7 +35,7 @@ public class PotatoCannonRenderHandler extends ShootableGadgetRenderHandler {
 		this.nextPitch = nextPitch;
 		if (stack.isEmpty())
 			return;
-		ClientLevel world = Minecraft.getInstance().level;
+		Level world = CreateClientAccess.level();
 		for (int i = 0; i < 2; i++) {
 			Vec3 m = VecHelper.offsetRandomly(motion.scale(0.1f), world.getRandom(), .025f);
 			world.addParticle(ItemHelper.itemParticle(stack), location.x, location.y, location.z, m.x,

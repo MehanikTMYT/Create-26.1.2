@@ -1,5 +1,7 @@
 package com.simibubi.create.content.equipment.armor;
 
+import com.simibubi.create.foundation.utility.CreateClientAccess;
+import net.minecraft.world.entity.player.Player;
 import com.simibubi.create.AllItems;
 import com.simibubi.create.Create;
 
@@ -41,7 +43,7 @@ public class NetheriteBacktankFirstPersonRenderer {
 			return;
 
 		Minecraft mc = Minecraft.getInstance();
-		LocalPlayer player = mc.player;
+		Player player = CreateClientAccess.player();
 		if (!(mc.getEntityRenderDispatcher()
 			.getRenderer(player) instanceof AvatarRenderer<?> renderer))
 			return;

@@ -1,5 +1,6 @@
 package com.simibubi.create.content.decoration.bracket;
 
+import com.simibubi.create.foundation.data.CreateDataProviders;
 import com.simibubi.create.foundation.data.CreateItemModelProvider;
 import net.minecraft.client.data.models.MultiVariant;
 import com.tterrag.registrate.providers.generators.RegistrateBlockModelGenerator;
@@ -46,11 +47,5 @@ public class BracketGenerator extends DirectionalAxisBlockStateGen {
 			.texture("plate", prov.modLoc("block/bracket_plate_" + material)));
 	}
 
-	public static <I extends BlockItem, P> NonNullFunction<ItemBuilder<I, P>, P> itemModel(String material) {
-		return b -> b.model(CreateItemModelProvider.of((c, p) -> p.withExistingParent(c.getName(), p.modLoc("block/bracket/item"))
-			.texture("bracket", p.modLoc("block/bracket_" + material))
-			.texture("plate", p.modLoc("block/bracket_plate_" + material))))
-			.build();
-	}
 
 }

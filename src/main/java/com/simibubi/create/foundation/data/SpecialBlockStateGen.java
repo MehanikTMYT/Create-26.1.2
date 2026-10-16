@@ -25,6 +25,11 @@ public abstract class SpecialBlockStateGen {
 		return new Property<?>[0];
 	}
 
+	// PORT(26.1): exact-type overload, see AssetLookup#partialBaseModel(DataGenContext, CreateBlockstateProvider, String...).
+	public final <T extends Block> void generate(DataGenContext<Block, T> ctx, CreateBlockstateProvider prov) {
+		generate(ctx, (RegistrateBlockModelGenerator) prov);
+	}
+
 	public final <T extends Block> void generate(DataGenContext<Block, T> ctx, RegistrateBlockModelGenerator prov) {
 		prov.blockStateOutput.accept(CreateBlockStateModels.forEachState(ctx.getEntry(),
 			state -> getModel(ctx, prov, state)

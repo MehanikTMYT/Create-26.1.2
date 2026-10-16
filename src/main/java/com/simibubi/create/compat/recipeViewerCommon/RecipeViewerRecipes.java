@@ -1,5 +1,6 @@
 package com.simibubi.create.compat.recipeViewerCommon;
 
+import com.simibubi.create.foundation.utility.CreateClientAccess;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
@@ -37,7 +38,7 @@ public final class RecipeViewerRecipes {
 	}
 
 	private static RecipeMap recipes() {
-		return source != null ? source.get() : CreateRecipes.map(Minecraft.getInstance().level);
+		return source != null ? source.get() : CreateRecipes.map(CreateClientAccess.level());
 	}
 
 	public static void consumeAllRecipes(Consumer<? super RecipeHolder<?>> consumer) {

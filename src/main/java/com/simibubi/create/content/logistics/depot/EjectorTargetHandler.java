@@ -1,5 +1,6 @@
 package com.simibubi.create.content.logistics.depot;
 
+import com.simibubi.create.foundation.utility.CreateClientAccess;
 import net.createmod.catnip.api.platform.CatnipServices;
 
 import org.joml.Vector3f;
@@ -94,7 +95,7 @@ public class EjectorTargetHandler {
 		int h = 0;
 		int v = 0;
 
-		LocalPlayer player = Minecraft.getInstance().player;
+		Player player = CreateClientAccess.player();
 		String key = "weighted_ejector.target_not_valid";
 		ChatFormatting colour = ChatFormatting.WHITE;
 
@@ -149,7 +150,7 @@ public class EjectorTargetHandler {
 	}
 
 	public static void tick() {
-		Player player = Minecraft.getInstance().player;
+		Player player = CreateClientAccess.player();
 
 		if (player == null)
 			return;
@@ -209,7 +210,7 @@ public class EjectorTargetHandler {
 		boolean valid = xDiff == validX && zDiff == validZ;
 		int intColor = valid ? 0x9ede73 : 0xff7171;
 		DustParticleOptions data = new DustParticleOptions(intColor, 1);
-		ClientLevel world = mc.level;
+		Level world = CreateClientAccess.level();
 
 		AABB bb = new AABB(0, 0, 0, 1, 0, 1).move(currentSelection.offset(-validX, -yDiff, -validZ));
 		Outliner.getInstance().chaseAABB("valid", bb)
@@ -253,7 +254,7 @@ public class EjectorTargetHandler {
 	}
 
 	public static void drawOutline(BlockPos selection) {
-		Level world = Minecraft.getInstance().level;
+		Level world = CreateClientAccess.level();
 		if (selection == null)
 			return;
 

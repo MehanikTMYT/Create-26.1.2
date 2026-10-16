@@ -1,5 +1,6 @@
 package com.simibubi.create.content.kinetics.belt.item;
 
+import com.simibubi.create.foundation.utility.CreateClientAccess;
 import java.util.LinkedList;
 import java.util.List;
 
@@ -27,8 +28,8 @@ import net.minecraft.world.phys.Vec3;
 
 public class BeltConnectorHandler {
 	public static void tick() {
-		Player player = Minecraft.getInstance().player;
-		Level level = Minecraft.getInstance().level;
+		Player player = CreateClientAccess.player();
+		Level level = CreateClientAccess.level();
 
 		if (player == null || level == null)
 			return;

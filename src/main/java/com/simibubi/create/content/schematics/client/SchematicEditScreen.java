@@ -82,7 +82,7 @@ public class SchematicEditScreen extends AbstractSimiWindowScreen {
 		for (EditBox widget : new EditBox[]{xInput, yInput, zInput}) {
 			widget.setMaxLength(6);
 			widget.setBordered(false);
-			widget.setTextColor(0xFFFFFF);
+			widget.setTextColor(LegacyTextColor.adjust(0xFFFFFF));
 			widget.setFocused(false);
 			widget.setFilter(s -> {
 				if (s.isEmpty() || s.equals("-"))

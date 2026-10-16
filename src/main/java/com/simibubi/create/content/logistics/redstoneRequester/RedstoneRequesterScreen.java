@@ -75,7 +75,7 @@ public class RedstoneRequesterScreen extends AbstractSimiContainerScreen<Redston
 			addressBox = new AddressEditBox(this, font, x + 55, y + 68, 110, 10, false);
 			addressBox.setTextShadow(false);
 			addressBox.setValue(menu.contentHolder.encodedTargetAdress);
-			addressBox.setTextColor(0x555555);
+			addressBox.setTextColor(LegacyTextColor.adjust(0x555555));
 		}
 		addRenderableWidget(addressBox);
 

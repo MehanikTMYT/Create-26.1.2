@@ -47,15 +47,7 @@ public class CreateItemModelProvider extends RegistrateItemModelGenerator {
 		this.defined = defined;
 	}
 
-	/** Adapts a callback written against this provider to {@code ItemBuilder#model}. */
-	public static <T extends Item> NonNullSupplier<NonNullBiConsumer<DataGenContext<Item, T>, RegistrateItemModelGenerator>> of(
-		NonNullBiConsumer<DataGenContext<Item, T>, ? super CreateItemModelProvider> callback) {
-		return () -> (ctx, generator) -> {
-			CreateItemModelProvider provider = wrap(generator);
-			callback.accept(ctx, provider);
-			provider.bindDefault(ctx);
-		};
-	}
+	// PORT(26.1): the factory moved to CreateDataProviders#itemModel (this class must not be loaded on a dedicated server).
 
 	public static synchronized CreateItemModelProvider wrap(RegistrateItemModelGenerator generator) {
 		if (generator instanceof CreateItemModelProvider provider)
@@ -94,7 +86,7 @@ public class CreateItemModelProvider extends RegistrateItemModelGenerator {
 		};
 	}
 
-	private <T extends Item> void bindDefault(DataGenContext<Item, T> ctx) {
+	<T extends Item> void bindDefault(DataGenContext<Item, T> ctx) {
 		Item item = ctx.getEntry();
 		if (!defined.contains(item))
 			createWithExistingModel(item, modLoc("item/" + ctx.getName()));

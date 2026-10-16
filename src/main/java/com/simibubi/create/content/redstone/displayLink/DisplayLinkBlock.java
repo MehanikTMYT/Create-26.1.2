@@ -1,5 +1,6 @@
 package com.simibubi.create.content.redstone.displayLink;
 
+import com.simibubi.create.foundation.gui.CreateScreens;
 import org.jetbrains.annotations.Nullable;
 import net.minecraft.world.level.redstone.Orientation;
 import com.simibubi.create.foundation.block.NeighborUpdate;
@@ -46,8 +47,6 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 
 public class DisplayLinkBlock extends WrenchableDirectionalBlock implements IBE<DisplayLinkBlockEntity> {
 
@@ -153,7 +152,6 @@ public class DisplayLinkBlock extends WrenchableDirectionalBlock implements IBE<
 		return InteractionResult.SUCCESS;
 	}
 
-	@OnlyIn(value = Dist.CLIENT)
 	protected void displayScreen(DisplayLinkBlockEntity be, Player player) {
 		if (!(player instanceof LocalPlayer))
 			return;
@@ -161,7 +159,7 @@ public class DisplayLinkBlock extends WrenchableDirectionalBlock implements IBE<
 			player.sendOverlayMessage(CreateLang.translateDirect("display_link.invalid"));
 			return;
 		}
-		ScreenOpener.open(new DisplayLinkScreen(be));
+		CreateScreens.open(() -> new DisplayLinkScreen(be));
 	}
 
 	@Override

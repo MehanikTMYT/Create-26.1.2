@@ -17,8 +17,6 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
 
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 
 public class ContraptionControlsMovement implements MovementBehaviour {
 
@@ -140,7 +138,6 @@ public class ContraptionControlsMovement implements MovementBehaviour {
 				.string();
 	}
 
-	@OnlyIn(Dist.CLIENT)
 	@org.jetbrains.annotations.Nullable
 	@Override
 	public com.simibubi.create.content.contraptions.render.ActorRenderState extractRenderState(MovementContext context,
@@ -148,7 +145,6 @@ public class ContraptionControlsMovement implements MovementBehaviour {
 		return ContraptionControlsRenderer.extractInContraption(context, renderWorld, frame);
 	}
 
-	@OnlyIn(Dist.CLIENT)
 	@Override
 	public void submitInContraption(com.simibubi.create.content.contraptions.render.ActorRenderState state, PoseStack ms,
 		SubmitNodeCollector collector) {

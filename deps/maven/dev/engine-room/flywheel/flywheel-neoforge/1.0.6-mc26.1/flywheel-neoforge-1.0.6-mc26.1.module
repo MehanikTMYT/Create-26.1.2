@@ -27,11 +27,11 @@
         {
           "name": "flywheel-neoforge-1.0.6-mc26.1.jar",
           "url": "flywheel-neoforge-1.0.6-mc26.1.jar",
-          "size": 858100,
-          "sha512": "35639eba0914fcc233c599c8d9654310fe15d22720a6e2713c863382443c9385ee747583c22952091e8b82562c967b9d885ccc9de26db11e5a667c72a9216899",
-          "sha256": "779c8d95b2afa139cac217205b7fdbfecdc9e5436d88464e132d99bf54ab457d",
-          "sha1": "8bd5f7d4dd38e5d475805814d51a2d876dda4ed1",
-          "md5": "161c27f23c044093fcddec9478c37258"
+          "size": 858108,
+          "sha512": "1182c6129c88cc947a86f3d14e41282d0f0572d4c2b56d53a522d626072af5de2e4d954c630dd53cf4605dd5f2053877bee3d85dc358cf441bd82a640b297103",
+          "sha256": "1378421b5802bcaae823a89989bf80f9cf3f0a12a0be26334705c7c0d9e2f55c",
+          "sha1": "c6c9f51d77b4fd56fa29c9d6534b97a4541a1ad1",
+          "md5": "e371ddf41d1f9834b8ec3f3ab5311b79"
         }
       ]
     },
@@ -49,10 +49,10 @@
           "name": "flywheel-neoforge-1.0.6-mc26.1.jar",
           "url": "flywheel-neoforge-1.0.6-mc26.1.jar",
           "size": 858100,
-          "sha512": "35639eba0914fcc233c599c8d9654310fe15d22720a6e2713c863382443c9385ee747583c22952091e8b82562c967b9d885ccc9de26db11e5a667c72a9216899",
-          "sha256": "779c8d95b2afa139cac217205b7fdbfecdc9e5436d88464e132d99bf54ab457d",
-          "sha1": "8bd5f7d4dd38e5d475805814d51a2d876dda4ed1",
-          "md5": "161c27f23c044093fcddec9478c37258"
+          "sha512": "1182c6129c88cc947a86f3d14e41282d0f0572d4c2b56d53a522d626072af5de2e4d954c630dd53cf4605dd5f2053877bee3d85dc358cf441bd82a640b297103",
+          "sha256": "1378421b5802bcaae823a89989bf80f9cf3f0a12a0be26334705c7c0d9e2f55c",
+          "sha1": "c6c9f51d77b4fd56fa29c9d6534b97a4541a1ad1",
+          "md5": "e371ddf41d1f9834b8ec3f3ab5311b79"
         }
       ]
     },

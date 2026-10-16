@@ -1,5 +1,6 @@
 package com.simibubi.create.content.logistics.factoryBoard;
 
+import com.simibubi.create.foundation.utility.CreateClientAccess;
 import org.jetbrains.annotations.Nullable;
 
 import com.simibubi.create.AllBlocks;
@@ -153,7 +154,7 @@ public class FactoryPanelConnectionHandler {
 			return;
 
 		Minecraft mc = Minecraft.getInstance();
-		FactoryPanelBehaviour at = FactoryPanelBehaviour.at(mc.level, connectingFrom);
+		FactoryPanelBehaviour at = FactoryPanelBehaviour.at(CreateClientAccess.level(), connectingFrom);
 
 		if (!connectingFrom.pos()
 			.closerThan(mc.player.blockPosition(), 16) || at == null) {
@@ -194,7 +195,7 @@ public class FactoryPanelConnectionHandler {
 			.choose(diff.getX(), diff.getY(), diff.getZ()) != 0)
 			return;
 		if (!AllBlocks.FACTORY_GAUGE.get()
-			.canSurvive(blockState, mc.level, pos))
+			.canSurvive(blockState, CreateClientAccess.level(), pos))
 			return;
 		if (AllBlocks.PACKAGER.has(mc.level.getBlockState(pos.relative(facing.getOpposite()))))
 			return;
@@ -235,11 +236,11 @@ public class FactoryPanelConnectionHandler {
 		if (mc.hitResult instanceof BlockHitResult bhr && bhr.getType() != Type.MISS) {
 			BlockEntity blockEntity = mc.level.getBlockEntity(bhr.getBlockPos());
 			FactoryPanelSupportBehaviour behaviour =
-				BlockEntityBehaviour.get(mc.level, bhr.getBlockPos(), FactoryPanelSupportBehaviour.TYPE);
+				BlockEntityBehaviour.get(CreateClientAccess.level(), bhr.getBlockPos(), FactoryPanelSupportBehaviour.TYPE);
 
 			// Connecting redstone or display links
 			if (behaviour != null) {
-				FactoryPanelBehaviour at = FactoryPanelBehaviour.at(mc.level, connectingFrom);
+				FactoryPanelBehaviour at = FactoryPanelBehaviour.at(CreateClientAccess.level(), connectingFrom);
 				String checkForIssues = checkForIssues(at, behaviour);
 				if (checkForIssues != null) {
 					mc.player.sendOverlayMessage(CreateLang.translate(checkForIssues)
@@ -247,7 +248,7 @@ public class FactoryPanelConnectionHandler {
 						.component());
 					connectingFrom = null;
 					connectingFromBox = null;
-					AllSoundEvents.DENY.playAt(mc.level, mc.player.blockPosition(), 1, 1, false);
+					AllSoundEvents.DENY.playAt(CreateClientAccess.level(), mc.player.blockPosition(), 1, 1, false);
 					return true;
 				}
 

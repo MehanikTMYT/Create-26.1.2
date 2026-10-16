@@ -1,5 +1,6 @@
 package com.simibubi.create.content.kinetics.chainConveyor;
 
+import com.simibubi.create.foundation.utility.CreateClientAccess;
 import java.util.List;
 
 import org.apache.commons.lang3.mutable.MutableBoolean;
@@ -20,7 +21,7 @@ public class ChainPackageInteractionHandler {
 		Minecraft mc = Minecraft.getInstance();
 		MutableBoolean success = new MutableBoolean(false);
 
-		ChainConveyorPackage.physicsDataCache.get(mc.level)
+		ChainConveyorPackage.physicsDataCache.get(CreateClientAccess.level())
 			.asMap()
 			.forEach((i, data) -> {
 				if (success.booleanValue())
@@ -33,7 +34,7 @@ public class ChainPackageInteractionHandler {
 
 				double range = mc.player.getAttributeValue(Attributes.BLOCK_INTERACTION_RANGE) + 1;
 				Vec3 from = mc.player.getEyePosition();
-				Vec3 to = RaycastHelper.getTraceTarget(mc.player, range, from);
+				Vec3 to = RaycastHelper.getTraceTarget(CreateClientAccess.player(), range, from);
 
 				if (bounds.clip(from, to)
 					.isEmpty())

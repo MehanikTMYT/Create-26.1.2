@@ -1,5 +1,7 @@
 package com.simibubi.create.content.equipment.zapper;
 
+import com.simibubi.create.foundation.utility.CreateClientAccess;
+import net.minecraft.world.level.Level;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.function.Supplier;
@@ -60,7 +62,7 @@ public class ZapperRenderHandler extends ShootableGadgetRenderHandler {
 	protected void playSound(InteractionHand hand, Vec3 position) {
 		float pitch = hand == InteractionHand.MAIN_HAND ? 0.1f : 0.9f;
 		Minecraft mc = Minecraft.getInstance();
-		AllSoundEvents.WORLDSHAPER_PLACE.play(mc.level, mc.player, position, 0.1f, pitch);
+		AllSoundEvents.WORLDSHAPER_PLACE.play(CreateClientAccess.level(), CreateClientAccess.player(), position, 0.1f, pitch);
 	}
 
 	public void addBeam(LaserBeam beam) {
@@ -68,7 +70,7 @@ public class ZapperRenderHandler extends ShootableGadgetRenderHandler {
 		double x = beam.end.x;
 		double y = beam.end.y;
 		double z = beam.end.z;
-		ClientLevel world = Minecraft.getInstance().level;
+		Level world = CreateClientAccess.level();
 		Supplier<Double> randomSpeed = () -> (random.nextDouble() - .5d) * .2f;
 		Supplier<Double> randomOffset = () -> (random.nextDouble() - .5d) * .2f;
 		for (int i = 0; i < 10; i++) {

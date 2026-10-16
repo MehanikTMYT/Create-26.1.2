@@ -1,5 +1,6 @@
 package com.simibubi.create.content.fluids;
 
+import com.simibubi.create.foundation.utility.CreateClientAccess;
 import com.simibubi.create.AllParticleTypes;
 import com.simibubi.create.content.fluids.particle.FluidParticleData;
 import com.simibubi.create.foundation.fluid.FluidHelper;
@@ -98,7 +99,7 @@ public class FluidFX {
 	}
 
 	private static Level world() {
-		return Minecraft.getInstance().level;
+		return CreateClientAccess.level();
 	}
 
 }

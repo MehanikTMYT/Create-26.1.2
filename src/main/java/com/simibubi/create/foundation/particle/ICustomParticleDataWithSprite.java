@@ -9,8 +9,6 @@ import net.minecraft.core.particles.ParticleType;
 
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 import net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent;
 
 import org.jetbrains.annotations.NotNull;
@@ -33,16 +31,13 @@ public interface ICustomParticleDataWithSprite<T extends ParticleOptions> extend
 	}
 
 	@Override
-	@OnlyIn(Dist.CLIENT)
 	default ParticleProvider<T> getFactory() {
 		throw new IllegalAccessError("This particle type uses a metaFactory!");
 	}
 
-	@OnlyIn(Dist.CLIENT)
 	public SpriteParticleRegistration<T> getMetaFactory();
 
 	@Override
-	@OnlyIn(Dist.CLIENT)
 	public default void register(ParticleType<T> type, RegisterParticleProvidersEvent event) {
 		event.registerSpriteSet(type, getMetaFactory());
 	}

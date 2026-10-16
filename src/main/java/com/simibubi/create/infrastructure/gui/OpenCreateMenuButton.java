@@ -1,5 +1,6 @@
 package com.simibubi.create.infrastructure.gui;
 
+import com.simibubi.create.foundation.gui.CreateScreens;
 import com.simibubi.create.Create;
 import net.minecraft.resources.Identifier;
 import java.util.Arrays;
@@ -52,7 +53,7 @@ public class OpenCreateMenuButton extends Button {
 	}
 
 	public static void click(Button b) {
-		ScreenOpener.open(new CreateMainMenuScreen(Minecraft.getInstance().screen));
+		CreateScreens.open(() -> new CreateMainMenuScreen(Minecraft.getInstance().screen));
 	}
 
 	public record SingleMenuRow(String leftTextKey, String rightTextKey) {

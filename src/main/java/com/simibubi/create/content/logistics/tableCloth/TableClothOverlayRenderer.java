@@ -1,5 +1,6 @@
 package com.simibubi.create.content.logistics.tableCloth;
 
+import com.simibubi.create.foundation.utility.CreateClientAccess;
 import com.simibubi.create.AllBlocks;
 import com.simibubi.create.AllItems;
 import com.simibubi.create.content.equipment.blueprint.BlueprintOverlayRenderer;
@@ -37,7 +38,7 @@ public class TableClothOverlayRenderer {
 				return;
 			if (AllBlocks.CLIPBOARD.isIn(heldItem))
 				return;
-			if (dcbe.targetsPriceTag(mc.player, bhr))
+			if (dcbe.targetsPriceTag(CreateClientAccess.player(), bhr))
 				return;
 
 			int alreadyPurchased = 0;
@@ -63,7 +64,7 @@ public class TableClothOverlayRenderer {
 		if (!tickerBE.behaviour.freqId.equals(list.shopNetwork()))
 			return;
 
-		BlueprintOverlayRenderer.displayShoppingList(list.bakeEntries(mc.level, null));
+		BlueprintOverlayRenderer.displayShoppingList(list.bakeEntries(CreateClientAccess.level(), null));
 		return;
 
 	}

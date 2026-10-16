@@ -14,8 +14,6 @@ import net.minecraft.client.gui.narration.NarratableEntry;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 
 /**
  * Create's windowed screen base: a menu-less screen that draws one centered window of a fixed
@@ -36,7 +34,6 @@ import net.neoforged.api.distmarker.OnlyIn;
  * accessors - 26.1's own {@code AbstractContainerScreen} still exposes {@code leftPos}/{@code
  * topPos} that way, and screens read them in {@code init} as much as during extraction.
  */
-@OnlyIn(Dist.CLIENT)
 @ParametersAreNonnullByDefault
 public abstract class AbstractSimiWindowScreen extends AbstractSimiScreen {
 

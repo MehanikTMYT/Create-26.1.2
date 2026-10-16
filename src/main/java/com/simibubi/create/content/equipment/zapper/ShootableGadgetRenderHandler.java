@@ -1,5 +1,7 @@
 package com.simibubi.create.content.equipment.zapper;
 
+import com.simibubi.create.foundation.utility.CreateClientAccess;
+import net.minecraft.world.entity.player.Player;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 
@@ -46,7 +48,7 @@ public abstract class ShootableGadgetRenderHandler {
 	}
 
 	public void shoot(InteractionHand hand, Vec3 location) {
-		LocalPlayer player = Minecraft.getInstance().player;
+		Player player = CreateClientAccess.player();
 		boolean rightHand = hand == InteractionHand.MAIN_HAND ^ player.getMainArm() == HumanoidArm.LEFT;
 		if (rightHand) {
 			rightHandAnimation = .2f;
@@ -134,7 +136,7 @@ public abstract class ShootableGadgetRenderHandler {
 		ms.mulPose(Axis.YP.rotationDegrees(flip * f6 * 70.0F));
 		ms.mulPose(Axis.ZP.rotationDegrees(flip * f5 * -20.0F));
 		transformTool(ms, flip, equipProgress, recoil, pt);
-		firstPersonRenderer.renderItem(mc.player, heldItem,
+		firstPersonRenderer.renderItem(CreateClientAccess.player(), heldItem,
 			rightHand ? ItemDisplayContext.FIRST_PERSON_RIGHT_HAND
 				: ItemDisplayContext.FIRST_PERSON_LEFT_HAND,
 			ms, buffer, light);
@@ -144,7 +146,7 @@ public abstract class ShootableGadgetRenderHandler {
 	}
 
 	public void dontAnimateItem(InteractionHand hand) {
-		LocalPlayer player = Minecraft.getInstance().player;
+		Player player = CreateClientAccess.player();
 		boolean rightHand = hand == InteractionHand.MAIN_HAND ^ player.getMainArm() == HumanoidArm.LEFT;
 		dontReequipRight |= rightHand;
 		dontReequipLeft |= !rightHand;

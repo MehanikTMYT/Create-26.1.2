@@ -1,5 +1,6 @@
 package com.simibubi.create.content.contraptions.actors.seat;
 
+import com.simibubi.create.foundation.utility.CreateClientAccess;
 import com.simibubi.create.content.contraptions.AbstractContraptionEntity;
 import com.simibubi.create.content.contraptions.AbstractContraptionEntity.ContraptionRotationState;
 import com.simibubi.create.content.trains.entity.CarriageContraptionEntity;
@@ -24,7 +25,7 @@ public class ContraptionPlayerPassengerRotation {
 	}
 
 	public static void frame() {
-		Player player = Minecraft.getInstance().player;
+		Player player = CreateClientAccess.player();
 		if (!active)
 			return;
 		if (player == null || !player.isPassenger()) {

@@ -1,5 +1,6 @@
 package com.simibubi.create.content.kinetics.chainConveyor;
 
+import com.simibubi.create.foundation.utility.CreateClientAccess;
 import java.util.List;
 import java.util.Map.Entry;
 
@@ -59,7 +60,7 @@ public class ChainConveyorInteractionHandler {
 		double range = mc.player.getAttributeValue(Attributes.BLOCK_INTERACTION_RANGE) + 1;
 
 		Vec3 from = mc.player.getEyePosition();
-		Vec3 to = RaycastHelper.getTraceTarget(mc.player, range, from);
+		Vec3 to = RaycastHelper.getTraceTarget(CreateClientAccess.player(), range, from);
 		HitResult hitResult = mc.hitResult;
 
 		double bestDiff = Float.MAX_VALUE;
@@ -71,7 +72,7 @@ public class ChainConveyorInteractionHandler {
 		ChainConveyorShape bestShape = null;
 		selectedConnection = null;
 
-		for (Entry<BlockPos, List<ChainConveyorShape>> entry : loadedChains.get(Minecraft.getInstance().level)
+		for (Entry<BlockPos, List<ChainConveyorShape>> entry : loadedChains.get(CreateClientAccess.level())
 			.asMap()
 			.entrySet()) {
 			BlockPos liftPos = entry.getKey();
@@ -160,7 +161,8 @@ public class ChainConveyorInteractionHandler {
 		if (selectedLift == null || selectedShape == null)
 			return;
 
-		VertexConsumer vb = buffer.getBuffer(net.minecraft.client.renderer.rendertype.RenderTypes.lines());
+		VertexConsumer vb = com.simibubi.create.foundation.render.LineWidthVertexConsumer.of(
+			buffer.getBuffer(net.minecraft.client.renderer.rendertype.RenderTypes.lines()));
 		ms.pushPose();
 		ms.translate(selectedLift.getX() - camera.x, selectedLift.getY() - camera.y, selectedLift.getZ() - camera.z);
 		selectedShape.drawOutline(selectedLift, ms, vb);

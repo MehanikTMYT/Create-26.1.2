@@ -32,7 +32,7 @@ public final class BlockOutlines {
 			Vec3 camera = levelState.cameraRenderState.pos;
 			ms.pushPose();
 			ms.translate(pos.getX() - camera.x, pos.getY() - camera.y, pos.getZ() - camera.z);
-			drawer.accept(ms, buffer.getBuffer(RenderTypes.lines()));
+			drawer.accept(ms, LineWidthVertexConsumer.of(buffer.getBuffer(RenderTypes.lines())));
 			ms.popPose();
 			buffer.endLastBatch();
 			return true;

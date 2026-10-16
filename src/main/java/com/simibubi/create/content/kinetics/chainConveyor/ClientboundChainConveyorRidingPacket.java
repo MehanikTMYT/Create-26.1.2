@@ -14,8 +14,6 @@ import net.minecraft.core.UUIDUtil;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 import net.minecraft.world.entity.player.Player;
 
 public record ClientboundChainConveyorRidingPacket(Collection<UUID> uuids) implements ClientboundPacketPayload {
@@ -30,7 +28,6 @@ public record ClientboundChainConveyorRidingPacket(Collection<UUID> uuids) imple
 	}
 
 	@Override
-	@OnlyIn(Dist.CLIENT)
 	public void handle(Player player) {
 		PlayerSkyhookRenderer.updatePlayerList(this.uuids);
 	}

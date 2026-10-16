@@ -130,9 +130,9 @@ public class MetalBarsGen {
 			.tag(AllBlockTags.WRENCH_PICKUP.tag)
 			.tag(AllBlockTags.FAN_TRANSPARENT.tag)
 			.transform(TagGen.pickaxeOnly())
-			.blockstate(CreateBlockstateProvider.of(barsBlockState(name, specialEdge)))
+			.blockstate(CreateDataProviders.blockstate(() -> barsBlockState(name, specialEdge)))
 			.item()
-			.model(CreateItemModelProvider.of((c, p) -> {
+			.model(CreateDataProviders.itemModel(() -> (c, p) -> {
 				Identifier barsTexture = p.modLoc("block/bars/" + name + "_bars");
 				p.generated(c, barsTexture);
 			}))

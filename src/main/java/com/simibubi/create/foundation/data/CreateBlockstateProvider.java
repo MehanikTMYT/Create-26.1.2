@@ -56,7 +56,7 @@ import net.neoforged.fml.util.ObfuscationReflectionHelper;
  * re-expressed in the 26.1 model API, so the callbacks migrate by wrapping rather than by being rewritten one by
  * one:
  *
- * <pre>{@code .blockstate(CreateBlockstateProvider.of((c, p) -> p.horizontalBlock(c.get(), model)))}</pre>
+ * <pre>{@code .blockstate(CreateDataProviders.blockstate(() -> (c, p) -> p.horizontalBlock(c.get(), model)))}</pre>
  *
  * <p>It <em>is</em> a {@link RegistrateBlockModelGenerator}, so generators already migrated to the 26.1 API
  * ({@link SpecialBlockStateGen} and friends) accept it unchanged, and it forwards every blockstate and model to the
@@ -81,15 +81,7 @@ public class CreateBlockstateProvider extends RegistrateBlockModelGenerator {
 		this.models = new Models(modid, generator.modelOutput);
 	}
 
-	/** Adapts a callback written against this provider to {@code BlockBuilder#blockstate}. */
-	public static <T extends Block> NonNullSupplier<NonNullBiConsumer<DataGenContext<Block, T>, RegistrateBlockModelGenerator>> of(
-		NonNullBiConsumer<DataGenContext<Block, T>, ? super CreateBlockstateProvider> callback) {
-		return () -> (ctx, generator) -> {
-			CreateBlockstateProvider provider = wrap(generator);
-			callback.accept(ctx, provider);
-			provider.flush();
-		};
-	}
+	// PORT(26.1): the factory moved to CreateDataProviders#blockstate (this class must not be loaded on a dedicated server).
 
 	/**
 	 * The provider for {@code generator}. One instance per generator: the old provider de-duplicated model builders

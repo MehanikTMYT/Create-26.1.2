@@ -12,8 +12,6 @@ import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.entity.Entity;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 import net.minecraft.world.entity.player.Player;
 
 public interface ISyncPersistentData {
@@ -36,7 +34,6 @@ public interface ISyncPersistentData {
 		}
 
 		@Override
-		@OnlyIn(Dist.CLIENT)
 		public void handle(Player player) {
 		LocalPlayer localPlayer = (LocalPlayer) player;
 			Entity entityByID = localPlayer.level().getEntity(entityId);

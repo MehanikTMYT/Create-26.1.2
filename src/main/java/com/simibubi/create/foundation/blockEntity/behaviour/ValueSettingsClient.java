@@ -1,5 +1,6 @@
 package com.simibubi.create.foundation.blockEntity.behaviour;
 
+import com.simibubi.create.foundation.gui.CreateScreens;
 import com.simibubi.create.foundation.gui.LegacyTextColor;
 import java.util.List;
 
@@ -24,7 +25,6 @@ import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import com.simibubi.create.foundation.networking.CreateNetwork;
 
 public class ValueSettingsClient implements GuiLayer {
-	private Minecraft mc;
 
 	public int interactHeldTicks = -1;
 	public BlockPos interactHeldPos = null;
@@ -36,8 +36,14 @@ public class ValueSettingsClient implements GuiLayer {
 	public int hoverTicks;
 	public int hoverWarmup;
 
-	public ValueSettingsClient() {
-		mc = Minecraft.getInstance();
+	public ValueSettingsClient() {}
+
+	/**
+	 * PORT(26.1): the handler is a static of CreateClient, created during mod construction - which now happens before
+	 * the Minecraft instance exists - so the client is looked up when needed instead of cached at construction.
+	 */
+	private static Minecraft mc() {
+		return Minecraft.getInstance();
 	}
 
 	public void cancelIfWarmupAlreadyStarted(PlayerInteractEvent.RightClickBlock event) {
@@ -68,26 +74,26 @@ public class ValueSettingsClient implements GuiLayer {
 			hoverTicks--;
 		if (interactHeldTicks == -1)
 			return;
-		Player player = mc.player;
+		Player player = mc().player;
 
 		if (!ValueSettingsInputHandler.canInteract(player) || AllBlocks.CLIPBOARD.isIn(player.getMainHandItem())) {
 			cancelInteraction();
 			return;
 		}
-		HitResult hitResult = mc.hitResult;
+		HitResult hitResult = mc().hitResult;
 		if (!(hitResult instanceof BlockHitResult blockHitResult) || !blockHitResult.getBlockPos()
 			.equals(interactHeldPos)) {
 			cancelInteraction();
 			return;
 		}
-		BlockEntityBehaviour behaviour = BlockEntityBehaviour.get(mc.level, interactHeldPos, interactHeldBehaviour);
+		BlockEntityBehaviour behaviour = BlockEntityBehaviour.get(mc().level, interactHeldPos, interactHeldBehaviour);
 		if (!(behaviour instanceof ValueSettingsBehaviour valueSettingBehaviour)
 			|| valueSettingBehaviour.bypassesInput(player.getMainHandItem())
 			|| !valueSettingBehaviour.testHit(blockHitResult.getLocation())) {
 			cancelInteraction();
 			return;
 		}
-		if (!mc.options.keyUse.isDown()) {
+		if (!mc().options.keyUse.isDown()) {
 			CreateNetwork.sendToServer(new ValueSettingsPacket(interactHeldPos, 0, 0, interactHeldHand, blockHitResult,
 					interactHeldFace, false, valueSettingBehaviour.netId()));
 			valueSettingBehaviour.onShortInteract(player, interactHeldHand, interactHeldFace, blockHitResult);
@@ -99,14 +105,14 @@ public class ValueSettingsClient implements GuiLayer {
 			player.swinging = false;
 		if (interactHeldTicks++ < 5)
 			return;
-		ScreenOpener.open(new ValueSettingsScreen(interactHeldPos,
+		CreateScreens.open(() -> new ValueSettingsScreen(interactHeldPos,
 			valueSettingBehaviour.createBoard(player, blockHitResult), valueSettingBehaviour.getValueSettings(),
 			valueSettingBehaviour::newSettingHovered, valueSettingBehaviour.netId()));
 		interactHeldTicks = -1;
 	}
 
 	public void showHoverTip(List<MutableComponent> tip) {
-		if (mc.screen != null)
+		if (mc().screen != null)
 			return;
 		if (hoverWarmup < 6) {
 			hoverWarmup += 2;
@@ -119,8 +125,7 @@ public class ValueSettingsClient implements GuiLayer {
 
 	@Override
 	public void render(GuiGraphicsExtractor guiGraphics, DeltaTracker deltaTracker) {
-		Minecraft mc = Minecraft.getInstance();
-		if (mc.options.hideGui || !ValueSettingsInputHandler.canInteract(mc.player))
+		if (mc().options.hideGui || !ValueSettingsInputHandler.canInteract(mc().player))
 			return;
 		if (hoverTicks == 0 || lastHoverTip == null)
 			return;
@@ -136,7 +141,7 @@ public class ValueSettingsClient implements GuiLayer {
 
 		for (int i = 0; i < lastHoverTip.size(); i++) {
 			MutableComponent mutableComponent = lastHoverTip.get(i);
-			guiGraphics.text(mc.font, mutableComponent, x - mc.font.width(mutableComponent) / 2, y,
+			guiGraphics.text(mc().font, mutableComponent, x - mc().font.width(mutableComponent) / 2, y,
 				LegacyTextColor.adjust((i == 0 ? titleColor : color).getRGB()));
 			y += 12;
 		}

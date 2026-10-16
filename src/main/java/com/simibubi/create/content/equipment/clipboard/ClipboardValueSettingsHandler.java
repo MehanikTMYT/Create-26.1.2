@@ -1,5 +1,6 @@
 package com.simibubi.create.content.equipment.clipboard;
 
+import com.simibubi.create.foundation.utility.CreateClientAccess;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -30,8 +31,6 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 import net.neoforged.bus.api.ICancellableEvent;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -47,89 +46,7 @@ import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.RightClick
 @EventBusSubscriber
 public class ClipboardValueSettingsHandler {
 
-	@SubscribeEvent
-	@OnlyIn(Dist.CLIENT)
-	public static void drawCustomBlockSelection(ExtractBlockOutlineRenderStateEvent event) {
-		Minecraft mc = Minecraft.getInstance();
-		BlockHitResult target = event.getHitResult();
-		BlockPos pos = target.getBlockPos();
-		BlockState blockstate = event.getBlockState();
 
-		if (mc.player == null || mc.player.isSpectator())
-			return;
-		if (!mc.level.getWorldBorder()
-			.isWithinBounds(pos))
-			return;
-		if (!AllBlocks.CLIPBOARD.isIn(mc.player.getMainHandItem()))
-			return;
-		if (!(mc.level.getBlockEntity(pos) instanceof SmartBlockEntity smartBE))
-			return;
-		if (!(smartBE instanceof ClipboardBlockEntity) && smartBE.getAllBehaviours()
-			.stream()
-			.noneMatch(b -> b instanceof ClipboardCloneable cc
-				&& cc.writeToClipboard(mc.level.registryAccess(), new CompoundTag(), target.getDirection()))
-			&& !(smartBE instanceof ClipboardCloneable))
-			return;
-
-		VoxelShape shape = blockstate.getShape(mc.level, pos);
-		if (shape.isEmpty())
-			return;
-
-		BlockOutlines.replace(event, (ms, vb) -> TrackBlockOutline.renderShape(shape, ms, vb, true));
-	}
-
-	@OnlyIn(Dist.CLIENT)
-	public static void clientTick() {
-		Minecraft mc = Minecraft.getInstance();
-		if (!(mc.hitResult instanceof BlockHitResult target))
-			return;
-		if (!AllBlocks.CLIPBOARD.isIn(mc.player.getMainHandItem()))
-			return;
-		BlockPos pos = target.getBlockPos();
-		if (!(mc.level.getBlockEntity(pos) instanceof SmartBlockEntity smartBE))
-			return;
-
-		if (smartBE instanceof ClipboardBlockEntity) {
-			List<MutableComponent> tip = new ArrayList<>();
-			tip.add(CreateLang.translateDirect("clipboard.actions"));
-            tip.add(CreateLang.translateDirect("clipboard.copy_other_clipboard", Component.keybind("key.use")));
-			CreateClient.VALUE_SETTINGS_HANDLER.showHoverTip(tip);
-			return;
-		}
-
-		ClipboardContent content = mc.player.getMainHandItem()
-			.get(AllDataComponents.CLIPBOARD_CONTENT);
-		if (content == null)
-			return;
-
-		CompoundTag tagElement = content.copiedValues().orElse(null);
-
-		boolean canCopy = smartBE.getAllBehaviours()
-			.stream()
-			.anyMatch(b -> b instanceof ClipboardCloneable cc
-				&& cc.writeToClipboard(mc.level.registryAccess(), new CompoundTag(), target.getDirection()))
-			|| smartBE instanceof ClipboardCloneable ccbe
-				&& ccbe.writeToClipboard(mc.level.registryAccess(), new CompoundTag(), target.getDirection());
-
-		boolean canPaste = tagElement != null && (smartBE.getAllBehaviours()
-			.stream()
-			.anyMatch(b -> b instanceof ClipboardCloneable cc && cc.readFromClipboard(mc.level.registryAccess(),
-				tagElement.getCompoundOrEmpty(cc.getClipboardKey()), mc.player, target.getDirection(), true))
-			|| smartBE instanceof ClipboardCloneable ccbe && ccbe.readFromClipboard(mc.level.registryAccess(),
-				tagElement.getCompoundOrEmpty(ccbe.getClipboardKey()), mc.player, target.getDirection(), true));
-
-		if (!canCopy && !canPaste)
-			return;
-
-		List<MutableComponent> tip = new ArrayList<>();
-		tip.add(CreateLang.translateDirect("clipboard.actions"));
-		if (canCopy)
-            tip.add(CreateLang.translateDirect("clipboard.to_copy", Component.keybind("key.use")));
-		if (canPaste)
-            tip.add(CreateLang.translateDirect("clipboard.to_paste", Component.keybind("key.attack")));
-
-		CreateClient.VALUE_SETTINGS_HANDLER.showHoverTip(tip);
-	}
 
 	@SubscribeEvent
 	public static void rightClickToCopy(RightClickBlock event) {

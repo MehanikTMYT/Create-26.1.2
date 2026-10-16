@@ -13,8 +13,6 @@ import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.level.block.state.BlockState;
 
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 import net.minecraft.world.entity.player.Player;
 
 public record FactoryPanelEffectPacket(FactoryPanelPosition fromPos, FactoryPanelPosition toPos, boolean success) implements ClientboundPacketPayload {
@@ -31,7 +29,6 @@ public record FactoryPanelEffectPacket(FactoryPanelPosition fromPos, FactoryPane
 	}
 
 	@Override
-	@OnlyIn(Dist.CLIENT)
 	public void handle(Player player) {
 		ClientLevel level = Minecraft.getInstance().level;
 		BlockState blockState = level.getBlockState(fromPos.pos());

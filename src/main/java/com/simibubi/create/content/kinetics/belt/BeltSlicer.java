@@ -1,5 +1,6 @@
 package com.simibubi.create.content.kinetics.belt;
 
+import com.simibubi.create.foundation.utility.CreateClientAccess;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
@@ -42,8 +43,6 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 
 public class BeltSlicer {
 
@@ -457,14 +456,13 @@ public class BeltSlicer {
 		return subtract.dot(beltVector) > 0 == (part == BeltPart.END);
 	}
 
-	@OnlyIn(Dist.CLIENT)
 	public static void tickHoveringInformation() {
 		Minecraft mc = Minecraft.getInstance();
 		HitResult target = mc.hitResult;
 		if (target == null || !(target instanceof BlockHitResult result))
 			return;
 
-		ClientLevel world = mc.level;
+		Level world = CreateClientAccess.level();
 		BlockPos pos = result.getBlockPos();
 		BlockState state = world.getBlockState(pos);
 		ItemStack held = mc.player.getItemInHand(InteractionHand.MAIN_HAND);
@@ -479,9 +477,9 @@ public class BeltSlicer {
 
 		// TODO: Populate feedback in the methods for clientside
 		if (AllItems.WRENCH.isIn(held) || AllItems.WRENCH.isIn(heldOffHand))
-			useWrench(state, world, pos, mc.player, InteractionHand.MAIN_HAND, result, feedback);
+			useWrench(state, world, pos, CreateClientAccess.player(), InteractionHand.MAIN_HAND, result, feedback);
 		else if (AllItems.BELT_CONNECTOR.isIn(held) || AllItems.BELT_CONNECTOR.isIn(heldOffHand))
-			useConnector(state, world, pos, mc.player, InteractionHand.MAIN_HAND, result, feedback);
+			useConnector(state, world, pos, CreateClientAccess.player(), InteractionHand.MAIN_HAND, result, feedback);
 		else
 			return;
 

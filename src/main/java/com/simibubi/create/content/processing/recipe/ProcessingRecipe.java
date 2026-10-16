@@ -112,7 +112,8 @@ public abstract class ProcessingRecipe<I extends RecipeInput, P extends Processi
 	public int getProcessingDuration() { return processingDuration; }
 	public HeatCondition getRequiredHeat() { return requiredHeat; }
 
-	@Override public ItemStack assemble(I t) { return getResultItem().create(); }
+	/** The primary item result, or EMPTY for fluid-only recipes (as in 1.21). */
+	@Override public ItemStack assemble(I t) { return getRollableResults().isEmpty() ? ItemStack.EMPTY : getResultItem().create(); }
 
 	/** The primary item result. PORT(26.1): no longer part of {@link Recipe}; kept as Create API. */
 	public ItemStackTemplate getResultItem() {

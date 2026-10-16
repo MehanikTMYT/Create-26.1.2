@@ -3619,5 +3619,18 @@
   "tag.item.create.upgrade_aquatic.coral": "Кораллы Upgrade Aquatic",
   "tag.item.create.upright_on_belt": "Вертикальное на конвейерах",
   "tag.item.create.valve_handles": "Ручки вентилей",
-  "tag.recipe_serializer.create.automation_ignore": "Неавтоматизируемые"
+  "tag.recipe_serializer.create.automation_ignore": "Неавтоматизируемые",
+  "create.gui.stock_keeper.click_to_cycle": "Нажмите, чтобы переключить",
+  "create.gui.stock_keeper.jei_sync.none": "Без синхронизации",
+  "create.gui.stock_keeper.jei_sync.none.description": "Поиск кладовщика и просмотрщика рецептов независимы",
+  "create.gui.stock_keeper.jei_sync.sync_both": "Синхронизация в обе стороны с просмотрщиком рецептов",
+  "create.gui.stock_keeper.jei_sync.sync_both.description": "Поиск кладовщика и просмотрщика рецептов будет синхронизирован",
+  "create.gui.stock_keeper.jei_sync.sync_from_jei": "Синхронизация из просмотрщика рецептов",
+  "create.gui.stock_keeper.jei_sync.sync_from_jei.description": "Поиск в просмотрщике рецептов будет повторяться у кладовщика",
+  "create.gui.stock_keeper.jei_sync.sync_from_stock_keeper": "Синхронизация от кладовщика",
+  "create.gui.stock_keeper.jei_sync.sync_from_stock_keeper.description": "Поиск у кладовщика будет повторяться в просмотрщике рецептов",
+  "create.keyinfo.alt_modifier": "Модификатор Alt",
+  "create.keyinfo.ctrl_modifier": "Модификатор Ctrl",
+  "create.keyinfo.shift_modifier": "Модификатор Shift",
+  "tag.item.c.foods.dough.wheat": "Пшеничное тесто"
 }

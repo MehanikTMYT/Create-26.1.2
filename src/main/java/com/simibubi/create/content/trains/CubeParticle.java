@@ -184,6 +184,10 @@ public class CubeParticle extends Particle {
 		}
 	}
 
+	public static ParticleProvider<CubeParticleData> provider() {
+		return new Factory();
+	}
+
 	public static class Factory implements ParticleProvider<CubeParticleData> {
 
 		@Override

@@ -1,5 +1,6 @@
 package com.simibubi.create.content.redstone.thresholdSwitch;
 
+import com.simibubi.create.foundation.gui.CreateScreens;
 import com.simibubi.create.foundation.gui.LegacyTextColor;
 import com.simibubi.create.foundation.gui.render.GuiScene;
 import net.minecraft.client.input.MouseButtonEvent;
@@ -135,7 +136,7 @@ public class ThresholdSwitchScreen extends AbstractSimiWindowScreen {
 		int itemX = guiLeft + 13;
 		int itemY = guiTop + 80;
 		if (event.x() >= itemX && event.x() < itemX + 16 && event.y() >= itemY && event.y() < itemY + 16) {
-			ScreenOpener.open(new PonderTagScreen(AllCreatePonderTags.THRESHOLD_SWITCH_TARGETS));
+			CreateScreens.open(() -> new PonderTagScreen(AllCreatePonderTags.THRESHOLD_SWITCH_TARGETS));
 			return true;
 		}
 		return super.mouseClicked(event, doubleClick);

@@ -1,5 +1,6 @@
 package com.simibubi.create.infrastructure.gui;
 
+import com.simibubi.create.foundation.gui.CreateScreens;
 import com.simibubi.create.foundation.gui.LegacyTextColor;
 import com.simibubi.create.foundation.gui.render.GuiScene;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -192,7 +193,7 @@ public class CreateMainMenuScreen extends AbstractSimiWindowScreen {
 
 	private void linkTo(String url) {
 		returnOnClose = false;
-		ScreenOpener.open(new ConfirmLinkScreen((p_213069_2_) -> {
+		CreateScreens.open(() -> new ConfirmLinkScreen((p_213069_2_) -> {
 			if (p_213069_2_)
 				Util.getPlatform()
 					.openUri(url);

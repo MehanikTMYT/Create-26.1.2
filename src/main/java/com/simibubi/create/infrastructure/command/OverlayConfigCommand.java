@@ -1,5 +1,6 @@
 package com.simibubi.create.infrastructure.command;
 
+import com.simibubi.create.foundation.gui.CreateScreens;
 import com.mojang.brigadier.Command;
 import com.mojang.brigadier.builder.ArgumentBuilder;
 import com.simibubi.create.content.equipment.goggles.GoggleConfigScreen;
@@ -24,7 +25,7 @@ public class OverlayConfigCommand {
 				})
 			)
 			.executes(ctx -> {
-				ScreenOpener.open(new GoggleConfigScreen());
+				CreateScreens.open(() -> new GoggleConfigScreen());
 				return Command.SINGLE_SUCCESS;
 			});
 

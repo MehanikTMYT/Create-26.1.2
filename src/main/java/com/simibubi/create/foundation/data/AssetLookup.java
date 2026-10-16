@@ -24,6 +24,27 @@ public class AssetLookup {
 	 * <br>
 	 * Adding "powered", "vertical" will look for /block_powered_vertical.json
 	 */
+	// PORT(26.1): CreateBlockstateProvider overloads. Registrate's model generators extend the client-only
+	// BlockModelGenerators; passing a CreateBlockstateProvider where a RegistrateBlockModelGenerator is expected makes
+	// the bytecode verifier load that client hierarchy when common classes such as AllBlocks are linked, which
+	// crashes a dedicated server. With an exact-type overload the call sites need no subtype check.
+	public static MultiVariant partialBaseModel(DataGenContext<?, ?> ctx, CreateBlockstateProvider prov, String... suffix) {
+		return partialBaseModel(ctx, (RegistrateBlockModelGenerator) prov, suffix);
+	}
+
+	public static MultiVariant standardModel(DataGenContext<?, ?> ctx, CreateBlockstateProvider prov) {
+		return standardModel(ctx, (RegistrateBlockModelGenerator) prov);
+	}
+
+	public static Function<BlockState, MultiVariant> forPowered(DataGenContext<?, ?> ctx, CreateBlockstateProvider prov) {
+		return forPowered(ctx, (RegistrateBlockModelGenerator) prov);
+	}
+
+	public static Function<BlockState, MultiVariant> forPowered(DataGenContext<?, ?> ctx, CreateBlockstateProvider prov,
+		String path) {
+		return forPowered(ctx, (RegistrateBlockModelGenerator) prov, path);
+	}
+
 	public static MultiVariant partialBaseModel(DataGenContext<?, ?> ctx, RegistrateBlockModelGenerator prov,
 		String... suffix) {
 		String string = "/block";

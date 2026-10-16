@@ -1,5 +1,7 @@
 package com.simibubi.create.content.trains.track;
 
+import com.simibubi.create.foundation.utility.CreateClientAccess;
+import net.minecraft.world.entity.player.Player;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
@@ -54,7 +56,8 @@ public class TrackBlockOutline {
 
 	public static void pickCurves() {
 		Minecraft mc = Minecraft.getInstance();
-		if (!(mc.getCameraEntity() instanceof LocalPlayer player))
+		Player player = CreateClientAccess.cameraPlayer();
+		if (player == null)
 			return;
 		if (mc.level == null)
 			return;
@@ -154,7 +157,8 @@ public class TrackBlockOutline {
 		if (result == null)
 			return;
 
-		VertexConsumer vb = buffer.getBuffer(net.minecraft.client.renderer.rendertype.RenderTypes.lines());
+		VertexConsumer vb = com.simibubi.create.foundation.render.LineWidthVertexConsumer.of(
+			buffer.getBuffer(net.minecraft.client.renderer.rendertype.RenderTypes.lines()));
 		Vec3 vec = result.vec()
 			.subtract(camera);
 		Vec3 angles = result.angles();

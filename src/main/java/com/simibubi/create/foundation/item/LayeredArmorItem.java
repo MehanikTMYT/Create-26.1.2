@@ -23,8 +23,6 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.equipment.Equippable;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 
 /**
  * An armor piece drawn with both armor textures at once: the outer ({@code _layer_1}) model as usual, plus the
@@ -39,48 +37,10 @@ import net.neoforged.api.distmarker.OnlyIn;
  * single baby layer, which has no inner/outer split to reproduce.
  */
 public interface LayeredArmorItem extends CustomRenderedArmorItem {
-	ModelLayerLocation INNER_CHEST_LAYER = new ModelLayerLocation(Create.asResource("layered_armor"), "inner_chest");
-
-	@OnlyIn(Dist.CLIENT)
-	@SuppressWarnings({"unchecked", "rawtypes"})
 	@Override
 	default boolean renderArmorPiece(HumanoidArmorLayer<?, ?, ?> layer, PoseStack poseStack, SubmitNodeCollector collector,
 		ItemStack stack, EquipmentSlot slot, int light, HumanoidRenderState state) {
-		Equippable equippable = stack.get(DataComponents.EQUIPPABLE);
-		HumanoidModel<HumanoidRenderState> innerModel = InnerModel.model;
-		if (state.isBaby || slot != EquipmentSlot.CHEST || innerModel == null || equippable == null
-			|| equippable.slot() != slot || equippable.assetId().isEmpty())
-			return false;
-
-		HumanoidArmorLayerAccessor accessor = (HumanoidArmorLayerAccessor) layer;
-		EquipmentLayerRenderer equipmentRenderer = accessor.create$getEquipmentRenderer();
-		Model outerModel = (Model) accessor.create$getModelSet().get(slot);
-
-		equipmentRenderer.renderLayers(EquipmentClientInfo.LayerType.HUMANOID_LEGGINGS, equippable.assetId().get(),
-			innerModel, state, stack, poseStack, collector, light, state.outlineColor);
-		equipmentRenderer.renderLayers(EquipmentClientInfo.LayerType.HUMANOID, equippable.assetId().get(),
-			outerModel, state, stack, poseStack, collector, light, state.outlineColor);
-		return true;
-	}
-
-	@OnlyIn(Dist.CLIENT)
-	static LayerDefinition createInnerChestLayer() {
-		MeshDefinition mesh = HumanoidModel.createMesh(net.minecraft.client.model.geom.LayerDefinitions.INNER_ARMOR_DEFORMATION, 0);
-		mesh.getRoot()
-			.retainExactParts(Set.of("body", "left_arm", "right_arm"));
-		return LayerDefinition.create(mesh, 64, 32);
-	}
-
-	@OnlyIn(Dist.CLIENT)
-	static void bakeInnerModel(EntityModelSet models) {
-		InnerModel.model = new HumanoidModel<>(models.bakeLayer(INNER_CHEST_LAYER));
-	}
-
-	@OnlyIn(Dist.CLIENT)
-	final class InnerModel {
-		private static @Nullable HumanoidModel<HumanoidRenderState> model;
-
-		private InnerModel() {
-		}
+		// PORT(26.1): body lives in the client class LayeredArmorRenderer (see there).
+		return LayeredArmorRenderer.render(this, layer, poseStack, collector, stack, slot, light, state);
 	}
 }

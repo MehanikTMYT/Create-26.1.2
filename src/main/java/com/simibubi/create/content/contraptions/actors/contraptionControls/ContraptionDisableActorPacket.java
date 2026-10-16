@@ -14,8 +14,6 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
 
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 import net.minecraft.world.entity.player.Player;
 
 public record ContraptionDisableActorPacket(int entityId, ItemStack filter, boolean enable) implements ClientboundPacketPayload {
@@ -27,7 +25,6 @@ public record ContraptionDisableActorPacket(int entityId, ItemStack filter, bool
 	);
 
 	@Override
-	@OnlyIn(Dist.CLIENT)
 	public void handle(Player player) {
 		LocalPlayer localPlayer = (LocalPlayer) player;
 		Entity entityByID = localPlayer.level().getEntity(entityId);

@@ -17,8 +17,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 import net.minecraft.world.entity.player.Player;
 
 public record ArmPlacementPacket(ListTag tag, BlockPos pos) implements ServerboundPacketPayload {
@@ -64,7 +62,6 @@ public record ArmPlacementPacket(ListTag tag, BlockPos pos) implements Serverbou
 		}
 
 		@Override
-		@OnlyIn(Dist.CLIENT)
 		public void handle(Player player) {
 			ArmInteractionPointHandler.flushSettings(pos);
 		}

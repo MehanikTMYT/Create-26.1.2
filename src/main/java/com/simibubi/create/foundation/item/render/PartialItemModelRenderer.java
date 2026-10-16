@@ -154,7 +154,7 @@ public final class PartialItemModelRenderer {
 		Minecraft mc = Minecraft.getInstance();
 		ItemStackRenderState state = new ItemStackRenderState();
 		mc.getItemModelResolver()
-			.updateForTopItem(state, stack, displayContext, mc.level, null, 0);
+			.updateForTopItem(state, stack, displayContext, Minecraft.getInstance().level, null, 0);
 		state.submit(ms, collector, light, overlay, 0);
 	}
 
@@ -192,7 +192,7 @@ public final class PartialItemModelRenderer {
 			return;
 		Minecraft mc = Minecraft.getInstance();
 		ItemStackRenderState state = new ItemStackRenderState();
-		original.update(state, stack, mc.getItemModelResolver(), resolveContext, mc.level, null, 0);
+		original.update(state, stack, mc.getItemModelResolver(), resolveContext, Minecraft.getInstance().level, null, 0);
 		state.submit(ms, collector, light, overlay, 0);
 	}
 

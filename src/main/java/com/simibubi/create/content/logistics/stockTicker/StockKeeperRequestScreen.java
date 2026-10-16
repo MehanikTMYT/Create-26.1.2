@@ -248,7 +248,7 @@ public class StockKeeperRequestScreen extends AbstractSimiContainerScreen<StockK
 		searchBox.setMaxLength(50);
 		searchBox.setBordered(false);
 		searchBox.setTextShadow(false);
-		searchBox.setTextColor(0x4A2D31);
+		searchBox.setTextColor(LegacyTextColor.adjust(0x4A2D31));
 		addWidget(searchBox);
 
 		refreshSearchNextTick = true;
@@ -260,7 +260,7 @@ public class StockKeeperRequestScreen extends AbstractSimiContainerScreen<StockK
 		addressBox =
 			new AddressEditBox(this, font, x + 27, y + windowHeight - 36, 92, 10, true);
 		addressBox.setTextShadow(false);
-		addressBox.setTextColor(0x714A40);
+		addressBox.setTextColor(LegacyTextColor.adjust(0x714A40));
 		addressBox.setValue(previouslyUsedAddress);
 		addRenderableWidget(addressBox);
 

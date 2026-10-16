@@ -62,8 +62,12 @@ public final class RecipeData {
 	/** A fresh copy of the recipe's primary result, or {@link ItemStack#EMPTY} if it has no static result. */
 	public static ItemStack result(Recipe<?> recipe) {
 		if (recipe instanceof ProcessingRecipe<?, ?> processing)
-			return processing.getResultItem()
-				.create();
+			// Fluid-only processing recipes (e.g. mixing into chocolate) have no item result: EMPTY, as 1.21's
+			// getResultItem returned.
+			return processing.getRollableResults()
+				.isEmpty() ? ItemStack.EMPTY
+				: processing.getResultItem()
+					.create();
 		if (recipe instanceof SequencedAssemblyRecipe sequenced)
 			return sequenced.getResultItem()
 				.create();

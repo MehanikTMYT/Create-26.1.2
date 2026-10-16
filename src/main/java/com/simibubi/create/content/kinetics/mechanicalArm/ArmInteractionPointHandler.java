@@ -1,5 +1,6 @@
 package com.simibubi.create.content.kinetics.mechanicalArm;
 
+import com.simibubi.create.foundation.utility.CreateClientAccess;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Iterator;
@@ -103,7 +104,7 @@ public class ArmInteractionPointHandler {
 			removed++;
 		}
 
-		LocalPlayer player = Minecraft.getInstance().player;
+		Player player = CreateClientAccess.player();
 		if (removed > 0) {
 			CreateLang.builder()
 				.translate("mechanical_arm.points_outside_range", removed)
@@ -131,7 +132,7 @@ public class ArmInteractionPointHandler {
 	}
 
 	public static void tick() {
-		Player player = Minecraft.getInstance().player;
+		Player player = CreateClientAccess.player();
 
 		if (player == null)
 			return;

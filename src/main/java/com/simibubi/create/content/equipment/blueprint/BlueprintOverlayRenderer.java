@@ -1,5 +1,6 @@
 package com.simibubi.create.content.equipment.blueprint;
 
+import com.simibubi.create.foundation.utility.CreateClientAccess;
 import com.simibubi.create.foundation.gui.LegacyTextColor;
 import com.simibubi.create.foundation.recipe.CreateRecipes;
 import java.util.ArrayList;
@@ -165,7 +166,7 @@ public class BlueprintOverlayRenderer {
 
 		for (BigItemStack entry : bakedList.getSecond()
 			.getStacksByCount()) {
-			ingredients.add(Pair.of(entry.stack.copyWithCount(entry.count), canAfford(mc.player, entry)));
+			ingredients.add(Pair.of(entry.stack.copyWithCount(entry.count), canAfford(CreateClientAccess.player(), entry)));
 		}
 
 		for (BigItemStack entry : bakedList.getFirst()
@@ -246,7 +247,7 @@ public class BlueprintOverlayRenderer {
 				}
 
 				for (int slot = 0; slot < playerInv.getSlots(); slot++) {
-					if (!requestedItem.test(mc.level, playerInv.getStackInSlot(slot)))
+					if (!requestedItem.test(CreateClientAccess.level(), playerInv.getStackInSlot(slot)))
 						continue;
 					ItemStack currentItem = playerInv.extractItem(slot, 1, false);
 					craftingGrid.put(i, currentItem);
@@ -261,8 +262,8 @@ public class BlueprintOverlayRenderer {
 			if (success) {
 				CraftingContainer craftingInventory = new BlueprintCraftingInventory(craftingGrid);
 				if (!recipe.isPresent())
-					recipe = CreateRecipes.getRecipeFor(RecipeType.CRAFTING, craftingInventory.asCraftInput(), mc.level);
-				ItemStack resultFromRecipe = recipe.filter(r -> r.value().matches(craftingInventory.asCraftInput(), mc.level))
+					recipe = CreateRecipes.getRecipeFor(RecipeType.CRAFTING, craftingInventory.asCraftInput(), CreateClientAccess.level());
+				ItemStack resultFromRecipe = recipe.filter(r -> r.value().matches(craftingInventory.asCraftInput(), CreateClientAccess.level()))
 					.map(r -> r.value().assemble(craftingInventory.asCraftInput()))
 					.orElse(ItemStack.EMPTY);
 
@@ -394,7 +395,7 @@ public class BlueprintOverlayRenderer {
 			for (boolean count : Iterate.trueAndFalse)
 				for (int i = 0; i < results.size(); i++) {
 					ItemStack result = results.get(i);
-					List<Component> tooltipLines = result.getTooltipLines(TooltipContext.of(mc.level), mc.player, TooltipFlag.NORMAL);
+					List<Component> tooltipLines = result.getTooltipLines(TooltipContext.of(CreateClientAccess.level()), CreateClientAccess.player(), TooltipFlag.NORMAL);
 					if (tooltipLines.size() <= 1)
 						continue;
 					if (count) {
@@ -415,7 +416,7 @@ public class BlueprintOverlayRenderer {
 	public static void drawItemStack(GuiGraphicsExtractor graphics, Minecraft mc, int x, int y, ItemStack itemStack,
 									 String count) {
 		if (itemStack.getItem() instanceof FilterItem) {
-			int step = AnimationTime.getTicks(mc.level) / 10;
+			int step = AnimationTime.getTicks(CreateClientAccess.level()) / 10;
 			ItemStack[] itemsMatchingFilter = getItemsMatchingFilter(itemStack);
 			if (itemsMatchingFilter.length > 0)
 				itemStack = itemsMatchingFilter[step % itemsMatchingFilter.length];

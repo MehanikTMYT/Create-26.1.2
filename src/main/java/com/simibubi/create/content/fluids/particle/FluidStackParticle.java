@@ -21,6 +21,10 @@ public class FluidStackParticle extends SingleQuadParticle {
 	private final FluidStack fluid;
 	private final int tint;
 
+	public static net.minecraft.client.particle.ParticleProvider<FluidParticleData> provider() {
+		return (data, world, x, y, z, vx, vy, vz, random) -> create(data.type, world, data.fluid, x, y, z, vx, vy, vz);
+	}
+
 	public static FluidStackParticle create(ParticleType<FluidParticleData> type, ClientLevel world, FluidStack fluid,
 		double x, double y, double z, double vx, double vy, double vz) {
 		if (type == AllParticleTypes.BASIN_FLUID.get())

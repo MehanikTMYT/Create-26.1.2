@@ -1,5 +1,6 @@
 package com.simibubi.create.foundation.block;
 
+import com.simibubi.create.foundation.utility.CreateClientAccess;
 import com.simibubi.create.foundation.utility.RaycastHelper;
 
 import net.createmod.catnip.api.client.animation.AnimationTickHolder;
@@ -25,7 +26,8 @@ public class BigOutlines {
 
 	public static void pick() {
 		Minecraft mc = Minecraft.getInstance();
-		if (!(mc.getCameraEntity() instanceof LocalPlayer player))
+		Player player = CreateClientAccess.cameraPlayer();
+		if (player == null)
 			return;
 		if (mc.level == null)
 			return;

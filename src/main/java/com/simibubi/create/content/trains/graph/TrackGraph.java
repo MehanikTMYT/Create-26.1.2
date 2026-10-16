@@ -587,7 +587,7 @@ public class TrackGraph {
 			if (!nodeTag.contains("Connections"))
 				continue;
 			NBTHelper.iterateCompoundList(nodeTag.getListOrEmpty("Connections"), c -> {
-				TrackNode node2 = indexTracker.get(c.getInt("To"));
+				TrackNode node2 = indexTracker.get(c.getIntOr("To", -1));
 				TrackEdge edge = TrackEdge.read(node1, node2, c.getCompoundOrEmpty("EdgeData"), graph, dimensions);
 				graph.putConnection(node1, node2, edge);
 			});

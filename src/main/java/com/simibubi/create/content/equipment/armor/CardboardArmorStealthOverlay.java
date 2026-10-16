@@ -1,5 +1,6 @@
 package com.simibubi.create.content.equipment.armor;
 
+import com.simibubi.create.foundation.utility.CreateClientAccess;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.client.DeltaTracker;
 import com.simibubi.create.Create;
@@ -26,7 +27,7 @@ public class CardboardArmorStealthOverlay implements IClientItemExtensions {
 		.chase(0, 0.25f, Chaser.EXP);
 
 	public static void clientTick() {
-		LocalPlayer player = Minecraft.getInstance().player;
+		Player player = CreateClientAccess.player();
 		if (player == null)
 			return;
 

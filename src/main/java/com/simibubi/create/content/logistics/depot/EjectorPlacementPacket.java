@@ -15,8 +15,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 import net.minecraft.world.entity.player.Player;
 
 public record EjectorPlacementPacket(int h, int v, BlockPos pos, Direction facing) implements ServerboundPacketPayload {
@@ -57,7 +55,6 @@ public record EjectorPlacementPacket(int h, int v, BlockPos pos, Direction facin
 		}
 
 		@Override
-		@OnlyIn(Dist.CLIENT)
 		public void handle(Player player) {
 			EjectorTargetHandler.flushSettings(pos);
 		}

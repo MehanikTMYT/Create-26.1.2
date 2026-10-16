@@ -1,5 +1,6 @@
 package com.simibubi.create.content.schematics.client;
 
+import net.minecraft.client.multiplayer.ClientLevel;
 import java.util.List;
 
 import com.google.common.collect.ImmutableList;
@@ -92,7 +93,7 @@ public class SchematicHandler implements GuiLayer {
 		if (activeSchematicItem != null && transformation != null)
 			transformation.tick();
 
-		LocalPlayer player = mc.player;
+		LocalPlayer player = Minecraft.getInstance().player;
 		ItemStack stack = findBlueprintInHand(player);
 		if (stack == null) {
 			active = false;
@@ -138,7 +139,7 @@ public class SchematicHandler implements GuiLayer {
 	}
 
 	private void setupRenderer() {
-		Level clientWorld = Minecraft.getInstance().level;
+		ClientLevel clientWorld = Minecraft.getInstance().level;
 		StructureTemplate schematic =
 			SchematicItem.loadSchematic(clientWorld, activeSchematicItem);
 		Vec3i size = schematic.getSize();

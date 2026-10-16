@@ -33,8 +33,6 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 
 public class WhistleBlockEntity extends SmartBlockEntity implements IHaveGoggleInformation {
 
@@ -126,10 +124,8 @@ public class WhistleBlockEntity extends SmartBlockEntity implements IHaveGoggleI
 			.orElse(WhistleSize.MEDIUM);
 	}
 
-	@OnlyIn(Dist.CLIENT)
 	protected WhistleSoundInstance soundInstance;
 
-	@OnlyIn(Dist.CLIENT)
 	protected void tickAudio(WhistleSize size, boolean powered) {
 		if (!powered) {
 			if (soundInstance != null) {
@@ -145,9 +141,10 @@ public class WhistleBlockEntity extends SmartBlockEntity implements IHaveGoggleI
 		float maxVolume = (float) Mth.clamp((64 - eyePosition.distanceTo(Vec3.atCenterOf(worldPosition))) / 64, 0, 1);
 
 		if (soundInstance == null || soundInstance.isStopped() || soundInstance.getOctave() != size) {
-			Minecraft.getInstance()
-				.getSoundManager()
-				.play(soundInstance = new WhistleSoundInstance(size, worldPosition));
+			// PORT(26.1): played from the client class; passing it to SoundManager#play(SoundInstance) here made the
+			// verifier load client sound classes when this block entity was linked on a dedicated server.
+			soundInstance = new WhistleSoundInstance(size, worldPosition);
+			WhistleSoundInstance.play(soundInstance);
 			AllSoundEvents.WHISTLE_CHIFF.playAt(level, worldPosition, maxVolume * .175f,
 				size == WhistleSize.SMALL ? f + .75f : f, false);
 			particle = true;

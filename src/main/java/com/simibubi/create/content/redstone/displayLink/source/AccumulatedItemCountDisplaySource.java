@@ -13,7 +13,7 @@ public class AccumulatedItemCountDisplaySource extends NumericSingleLineDisplayS
 	@Override
 	protected MutableComponent provideLine(DisplayLinkContext context, DisplayTargetStats stats) {
 		return Component.literal(String.valueOf(context.sourceConfig()
-			.getInt("Collected")));
+			.getIntOr("Collected", 0)));
 	}
 
 	public void itemReceived(DisplayLinkBlockEntity be, int amount) {

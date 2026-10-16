@@ -206,3 +206,11 @@ See the 2026-10-02 handoff entry.
   Flywheel AT workaround for `GlDevice`; atlas files and a few model UVs changed (visual check pending); GUI text keeps
   1.21 colour semantics; window-pane blockstate part order is nondeterministic across data runs; Xaero's World Map
   integration removed; JEI replaced by EMI.
+- 2026-10-05 dedicated server: `runServer` now reaches "Done", accepts commands and saves (it crashed in `Create.<clinit>`
+  before). Cause: 26.1 NeoForge no longer strips `@OnlyIn`, and the verifier/`invokedynamic` resolve client types used in
+  common classes. Fixes: datagen factories moved to `CreateDataProviders.blockstate/itemModel(() -> callback)` (the
+  providers extend client-only model generators); `CreateRegistrateClient`, `LayeredArmorRenderer`, `PotionFluidTint`,
+  `*ClientHandler`/`*ClientEvents` subscriber splits; screens opened via `CreateScreens.open(() -> new X(...))`; local
+  player/level through `CreateClientAccess`; particle providers built in the client classes. Checked with a
+  server-classpath load sweep (all classes linked with the client distribution hidden) - remaining failures are
+  client-only classes.

@@ -66,8 +66,6 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 import net.neoforged.neoforge.common.CommonHooks;
 import net.neoforged.neoforge.common.util.FakePlayer;
 import net.neoforged.neoforge.entity.IEntityWithComplexSpawn;
@@ -106,7 +104,11 @@ public class BlueprintEntity extends HangingEntity
 	}
 
 	@Override
-	protected void defineSynchedData(SynchedEntityData.Builder builder) {}
+	protected void defineSynchedData(SynchedEntityData.Builder builder) {
+		// PORT(26.1): HangingEntity's facing became synched data (DATA_DIRECTION, was a plain field in 1.21), so the
+		// parent's definitions are required - without them constructing a blueprint crashes.
+		super.defineSynchedData(builder);
+	}
 
 	@Override
 	public void addAdditionalSaveData(ValueOutput output) {

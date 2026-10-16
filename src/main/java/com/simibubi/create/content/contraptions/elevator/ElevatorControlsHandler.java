@@ -1,5 +1,6 @@
 package com.simibubi.create.content.contraptions.elevator;
 
+import net.minecraft.world.entity.player.Player;
 import java.lang.ref.WeakReference;
 import java.util.Collection;
 
@@ -29,8 +30,6 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 
 public class ElevatorControlsHandler {
 
@@ -48,10 +47,9 @@ public class ElevatorControlsHandler {
 
 	}
 
-	@OnlyIn(Dist.CLIENT)
 	public static boolean onScroll(double delta) {
 		Minecraft mc = Minecraft.getInstance();
-		LocalPlayer player = mc.player;
+		LocalPlayer player = Minecraft.getInstance().player;
 
 		if (player == null)
 			return false;
@@ -66,7 +64,7 @@ public class ElevatorControlsHandler {
 		AABB aabb = new AABB(origin, target).inflate(16);
 
 		Collection<WeakReference<AbstractContraptionEntity>> contraptions =
-			ContraptionHandler.loadedContraptions.get(mc.level)
+			ContraptionHandler.loadedContraptions.get(Minecraft.getInstance().level)
 				.values();
 
 		for (WeakReference<AbstractContraptionEntity> ref : contraptions) {
@@ -96,7 +94,7 @@ public class ElevatorControlsHandler {
 			if (!AllBlocks.CONTRAPTION_CONTROLS.has(info.state()))
 				continue;
 
-			if (!slot.testHit(mc.level, pos, info.state(), rayTraceResult.getLocation()
+			if (!slot.testHit(Minecraft.getInstance().level, pos, info.state(), rayTraceResult.getLocation()
 				.subtract(Vec3.atLowerCornerOf(pos))))
 				continue;
 
@@ -120,7 +118,7 @@ public class ElevatorControlsHandler {
 			if (prev != efs.currentIndex && !ec.namesList.isEmpty()) {
 				float pitch = (efs.currentIndex) / (float) (ec.namesList.size());
 				pitch = Mth.lerp(pitch, 1f, 1.5f);
-				AllSoundEvents.SCROLL_VALUE.play(mc.player.level(), mc.player,
+				AllSoundEvents.SCROLL_VALUE.play(mc.player.level(), Minecraft.getInstance().player,
 					BlockPos.containing(contraptionEntity.toGlobalVector(rayTraceResult.getLocation(), 1)), 1, pitch);
 			}
 

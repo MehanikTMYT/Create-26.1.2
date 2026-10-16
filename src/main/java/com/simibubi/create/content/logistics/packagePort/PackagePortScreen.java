@@ -66,7 +66,7 @@ public class PackagePortScreen extends AbstractSimiContainerScreen<PackagePortMe
 		addressBox.setBordered(false);
 		addressBox.setTextShadow(false);
 		addressBox.setMaxLength(25);
-		addressBox.setTextColor(0x3D3C48);
+		addressBox.setTextColor(LegacyTextColor.adjust(0x3D3C48));
 		addressBox.setValue(menu.contentHolder.addressFilter);
 		addressBox.setFocused(false);
 		addressBox.setResponder(onTextChanged);

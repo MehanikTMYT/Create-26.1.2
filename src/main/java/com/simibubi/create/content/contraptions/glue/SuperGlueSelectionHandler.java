@@ -1,5 +1,8 @@
 package com.simibubi.create.content.contraptions.glue;
 
+import com.simibubi.create.foundation.utility.CreateClientAccess;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Level;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -51,7 +54,7 @@ public class SuperGlueSelectionHandler {
 
 	public void tick() {
 		Minecraft mc = Minecraft.getInstance();
-		LocalPlayer player = mc.player;
+		Player player = CreateClientAccess.player();
 		BlockPos hovered = null;
 		ItemStack stack = player.getMainHandItem();
 
@@ -169,7 +172,7 @@ public class SuperGlueSelectionHandler {
 
 		hoveredPos = hovered;
 
-		Set<BlockPos> cluster = SuperGlueSelectionHelper.searchGlueGroup(mc.level, firstPos, hoveredPos, true);
+		Set<BlockPos> cluster = SuperGlueSelectionHelper.searchGlueGroup(CreateClientAccess.level(), firstPos, hoveredPos, true);
 		currentCluster = cluster;
 		glueRequired = 1;
 	}
@@ -184,8 +187,8 @@ public class SuperGlueSelectionHandler {
 
 	public boolean onMouseInput(boolean attack) {
 		Minecraft mc = Minecraft.getInstance();
-		LocalPlayer player = mc.player;
-		ClientLevel level = mc.level;
+		Player player = CreateClientAccess.player();
+		Level level = CreateClientAccess.level();
 
 		if (!isGlue(player.getMainHandItem()))
 			return false;
@@ -243,7 +246,7 @@ public class SuperGlueSelectionHandler {
 	}
 
 	public void discard() {
-		LocalPlayer player = Minecraft.getInstance().player;
+		Player player = CreateClientAccess.player();
 		currentCluster = null;
 		firstPos = null;
 		CreateLang.translate("super_glue.abort")
@@ -252,7 +255,7 @@ public class SuperGlueSelectionHandler {
 	}
 
 	public void confirm() {
-		LocalPlayer player = Minecraft.getInstance().player;
+		Player player = CreateClientAccess.player();
 		CreateNetwork.sendToServer(new SuperGlueSelectionPacket(firstPos, hoveredPos));
 		AllSoundEvents.SLIME_ADDED.playAt(player.level(), hoveredPos, 0.5F, 0.95F, false);
 		player.level().playSound(player, hoveredPos, SoundEvents.ITEM_FRAME_ADD_ITEM, SoundSource.BLOCKS, 0.75f, 1);

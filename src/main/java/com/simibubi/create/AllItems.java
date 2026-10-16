@@ -1,5 +1,6 @@
 package com.simibubi.create;
 
+import com.simibubi.create.foundation.data.CreateDataProviders;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.consume_effects.ApplyStatusEffectsConsumeEffect;
 import net.minecraft.world.item.component.Consumables;
@@ -188,7 +189,7 @@ public class AllItems {
 			.burnTime(1000)
 			.properties(p -> p.stacksTo(1))
 			.properties(p -> p.sword(AllToolMaterials.CARDBOARD, 3, 1))
-			.model(CreateItemModelProvider.of(AssetLookup.itemModelWithPartials()))
+			.model(CreateDataProviders.itemModel(() -> AssetLookup.itemModelWithPartials()))
 			.register();
 
 	public static final ItemEntry<Item> RAW_ZINC =
@@ -201,7 +202,7 @@ public class AllItems {
 	public static final ItemEntry<ChromaticCompoundItem> CHROMATIC_COMPOUND =
 		REGISTRATE.item("chromatic_compound", ChromaticCompoundItem::new)
 			.properties(p -> p.rarity(Rarity.UNCOMMON))
-			.model(CreateItemModelProvider.of((c, p) -> p.tinted(c.getEntry(), p.modLoc("item/chromatic_compound"),
+			.model(CreateDataProviders.itemModel(() -> (c, p) -> p.tinted(c.getEntry(), p.modLoc("item/chromatic_compound"),
 				new ChromaticCompoundColor(0), new ChromaticCompoundColor(1), new ChromaticCompoundColor(2))))
 			.register();
 
@@ -252,18 +253,18 @@ public class AllItems {
 
 	public static final ItemEntry<VerticalGearboxItem> VERTICAL_GEARBOX =
 		REGISTRATE.item("vertical_gearbox", VerticalGearboxItem::new)
-			.model(CreateItemModelProvider.of(AssetLookup.customBlockItemModel("gearbox", "item_vertical")))
+			.model(CreateDataProviders.itemModel(() -> AssetLookup.customBlockItemModel("gearbox", "item_vertical")))
 			.register();
 
 	public static final ItemEntry<BlazeBurnerBlockItem> EMPTY_BLAZE_BURNER =
 		REGISTRATE.item("empty_blaze_burner", BlazeBurnerBlockItem::empty)
-			.model(CreateItemModelProvider.of(AssetLookup.customBlockItemModel("blaze_burner", "block")))
+			.model(CreateDataProviders.itemModel(() -> AssetLookup.customBlockItemModel("blaze_burner", "block")))
 			.register();
 
 	public static final ItemEntry<GogglesItem> GOGGLES = REGISTRATE.item("goggles", GogglesItem::new)
 		.properties(p -> p.stacksTo(1)
 			.equippable(EquipmentSlot.HEAD))
-		.model(CreateItemModelProvider.of((c, p) -> p.generatedWithHeadModel(c::getEntry, p.modLoc("block/goggles"))))
+		.model(CreateDataProviders.itemModel(() -> (c, p) -> p.generatedWithHeadModel(c::getEntry, p.modLoc("block/goggles"))))
 		.lang("Engineer's Goggles")
 		.register();
 
@@ -286,7 +287,7 @@ public class AllItems {
 	public static final ItemEntry<BacktankBlockItem> COPPER_BACKTANK_PLACEABLE = REGISTRATE
 		.item("copper_backtank_placeable",
 			p -> new BacktankBlockItem(AllBlocks.COPPER_BACKTANK.get(), AllItems.COPPER_BACKTANK::get, p))
-		.model(CreateItemModelProvider.of((c, p) -> p.withExistingParent(c.getName(), p.mcLoc("item/barrier"))))
+		.model(CreateDataProviders.itemModel(() -> (c, p) -> p.withExistingParent(c.getName(), p.mcLoc("item/barrier"))))
 		.register();
 
 	// wrapped by NETHERITE_BACKTANK for block placement uses.
@@ -294,7 +295,7 @@ public class AllItems {
 	public static final ItemEntry<BacktankBlockItem> NETHERITE_BACKTANK_PLACEABLE = REGISTRATE
 		.item("netherite_backtank_placeable",
 			p -> new BacktankBlockItem(AllBlocks.NETHERITE_BACKTANK.get(), AllItems.NETHERITE_BACKTANK::get, p))
-		.model(CreateItemModelProvider.of((c, p) -> p.withExistingParent(c.getName(), p.mcLoc("item/barrier"))))
+		.model(CreateDataProviders.itemModel(() -> (c, p) -> p.withExistingParent(c.getName(), p.mcLoc("item/barrier"))))
 		.register();
 
 	public static final ItemEntry<? extends BacktankItem>
@@ -304,7 +305,7 @@ public class AllItems {
 			.item("copper_backtank",
 				p -> new BacktankItem(AllArmorMaterials.COPPER, p, Create.asResource("copper_diving"),
 					COPPER_BACKTANK_PLACEABLE))
-			.model(CreateItemModelProvider.of(AssetLookup.customGenericItemModel("_", "item")))
+			.model(CreateDataProviders.itemModel(() -> AssetLookup.customGenericItemModel("_", "item")))
 			.tag(AllItemTags.PRESSURIZED_AIR_SOURCES.tag)
 			.clientExtension(() -> BaseArmorItem.ArmorTextures::new)
 			.tag(ItemTags.CHEST_ARMOR)
@@ -314,7 +315,7 @@ public class AllItems {
 		.item("netherite_backtank",
 			p -> new BacktankItem.Layered(ArmorMaterials.NETHERITE, p, Create.asResource("netherite_diving"),
 				NETHERITE_BACKTANK_PLACEABLE))
-		.model(CreateItemModelProvider.of(AssetLookup.customGenericItemModel("_", "item")))
+		.model(CreateDataProviders.itemModel(() -> AssetLookup.customGenericItemModel("_", "item")))
 		.properties(p -> p.fireResistant())
 		.tag(AllItemTags.PRESSURIZED_AIR_SOURCES.tag)
 		.clientExtension(() -> BaseArmorItem.ArmorTextures::new)
@@ -362,7 +363,7 @@ public class AllItems {
 		.tag(ItemTags.HEAD_ARMOR)
 		.burnTime(1000)
 		.onRegisterAfter(Registries.ITEM, v -> ItemDescription.useKey(v, "item.create.cardboard_armor"))
-		.model(CreateItemModelProvider.of(TrimmableArmorModelGenerator::generate))
+		.model(CreateDataProviders.itemModel(() -> TrimmableArmorModelGenerator::generate))
 		.clientExtension(() -> () -> new CardboardArmorStealthOverlay())
 		.register(),
 
@@ -373,7 +374,7 @@ public class AllItems {
 			.tag(ItemTags.CHEST_ARMOR)
 			.burnTime(1000)
 			.onRegisterAfter(Registries.ITEM, v -> ItemDescription.useKey(v, "item.create.cardboard_armor"))
-			.model(CreateItemModelProvider.of(TrimmableArmorModelGenerator::generate))
+			.model(CreateDataProviders.itemModel(() -> TrimmableArmorModelGenerator::generate))
 			.register(),
 
 	CARDBOARD_LEGGINGS =
@@ -383,7 +384,7 @@ public class AllItems {
 			.tag(ItemTags.LEG_ARMOR)
 			.burnTime(1000)
 			.onRegisterAfter(Registries.ITEM, v -> ItemDescription.useKey(v, "item.create.cardboard_armor"))
-			.model(CreateItemModelProvider.of(TrimmableArmorModelGenerator::generate))
+			.model(CreateDataProviders.itemModel(() -> TrimmableArmorModelGenerator::generate))
 			.register(),
 
 	CARDBOARD_BOOTS = REGISTRATE.item("cardboard_boots", p -> new CardboardArmorItem(ArmorType.BOOTS, p))
@@ -392,7 +393,7 @@ public class AllItems {
 		.tag(ItemTags.FOOT_ARMOR)
 		.burnTime(1000)
 		.onRegisterAfter(Registries.ITEM, v -> ItemDescription.useKey(v, "item.create.cardboard_armor"))
-		.model(CreateItemModelProvider.of(TrimmableArmorModelGenerator::generate))
+		.model(CreateDataProviders.itemModel(() -> TrimmableArmorModelGenerator::generate))
 		.register();
 
 	public static final ItemEntry<SandPaperItem> SAND_PAPER = REGISTRATE.item("sand_paper", SandPaperItem::new)
@@ -408,7 +409,7 @@ public class AllItems {
 
 	public static final ItemEntry<WrenchItem> WRENCH = REGISTRATE.item("wrench", WrenchItem::new)
 		.properties(p -> p.stacksTo(1))
-		.model(CreateItemModelProvider.of(AssetLookup.itemModelWithPartials()))
+		.model(CreateDataProviders.itemModel(() -> AssetLookup.itemModelWithPartials()))
 		.tag(Items.TOOLS_WRENCH)
 		.register();
 
@@ -429,34 +430,34 @@ public class AllItems {
 	public static final ItemEntry<LinkedControllerItem> LINKED_CONTROLLER =
 		REGISTRATE.item("linked_controller", LinkedControllerItem::new)
 			.properties(p -> p.stacksTo(1))
-			.model(CreateItemModelProvider.of(AssetLookup.itemModelWithPartials()))
+			.model(CreateDataProviders.itemModel(() -> AssetLookup.itemModelWithPartials()))
 			.register();
 
 	public static final ItemEntry<PotatoCannonItem> POTATO_CANNON =
 		REGISTRATE.item("potato_cannon", PotatoCannonItem::new)
 			.properties(p -> p.durability(100))
-			.model(CreateItemModelProvider.of(AssetLookup.itemModelWithPartials()))
+			.model(CreateDataProviders.itemModel(() -> AssetLookup.itemModelWithPartials()))
 			.tag(Tags.Items.ENCHANTABLES, ItemTags.DURABILITY_ENCHANTABLE, ItemTags.BOW_ENCHANTABLE)
 			.register();
 
 	public static final ItemEntry<ExtendoGripItem> EXTENDO_GRIP = REGISTRATE.item("extendo_grip", ExtendoGripItem::new)
 		.properties(p -> p.rarity(Rarity.UNCOMMON))
 		.tag(ItemTags.DURABILITY_ENCHANTABLE)
-		.model(CreateItemModelProvider.of(AssetLookup.itemModelWithPartials()))
+		.model(CreateDataProviders.itemModel(() -> AssetLookup.itemModelWithPartials()))
 		.register();
 
 	public static final ItemEntry<SymmetryWandItem> WAND_OF_SYMMETRY =
 		REGISTRATE.item("wand_of_symmetry", SymmetryWandItem::new)
 			.properties(p -> p.stacksTo(1)
 				.rarity(Rarity.UNCOMMON))
-			.model(CreateItemModelProvider.of(AssetLookup.itemModelWithPartials()))
+			.model(CreateDataProviders.itemModel(() -> AssetLookup.itemModelWithPartials()))
 			.register();
 
 	public static final ItemEntry<WorldshaperItem> WORLDSHAPER =
 		REGISTRATE.item("handheld_worldshaper", WorldshaperItem::new)
 			.properties(p -> p.rarity(Rarity.EPIC))
 			.lang("Creative Worldshaper")
-			.model(CreateItemModelProvider.of(AssetLookup.itemModelWithPartials()))
+			.model(CreateDataProviders.itemModel(() -> AssetLookup.itemModelWithPartials()))
 			.register();
 
 	public static final ItemEntry<TreeFertilizerItem> TREE_FERTILIZER =

@@ -1,5 +1,7 @@
 package com.simibubi.create.content.trains.entity;
 
+import com.simibubi.create.foundation.utility.CreateClientAccess;
+import net.minecraft.world.entity.player.Player;
 import java.lang.ref.WeakReference;
 import java.util.ArrayList;
 import java.util.List;
@@ -51,8 +53,6 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 import net.neoforged.neoforge.client.event.InputEvent;
 import com.simibubi.create.foundation.networking.CreateNetwork;
 
@@ -72,13 +72,12 @@ public class TrainRelocator {
 		return relocatingTrain != null;
 	}
 
-	@OnlyIn(Dist.CLIENT)
 	public static void onClicked(InputEvent.InteractionKeyMappingTriggered event) {
 		if (relocatingTrain == null)
 			return;
 
 		Minecraft mc = Minecraft.getInstance();
-		LocalPlayer player = mc.player;
+		Player player = CreateClientAccess.player();
 		if (player == null)
 			return;
 		if (player.isSpectator())
@@ -95,7 +94,7 @@ public class TrainRelocator {
 			return;
 		if (mc.level == null)
 			return;
-		Train relocating = getRelocating(mc.level);
+		Train relocating = getRelocating(CreateClientAccess.level());
 		if (relocating != null) {
 			Boolean relocate = relocateClient(relocating, false);
 			if (relocate != null && relocate.booleanValue())
@@ -106,7 +105,6 @@ public class TrainRelocator {
 	}
 
 	@Nullable
-	@OnlyIn(Dist.CLIENT)
 	public static Boolean relocateClient(Train relocating, boolean simulate) {
 		Minecraft mc = Minecraft.getInstance();
 		HitResult hitResult = mc.hitResult;
@@ -152,7 +150,7 @@ public class TrainRelocator {
 
 		Vec3 lookAngle = mc.player.getLookAngle();
 		boolean direction = bezierSelection != null && lookAngle.dot(bezierSelection.direction()) < 0;
-		boolean result = relocate(relocating, mc.level, blockPos, hoveredBezier, direction, lookAngle, true);
+		boolean result = relocate(relocating, CreateClientAccess.level(), blockPos, hoveredBezier, direction, lookAngle, true);
 		if (!simulate && result) {
 			relocating.carriages.forEach(c -> c.forEachPresentEntity(e -> e.nonDamageTicks = 10));
 			CreateNetwork.sendToServer(new TrainRelocationPacket(relocatingTrain, blockPos, lookAngle,
@@ -269,7 +267,6 @@ public class TrainRelocator {
 		return true;
 	}
 
-	@OnlyIn(Dist.CLIENT)
 	public static void visualise(Train train, int i, Vec3 v1, Vec3 v2, boolean valid) {
 		Outliner.getInstance().showLine(Pair.of(train, i), v1.add(0, -.825f, 0), v2.add(0, -.825f, 0))
 			.colored(valid ? 0x95CD41 : 0xEA5C2B)
@@ -277,10 +274,9 @@ public class TrainRelocator {
 			.lineWidth(i % 2 == 1 ? 1 / 6f : 1 / 4f);
 	}
 
-	@OnlyIn(Dist.CLIENT)
 	public static void clientTick() {
 		Minecraft mc = Minecraft.getInstance();
-		LocalPlayer player = mc.player;
+		Player player = CreateClientAccess.player();
 
 		if (player == null)
 			return;
@@ -290,7 +286,7 @@ public class TrainRelocator {
 			return;
 
 		if (relocatingTrain != null) {
-			Train relocating = getRelocating(mc.level);
+			Train relocating = getRelocating(CreateClientAccess.level());
 			if (relocating == null) {
 				relocatingTrain = null;
 				return;
@@ -332,7 +328,7 @@ public class TrainRelocator {
 			return;
 		}
 
-		Couple<Vec3> rayInputs = ContraptionHandlerClient.getRayInputs(player);
+		Couple<Vec3> rayInputs = ContraptionHandlerClient.getRayInputs((LocalPlayer) player);
 		Vec3 origin = rayInputs.getFirst();
 		Vec3 target = rayInputs.getSecond();
 
@@ -354,7 +350,6 @@ public class TrainRelocator {
 		}
 	}
 
-	@OnlyIn(Dist.CLIENT)
 	public static boolean carriageWrenched(Vec3 vec3, CarriageContraptionEntity entity) {
 		Train train = getTrainFromEntity(entity);
 		if (train == null)
@@ -365,7 +360,6 @@ public class TrainRelocator {
 		return true;
 	}
 
-	@OnlyIn(Dist.CLIENT)
 	public static boolean addToTooltip(List<Component> tooltip, boolean shiftKeyDown) {
 		Train train = getTrainFromEntity(hoveredEntity.get());
 		if (train != null && train.derailed) {
@@ -375,7 +369,6 @@ public class TrainRelocator {
 		return false;
 	}
 
-	@OnlyIn(Dist.CLIENT)
 	private static Train getRelocating(LevelAccessor level) {
 		return relocatingTrain == null ? null : Create.RAILWAYS.sided(level).trains.get(relocatingTrain);
 	}

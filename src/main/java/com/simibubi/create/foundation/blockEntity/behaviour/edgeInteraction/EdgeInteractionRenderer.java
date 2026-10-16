@@ -1,5 +1,7 @@
 package com.simibubi.create.foundation.blockEntity.behaviour.edgeInteraction;
 
+import com.simibubi.create.foundation.utility.CreateClientAccess;
+import net.minecraft.world.level.Level;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -36,9 +38,9 @@ public class EdgeInteractionRenderer {
 		if (target == null || !(target instanceof BlockHitResult result))
 			return;
 
-		ClientLevel world = mc.level;
+		Level world = CreateClientAccess.level();
 		BlockPos pos = result.getBlockPos();
-		Player player = mc.player;
+		Player player = CreateClientAccess.player();
 		ItemStack heldItem = player.getMainHandItem();
 
 		if (player.isShiftKeyDown())

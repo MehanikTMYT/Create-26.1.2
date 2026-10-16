@@ -1,5 +1,6 @@
 package com.simibubi.create.content.logistics.factoryBoard;
 
+import com.simibubi.create.foundation.gui.CreateScreens;
 import com.simibubi.create.foundation.utility.CreateNBTHelper;
 import java.lang.ref.WeakReference;
 import java.util.ArrayList;
@@ -83,8 +84,6 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 import net.neoforged.neoforge.common.Tags.Items;
 
 public class FactoryPanelBehaviour extends FilteringBehaviour implements MenuProvider {
@@ -1060,10 +1059,9 @@ public class FactoryPanelBehaviour extends FilteringBehaviour implements MenuPro
 		};
 	}
 
-	@OnlyIn(value = Dist.CLIENT)
 	public void displayScreen(Player player) {
 		if (player instanceof LocalPlayer)
-			ScreenOpener.open(new FactoryPanelScreen(this));
+			CreateScreens.open(() -> new FactoryPanelScreen(this));
 	}
 
 	public int getIngredientStatusColor() {

@@ -49,8 +49,6 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 import net.neoforged.neoforge.model.data.ModelData;
 import net.neoforged.neoforge.common.world.AuxiliaryLightManager;
 
@@ -242,7 +240,6 @@ public abstract class CopycatBlock extends Block implements IBE<CopycatBlockEnti
 	// Connected Textures
 
 	@Override
-	@OnlyIn(Dist.CLIENT)
 	public BlockState getAppearance(BlockState state, BlockAndLightGetter level, BlockPos pos, Direction side,
 									@Nullable BlockState queryState, @Nullable BlockPos queryPos) {
 
@@ -364,7 +361,6 @@ public abstract class CopycatBlock extends Block implements IBE<CopycatBlockEnti
 	 * PORT(26.1): block colors are per-layer {@link BlockTintSource}s. Each layer forwards to the same layer of the
 	 * copied material's tint; the first few layers cover the tint indices vanilla models use.
 	 */
-	@OnlyIn(Dist.CLIENT)
 	public static List<BlockTintSource> wrappedColor() {
 		List<BlockTintSource> layers = new ArrayList<>();
 		for (int layer = 0; layer < WRAPPED_TINT_LAYERS; layer++)
@@ -374,7 +370,6 @@ public abstract class CopycatBlock extends Block implements IBE<CopycatBlockEnti
 
 	private static final int WRAPPED_TINT_LAYERS = 4;
 
-	@OnlyIn(Dist.CLIENT)
 	private record WrappedTint(int layer) implements BlockTintSource {
 
 		/** Without a world position (items, particles) the old color was the default grass tint. */

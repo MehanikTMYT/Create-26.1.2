@@ -1,5 +1,6 @@
 package com.simibubi.create;
 
+import com.simibubi.create.foundation.data.CreateDataProviders;
 import com.tterrag.registrate.util.nullness.NonNullSupplier;
 import net.minecraft.client.resources.model.sprite.Material;
 import net.minecraft.client.renderer.block.FluidModel;
@@ -17,6 +18,7 @@ import com.simibubi.create.AllTags.AllItemTags;
 import com.simibubi.create.content.decoration.palettes.AllPaletteStoneTypes;
 import com.simibubi.create.content.fluids.VirtualFluid;
 import com.simibubi.create.content.fluids.potion.PotionFluid;
+import com.simibubi.create.content.fluids.potion.PotionFluidTint;
 import com.simibubi.create.content.fluids.potion.PotionFluid.PotionFluidType;
 import com.simibubi.create.foundation.data.CreateRegistrate;
 import com.simibubi.create.infrastructure.config.AllConfigs;
@@ -61,7 +63,7 @@ public class AllFluids {
 			// PORT(26.1): Registrate registers each fluid's model (source and flowing); the potion's carries the
 			// potion colour tint, so it replaces Registrate's untinted default here.
 			.model(() -> () -> new FluidModel.Unbaked(new Material(Create.asResource("fluid/potion_still")),
-				new Material(Create.asResource("fluid/potion_flow")), null, PotionFluid.TINT_SOURCE))
+				new Material(Create.asResource("fluid/potion_flow")), null, PotionFluidTint.TINT_SOURCE))
 			.register();
 
 	public static final FluidEntry<VirtualFluid> TEA = REGISTRATE.virtualFluid("tea")
@@ -115,7 +117,7 @@ public class AllFluids {
 	 * a particle-only model with the still texture - so it is generated here again.
 	 */
 	private static <T extends Block> NonNullSupplier<NonNullBiConsumer<DataGenContext<Block, T>, RegistrateBlockModelGenerator>> fluidBlockState() {
-		return CreateBlockstateProvider.of((c, p) -> p.simpleBlock(c.get(), p.models()
+		return CreateDataProviders.blockstate(() -> (c, p) -> p.simpleBlock(c.get(), p.models()
 			.getBuilder(c.getName())
 			.texture("particle", p.modLoc("fluid/" + c.getName() + "_still"))));
 	}

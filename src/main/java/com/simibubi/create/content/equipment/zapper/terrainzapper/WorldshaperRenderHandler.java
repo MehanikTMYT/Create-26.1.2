@@ -1,5 +1,6 @@
 package com.simibubi.create.content.equipment.zapper.terrainzapper;
 
+import net.minecraft.world.entity.player.Player;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.function.Supplier;

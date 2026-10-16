@@ -1,5 +1,6 @@
 package com.simibubi.create.content.logistics.filter;
 
+import com.simibubi.create.foundation.gui.LegacyTextColor;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.CharacterEvent;
@@ -49,7 +50,7 @@ public class PackageFilterScreen extends AbstractFilterScreen<PackageFilterMenu>
 		int y = topPos;
 
 		addressBox = new AddressEditBox(this, this.font, x + 44, y + 28, 129, 9, false);
-		addressBox.setTextColor(0xffffff);
+		addressBox.setTextColor(LegacyTextColor.adjust(0xffffff));
 		addressBox.setValue(menu.address);
 		addressBox.setResponder(this::onAddressEdited);
 		addRenderableWidget(addressBox);

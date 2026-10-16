@@ -1,5 +1,6 @@
 package com.simibubi.create.content.processing.sequenced;
 
+import com.simibubi.create.foundation.utility.CreateClientAccess;
 import com.simibubi.create.foundation.recipe.CreateRecipes;
 import java.util.ArrayList;
 import java.util.List;
@@ -39,8 +40,6 @@ import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
 
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 import net.neoforged.neoforge.items.wrapper.RecipeWrapper;
 
@@ -171,13 +170,12 @@ public class SequencedAssemblyRecipe implements Recipe<RecipeWrapper> {
 	@Override public PlacementInfo placementInfo() { return PlacementInfo.NOT_PLACEABLE; }
 	@Override public RecipeBookCategory recipeBookCategory() { return RecipeBookCategories.CRAFTING_MISC; }
 
-	@OnlyIn(Dist.CLIENT)
 	public static void addToTooltip(ItemTooltipEvent event) {
 		ItemStack stack = event.getItemStack();
 		if (!stack.has(AllDataComponents.SEQUENCED_ASSEMBLY)) return;
 		SequencedAssembly sequencedAssembly = stack.get(AllDataComponents.SEQUENCED_ASSEMBLY);
 		ResourceKey<Recipe<?>> key = ResourceKey.create(Registries.RECIPE, sequencedAssembly.id());
-		Optional<RecipeHolder<?>> optionalRecipe = CreateRecipes.byKey(Minecraft.getInstance().level, key);
+		Optional<RecipeHolder<?>> optionalRecipe = CreateRecipes.byKey(CreateClientAccess.level(), key);
 		if (optionalRecipe.isEmpty()) return;
 		Recipe<?> recipe = optionalRecipe.get().value();
 		if (!(recipe instanceof SequencedAssemblyRecipe sequencedAssemblyRecipe)) return;

@@ -17,8 +17,6 @@ import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 
 public class AllIcons implements ScreenElement, ColoredRenderable {
 
@@ -188,7 +186,6 @@ public class AllIcons implements ScreenElement, ColoredRenderable {
 	// the extractor is handed the atlas identifier by blit, and the world-space path below names
 	// its own render type.
 
-	@OnlyIn(Dist.CLIENT)
 	@Override
 	public void render(GuiGraphicsExtractor graphics, int x, int y) {
 		graphics.blit(RenderPipelines.GUI_TEXTURED, ICON_ATLAS, x, y, iconX, iconY, 16, 16,
@@ -196,14 +193,12 @@ public class AllIcons implements ScreenElement, ColoredRenderable {
 	}
 
 	/** Tinted draw; see the note on AllGuiTextures#render(GuiGraphicsExtractor, int, int, int). */
-	@OnlyIn(Dist.CLIENT)
 	@Override
 	public void render(GuiGraphicsExtractor graphics, int x, int y, Color c) {
 		graphics.blit(RenderPipelines.GUI_TEXTURED, ICON_ATLAS, x, y, iconX, iconY, 16, 16, ICON_ATLAS_SIZE,
 			ICON_ATLAS_SIZE, c.getRGB());
 	}
 
-	@OnlyIn(Dist.CLIENT)
 	public void render(PoseStack ms, MultiBufferSource buffer, int color) {
 		VertexConsumer builder = buffer.getBuffer(RenderTypes.text(ICON_ATLAS));
 		Matrix4f matrix = ms.last().pose();
@@ -226,7 +221,6 @@ public class AllIcons implements ScreenElement, ColoredRenderable {
 		vertex(builder, matrix, vec4, rgb, u2, v1, light);
 	}
 
-	@OnlyIn(Dist.CLIENT)
 	private void vertex(VertexConsumer builder, Matrix4f matrix, Vec3 vec, Color rgb, float u, float v, int light) {
 		builder.addVertex(matrix, (float) vec.x, (float) vec.y, (float) vec.z)
 			.setColor(rgb.getRed(), rgb.getGreen(), rgb.getBlue(), 255)
@@ -234,7 +228,6 @@ public class AllIcons implements ScreenElement, ColoredRenderable {
 			.setLight(light);
 	}
 
-	@OnlyIn(Dist.CLIENT)
 	public DelegatedStencilElement asStencil() {
 		return new DelegatedStencilElement().withStencilRenderer((ms, w, h, alpha) -> this.render(ms, 0, 0)).withBounds(16, 16);
 	}

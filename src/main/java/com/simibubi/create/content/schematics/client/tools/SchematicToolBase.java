@@ -1,5 +1,7 @@
 package com.simibubi.create.content.schematics.client.tools;
 
+import com.simibubi.create.foundation.utility.CreateClientAccess;
+import net.minecraft.world.entity.player.Player;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.simibubi.create.AllKeys;
 import com.simibubi.create.AllSpecialTextures;
@@ -66,7 +68,7 @@ public abstract class SchematicToolBase implements ISchematicTool {
 	}
 
 	public void updateTargetPos() {
-		LocalPlayer player = Minecraft.getInstance().player;
+		Player player = CreateClientAccess.player();
 
 		// Select Blueprint
 		if (schematicHandler.isDeployed()) {

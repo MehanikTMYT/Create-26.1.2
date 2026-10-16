@@ -1,5 +1,6 @@
 package com.simibubi.create.content.decoration.palettes;
 
+import com.simibubi.create.foundation.data.CreateDataProviders;
 import com.simibubi.create.foundation.block.DeclaredRenderLayers;
 import com.simibubi.create.foundation.data.CreateIngredients;
 import com.simibubi.create.foundation.data.CreateBlockstateProvider;
@@ -46,7 +47,7 @@ public class AllPaletteBlocks {
 	public static final BlockEntry<TransparentBlock> TILED_GLASS = REGISTRATE.block("tiled_glass", TransparentBlock::new)
 		.initialProperties(() -> Blocks.GLASS)
 		.recipe((c, p) -> p.stonecutting(CreateIngredients.tag(Tags.Items.GLASS_BLOCKS_COLORLESS), RecipeCategory.BUILDING_BLOCKS, c))
-		.blockstate(CreateBlockstateProvider.of((c, p) -> BlockStateGen.cubeAll(c, p, "palettes/")))
+		.blockstate(CreateDataProviders.blockstate(() -> (c, p) -> BlockStateGen.cubeAll(c, p, "palettes/")))
 		.loot((t, g) -> t.dropWhenSilkTouch(g))
 		.tag(Tags.Blocks.GLASS_BLOCKS_COLORLESS, BlockTags.IMPERMEABLE)
 		.item()

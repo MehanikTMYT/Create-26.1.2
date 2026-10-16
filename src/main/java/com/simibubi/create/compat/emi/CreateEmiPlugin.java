@@ -22,7 +22,9 @@ import com.simibubi.create.compat.recipeViewerCommon.layout.GuiDrawable;
 import com.simibubi.create.content.equipment.blueprint.BlueprintScreen;
 import com.simibubi.create.content.fluids.potion.PotionFluid;
 import com.simibubi.create.content.logistics.factoryBoard.FactoryPanelSetItemScreen;
-import com.simibubi.create.content.logistics.filter.AbstractFilterScreen;
+import com.simibubi.create.content.logistics.filter.AttributeFilterScreen;
+import com.simibubi.create.content.logistics.filter.FilterScreen;
+import com.simibubi.create.content.logistics.filter.PackageFilterScreen;
 import com.simibubi.create.content.logistics.redstoneRequester.RedstoneRequesterScreen;
 import com.simibubi.create.content.logistics.stockTicker.StockKeeperRequestScreen;
 import com.simibubi.create.content.redstone.link.controller.LinkedControllerScreen;
@@ -117,7 +119,11 @@ public final class CreateEmiPlugin implements EmiPlugin {
 					.forEach(r -> consumer.accept(new Bounds(r.getX(), r.getY(), r.getWidth(), r.getHeight())));
 		});
 
-		addDragDrop(registry, AbstractFilterScreen.class);
+		// EMI matches drag-drop handlers by the screen's exact class (not subclasses), so each concrete filter
+		// screen is registered; JEI's handler on AbstractFilterScreen covered all of them.
+		addDragDrop(registry, FilterScreen.class);
+		addDragDrop(registry, AttributeFilterScreen.class);
+		addDragDrop(registry, PackageFilterScreen.class);
 		addDragDrop(registry, BlueprintScreen.class);
 		addDragDrop(registry, LinkedControllerScreen.class);
 		addDragDrop(registry, ScheduleScreen.class);

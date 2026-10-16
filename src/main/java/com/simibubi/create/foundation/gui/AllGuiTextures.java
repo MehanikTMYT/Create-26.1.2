@@ -10,8 +10,6 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.Identifier;
 
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 
 public enum AllGuiTextures implements ScreenElement, TextureSheetSegment {
 
@@ -300,7 +298,6 @@ public enum AllGuiTextures implements ScreenElement, TextureSheetSegment {
 		return location;
 	}
 
-	@OnlyIn(Dist.CLIENT)
 	@Override
 	public void render(GuiGraphicsExtractor graphics, int x, int y) {
 		// The old blit(Identifier, x, y, u, v, w, h) overload assumed a 256x256 sheet and the
@@ -312,13 +309,11 @@ public enum AllGuiTextures implements ScreenElement, TextureSheetSegment {
 	 * Tinted draw. Replaces the removed global {@code RenderSystem.setShaderColor}: the tint is a
 	 * property of the draw now, not of a shader state that later draws would inherit.
 	 */
-	@OnlyIn(Dist.CLIENT)
 	public void render(GuiGraphicsExtractor graphics, int x, int y, int argb) {
 		graphics.blit(RenderPipelines.GUI_TEXTURED, location, x, y, startX, startY, width, height, SHEET_SIZE,
 			SHEET_SIZE, argb);
 	}
 
-	@OnlyIn(Dist.CLIENT)
 	public void render(GuiGraphicsExtractor graphics, int x, int y, Color c) {
 		UIRenderHelper.drawColoredTexture(graphics, bind(), c, x, y, startX, startY, width, height);
 	}

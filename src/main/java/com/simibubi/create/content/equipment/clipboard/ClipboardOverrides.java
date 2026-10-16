@@ -20,8 +20,6 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.item.Item;
 
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 import com.tterrag.registrate.providers.generators.ItemModelBuilder;
 import com.tterrag.registrate.providers.generators.ModelFile.UncheckedModelFile;
 

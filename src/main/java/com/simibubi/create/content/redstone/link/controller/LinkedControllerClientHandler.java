@@ -1,5 +1,7 @@
 package com.simibubi.create.content.redstone.link.controller;
 
+import com.simibubi.create.foundation.utility.CreateClientAccess;
+import net.minecraft.world.entity.player.Player;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashSet;
@@ -113,7 +115,7 @@ public class LinkedControllerClientHandler {
 			packetCooldown--;
 
 		Minecraft mc = Minecraft.getInstance();
-		LocalPlayer player = mc.player;
+		Player player = CreateClientAccess.player();
 		ItemStack heldItem = player.getMainHandItem();
 
 		if (player.isSpectator()) {
@@ -132,8 +134,8 @@ public class LinkedControllerClientHandler {
 		}
 
 		if (inLectern() && AllBlocks.LECTERN_CONTROLLER.get()
-			.getBlockEntityOptional(mc.level, lecternPos)
-			.map(be -> !be.isUsedBy(mc.player))
+			.getBlockEntityOptional(CreateClientAccess.level(), lecternPos)
+			.map(be -> !be.isUsedBy(CreateClientAccess.player()))
 			.orElse(true)) {
 			deactivateInLectern();
 			return;
@@ -188,7 +190,7 @@ public class LinkedControllerClientHandler {
 
 		if (MODE == Mode.BIND) {
 			VoxelShape shape = mc.level.getBlockState(selectedLocation)
-				.getShape(mc.level, selectedLocation);
+				.getShape(CreateClientAccess.level(), selectedLocation);
 			if (!shape.isEmpty())
 				Outliner.getInstance().showAABB("controller", shape.bounds()
 						.move(selectedLocation))
@@ -196,13 +198,13 @@ public class LinkedControllerClientHandler {
 					.lineWidth(1 / 16f);
 
 			for (Integer integer : newKeys) {
-				LinkBehaviour linkBehaviour = BlockEntityBehaviour.get(mc.level, selectedLocation, LinkBehaviour.TYPE);
+				LinkBehaviour linkBehaviour = BlockEntityBehaviour.get(CreateClientAccess.level(), selectedLocation, LinkBehaviour.TYPE);
 				if (linkBehaviour != null) {
 					CreateNetwork.sendToServer(new LinkedControllerBindPacket(integer, selectedLocation));
 					CreateLang.translate("linked_controller.key_bound", controls.get(integer)
 							.getTranslatedKeyMessage()
 							.getString())
-						.sendStatus(mc.player);
+						.sendStatus(CreateClientAccess.player());
 				}
 				MODE = Mode.IDLE;
 				break;

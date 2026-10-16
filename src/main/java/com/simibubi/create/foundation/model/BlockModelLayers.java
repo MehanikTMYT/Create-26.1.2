@@ -14,8 +14,6 @@ import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.state.BlockState;
 
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 
 /**
  * Which chunk-section layer a whole block model belongs to.
@@ -35,7 +33,6 @@ import net.neoforged.api.distmarker.OnlyIn;
  * <p>The seed is the historical {@code 42L}: model variants are chosen at random, and a different
  * seed can select a variant with a different layer.
  */
-@OnlyIn(Dist.CLIENT)
 public final class BlockModelLayers {
 
 	/** Create's historical variant seed for this query. Changing it changes which variant is measured. */

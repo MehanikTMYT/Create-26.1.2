@@ -1,5 +1,6 @@
 package com.simibubi.create.content.decoration.palettes;
 
+import com.simibubi.create.foundation.data.CreateDataProviders;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import com.simibubi.create.foundation.data.CreateIngredients;
@@ -63,7 +64,7 @@ public abstract class PaletteBlockPartial<B extends Block> {
 			// do not carry one (Registrate's own `p` does, but palettes copy the base block's properties instead).
 			.block(blockName, p -> createBlock(block, Properties.ofFullCopy(block.get())
 				.setId(ResourceKey.create(Registries.BLOCK, Create.asResource(blockName)))))
-			.blockstate(CreateBlockstateProvider.of((c, p) -> generateBlockState(c, p, variantName, pattern, block)))
+			.blockstate(CreateDataProviders.blockstate(() -> (c, p) -> generateBlockState(c, p, variantName, pattern, block)))
 			.recipe((c, p) -> createRecipes(variant, block, c, p))
 			.transform(b -> transformBlock(b, variantName, pattern));
 
@@ -237,7 +238,7 @@ public abstract class PaletteBlockPartial<B extends Block> {
 		protected ItemBuilder<BlockItem, BlockBuilder<WallBlock, CreateRegistrate>> transformItem(
 			ItemBuilder<BlockItem, BlockBuilder<WallBlock, CreateRegistrate>> builder, String variantName,
 			PaletteBlockPattern pattern) {
-			builder.model(CreateItemModelProvider.of((c, p) -> p.wallInventory(c.getName(), getTexture(variantName, pattern, 0))));
+			builder.model(CreateDataProviders.itemModel(() -> (c, p) -> p.wallInventory(c.getName(), getTexture(variantName, pattern, 0))));
 			return super.transformItem(builder, variantName, pattern);
 		}
 

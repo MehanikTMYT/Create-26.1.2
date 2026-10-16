@@ -113,7 +113,13 @@ public class CreateTestFunction {
 		return helper -> {
 			try {
 				method.invoke(null, helper);
-			} catch (IllegalAccessException | InvocationTargetException e) {
+			} catch (InvocationTargetException e) {
+				// Report the test body's own failure (an assertion or the real exception), not the reflection
+				// wrapper - 26.1 reports a wrapped exception only as "Unknown internal error".
+				if (e.getCause() instanceof RuntimeException cause)
+					throw cause;
+				throw new RuntimeException(e.getCause());
+			} catch (IllegalAccessException e) {
 				throw new RuntimeException(e);
 			}
 		};

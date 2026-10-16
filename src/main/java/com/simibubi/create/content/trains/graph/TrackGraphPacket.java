@@ -7,8 +7,6 @@ import com.simibubi.create.content.trains.GlobalRailwayManager;
 import net.createmod.catnip.net.base.ClientboundPacketPayload;
 
 import net.minecraft.client.player.LocalPlayer;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 import net.minecraft.world.entity.player.Player;
 
 public abstract class TrackGraphPacket implements ClientboundPacketPayload {
@@ -18,7 +16,6 @@ public abstract class TrackGraphPacket implements ClientboundPacketPayload {
 	public boolean packetDeletesGraph;
 
 	@Override
-	@OnlyIn(Dist.CLIENT)
 	public void handle(Player player) {
 		this.handle(CreateClient.RAILWAYS, CreateClient.RAILWAYS.getOrCreateGraph(graphId, netId));
 	}

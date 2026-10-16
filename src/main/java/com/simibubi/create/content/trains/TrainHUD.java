@@ -1,5 +1,6 @@
 package com.simibubi.create.content.trains;
 
+import com.simibubi.create.foundation.utility.CreateClientAccess;
 import com.simibubi.create.foundation.gui.LegacyTextColor;
 import net.minecraft.client.renderer.RenderPipelines;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -77,7 +78,7 @@ public class TrainHUD {
 		boolean isSprintKeyPressed = ControlsUtil.isActuallyPressed(mc.options.keySprint);
 
 		if (isSprintKeyPressed && honkPacketCooldown-- <= 0) {
-			train.determineHonk(mc.level);
+			train.determineHonk(CreateClientAccess.level());
 			if (train.lowHonk != null) {
 				CreateNetwork.sendToServer(new HonkPacket.Serverbound(train, true));
 				honkPacketCooldown = 5;
